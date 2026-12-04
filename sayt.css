@@ -85,3 +85,8 @@ h2 { font-size: clamp(26px, 3.4vw, 34px); font-weight: 500; letter-spacing: -.00
 footer { background: var(--z); color: var(--s); text-align: center; padding: 0 24px 30px; font-size: 14px; }
 footer span { opacity: .65; }
 @media (max-width: 620px) { header.katta .markaz { padding: 16px 0 52px; } .qidir input { height: 54px; font-size: 16px; } section { padding: 36px 0 48px; } .tur, .plitkalar { grid-template-columns: 1fr; } }
+
+/* Office yuklab olish tugmasi */
+.yukla { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin: 20px 0 30px; }
+.tugma.asosiy { margin-top: 0; background: #696A30; color: #F3EFD9; }
+.yukla small { flex: 1 1 260px; font-size: 15px; line-height: 1.45; color: #5d5e3c; }
