@@ -4,60 +4,113 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>THE HISOBCHI — buxgalteriya, soliq va huquqiy xizmatlar</title>
-<meta name="description" content="THE HISOBCHI — buxgalteriya, soliq va huquqiy xizmatlar. Tez orada.">
+<meta name="description" content="THE HISOBCHI — buxgalteriya, soliq va huquqiy xizmatlar.">
 <meta name="theme-color" content="#696A30">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
 @font-face { font-family: 'Jost'; src: url('Jost.ttf') format('truetype'); font-weight: 100 900; font-display: swap; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { height: 100%; }
-body { font-family: 'Jost', system-ui, 'Segoe UI', Arial, sans-serif; background: #696A30; color: #F3EFD9; display: flex; flex-direction: column; min-height: 100vh; -webkit-font-smoothing: antialiased; }
-main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 48px 24px 32px; }
-.logo { width: min(420px, 72vw); height: auto; display: block; }
-.chiziq { width: 56px; height: 2px; background: #F3EFD9; opacity: .45; margin: 40px 0 28px; }
-h1 { font-size: clamp(20px, 3.2vw, 28px); font-weight: 400; letter-spacing: .01em; line-height: 1.35; max-width: 22em; }
-.holat { margin-top: 32px; display: inline-block; padding: 9px 22px; border: 1px solid rgba(243,239,217,.55); border-radius: 999px; font-size: 15px; letter-spacing: .08em; text-transform: uppercase; }
-.til { position: absolute; top: 20px; right: 20px; display: flex; gap: 4px; padding: 4px; border: 1px solid rgba(243,239,217,.35); border-radius: 999px; }
-.til button { font: inherit; font-size: 14px; color: #F3EFD9; background: transparent; border: 0; padding: 6px 14px; border-radius: 999px; cursor: pointer; }
-.til button[aria-pressed="true"] { background: #F3EFD9; color: #2F3016; }
-.til button:focus-visible { outline: 2px solid #F3EFD9; outline-offset: 2px; }
-footer { padding: 20px 24px 28px; text-align: center; font-size: 14px; opacity: .7; }
+:root { --z: #696A30; --zt: #55562A; --s: #F3EFD9; --m: #2F3016; --f: #F7F6F0; --ch: #E3E0CC; }
+html { scroll-behavior: smooth; }
+body { font-family: 'Jost', system-ui, 'Segoe UI', Arial, sans-serif; background: var(--f); color: var(--m); -webkit-font-smoothing: antialiased; line-height: 1.5; }
+a { color: inherit; }
+.ich { width: min(1080px, 100% - 48px); margin: 0 auto; }
+header.bosh { background: var(--z); color: var(--s); }
+.ust { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; gap: 16px; }
+.logo-k { height: 44px; width: auto; display: block; }
+.ung { display: flex; align-items: center; gap: 22px; }
+.ung a.h { text-decoration: none; font-size: 16px; opacity: .9; }
+.ung a.h:hover { opacity: 1; text-decoration: underline; text-underline-offset: 5px; }
+.til { display: flex; gap: 3px; padding: 3px; border: 1px solid rgba(243,239,217,.35); border-radius: 999px; }
+.til button { font: inherit; font-size: 14px; color: var(--s); background: transparent; border: 0; padding: 5px 13px; border-radius: 999px; cursor: pointer; }
+.til button[aria-pressed="true"] { background: var(--s); color: var(--m); }
+.til button:focus-visible, .tugma:focus-visible { outline: 2px solid var(--s); outline-offset: 2px; }
+.qahramon { padding: 72px 0 96px; max-width: 760px; }
+.qahramon h1 { font-size: clamp(32px, 5.2vw, 54px); font-weight: 500; line-height: 1.12; letter-spacing: -.01em; }
+.qahramon p { margin-top: 22px; font-size: clamp(17px, 2vw, 20px); opacity: .88; max-width: 34em; }
+.tugma { display: inline-flex; align-items: center; gap: 10px; margin-top: 34px; padding: 14px 28px; border-radius: 999px; background: var(--s); color: var(--m); font-size: 17px; font-weight: 500; text-decoration: none; transition: transform .15s; }
+.tugma:hover { transform: translateY(-1px); }
+section { padding: 72px 0; }
+h2 { font-size: clamp(26px, 3.4vw, 36px); font-weight: 500; letter-spacing: -.005em; }
+.izoh { margin-top: 10px; font-size: 17px; opacity: .72; max-width: 40em; }
+.tur { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; margin-top: 36px; }
+.karta { background: #fff; border: 1px solid var(--ch); border-radius: 16px; padding: 26px 26px 28px; }
+.karta .ik { width: 34px; height: 34px; color: var(--z); }
+.karta h3 { margin-top: 16px; font-size: 21px; font-weight: 500; }
+.karta p { margin-top: 8px; font-size: 16px; opacity: .75; }
+.office { background: #EFEDE2; }
+.office .q { display: flex; flex-wrap: wrap; gap: 28px 48px; align-items: center; justify-content: space-between; }
+.office .q > div { max-width: 34em; }
+.nishon { display: inline-block; margin-top: 18px; padding: 7px 16px; border: 1px solid var(--z); color: var(--zt); border-radius: 999px; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; }
+.uch { display: flex; gap: 14px; }
+.uch span { width: 86px; height: 86px; border-radius: 20px; display: grid; place-items: center; color: #fff; font-weight: 600; font-size: 15px; letter-spacing: .02em; }
+.aloqa { background: var(--z); color: var(--s); text-align: center; }
+.aloqa .izoh { margin-inline: auto; opacity: .85; }
+.aloqa .tarmoq { margin-top: 26px; display: flex; gap: 26px; justify-content: center; flex-wrap: wrap; font-size: 16px; opacity: .85; }
+.aloqa .tarmoq a { text-underline-offset: 5px; }
+footer { background: var(--z); color: var(--s); text-align: center; padding: 0 24px 30px; font-size: 14px; }
+footer span { opacity: .65; }
+@media (max-width: 620px) { .ung a.h { display: none; } .qahramon { padding: 48px 0 64px; } section { padding: 52px 0; } .uch span { width: 72px; height: 72px; border-radius: 17px; font-size: 13px; } }
 </style>
 </head>
 <body>
-<div class="til" role="group" aria-label="Til / Язык">
-<button type="button" data-til="uz" aria-pressed="true">O‘zbekcha</button>
-<button type="button" data-til="ru" aria-pressed="false">Русский</button>
-</div>
-<main>
-<svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="1.5999999999999996 9.0 386.90 164.80" role="img" aria-label="THE HISOBCHI"><defs>
+<header class="bosh"><div class="ich">
+<div class="ust">
+<a href="./" aria-label="THE HISOBCHI"><svg class="logo-k" xmlns="http://www.w3.org/2000/svg" viewBox="1.5999999999999996 9.0 386.90 164.80" role="img" aria-label="THE HISOBCHI"><defs>
 <clipPath id="su"><rect x="0" y="0" width="106.4" height="256"/><rect x="105.9" y="0" width="100" height="117.5"/></clipPath>
 <clipPath id="sl"><rect x="105.4" y="0" width="100" height="256"/><rect x="0" y="144.5" width="105.9" height="100"/></clipPath>
 <clipPath id="cc"><rect x="0" y="0" width="102.66" height="256"/><rect x="102.66" y="0" width="100" height="189.5"/><rect x="102.66" y="218.5" width="100" height="40"/></clipPath>
-</defs><g fill="#F3EFD9"><rect x="18.0" y="15.0" width="58.90" height="8.00"/><rect x="41.0" y="15.0" width="10.00" height="69.40"/><rect x="55.3" y="27.0" width="9.75" height="68.20"/><rect x="107.0" y="24.2" width="9.80" height="71.00"/><rect x="55.3" y="54.3" width="61.50" height="8.70"/><rect x="120.8" y="24.2" width="9.70" height="71.00"/><rect x="120.8" y="24.2" width="50.60" height="8.70"/><rect x="120.8" y="54.3" width="49.10" height="8.70"/><rect x="120.8" y="86.6" width="50.80" height="8.60"/><rect x="7.6" y="97.8" width="10.00" height="70.00"/><rect x="55.3" y="97.8" width="9.75" height="70.00"/><rect x="7.6" y="127.0" width="57.45" height="8.50"/><rect x="69.9" y="97.8" width="9.60" height="70.00"/><path fill-rule="evenodd" d="M81.0 116.3 a24.9 19.5 0 1 0 49.8 0 a24.9 19.5 0 1 0 -49.8 0 Z M91.0 115.6 a14.9 10.8 0 1 0 29.8 0 a14.9 10.8 0 1 0 -29.8 0 Z" clip-path="url(#su)"/><path fill-rule="evenodd" d="M79.5 147.2 a26.4 20.8 0 1 0 52.8 0 a26.4 20.8 0 1 0 -52.8 0 Z M88.7 147.9 a17.2 12.1 0 1 0 34.4 0 a17.2 12.1 0 1 0 -34.4 0 Z" clip-path="url(#sl)"/><path fill-rule="evenodd" d="M130.4 132.4 a33.65 35.6 0 1 0 67.3 0 a33.65 35.6 0 1 0 -67.3 0 Z M139.10000000000002 132.4 a24.95 27.55 0 1 0 49.9 0 a24.95 27.55 0 1 0 -49.9 0 Z"/><rect x="196.0" y="97.8" width="9.50" height="69.70"/><path fill-rule="evenodd" d="M200 97.8 H227.8 A18.599999999999994 18.85 0 0 1 227.8 135.5 H200 Z M200 105.9 H227.8 A8.599999999999994 10.149999999999999 0 0 1 227.8 126.2 H200 Z"/><path fill-rule="evenodd" d="M200 126.2 H228.6 A20.900000000000006 20.65 0 0 1 228.6 167.5 H200 Z M200 135.5 H228.6 A11.200000000000006 11.700000000000003 0 0 1 228.6 158.9 H200 Z"/><g transform="translate(177.0 -72.1)"><path fill-rule="evenodd" d="M70.5 204.85 a32.16 35.75 0 1 0 64.32 0 a32.16 35.75 0 1 0 -64.32 0 Z M79.8 204.85 a22.86 27.25 0 1 0 45.72 0 a22.86 27.25 0 1 0 -45.72 0 Z" clip-path="url(#cc)"/><rect x="134.0" y="169.9" width="9.50" height="70.00"/><rect x="180.9" y="169.9" width="9.70" height="70.00"/><rect x="134.0" y="199.1" width="56.60" height="8.70"/><rect x="196.0" y="169.9" width="9.50" height="70.00"/></g></g></svg>
-<div class="chiziq"></div>
+</defs><g fill="#F3EFD9"><rect x="18.0" y="15.0" width="58.90" height="8.00"/><rect x="41.0" y="15.0" width="10.00" height="69.40"/><rect x="55.3" y="27.0" width="9.75" height="68.20"/><rect x="107.0" y="24.2" width="9.80" height="71.00"/><rect x="55.3" y="54.3" width="61.50" height="8.70"/><rect x="120.8" y="24.2" width="9.70" height="71.00"/><rect x="120.8" y="24.2" width="50.60" height="8.70"/><rect x="120.8" y="54.3" width="49.10" height="8.70"/><rect x="120.8" y="86.6" width="50.80" height="8.60"/><rect x="7.6" y="97.8" width="10.00" height="70.00"/><rect x="55.3" y="97.8" width="9.75" height="70.00"/><rect x="7.6" y="127.0" width="57.45" height="8.50"/><rect x="69.9" y="97.8" width="9.60" height="70.00"/><path fill-rule="evenodd" d="M81.0 116.3 a24.9 19.5 0 1 0 49.8 0 a24.9 19.5 0 1 0 -49.8 0 Z M91.0 115.6 a14.9 10.8 0 1 0 29.8 0 a14.9 10.8 0 1 0 -29.8 0 Z" clip-path="url(#su)"/><path fill-rule="evenodd" d="M79.5 147.2 a26.4 20.8 0 1 0 52.8 0 a26.4 20.8 0 1 0 -52.8 0 Z M88.7 147.9 a17.2 12.1 0 1 0 34.4 0 a17.2 12.1 0 1 0 -34.4 0 Z" clip-path="url(#sl)"/><path fill-rule="evenodd" d="M130.4 132.4 a33.65 35.6 0 1 0 67.3 0 a33.65 35.6 0 1 0 -67.3 0 Z M139.10000000000002 132.4 a24.95 27.55 0 1 0 49.9 0 a24.95 27.55 0 1 0 -49.9 0 Z"/><rect x="196.0" y="97.8" width="9.50" height="69.70"/><path fill-rule="evenodd" d="M200 97.8 H227.8 A18.599999999999994 18.85 0 0 1 227.8 135.5 H200 Z M200 105.9 H227.8 A8.599999999999994 10.149999999999999 0 0 1 227.8 126.2 H200 Z"/><path fill-rule="evenodd" d="M200 126.2 H228.6 A20.900000000000006 20.65 0 0 1 228.6 167.5 H200 Z M200 135.5 H228.6 A11.200000000000006 11.700000000000003 0 0 1 228.6 158.9 H200 Z"/><g transform="translate(177.0 -72.1)"><path fill-rule="evenodd" d="M70.5 204.85 a32.16 35.75 0 1 0 64.32 0 a32.16 35.75 0 1 0 -64.32 0 Z M79.8 204.85 a22.86 27.25 0 1 0 45.72 0 a22.86 27.25 0 1 0 -45.72 0 Z" clip-path="url(#cc)"/><rect x="134.0" y="169.9" width="9.50" height="70.00"/><rect x="180.9" y="169.9" width="9.70" height="70.00"/><rect x="134.0" y="199.1" width="56.60" height="8.70"/><rect x="196.0" y="169.9" width="9.50" height="70.00"/></g></g></svg></a>
+<div class="ung">
+<a class="h" href="#xizmatlar" data-uz="Xizmatlar" data-ru="Услуги">Xizmatlar</a>
+<a class="h" href="#office">Office</a>
+<a class="h" href="#aloqa" data-uz="Aloqa" data-ru="Контакты">Aloqa</a>
+<div class="til" role="group" aria-label="Til / Язык"><button type="button" data-til="uz" aria-pressed="true">Özbekça</button><button type="button" data-til="ru" aria-pressed="false">Русский</button></div>
+</div></div>
+<div class="qahramon">
 <h1 data-uz="Buxgalteriya, soliq va huquqiy xizmatlar" data-ru="Бухгалтерские, налоговые и юридические услуги">Buxgalteriya, soliq va huquqiy xizmatlar</h1>
-<div class="holat" data-uz="Tez orada" data-ru="Скоро">Tez orada</div>
+<p data-uz="Korxonangiz hisobi, hisobotlari va hujjatlarini biz yuritamiz — siz biznesingiz bilan şuğullanasiz." data-ru="Мы ведём учёт, отчётность и документы вашей компании — вы занимаетесь своим бизнесом.">Korxonangiz hisobi, hisobotlari va hujjatlarini biz yuritamiz — siz biznesingiz bilan şuğullanasiz.</p>
+<a class="tugma" href="https://t.me/thehisobchi" target="_blank" rel="noopener"><span data-uz="Murojaat qiliş" data-ru="Связаться с нами">Murojaat qiliş</span><span aria-hidden="true">→</span></a>
+</div>
+</div></header>
+<main>
+<section id="xizmatlar"><div class="ich">
+<h2 data-uz="Xizmatlar" data-ru="Услуги">Xizmatlar</h2>
+<p class="izoh" data-uz="Firmamiz mutaxassislari bajaradigan işlar." data-ru="Работы, которые выполняют специалисты нашей фирмы.">Firmamiz mutaxassislari bajaradigan işlar.</p>
+<div class="tur"><article class="karta"><svg class="ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5m0 14h16M8 16v-5m4 5V8m4 8v-3"/></svg><h3 data-uz="Buxgalteriya" data-ru="Бухгалтерия">Buxgalteriya</h3><p data-uz="Korxonangiz hisobini boşidan oxirigaça yuritamiz: birlamçi hujjatlar, provodkalar, balans." data-ru="Ведём учёт компании от начала до конца: первичные документы, проводки, баланс.">Korxonangiz hisobini boşidan oxirigaça yuritamiz: birlamçi hujjatlar, provodkalar, balans.</p></article><article class="karta"><svg class="ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l3 3v15H6zM9 9h6M9 13h6M9 17h3"/></svg><h3 data-uz="Soliq hisobotlari" data-ru="Налоговая отчётность">Soliq hisobotlari</h3><p data-uz="Barça soliq hisobotlarini öz vaqtida tayyorlab topşiramiz. Muddat va jarima haqida öylamaysiz." data-ru="Готовим и сдаём все налоговые отчёты в срок. Вам не нужно думать о сроках и штрафах.">Barça soliq hisobotlarini öz vaqtida tayyorlab topşiramiz. Muddat va jarima haqida öylamaysiz.</p></article><article class="karta"><svg class="ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M5 7h14M5 7l-3 7a3 3 0 006 0zM19 7l-3 7a3 3 0 006 0zM8 21h8"/></svg><h3 data-uz="Huquqiy xizmat" data-ru="Юридические услуги">Huquqiy xizmat</h3><p data-uz="Şartnoma, nizom, buyruq va boşqa hujjatlarni tayyorlaymiz, biznes böyiça yuridik maslahat beramiz." data-ru="Готовим договоры, уставы, приказы и другие документы, консультируем по вопросам бизнеса.">Şartnoma, nizom, buyruq va boşqa hujjatlarni tayyorlaymiz, biznes böyiça yuridik maslahat beramiz.</p></article><article class="karta"><svg class="ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21v-1a6 6 0 0112 0v1M17 8h5M17 12h5"/></svg><h3 data-uz="Kadr va iş haqi" data-ru="Кадры и зарплата">Kadr va iş haqi</h3><p data-uz="Işga qabul, böşatiş, ta’til buyruqlari, mehnat şartnomalari va oylik hisob-kitobini yuritamiz." data-ru="Ведём приём, увольнение, приказы об отпусках, трудовые договоры и расчёт заработной платы.">Işga qabul, böşatiş, ta’til buyruqlari, mehnat şartnomalari va oylik hisob-kitobini yuritamiz.</p></article><article class="karta"><svg class="ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17a7 7 0 100-14 7 7 0 000 14zM15 15l6 6M7.5 10l2 2 3.5-4"/></svg><h3 data-uz="Tekşiruv va xulosa" data-ru="Проверка и заключение">Tekşiruv va xulosa</h3><p data-uz="Korxona hujjatlari va hisobini tekşirib, xatolar va xavflar böyiça yozma xulosa beramiz." data-ru="Проверяем документы и учёт компании, даём письменное заключение об ошибках и рисках.">Korxona hujjatlari va hisobini tekşirib, xatolar va xavflar böyiça yozma xulosa beramiz.</p></article></div>
+</div></section>
+<section id="office" class="office"><div class="ich q">
+<div>
+<h2>THE HISOBCHI Office</h2>
+<p class="izoh" data-uz="Bepul ofis töplami: hujjatlar, jadvallar va taqdimotlar. Özbek va rus tillarida." data-ru="Бесплатный офисный пакет: документы, таблицы и презентации. На узбекском и русском языках.">Bepul ofis töplami: hujjatlar, jadvallar va taqdimotlar. Özbek va rus tillarida.</p>
+<span class="nishon" data-uz="Tez orada" data-ru="Скоро">Tez orada</span>
+</div>
+<div class="uch" aria-hidden="true"><span style="background:#3F6476">THDocs</span><span style="background:#55753A">THSheets</span><span style="background:#B98A2E">THSlides</span></div>
+</div></section>
+<section id="aloqa" class="aloqa"><div class="ich">
+<h2 data-uz="Hisobingizni bizga topşiring" data-ru="Доверьте учёт нам">Hisobingizni bizga topşiring</h2>
+<p class="izoh" data-uz="Savolingiz yoki buyurtmangizni Telegram orqali yozing — javob beramiz." data-ru="Напишите свой вопрос или заявку в Telegram — мы ответим.">Savolingiz yoki buyurtmangizni Telegram orqali yozing — javob beramiz.</p>
+<a class="tugma" href="https://t.me/thehisobchi" target="_blank" rel="noopener"><span data-uz="Telegram orqali yoziş" data-ru="Написать в Telegram">Telegram orqali yoziş</span><span aria-hidden="true">→</span></a>
+<div class="tarmoq"><a href="https://t.me/thehisobchi" target="_blank" rel="noopener">Telegram</a><a href="https://instagram.com/thehisobchi" target="_blank" rel="noopener">Instagram</a><a href="https://youtube.com/@thehisobchi" target="_blank" rel="noopener">YouTube</a></div>
+</div></section>
 </main>
-<footer>© 2026 THE HISOBCHI</footer>
+<footer><span>© 2026 THE HISOBCHI</span></footer>
 <script>
 (function () {
-  var M = { uz: { t: 'THE HISOBCHI — buxgalteriya, soliq va huquqiy xizmatlar', d: 'THE HISOBCHI — buxgalteriya, soliq va huquqiy xizmatlar. Tez orada.' },
-            ru: { t: 'THE HISOBCHI — бухгалтерские, налоговые и юридические услуги', d: 'THE HISOBCHI — бухгалтерские, налоговые и юридические услуги. Скоро.' } };
+  var M = { uz: { t: 'THE HISOBCHI — buxgalteriya, soliq va huquqiy xizmatlar', d: 'THE HISOBCHI — buxgalteriya, soliq va huquqiy xizmatlar, kadr va ish haqi, tekşiruv.' },
+            ru: { t: 'THE HISOBCHI — бухгалтерские, налоговые и юридические услуги', d: 'THE HISOBCHI — бухгалтерские, налоговые и юридические услуги, кадры и зарплата, проверка.' } };
   function ol() { try { return localStorage.getItem('til'); } catch (e) { return null; } }
   function yoz(v) { try { localStorage.setItem('til', v); } catch (e) {} }
   function qoy(til) {
-    document.documentElement.lang = til;
-    document.title = M[til].t;
+    document.documentElement.lang = til; document.title = M[til].t;
     var m = document.querySelector('meta[name="description"]'); if (m) m.setAttribute('content', M[til].d);
     var e = document.querySelectorAll('[data-uz]'); for (var i = 0; i < e.length; i++) e[i].textContent = e[i].getAttribute('data-' + til);
     var b = document.querySelectorAll('.til button'); for (var j = 0; j < b.length; j++) b[j].setAttribute('aria-pressed', b[j].getAttribute('data-til') === til ? 'true' : 'false');
   }
   var q = (location.search.match(/[?&]lang=(uz|ru)/) || [])[1];
-  var til = q || ol() || (/^ru/i.test(navigator.language || '') ? 'ru' : 'uz');
-  qoy(til);
+  qoy(q || ol() || (/^ru/i.test(navigator.language || '') ? 'ru' : 'uz'));
   var b = document.querySelectorAll('.til button');
-  for (var k = 0; k < b.length; k++) b[k].addEventListener('click', function () { var t = this.getAttribute('data-til'); yoz(t); qoy(t); });
+  for (var k = 0; k < b.length; k++) b[k].addEventListener('click', function () { var x = this.getAttribute('data-til'); yoz(x); qoy(x); });
 })();
 </script>
 </body>
