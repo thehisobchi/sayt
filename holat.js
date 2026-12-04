@@ -8,6 +8,9 @@ window.TH_HOLAT = {
     "Soliq hisobotlari": "",
     "Huquqiy xizmat": "",
     "Kadr va ish haqi": "",
-    "Tekshiruv va xulosa": ""
+    "Tekshiruv va xulosa": "",
+    "THDocs": "https://github.com/thehisobchi/office/releases/latest/download/THE-HISOBCHI-Office.exe",
+    "THSheets": "https://github.com/thehisobchi/office/releases/latest/download/THE-HISOBCHI-Office.exe",
+    "THSlides": "https://github.com/thehisobchi/office/releases/latest/download/THE-HISOBCHI-Office.exe"
   }
 };
