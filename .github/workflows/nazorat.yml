@@ -1,0 +1,18 @@
+name: Sayt nazoratchisi
+on:
+  push:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * *'   # har kuni 08:17 (Toshkent)
+permissions:
+  contents: read
+jobs:
+  tekshiruv:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sayt fayllarini tekshirish
+        run: python3 nazorat/tekshir.py
+      - name: Jonli saytni tekshirish
+        if: github.event_name != 'push'
+        run: python3 nazorat/tekshir.py --jonli
