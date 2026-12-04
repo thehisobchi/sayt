@@ -6,25 +6,32 @@ def x(s): XATO.append(s)
 ild = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def o(n):
     with open(os.path.join(ild, n), encoding='utf-8') as f: return f.read()
-for f in ('index.html', 'holat.js', 'Jost.ttf', 'favicon.svg', 'CNAME'):
+SAH = ['index.html', 'xizmatlar.html', 'dasturlar.html', 'office.html', 'moliya.html', 'shaxsiy-moliya.html', 'market.html', 'talim.html', 'hamjamiyat.html', 'malumot.html', 'platforma.html']
+for f in SAH + ['holat.js', 'qidiruv.js', 'sayt.js', 'sayt.css', 'Jost.ttf', 'favicon.svg', 'CNAME']:
     if not os.path.exists(os.path.join(ild, f)): x('fayl yo\'q: ' + f)
 if XATO: print('\n'.join(XATO)); sys.exit(1)
-h = o('index.html')
 if o('CNAME').strip() != 'thehisobchi.uz': x('CNAME noto\'g\'ri')
-# 1) ikki til: har bir data-uz yonida bo'sh bo'lmagan data-ru
-uz = re.findall(r'data-uz="([^"]*)"(?:\s+data-ru="([^"]*)")?', h)
-if len(uz) < 150: x('tarjima juftlari kam: %d' % len(uz))
-for a, b in uz:
-    if not a.strip() or not (b or '').strip(): x('tarjimasi yo\'q: ' + html.unescape(a)[:60])
-    if re.search('[а-яё]', a, re.I): x('o\'zbekcha matnda kirill harfi: ' + html.unescape(a)[:60])
-    if b and not re.search('[а-яё]', b, re.I) and not re.fullmatch(r'[\w .:@()—-]+', html.unescape(b)): x('ruscha matn shubhali: ' + html.unescape(b)[:60])
-# 2) eski alifbo qoldiqlari (o‘, g‘, sh, ch) o'zbekcha matnda bo'lmasin (nomlar bundan mustasno)
+h = o('index.html'); H = {f: o(f) for f in SAH}; hamma = '\n'.join(H.values())
 MUST = re.compile(r'THE HISOBCHI|thehisobchi|MChJ|YaTT|TH[A-Z][a-z]+')
-for a, _ in uz:
-    t = MUST.sub('', html.unescape(a))
-    if re.search(r'[OoGg][‘ʻ\']|sh|ch', t): OGOH.append('eski alifbo: ' + html.unescape(a)[:60])
-# 3) kartalar va holat.js
-nom = re.findall(r'class="karta[^"]*" data-nom="([^"]*)"', h); nom = [html.unescape(n) for n in nom]
+uz = []; nom = []
+for f, s in H.items():
+    # 1) ikki til: har bir data-uz yonida bo'sh bo'lmagan data-ru
+    j = re.findall(r'data-(?:ph-|t-|d-)?uz="([^"]*)"\s+data-(?:ph-|t-|d-)?ru="([^"]*)"', s)
+    if len(re.findall(r'data-(?:ph-|t-|d-)?uz="', s)) != len(j): x(f + ': tarjimasi yo\'q matn bor')
+    for a, b in j:
+        if not a.strip() or not b.strip(): x(f + ': bo\'sh tarjima: ' + html.unescape(a)[:60])
+        if re.search('[а-яё]', a, re.I): x(f + ': o\'zbekcha matnda kirill harfi: ' + html.unescape(a)[:60])
+        # 2) eski alifbo qoldiqlari (nomlar bundan mustasno)
+        if re.search(r'[OoGg][‘ʻ\']|sh|ch', MUST.sub('', html.unescape(a))): OGOH.append(f + ': eski alifbo: ' + html.unescape(a)[:60])
+    uz += j
+    for tg in ('sayt.css', 'holat.js', 'sayt.js'):
+        if tg not in s: x(f + ': ' + tg + ' ulanmagan')
+    # ichki havolalar
+    for u in re.findall(r'href="([a-z-]+\.html)(?:#[^"]*)?"', s):
+        if u not in SAH: x(f + ': yo\'q sahifaga havola: ' + u)
+    nom += [html.unescape(n) for n in re.findall(r'class="karta[^"]*" id="[^"]*" data-nom="([^"]*)"', s)]
+if len(uz) < 300: x('tarjima juftlari kam: %d' % len(uz))
+# 3) kartalar, holat.js va qidiruv
 if len(nom) < 90: x('kartalar kam: %d' % len(nom))
 if len(set(nom)) != len(nom): x('takror karta nomi bor')
 m = re.search(r'window\.TH_HOLAT\s*=\s*(\{.*\})\s*;', o('holat.js'), re.S)
@@ -35,9 +42,17 @@ except Exception as e:
 for k, v in hol.items():
     if k not in nom: x('holat.js da saytda yo\'q nom: ' + k)
     if v and not v.startswith('https://'): x('holat.js havolasi https emas: ' + k)
-if 'src="holat.js"' not in h: x('index.html holat.js ni yuklamaydi')
+try:
+    qd = json.loads(re.search(r'window\.TH_QIDIRUV\s*=\s*(\[.*\])\s*;', o('qidiruv.js'), re.S).group(1))
+    if sorted(q['n'] for q in qd) != sorted(nom): x('qidiruv ro\'yxati kartalarga mos emas')
+    for q in qd:
+        f, _, a = q['s'].partition('#')
+        if f not in H or ('id="%s"' % a) not in H[f]: x('qidiruv havolasi noto\'g\'ri: ' + q['s'])
+except Exception as e: x('qidiruv.js o\'qilmadi: %s' % e)
+if 'id="q"' not in h: x('bosh sahifada qidiruv maydoni yo\'q')
+h = hamma
 # 4) taqiqlangan yozuvlar
-for s in ('Click va Payme', 'Collabora', 'lorem', 'TODO'):
+for s in ('Click va Payme', 'Payme', 'Hamkor bank', 'банк-партн', 'Collabora', 'lorem', 'TODO'):
     if s.lower() in h.lower(): x('saytda bo\'lmasligi kerak bo\'lgan yozuv: ' + s)
 if re.search(r'\+?998[\s\d-]{7,}', h): x('telefon raqami bor (reklamada ishlatilmaydi)')
 # 5) jonli sayt
@@ -50,7 +65,7 @@ if '--jonli' in sys.argv:
             st, body = ol(u)
             if st != 200: x('%s javobi %s' % (u, st))
             elif u.endswith('/') and 'THE HISOBCHI' not in body: x('jonli sahifa buzilgan')
-            elif u.endswith('/') and body.strip() != h.strip(): OGOH.append('jonli sahifa ombordagidan farq qiladi (yangilanish kutilayotgan bo\'lishi mumkin)')
+            elif u.endswith('/') and body.strip() != H['index.html'].strip(): OGOH.append('jonli sahifa ombordagidan farq qiladi (yangilanish kutilayotgan bo\'lishi mumkin)')
         except Exception as e: x('%s ochilmadi: %s' % (u, e))
     try:
         st, _ = ol('https://thehisobchi.uz/')

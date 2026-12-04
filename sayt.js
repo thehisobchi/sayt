@@ -1,0 +1,82 @@
+/* THE HISOBCHI sayti: til, bandlar holati va qidiruv */
+(function () {
+  'use strict';
+  var TG = 'https://t.me/thehisobchi';
+  function ol() { try { return localStorage.getItem('til'); } catch (e) { return null; } }
+  function yoz(v) { try { localStorage.setItem('til', v); } catch (e) {} }
+  var til = 'uz';
+  function qoy(t) {
+    til = t; var b = document.body;
+    document.documentElement.lang = t;
+    document.title = b.getAttribute('data-t-' + t) || document.title;
+    var m = document.querySelector('meta[name="description"]'); if (m && b.getAttribute('data-d-' + t)) m.setAttribute('content', b.getAttribute('data-d-' + t));
+    var e = document.querySelectorAll('[data-uz]'); for (var i = 0; i < e.length; i++) e[i].textContent = e[i].getAttribute('data-' + t);
+    var p = document.querySelectorAll('[data-ph-uz]'); for (var k = 0; k < p.length; k++) p[k].setAttribute('placeholder', p[k].getAttribute('data-ph-' + t));
+    var tb = document.querySelectorAll('.til button'); for (var j = 0; j < tb.length; j++) tb[j].setAttribute('aria-pressed', tb[j].getAttribute('data-til') === t ? 'true' : 'false');
+    if (typeof chiz === 'function') chiz();
+  }
+
+  // holat.js: tayyor bandlar ochiladi (xiralik va «Tez orada» olinadi), havolasi bo'lsa bosiladigan bo'ladi
+  var H = (window.TH_HOLAT && window.TH_HOLAT.tayyor) || {};
+  function bor(n) { return Object.prototype.hasOwnProperty.call(H, n); }
+  (function () {
+    var K = document.querySelectorAll('.karta[data-nom]');
+    for (var i = 0; i < K.length; i++) {
+      var k = K[i], n = k.getAttribute('data-nom');
+      if (!bor(n)) { if (!k.classList.contains('kut')) k.classList.add('kut'); continue; }
+      k.classList.remove('kut'); var ns = k.querySelector('.nish'); if (ns) ns.parentNode.removeChild(ns);
+      if (H[n]) (function (el, u) {
+        el.classList.add('havola'); el.setAttribute('role', 'link'); el.setAttribute('tabindex', '0');
+        el.addEventListener('click', function () { window.open(u, '_blank', 'noopener'); });
+        el.addEventListener('keydown', function (e) { if (e.key === 'Enter') window.open(u, '_blank', 'noopener'); });
+      })(k, H[n]);
+    }
+    var T = document.querySelectorAll('.tur');
+    for (var j = 0; j < T.length; j++) { var c = T[j].children, a = [], b = [];
+      for (var m = 0; m < c.length; m++) (c[m].classList.contains('kut') ? b : a).push(c[m]);
+      a.concat(b).forEach(function (x) { T[j].appendChild(x); }); }
+  })();
+
+  // Qidiruv (faqat bosh sahifada)
+  var q = document.getElementById('q'), nat = document.getElementById('natija'), Q = window.TH_QIDIRUV || [], chiz = null;
+  function sodda(s) {   // eski va yangi alifbo, katta-kichik harf farqisiz solishtirish
+    return String(s).toLowerCase().replace(/ö/g, 'o').replace(/ğ/g, 'g').replace(/ş/g, 'sh').replace(/ç/g, 'ch').replace(/ё/g, 'е').replace(/[‘’ʻ'`ʼ]/g, '').replace(/\s+/g, ' ').trim();
+  }
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  if (q && nat) {
+    var M = { uz: { yoq: 'Hech narsa topilmadi. Savolingizni Telegram orqali yozing — yordam beramiz.', yoz: 'Telegram orqali yoziş', tez: 'Tez orada',
+                    kb: 'Korxona haqida ma’lumot', km: 'STIR böyiça korxona ma’lumotini körsatiş xizmati tez orada işga tuşadi. Hozirça şu korxona böyiça savolingizni Telegram orqali yozing.' },
+              ru: { yoq: 'Ничего не найдено. Напишите свой вопрос в Telegram — мы поможем.', yoz: 'Написать в Telegram', tez: 'Скоро',
+                    kb: 'Сведения о компании', km: 'Сервис сведений о компании по ИНН скоро заработает. А пока напишите свой вопрос по этой компании в Telegram.' } };
+    chiz = function () {
+      var v = q.value.trim(); nat.textContent = '';
+      if (v.length < 2) { nat.hidden = true; return; }
+      var raqam = v.replace(/[\s-]/g, ''), m = M[til];
+      if (/^\d{9}$/.test(raqam) || /^\d{14}$/.test(raqam)) {
+        var x = el('div', 'xabar'); x.appendChild(el('b', '', m.kb + ' — ' + raqam)); x.appendChild(el('small', '', m.km));
+        var a = el('a', '', m.yoz); a.href = TG; a.target = '_blank'; a.rel = 'noopener'; x.appendChild(a); nat.appendChild(x); nat.hidden = false; return;
+      }
+      var s = sodda(v), top = [];
+      for (var i = 0; i < Q.length; i++) {
+        var o = Q[i], nomi = sodda(til === 'ru' ? o.r : o.u), ikki = sodda(o.u + ' ' + o.r + ' ' + o.n), tav = sodda(til === 'ru' ? o.dr : o.du);
+        var b = nomi.indexOf(s) === 0 ? 0 : ikki.indexOf(s) !== -1 ? 1 : tav.indexOf(s) !== -1 ? 2 : -1;
+        if (b !== -1) top.push([b + (bor(o.n) ? 0 : 1.2), i]);
+      }
+      top.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+      if (!top.length) { var y = el('div', 'xabar'); y.appendChild(el('small', '', m.yoq)); var ya = el('a', '', m.yoz); ya.href = TG; ya.target = '_blank'; ya.rel = 'noopener'; y.appendChild(ya); nat.appendChild(y); nat.hidden = false; return; }
+      for (var k = 0; k < top.length && k < 7; k++) {
+        var it = Q[top[k][1]], l = el('a'); l.href = it.s;
+        if (!bor(it.n)) l.appendChild(el('span', 'belgi', m.tez));
+        l.appendChild(el('b', '', til === 'ru' ? it.r : it.u)); l.appendChild(el('small', '', til === 'ru' ? it.dr : it.du)); nat.appendChild(l);
+      }
+      nat.hidden = false;
+    };
+    q.addEventListener('input', chiz);
+    q.addEventListener('keydown', function (e) { if (e.key === 'Enter') { var a = nat.querySelector('a'); if (a && !nat.hidden) a.click(); } else if (e.key === 'Escape') { q.value = ''; chiz(); } });
+  }
+
+  var sor = (location.search.match(/[?&]lang=(uz|ru)/) || [])[1];
+  qoy(sor || ol() || (/^ru/i.test(navigator.language || '') ? 'ru' : 'uz'));
+  var tb = document.querySelectorAll('.til button');
+  for (var i = 0; i < tb.length; i++) tb[i].addEventListener('click', function () { var x = this.getAttribute('data-til'); yoz(x); qoy(x); });
+})();
