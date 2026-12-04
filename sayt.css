@@ -90,3 +90,7 @@ footer span { opacity: .65; }
 .yukla { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin: 20px 0 30px; }
 .tugma.asosiy { margin-top: 0; background: #696A30; color: #F3EFD9; }
 .yukla small { flex: 1 1 260px; font-size: 15px; line-height: 1.45; color: #5d5e3c; }
+.platf { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 8px; }
+.platf .pl { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--ch); background: #fff; font-size: 14px; color: #8b8c74; }
+.platf .pl.bor { color: var(--m); border-color: #696A30; }
+.platf .pl i { font-style: normal; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; opacity: .85; }
