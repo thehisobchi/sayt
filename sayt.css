@@ -69,7 +69,8 @@ h2 { font-size: clamp(26px, 3.4vw, 34px); font-weight: 500; letter-spacing: -.00
 .karta.havola:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(47,48,22,.10); }
 /* hali ochilmagan bandlar: xiraroq, ustida blik va «Tez orada» */
 .karta.kut { background: #FBFAF5; }
-.karta.kut .ik, .karta.kut .mt h3, .karta.kut .mt p { opacity: .62; filter: saturate(.6); }
+.karta.kut .ik, .karta.kut .mt h3:not(:has(.kh)), .karta.kut .mt p { opacity: .62; filter: saturate(.6); }
+.karta.kut .kh { color: rgba(47,48,22,.62); }
 .karta.kut h3 { padding-right: 92px; }
 .karta.kut::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, rgba(255,255,255,0) 35%, rgba(255,255,255,.75) 50%, rgba(255,255,255,0) 65%); background-size: 250% 100%; background-position: 120% 0; animation: blik 5.5s ease-in-out infinite; }
 @keyframes blik { 0%, 55% { background-position: 120% 0; } 100% { background-position: -60% 0; } }
@@ -114,5 +115,8 @@ footer span { opacity: .65; }
 .alm { font-size: 13.5px; color: #8b8c74; } .boshq { margin: 6px 0 30px; color: #6b6c52; }
 .qosh { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 26px; border-radius: 18px; border: 1px dashed #a9aa8a; }
 .qosh p { margin: 4px 0 0; color: #6b6c52; }
-.karta .mut { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--z); color: var(--m); font-size: 14px; font-weight: 500; text-decoration: none; background: #fff; }
-.karta .mut:hover { background: var(--z); color: var(--s); } .karta .mut i { font-style: normal; }
+.karta .kh { color: inherit; text-decoration: none; }
+.karta .kh::after { content: ''; position: absolute; inset: 0; z-index: 2; border-radius: inherit; }
+.karta:has(.kh) { cursor: pointer; transition: transform .15s, box-shadow .15s; }
+.karta:has(.kh):hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(47,48,22,.10); }
+.karta .kh:focus-visible { outline: none; } .karta:has(.kh:focus-visible) { box-shadow: 0 0 0 3px rgba(105,106,48,.35); }
