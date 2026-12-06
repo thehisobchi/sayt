@@ -143,7 +143,7 @@ export default {
             if (!r || r.holat !== 'kutmoqda' || hozir - r.vaqt > TG_MUDDAT) await tgApi(env, 'sendMessage', { chat_id: m.chat.id, text: 'Bu kirish havolasi eskirgan. Saytda «Telegram orqali kirish»ni qayta bosing.\n\nСсылка для входа устарела. Нажмите «Войти через Telegram» на сайте ещё раз.' });
             else {
               await db.prepare("UPDATE tgkir SET holat = 'tasdiq', tg_id = ?, tg_user = ? WHERE kod = ? AND holat = 'kutmoqda'").bind(String(m.from.id), m.from.username ? String(m.from.username) : '', k[1]).run();
-              await tgApi(env, 'sendMessage', { chat_id: m.chat.id, text: '✅ Kirdingiz.\n✅ Вы вошли.' });
+              await tgApi(env, 'sendMessage', { chat_id: m.chat.id, text: '✅ Kirdingiz. THE HISOBCHI sahifasiga qayting.\n✅ Вы вошли. Вернитесь на страницу THE HISOBCHI.' });
             }
           } else if (/^\/chiqish\b/.test(String(m.text || ''))) {   // xavfsizlik: shu Telegram hisobining barcha sessiyalarini yopish
             await db.prepare('UPDATE hamkor SET chiq = ? WHERE tg_id = ?').bind(hozir + 1, String(m.from.id)).run();
