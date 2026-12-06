@@ -30,17 +30,6 @@ window.TH_HAMKOR = {
       "rasmiy": null,
       "royxat": []
     },
-    "huquqiy-xizmat": {
-      "nom": "Huquqiy xizmat",
-      "nom_ru": "Юридические услуги",
-      "izoh": "Mutaxassisni özingiz tanlang va töğridan-töğri kelişing.",
-      "izoh_ru": "Выберите специалиста сами и договоритесь напрямую.",
-      "oz": true,
-      "tavsif": "Şartnoma, nizom, buyruq va boşqa hujjatlarni tayyorlaş, biznes böyiça yuridik maslahat.",
-      "tavsif_ru": "Подготовка договоров, уставов, приказов и других документов, консультации по вопросам бизнеса.",
-      "rasmiy": null,
-      "royxat": []
-    },
     "kadr-va-ish-haqi": {
       "nom": "Kadr va iş haqi",
       "nom_ru": "Кадры и зарплата",
@@ -63,25 +52,14 @@ window.TH_HAMKOR = {
       "rasmiy": null,
       "royxat": []
     },
-    "korxona-ochish": {
-      "nom": "Korxona oçiş",
-      "nom_ru": "Открытие компании",
+    "huquqiy-xizmat": {
+      "nom": "Huquqiy xizmat",
+      "nom_ru": "Юридические услуги",
       "izoh": "Mutaxassisni özingiz tanlang va töğridan-töğri kelişing.",
       "izoh_ru": "Выберите специалиста сами и договоритесь напрямую.",
-      "oz": false,
-      "tavsif": "YaTT yoki MChJ sifatida röyxatdan ötiş: korxona nomi böş yoki bandligini tekşiriş va nomni oldindan zaxiraga oliş.",
-      "tavsif_ru": "Регистрация ИП или ООО: проверка, свободно ли название компании, и его предварительное резервирование.",
-      "rasmiy": null,
-      "royxat": []
-    },
-    "intellektual-mulk": {
-      "nom": "Intellektual mulk",
-      "nom_ru": "Интеллектуальная собственность",
-      "izoh": "Mutaxassisni özingiz tanlang va töğridan-töğri kelişing.",
-      "izoh_ru": "Выберите специалиста сами и договоритесь напрямую.",
-      "oz": false,
-      "tavsif": "Brend va nomni himoyalaş: nom band emasligini tekşiriş, tovar belgisini röyxatdan ötkaziş va muddatlarini kuzatib boriş.",
-      "tavsif_ru": "Защита бренда и названия: проверка, свободно ли имя, регистрация товарного знака и контроль сроков.",
+      "oz": true,
+      "tavsif": "Şartnoma, nizom, buyruq va boşqa hujjatlarni tayyorlaş, biznes böyiça yuridik maslahat.",
+      "tavsif_ru": "Подготовка договоров, уставов, приказов и других документов, консультации по вопросам бизнеса.",
       "rasmiy": null,
       "royxat": []
     },
@@ -96,6 +74,28 @@ window.TH_HAMKOR = {
       "rasmiy": null,
       "royxat": []
     },
+    "tenderlar": {
+      "nom": "Tenderlar",
+      "nom_ru": "Тендеры",
+      "izoh": "Mutaxassisni özingiz tanlang va töğridan-töğri kelişing.",
+      "izoh_ru": "Выберите специалиста сами и договоритесь напрямую.",
+      "oz": false,
+      "tavsif": "Davlat xaridlari va tenderlarni kuzatiş, mosini topiş, ariza va hujjatlarni tayyorlaş.",
+      "tavsif_ru": "Отслеживание госзакупок и тендеров, подбор подходящих, подготовка заявок и документов.",
+      "rasmiy": null,
+      "royxat": []
+    },
+    "intellektual-mulk": {
+      "nom": "Intellektual mulk",
+      "nom_ru": "Интеллектуальная собственность",
+      "izoh": "Mutaxassisni özingiz tanlang va töğridan-töğri kelişing.",
+      "izoh_ru": "Выберите специалиста сами и договоритесь напрямую.",
+      "oz": false,
+      "tavsif": "Brend va nomni himoyalaş: nom band emasligini tekşiriş, tovar belgisini röyxatdan ötkaziş va muddatlarini kuzatib boriş.",
+      "tavsif_ru": "Защита бренда и названия: проверка, свободно ли имя, регистрация товарного знака и контроль сроков.",
+      "rasmiy": null,
+      "royxat": []
+    },
     "ruxsatnomalar": {
       "nom": "Ruxsatnomalar",
       "nom_ru": "Разрешения",
@@ -107,14 +107,14 @@ window.TH_HAMKOR = {
       "rasmiy": null,
       "royxat": []
     },
-    "tenderlar": {
-      "nom": "Tenderlar",
-      "nom_ru": "Тендеры",
+    "korxona-ochish": {
+      "nom": "Korxona oçiş",
+      "nom_ru": "Открытие компании",
       "izoh": "Mutaxassisni özingiz tanlang va töğridan-töğri kelişing.",
       "izoh_ru": "Выберите специалиста сами и договоритесь напрямую.",
       "oz": false,
-      "tavsif": "Davlat xaridlari va tenderlarni kuzatiş, mosini topiş, ariza va hujjatlarni tayyorlaş.",
-      "tavsif_ru": "Отслеживание госзакупок и тендеров, подбор подходящих, подготовка заявок и документов.",
+      "tavsif": "YaTT yoki MChJ sifatida röyxatdan ötiş: korxona nomi böş yoki bandligini tekşiriş va nomni oldindan zaxiraga oliş.",
+      "tavsif_ru": "Регистрация ИП или ООО: проверка, свободно ли название компании, и его предварительное резервирование.",
       "rasmiy": null,
       "royxat": []
     }
