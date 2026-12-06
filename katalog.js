@@ -14,6 +14,8 @@
     Object.keys(Y).forEach(function (k) { var a = el('a', 'plitka'); a.href = 'hamkorlar.html?y=' + k; var s = el('span', 'mt'); s.appendChild(el('b', '', Y[k].nom, Y[k].nom_ru)); a.appendChild(s); var i = el('i', '', '→'); i.setAttribute('aria-hidden', 'true'); a.appendChild(i); pl.appendChild(a); });
     K.appendChild(pl); return;
   }
+  // yo'nalish sahifasida orqaga havola — «Xizmatlar» bo'limiga
+  (function () { var o = document.querySelector('a.orqa'); if (!o) return; o.href = 'xizmatlar.html'; o.textContent = ''; o.appendChild(document.createTextNode('← ')); o.appendChild(el('span', '', 'Xizmatlar', 'Услуги')); })();
   // har kuni almashadigan, hammaga teng tartib: kun raqami bo'yicha aylantirish
   function aylantir(a) { if (a.length < 2) return a; var kun = Math.floor(Date.now() / 86400000), s = kun % a.length; return a.slice(s).concat(a.slice(0, s)); }
   var R = [], N = D.yuqori_soni || 3, tepa = [], qolgan = [];

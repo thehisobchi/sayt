@@ -92,3 +92,12 @@
   if (bor && s) { s.setAttribute('data-uz', 'Kabinet'); s.setAttribute('data-ru', 'Кабинет'); var t = 'uz'; try { t = localStorage.getItem('til') || 'uz'; } catch (e) {} s.textContent = s.getAttribute('data-' + t); b.classList.add('ichida'); }
   if (/kabinet\.html$/.test(location.pathname)) b.setAttribute('aria-current', 'page');
 })();
+
+/* «← Orqaga»: sayt ichidan kelgan bo'lsa — aynan oldingi sahifaga (o'sha joyiga) qaytadi; tashqaridan kelgan bo'lsa — havoladagi sahifaga */
+(function () {
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a.orqa'); if (!a) return;
+    var ichki = false; try { ichki = !!document.referrer && new URL(document.referrer).origin === location.origin && document.referrer !== location.href; } catch (x) {}
+    if (ichki && history.length > 1) { e.preventDefault(); history.back(); }
+  });
+})();
