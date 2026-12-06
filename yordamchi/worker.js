@@ -143,8 +143,11 @@ export default {
             if (!r || r.holat !== 'kutmoqda' || hozir - r.vaqt > TG_MUDDAT) await tgApi(env, 'sendMessage', { chat_id: m.chat.id, text: 'Bu kirish havolasi eskirgan. Saytda «Telegram orqali kirish»ni qayta bosing.\n\nСсылка для входа устарела. Нажмите «Войти через Telegram» на сайте ещё раз.' });
             else {
               await db.prepare("UPDATE tgkir SET holat = 'tasdiq', tg_id = ?, tg_user = ? WHERE kod = ? AND holat = 'kutmoqda'").bind(String(m.from.id), m.from.username ? String(m.from.username) : '', k[1]).run();
-              await tgApi(env, 'sendMessage', { chat_id: m.chat.id, text: '✅ Kirdingiz! Brauzerga qayting — sayt o‘zi ochiladi.\n\n✅ Вы вошли! Вернитесь в браузер — сайт откроется сам.\n\nAgar hozir saytga siz kirmagan bo‘lsangiz / Если это были не вы:', reply_markup: { inline_keyboard: [[{ text: '🚫 Bu men emasman / Это не я', callback_data: 'yoq:' + k[1] }]] } });
+              await tgApi(env, 'sendMessage', { chat_id: m.chat.id, text: '✅ Kirdingiz.\n✅ Вы вошли.' });
             }
+          } else if (/^\/chiqish\b/.test(String(m.text || ''))) {   // xavfsizlik: shu Telegram hisobining barcha sessiyalarini yopish
+            await db.prepare('UPDATE hamkor SET chiq = ? WHERE tg_id = ?').bind(hozir + 1, String(m.from.id)).run();
+            await tgApi(env, 'sendMessage', { chat_id: m.chat.id, text: '✅ Barcha qurilmalarda saytdan chiqildi.\n✅ Выполнен выход на всех устройствах.' });
           } else if (/^\/start\b/.test(String(m.text || ''))) {
             await tgApi(env, 'sendMessage', { chat_id: m.chat.id, text: 'Assalomu alaykum! Bu THE HISOBCHI saytiga kirish boti. Saytda «Kiriş» → «Telegram orqali kirish» tugmasini bosing.\n\nЗдравствуйте! Это бот для входа на сайт THE HISOBCHI. На сайте нажмите «Вход» → «Войти через Telegram».' });
           }

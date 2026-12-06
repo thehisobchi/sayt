@@ -69,7 +69,7 @@
     if (!tg.kutish || !tg.kod) return;
     var k = el('div', 'tgkut');
     if (TELEFON) {
-      k.appendChild(maqsad === 'tel' ? el('p', '', 'Telegram oçildi. Botda «Start», keyin «📱 Raqamni ulaşiş» tugmasini bosing — raqam özi saqlanadi.', 'Telegram открыт. Нажмите в боте «Start», затем «📱 Поделиться номером» — номер сохранится сам.') : el('p', '', 'Telegram oçildi. «Start» ni bosing va şu sahifaga qayting — sayt özi kiradi.', 'Telegram открыт. Нажмите «Start» и вернитесь на эту страницу — сайт войдёт сам.'));
+      k.appendChild(maqsad === 'tel' ? el('p', '', 'Telegram oçildi. Botda «Start», keyin «📱 Raqamni ulaşiş» tugmasini bosing — raqam özi saqlanadi.', 'Telegram открыт. Нажмите в боте «Start», затем «📱 Поделиться номером» — номер сохранится сам.') : el('p', '', 'Telegram oçildi. «Start» ni bosing — sayt özi kiradi.', 'Telegram открыт. Нажмите «Start» — сайт войдёт сам.'));
     } else {
       var qr = el('div', 'tgqr'), qj = el('div', 'tgqrr'); qr.appendChild(qj); qrChiz(qj, tg.havola);
       var yo = el('div', 'tgyol');
