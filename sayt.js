@@ -103,3 +103,32 @@
 })();
 // Pastki qatordagi yil har yili o'zi yangilanadi
 (function () { var y = String(new Date().getFullYear()); document.querySelectorAll('.yil').forEach(function (s) { s.textContent = y; }); })();
+// Ilova (PWA): o'rnatish tugmasi va oflayn ishlash
+(function () {
+  if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
+  var ichida = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  if (ichida) return;   // ilova allaqachon o'rnatilgan va ichidan ochilgan — tugma kerak emas
+  var ua = navigator.userAgent || '', ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var tugmalar = [].slice.call(document.querySelectorAll('.ornat')), taklif = null;
+  function korsat(b) { tugmalar.forEach(function (t) { t.hidden = !b; }); }
+  function ru() { return document.documentElement.lang === 'ru'; }
+  function iosOyna() {
+    var ul = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13"/><path d="M8 7l4-4 4 4"/><path d="M5 12v8h14v-8"/></svg>';
+    var qo = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+    var m = ru() ? ['Установить приложение', 'Нажмите ' + ul + ' «Поделиться» внизу экрана', 'Выберите ' + qo + ' «На экран «Домой»»', 'Нажмите «Добавить»', 'Понятно']
+                 : ['Ilovani örnatiş', 'Pastdagi ' + ul + ' «Ulaşiş» (Share) belgisini bosing', qo + ' «Ekranga qöşiş» (Add to Home Screen) ni tanlang', '«Qöşiş» (Add) ni bosing', 'Tuşunarli'];
+    var o = document.createElement('div'); o.className = 'ornat-oyna';
+    o.innerHTML = '<div class="q" role="dialog" aria-modal="true"><h3>' + m[0] + '</h3><ol><li><b>1</b><span>' + m[1] + '</span></li><li><b>2</b><span>' + m[2] + '</span></li><li><b>3</b><span>' + m[3] + '</span></li></ol><button type="button">' + m[4] + '</button></div>';
+    o.addEventListener('click', function (e) { if (e.target === o || e.target.tagName === 'BUTTON') o.remove(); });
+    document.body.appendChild(o);
+  }
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); taklif = e; korsat(true); });
+  window.addEventListener('appinstalled', function () { taklif = null; korsat(false); });
+  if (ios) korsat(true);
+  tugmalar.forEach(function (t) {
+    t.addEventListener('click', function () {
+      if (taklif) { taklif.prompt(); taklif.userChoice.then(function (r) { if (r.outcome === 'accepted') korsat(false); taklif = null; }); }
+      else if (ios) iosOyna();
+    });
+  });
+})();

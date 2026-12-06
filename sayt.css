@@ -203,3 +203,25 @@ footer span { opacity: .65; }
 .may textarea { resize: vertical; min-height: 76px; line-height: 1.45; }
 .may .kich-izoh { font-size: 12.5px; color: #8b8c74; }
 .alm-q { justify-content: flex-end; margin: 0 0 10px; }
+/* Ilovani o'rnatish */
+.ust .ung { margin-left: auto; }
+.ornat { display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: 15px; cursor: pointer; border-radius: 999px; padding: 8px 16px; border: 1px solid currentColor; background: transparent; color: inherit; }
+.ornat[hidden] { display: none; }
+.ornat svg { width: 18px; height: 18px; flex: none; }
+footer .ornat { color: var(--s); margin: 0 auto 14px; display: flex; width: max-content; }
+footer .ornat[hidden] { display: none; }
+footer { padding-top: 22px; }
+.ornat-bosh { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.4); }
+.ornat-oyna { position: fixed; inset: 0; background: rgba(20,20,10,.55); display: flex; align-items: flex-end; justify-content: center; z-index: 100; padding: 16px; }
+.ornat-oyna .q { background: #fff; color: var(--m); border-radius: 20px; max-width: 420px; width: 100%; padding: 22px 22px 18px; box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+.ornat-oyna h3 { font-weight: 500; font-size: 20px; margin-bottom: 12px; }
+.ornat-oyna ol { padding-left: 0; list-style: none; display: grid; gap: 12px; margin-bottom: 16px; }
+.ornat-oyna li { display: flex; align-items: center; gap: 12px; font-size: 16px; }
+.ornat-oyna li b { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--z); color: #fff; display: grid; place-items: center; font-weight: 500; font-size: 14px; }
+.ornat-oyna li svg { width: 22px; height: 22px; vertical-align: -5px; color: #0a84ff; }
+.ornat-oyna button { width: 100%; font: inherit; font-size: 16px; padding: 11px; border-radius: 12px; border: 0; background: var(--z); color: #fff; cursor: pointer; }
+.ornat { white-space: nowrap; }
+.ornat .qisqa { display: none; }
+@media (max-width: 560px) { .ornat-bosh .toliq { display: none; } .ornat-bosh .qisqa { display: inline; } .ornat-bosh { padding: 8px 12px; } }
+footer span { opacity: 1; }
+footer > span { opacity: .65; }
