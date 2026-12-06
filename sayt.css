@@ -120,3 +120,4 @@ footer span { opacity: .65; }
 .karta:has(.kh) { cursor: pointer; transition: transform .15s, box-shadow .15s; }
 .karta:has(.kh):hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(47,48,22,.10); }
 .karta .kh:focus-visible { outline: none; } .karta:has(.kh:focus-visible) { box-shadow: 0 0 0 3px rgba(105,106,48,.35); }
+.oz .tezb { flex: 0 0 auto; padding: 8px 18px; border: 1px solid rgba(243, 239, 217, .6); border-radius: 999px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }

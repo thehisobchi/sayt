@@ -23,6 +23,7 @@
     var K = document.querySelectorAll('.karta[data-nom]');
     for (var i = 0; i < K.length; i++) {
       var k = K[i], n = k.getAttribute('data-nom');
+      if (k.querySelector('.kh')) continue;   // katalogga olib boradigan bandlar doim tiniq
       if (!bor(n)) { if (!k.classList.contains('kut')) k.classList.add('kut'); continue; }
       k.classList.remove('kut'); var ns = k.querySelector('.nish'); if (ns) ns.parentNode.removeChild(ns);
       if (H[n]) (function (el, u) {

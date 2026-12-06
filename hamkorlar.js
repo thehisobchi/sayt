@@ -14,6 +14,8 @@ window.TH_HAMKOR = {
       "izoh": "Mutaxassisni özingiz tanlang va töğridan-töğri kelişing.",
       "izoh_ru": "Выберите специалиста сами и договоритесь напрямую.",
       "oz": true,
+      "tavsif": "Korxonangiz hisobini boşidan oxirigaça yuritamiz: birlamçi hujjatlar, provodkalar, balans.",
+      "tavsif_ru": "Ведём учёт компании от начала до конца: первичные документы, проводки, баланс.",
       "rasmiy": null,
       "royxat": []
     },
@@ -23,6 +25,8 @@ window.TH_HAMKOR = {
       "izoh": "Mutaxassisni özingiz tanlang va töğridan-töğri kelişing.",
       "izoh_ru": "Выберите специалиста сами и договоритесь напрямую.",
       "oz": true,
+      "tavsif": "Barça soliq hisobotlarini öz vaqtida tayyorlab topşiramiz. Muddat va jarima haqida öylamaysiz.",
+      "tavsif_ru": "Готовим и сдаём все налоговые отчёты в срок. Вам не нужно думать о сроках и штрафах.",
       "rasmiy": null,
       "royxat": []
     },
@@ -32,6 +36,8 @@ window.TH_HAMKOR = {
       "izoh": "Mutaxassisni özingiz tanlang va töğridan-töğri kelişing.",
       "izoh_ru": "Выберите специалиста сами и договоритесь напрямую.",
       "oz": true,
+      "tavsif": "Şartnoma, nizom, buyruq va boşqa hujjatlarni tayyorlaymiz, biznes böyiça yuridik maslahat beramiz.",
+      "tavsif_ru": "Готовим договоры, уставы, приказы и другие документы, консультируем по вопросам бизнеса.",
       "rasmiy": null,
       "royxat": []
     },
@@ -41,6 +47,8 @@ window.TH_HAMKOR = {
       "izoh": "Mutaxassisni özingiz tanlang va töğridan-töğri kelişing.",
       "izoh_ru": "Выберите специалиста сами и договоритесь напрямую.",
       "oz": true,
+      "tavsif": "Işga qabul, böşatiş, ta’til buyruqlari, mehnat şartnomalari va oylik hisob-kitobini yuritamiz.",
+      "tavsif_ru": "Ведём приём, увольнение, приказы об отпусках, трудовые договоры и расчёт заработной платы.",
       "rasmiy": null,
       "royxat": []
     },
@@ -50,6 +58,8 @@ window.TH_HAMKOR = {
       "izoh": "Mutaxassisni özingiz tanlang va töğridan-töğri kelişing.",
       "izoh_ru": "Выберите специалиста сами и договоритесь напрямую.",
       "oz": true,
+      "tavsif": "Korxona hujjatlari va hisobini tekşirib, xatolar va xavflar böyiça yozma xulosa beramiz.",
+      "tavsif_ru": "Проверяем документы и учёт компании, даём письменное заключение об ошибках и рисках.",
       "rasmiy": null,
       "royxat": []
     },
@@ -59,6 +69,8 @@ window.TH_HAMKOR = {
       "izoh": "Mutaxassisni özingiz tanlang va töğridan-töğri kelişing.",
       "izoh_ru": "Выберите специалиста сами и договоритесь напрямую.",
       "oz": false,
+      "tavsif": "Yangi tadbirkorni YaTT yoki MChJ sifatida röyxatdan ötkazamiz: korxona nomi böş yoki bandligini tekşirib, nomni oldindan zaxiraga olib beramiz.",
+      "tavsif_ru": "Регистрируем нового предпринимателя как ИП или ООО: проверяем, свободно ли название компании, и заранее резервируем его.",
       "rasmiy": null,
       "royxat": []
     },
@@ -68,6 +80,8 @@ window.TH_HAMKOR = {
       "izoh": "Mutaxassisni özingiz tanlang va töğridan-töğri kelişing.",
       "izoh_ru": "Выберите специалиста сами и договоритесь напрямую.",
       "oz": false,
+      "tavsif": "Brendingiz va nomingizni himoyalaymiz: nom band emasligini tekşiramiz, tovar belgisini röyxatdan ötkazamiz va muddatlarini kuzatib boramiz.",
+      "tavsif_ru": "Защищаем ваш бренд и название: проверяем, свободно ли имя, регистрируем товарный знак и следим за сроками.",
       "rasmiy": null,
       "royxat": []
     },
@@ -77,6 +91,8 @@ window.TH_HAMKOR = {
       "izoh": "Mutaxassisni özingiz tanlang va töğridan-töğri kelişing.",
       "izoh_ru": "Выберите специалиста сами и договоритесь напрямую.",
       "oz": false,
+      "tavsif": "Yangi korxonaga yuridik manzil va kerak bölsa iş joyi.",
+      "tavsif_ru": "Юридический адрес и, при необходимости, рабочее место для новой компании.",
       "rasmiy": null,
       "royxat": []
     },
@@ -86,6 +102,8 @@ window.TH_HAMKOR = {
       "izoh": "Mutaxassisni özingiz tanlang va töğridan-töğri kelişing.",
       "izoh_ru": "Выберите специалиста сами и договоритесь напрямую.",
       "oz": false,
+      "tavsif": "Import va eksport uçun bojxona deklaratsiyalari va taşqi savdo hujjatlari.",
+      "tavsif_ru": "Таможенные декларации и внешнеторговые документы для импорта и экспорта.",
       "rasmiy": null,
       "royxat": []
     },
@@ -95,6 +113,8 @@ window.TH_HAMKOR = {
       "izoh": "Mutaxassisni özingiz tanlang va töğridan-töğri kelişing.",
       "izoh_ru": "Выберите специалиста сами и договоритесь напрямую.",
       "oz": false,
+      "tavsif": "Davlat imtiyozlari, subsidiya, imtiyozli kredit va grantlarni topib, hujjatlarini tayyorlaymiz.",
+      "tavsif_ru": "Находим государственные льготы, субсидии, льготные кредиты и гранты, готовим документы.",
       "rasmiy": null,
       "royxat": []
     },
@@ -104,6 +124,8 @@ window.TH_HAMKOR = {
       "izoh": "Mutaxassisni özingiz tanlang va töğridan-töğri kelişing.",
       "izoh_ru": "Выберите специалиста сами и договоритесь напрямую.",
       "oz": false,
+      "tavsif": "Hunarmand, usta, repetitor va frilanserlarni röyxatdan ötkazamiz, soliq va daromad hisobini soddalaştiramiz.",
+      "tavsif_ru": "Регистрируем ремесленников, мастеров, репетиторов и фрилансеров, упрощаем учёт налогов и доходов.",
       "rasmiy": null,
       "royxat": []
     },
@@ -113,6 +135,8 @@ window.TH_HAMKOR = {
       "izoh": "Mutaxassisni özingiz tanlang va töğridan-töğri kelişing.",
       "izoh_ru": "Выберите специалиста сами и договоритесь напрямую.",
       "oz": false,
+      "tavsif": "Meros, oila, mehnat nizosi kabi masalalarda onlayn yuridik maslahat.",
+      "tavsif_ru": "Онлайн-консультации по наследству, семейным и трудовым спорам.",
       "rasmiy": null,
       "royxat": []
     },
@@ -122,6 +146,8 @@ window.TH_HAMKOR = {
       "izoh": "Mutaxassisni özingiz tanlang va töğridan-töğri kelişing.",
       "izoh_ru": "Выберите специалиста сами и договоритесь напрямую.",
       "oz": false,
+      "tavsif": "Litsenziya va sertifikat olişda hujjat tayyorlaş va kuzatib boriş.",
+      "tavsif_ru": "Подготовка документов и сопровождение при получении лицензий и сертификатов.",
       "rasmiy": null,
       "royxat": []
     },
@@ -131,6 +157,8 @@ window.TH_HAMKOR = {
       "izoh": "Mutaxassisni özingiz tanlang va töğridan-töğri kelişing.",
       "izoh_ru": "Выберите специалиста сами и договоритесь напрямую.",
       "oz": false,
+      "tavsif": "Davlat xaridlari va tenderlarni kuzatamiz, mosini topib, ariza va hujjatlarni tayyorlaymiz.",
+      "tavsif_ru": "Отслеживаем госзакупки и тендеры, подбираем подходящие, готовим заявки и документы.",
       "rasmiy": null,
       "royxat": []
     }

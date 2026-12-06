@@ -23,10 +23,12 @@
   K.appendChild(el('h1', '', B.nom, B.nom_ru)); K.appendChild(el('p', 'izoh', B.izoh, B.izoh_ru));
   function blok(belgi_uz, belgi_ru, s_uz, s_ru, i_uz, i_ru, t_uz, t_ru, url) {
     var d = el('div', 'oz'), c = el('div'); c.appendChild(el('span', 'ozb', belgi_uz, belgi_ru)); c.appendChild(el('h2', '', s_uz, s_ru)); c.appendChild(el('p', '', i_uz, i_ru));
-    d.appendChild(c); d.appendChild(havola('tugma', url, t_uz, t_ru)); K.appendChild(d);
+    d.appendChild(c); d.appendChild(url ? havola('tugma', url, t_uz, t_ru) : el('span', 'tezb', t_uz, t_ru)); K.appendChild(d);
   }
-  if (B.rasmiy && B.rasmiy.nom) blok('THE HISOBCHI rasmiy hamkori', 'Официальный партнёр THE HISOBCHI', B.rasmiy.nom, B.rasmiy.nom, B.rasmiy.izoh || '', B.rasmiy.izoh_ru || B.rasmiy.izoh || '', 'Telegramda yoziş', 'Написать в Telegram', B.rasmiy.tg);
-  else if (B.oz) blok('THE HISOBCHI — öz xizmatimiz', 'THE HISOBCHI — наша услуга', 'Hisobingizni bizga topşiring', 'Доверьте учёт нам', 'Buxgalteriya, soliq hisobotlari, kadr va huquqiy xizmat — bitta jamoa, bitta şartnoma.', 'Бухгалтерия, налоговая отчётность, кадры и юридические услуги — одна команда, один договор.', 'Murojaat qiliş', 'Обратиться', TG);
+  var tv = B.tavsif || '', tvr = B.tavsif_ru || tv;
+  if (B.rasmiy && B.rasmiy.nom) blok('THE HISOBCHI rasmiy hamkori', 'Официальный партнёр THE HISOBCHI', B.rasmiy.nom, B.rasmiy.nom, B.rasmiy.izoh || '', B.rasmiy.izoh_ru || B.rasmiy.izoh || '', 'Telegramda yoziş', 'Написать в Telegram', B.rasmiy.tg || TG);
+  else if (B.oz) blok('THE HISOBCHI — öz xizmatimiz', 'THE HISOBCHI — наша услуга', 'Bu işni özimiz bajaramiz', 'Эту работу выполняем мы сами', tv, tvr, 'Murojaat qiliş', 'Обратиться', TG);
+  else blok('THE HISOBCHI — öz xizmatimiz', 'THE HISOBCHI — наша услуга', 'Bu xizmatni özimiz ham boşlaymiz', 'Эту услугу запустим и мы сами', tv, tvr, 'Tez orada', 'Скоро', '');
   var joy = el('div'); K.appendChild(joy);
   function karta(x, top) {
     var a = el('article', 'kk' + (top ? ' top' : '')), av = el('div', 'av', String(x.nom).charAt(0).toUpperCase()), kt = el('div', 'kt'), kn = el('div', 'kn');
