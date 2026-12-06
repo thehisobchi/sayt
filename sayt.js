@@ -152,3 +152,20 @@
     });
   });
 })();
+// Office sahifasi: yuklab olish tugmasi qurilmaga moslashadi
+(function () {
+  var q = document.getElementById('office-yukla'); if (!q) return;
+  var ua = navigator.userAgent || '';
+  var android = /Android/i.test(ua), ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var win = /Windows/i.test(ua) && !android;
+  var a = q.querySelector('a.tugma'), iz = q.querySelector('.yizoh'), ru = document.documentElement.lang === 'ru';
+  function yoz(el, uz, r) { if (!el) return; el.setAttribute('data-uz', uz); el.setAttribute('data-ru', r); el.textContent = ru ? r : uz; }
+  if (android || ios) {
+    a.removeAttribute('href'); a.classList.add('ochmas'); a.setAttribute('aria-disabled', 'true');
+    var o = a.querySelector('[aria-hidden]'); if (o) o.remove();
+    yoz(a.querySelector('span'), (android ? 'Android' : 'iPhone') + ' versiyasi tez orada', 'Версия для ' + (android ? 'Android' : 'iPhone') + ' скоро');
+    yoz(iz, 'Hozircha THE HISOBCHI Office Windows 10 va 11 uçun. Uni kompyuterda şu sahifani oçib yuklab oling.', 'Пока THE HISOBCHI Office доступен для Windows 10 и 11. Откройте эту страницу на компьютере и скачайте.');
+  } else if (!win) {
+    yoz(iz, 'Hozircha faqat Windows 10 va 11 uçun. Boşqa tizimlar uçun versiya tez orada.', 'Пока только для Windows 10 и 11. Версии для других систем скоро.');
+  }
+})();
