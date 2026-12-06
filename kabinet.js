@@ -37,6 +37,7 @@
   }
   function arizaOl() { sor('/admin/arizalar').then(function (j) { arizalar = j.arizalar || []; chiz(); }).catch(function () {}); }
 
+  var mutOch = false;   // foydalanuvchi «Mutaxassis sifatida qo'shilish»ni bosganmi
   var ochiq = '';   // qaysi kirish usuli hozir bog'lanmoqda/almashtirilmoqda
   function usulQator(nomi, bor, qiymat, usul) {
     var q = el('div', 'usul'); q.appendChild(el('span', 'n', nomi)); q.appendChild(el('span', 'q', qiymat || '—'));
@@ -47,22 +48,31 @@
   }
   function maydon(nomi_uz, nomi_ru, kalit, keng) { var l = el('label', keng ? 'keng' : ''); l.appendChild(el('span', '', nomi_uz, nomi_ru)); var i = document.createElement('input'); i.type = 'text'; i.maxLength = 80; i.value = men[kalit] || ''; i.setAttribute('data-k', kalit); i.addEventListener('input', function () { men[kalit] = i.value; }); l.appendChild(i); return l; }
   function chiz() {
-    K.textContent = ''; K.appendChild(el('h1', '', 'Kabinet', 'Кабинет'));
-    if (!API) { K.appendChild(el('p', 'izoh', 'Mutaxassislar kabineti tez orada işga tuşadi. Hozirça röyxatga qöşiliş uçun Telegram orqali yozing.', 'Кабинет специалистов скоро заработает. Пока, чтобы добавиться в список, напишите в Telegram.'));
+    K.textContent = ''; K.appendChild(el('h1', '', men ? 'Kabinetim' : 'Kiriş', men ? 'Мой кабинет' : 'Вход'));
+    if (!API) { K.appendChild(el('p', 'izoh', 'Kiriş tez orada işga tuşadi. Hozirça savollaringizni Telegram orqali yozing.', 'Вход скоро заработает. Пока пишите свои вопросы в Telegram.'));
       var a = el('a', 'tugma asosiy'); a.href = 'https://t.me/thehisobchi'; a.target = '_blank'; a.rel = 'noopener'; a.appendChild(el('span', '', 'Telegram orqali yoziş', 'Написать в Telegram')); K.appendChild(a); return; }
     if (xabar) K.appendChild(el('div', 'hol xt', xabar[0], xabar[1]));
     if (!men) {   // ---- kirish sahifasi
-      K.appendChild(el('p', 'izoh', 'Mutaxassislar uçun: xizmatlaringizni saytga joylang.', 'Для специалистов: разместите свои услуги на сайте.'));
+      K.appendChild(el('p', 'izoh', 'THE HISOBCHI’ga bitta hisob bilan kiring — mijozlar ham, mutaxassislar ham.', 'Войдите в THE HISOBCHI одним аккаунтом — и клиенты, и специалисты.'));
       var k = el('div', 'kir'), g = el('div', 'kjoy'), t = el('div', 'kjoy'); k.appendChild(g); k.appendChild(t); K.appendChild(k); googleTugma(g, 'kir'); telegramTugma(t, 'kir');
-      K.appendChild(el('p', 'eslat', 'Parol kerak emas. Birinçi marta kirsangiz, kabinet özi oçiladi.', 'Пароль не нужен. При первом входе кабинет создаётся сам.')); return;
+      K.appendChild(el('p', 'eslat', 'Parol kerak emas. Birinçi marta kirsangiz, hisobingiz özi oçiladi.', 'Пароль не нужен. При первом входе аккаунт создаётся сам.')); return;
     }
+    var mutBor = men.egasi || men.holat !== 'qoralama' || (men.xizmatlar && men.xizmatlar.length) || mutOch;
     var H = { qoralama: ['Ma’lumotlaringizni töldirib, yuboring.', 'Заполните данные и отправьте.'], kutmoqda: ['⏳ Arizangiz körib çiqilmoqda. Tasdiqlangaç, tanlagan xizmatlaringiz sahifasida paydo bölasiz.', '⏳ Заявка на рассмотрении. После подтверждения вы появитесь на страницах выбранных услуг.'],
       tasdiq: ['✓ Tasdiqlangan. Siz saytda körinasiz.', '✓ Подтверждено. Вы видны на сайте.'], rad: ['Ariza qabul qilinmadi. Ma’lumotni tuzatib, qayta yuboring.', 'Заявка не принята. Исправьте данные и отправьте снова.'] }[men.holat] || null;
-    if (H) K.appendChild(el('div', 'hol' + (men.holat === 'tasdiq' ? ' yx' : ''), H[0], H[1]));
+    if (H && mutBor) K.appendChild(el('div', 'hol' + (men.holat === 'tasdiq' ? ' yx' : ''), H[0], H[1]));
     if (men.holat === 'tasdiq' && !men.telegram) K.appendChild(el('div', 'hol', 'Saytda körinişingiz uçun Telegramni tasdiqlang: mijozlar sizga Telegram orqali yozadi.', 'Чтобы появиться на сайте, подтвердите Telegram: клиенты пишут вам в Telegram.'));
     var q1 = el('div', 'qut'); q1.appendChild(el('h2', '', 'Kiriş usullari', 'Способы входа'));
     q1.appendChild(usulQator('Google', men.google, men.email, 'google')); q1.appendChild(usulQator('Telegram', men.telegram, men.tg_user ? '@' + men.tg_user : '', 'telegram'));
     q1.appendChild(el('p', 'eslat', 'Ikkalasi tasdiqlansa, istalgan biri orqali kirasiz. Mijozlar sizga tasdiqlangan Telegram orqali yozadi.', 'Если подтверждены оба, входите через любой. Клиенты пишут вам в подтверждённый Telegram.')); K.appendChild(q1);
+    if (!mutBor) {
+      var mq = el('div', 'qut mut'), mc = el('div'); mc.appendChild(el('h2', '', 'Mutaxassismisiz?', 'Вы специалист?'));
+      mc.appendChild(el('p', 'eslat', 'Xizmatlaringizni saytga joylang — mijozlar sizga töğridan-töğri yozadi. Bepul.', 'Разместите свои услуги на сайте — клиенты напишут вам напрямую. Бесплатно.'));
+      var mb = el('button', 'tugma asosiy', 'Mutaxassis sifatida qöşiliş', 'Добавиться как специалист'); mb.type = 'button'; mb.addEventListener('click', function () { mutOch = true; chiz(); });
+      mq.appendChild(mc); mq.appendChild(mb); K.appendChild(mq);
+      var pc = el('div', 'past'), cb = el('button', 'kich', 'Çiqiş', 'Выйти'); cb.type = 'button'; cb.addEventListener('click', function () { belgi(''); men = null; arizalar = null; xabar = null; mutOch = false; chiz(); }); pc.appendChild(cb); K.appendChild(pc);
+      return;
+    }
     var q2 = el('div', 'qut'); q2.appendChild(el('h2', '', 'Ma’lumotlarim', 'Мои данные')); var m = el('div', 'may');
     m.appendChild(maydon('Nomi', 'Название', 'nom')); m.appendChild(maydon('Şahar', 'Город', 'shahar')); m.appendChild(maydon('Yönaliş (qisqa)', 'Специализация (кратко)', 'tur', true)); q2.appendChild(m); K.appendChild(q2);
     var q3 = el('div', 'qut'); q3.appendChild(el('h2', '', 'Xizmatlarim', 'Мои услуги')); var x = el('div', 'xz');

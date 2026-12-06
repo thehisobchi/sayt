@@ -149,3 +149,14 @@ footer span { opacity: .65; }
 .ariza { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; padding: 14px 0; border-top: 1px solid #eeede2; } .ariza:first-of-type { border-top: 0; } .ariza .ok, .ariza .yoq { margin: 8px 8px 0 0; }
 .atug { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; } .akat { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
 @media (max-width: 640px) { .may { grid-template-columns: 1fr; } .xz { grid-template-columns: 1fr; } .qut { padding: 20px 18px; } }
+/* Kirish tugmasi (tepada, til tanlash yonida) */
+.ung { display: flex; align-items: center; gap: 10px; }
+.kirb { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; color: var(--s); text-decoration: none; padding: 6px 15px 6px 11px; border: 1px solid rgba(243,239,217,.35); border-radius: 999px; transition: background .15s, color .15s; }
+.kirb svg { width: 18px; height: 18px; flex: none; }
+.kirb:hover { background: rgba(243,239,217,.12); }
+.kirb.ichida { background: var(--s); color: var(--m); border-color: var(--s); }
+.kirb:focus-visible { outline: 2px solid var(--s); outline-offset: 2px; }
+@media (max-width: 560px) { .ung { gap: 6px; } .kirb { padding: 6px 9px; } .kirb .kirm { display: none; } }
+/* kabinet: mutaxassis taklifi */
+.mut { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.mut p { margin: 4px 0 0; }

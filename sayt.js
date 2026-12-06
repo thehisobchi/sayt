@@ -83,3 +83,12 @@
   var tb = document.querySelectorAll('.til button');
   for (var i = 0; i < tb.length; i++) tb[i].addEventListener('click', function () { var x = this.getAttribute('data-til'); yoz(x); qoy(x); });
 })();
+
+/* Kirish tugmasi: kirgan foydalanuvchiga «Kabinet» deb ko'rsatiladi */
+(function () {
+  var b = document.querySelector('.kirb'); if (!b) return;
+  var bor = ''; try { bor = localStorage.getItem('thKab') || ''; } catch (e) {}
+  var s = b.querySelector('.kirm');
+  if (bor && s) { s.setAttribute('data-uz', 'Kabinet'); s.setAttribute('data-ru', 'Кабинет'); var t = 'uz'; try { t = localStorage.getItem('til') || 'uz'; } catch (e) {} s.textContent = s.getAttribute('data-' + t); b.classList.add('ichida'); }
+  if (/kabinet\.html$/.test(location.pathname)) b.setAttribute('aria-current', 'page');
+})();
