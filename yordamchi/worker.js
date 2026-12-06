@@ -54,7 +54,7 @@ async function tgApi(env, usul, tana) {
 }
 async function tgWebhookOrnat(env, db, ozi) {
   const v = await db.prepare("SELECT v FROM sozlama WHERE k = 'webhook'").first();
-  const kerak = `${ozi}/tg/webhook|v1`;
+  const kerak = `${ozi}/tg/webhook|v2`;
   if (v && v.v === kerak) return;
   const j = await tgApi(env, 'setWebhook', { url: `${ozi}/tg/webhook`, secret_token: await tgSir(env), allowed_updates: ['message', 'callback_query'], drop_pending_updates: true });
   if (j.ok) await db.prepare("INSERT INTO sozlama (k, v) VALUES ('webhook', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(kerak).run();
@@ -159,6 +159,12 @@ export default {
           if (c.message) await tgApi(env, 'editMessageText', { chat_id: c.message.chat.id, message_id: c.message.message_id, text: matn, reply_markup: ochish });
         }
         return new Response('ok');
+      }
+      // ---- holat tekshiruvi: Telegram webhook ulanganmi (kalitsiz, faqat holat)
+      if (yol === '/tg/tekshir' && req.method === 'GET') {
+        await tgJadval(db); await tgWebhookOrnat(env, db, url.origin);
+        const j = await tgApi(env, 'getWebhookInfo', {}); const r = j.result || {};
+        return javob({ ok: !!j.ok, url: r.url || '', kutilayotgan: r.pending_update_count || 0, oxirgi_xato: r.last_error_message || '', xato_vaqti: r.last_error_date || 0 }, 200, { 'cache-control': 'no-store' });
       }
       // ---- sayt: kirish kodini olish (bog'lash uchun sessiya bilan)
       if (yol === '/tg/boshla' && req.method === 'POST') {
