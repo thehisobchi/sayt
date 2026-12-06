@@ -66,6 +66,8 @@ export default {
         const r = await db.prepare("SELECT nom, shahar, shahar_ru, tur, tur_ru, tg_user, tek, yuqori, egasi FROM hamkor WHERE holat = 'tasdiq' AND tg_id IS NOT NULL AND xizmatlar LIKE ?").bind(`%"${y}"%`).all();
         return javob({ royxat: r.results.map((h) => ({ nom: h.nom, shahar: h.shahar, shahar_ru: h.shahar_ru, tur: h.tur, tur_ru: h.tur_ru, tg: h.tg_user ? 'https://t.me/' + h.tg_user : '', tek: !!h.tek, yuqori: !!h.yuqori, egasi: !!h.egasi })) }, 200, { 'cache-control': 'public, max-age=120' });
       }
+      // Bot kaliti kiritilmaguncha kirish va kabinet yopiq turadi (kalitsiz sessiya imzosi ishonchsiz bo'lardi)
+      if (!env.BOT_TOKEN || String(env.BOT_TOKEN).length < 30) return javob({ xato: 'sozlanmagan' }, 503);
       // ---- kirish
       if (yol === '/kir/google' && req.method === 'POST') {
         const g = await googleTekshir(tana.credential, env); if (!g) return javob({ xato: 'google' }, 401);

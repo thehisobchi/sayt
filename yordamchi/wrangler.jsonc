@@ -1,0 +1,10 @@
+{
+  // THE HISOBCHI — kabinet yordamchisi. Maxfiy kalit (BOT_TOKEN) bu yerda YO'Q: u Cloudflare'da «Secret» sifatida saqlanadi.
+  "name": "kabinet",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "keep_vars": true,
+  "d1_databases": [{ "binding": "DB", "database_name": "th-kabinet", "database_id": "fcb4572f-d7f7-4d06-a64a-2725e1f000b2" }],
+  "vars": { "SAYT": "https://thehisobchi.uz", "ADMIN_EMAIL": "thehisobchi@gmail.com", "GOOGLE_CLIENT_ID": "" }
+}
