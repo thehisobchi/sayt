@@ -16,9 +16,13 @@
   }
   // har kuni almashadigan, hammaga teng tartib: kun raqami bo'yicha aylantirish
   function aylantir(a) { if (a.length < 2) return a; var kun = Math.floor(Date.now() / 86400000), s = kun % a.length; return a.slice(s).concat(a.slice(0, s)); }
-  var R = (B.royxat || []).filter(function (x) { return x && x.nom; });
-  var N = D.yuqori_soni || 3, yuq = aylantir(R.filter(function (x) { return x.yuqori; })), tepa = yuq.slice(0, N);
-  var qolgan = aylantir(R.filter(function (x) { return tepa.indexOf(x) < 0; }));
+  var R = [], N = D.yuqori_soni || 3, tepa = [], qolgan = [];
+  function tartibla(royxat) {
+    R = (royxat || []).filter(function (x) { return x && x.nom && !x.egasi; });
+    tepa = aylantir(R.filter(function (x) { return x.yuqori; })).slice(0, N);
+    qolgan = aylantir(R.filter(function (x) { return tepa.indexOf(x) < 0; }));
+  }
+  tartibla(B.royxat);
   var tanlov = { shahar: '', tur: '', tek: false };
   K.appendChild(el('h1', '', B.nom, B.nom_ru)); K.appendChild(el('p', 'izoh', B.izoh, B.izoh_ru));
   function blok(belgi_uz, belgi_ru, s_uz, s_ru, i_uz, i_ru, t_uz, t_ru, url) {
@@ -48,9 +52,12 @@
     s.addEventListener('change', function () { tanlov[maydon] = s.value; chiz(); }); return s;
   }
   var sar = el('div', 'sar');
-  if (R.length > 1) { sar.appendChild(tanla('shahar', 'Şahar', 'Город')); sar.appendChild(tanla('tur', 'Yönaliş', 'Направление'));
+  function saralash() {
+    sar.textContent = ''; if (R.length < 2) return;
+    sar.appendChild(tanla('shahar', 'Şahar', 'Город')); sar.appendChild(tanla('tur', 'Yönaliş', 'Направление'));
     var tb = el('button', 'ch', 'Tekşirilganlar', 'Проверенные'); tb.type = 'button'; tb.setAttribute('aria-pressed', 'false');
-    tb.addEventListener('click', function () { tanlov.tek = !tanlov.tek; tb.setAttribute('aria-pressed', String(tanlov.tek)); tb.classList.toggle('faol', tanlov.tek); chiz(); }); sar.appendChild(tb); }
+    tb.addEventListener('click', function () { tanlov.tek = !tanlov.tek; tb.setAttribute('aria-pressed', String(tanlov.tek)); tb.classList.toggle('faol', tanlov.tek); chiz(); }); sar.appendChild(tb);
+  }
   function til() { return document.documentElement.lang === 'ru' ? 'ru' : 'uz'; }
   function chiz() {
     joy.textContent = '';
@@ -61,8 +68,14 @@
     if (!t.length && !q.length && (R.length || !B.oz)) joy.appendChild(el('p', 'boshq', R.length ? 'Tanlovga mos mutaxassis topilmadi.' : 'Bu yönalişda hozirça mutaxassislar yöq.', R.length ? 'По выбранным условиям специалистов нет.' : 'В этом направлении пока нет специалистов.'));
     var e = joy.querySelectorAll('[data-uz]'), l = til(); for (var i = 0; i < e.length; i++) e[i].textContent = e[i].getAttribute('data-' + l);
   }
-  if (sar.children.length) { var sq = el('div', 'hb sarq'); sq.appendChild(sar); K.insertBefore(sq, joy); }
-  chiz();
+  var sq = el('div', 'hb sarq'); sq.appendChild(sar); K.insertBefore(sq, joy);
+  saralash(); chiz();
+  // kabinet yordamchisi sozlangan bo'lsa, tasdiqlangan hamkorlar o'sha yerdan olinadi
+  var API = String((window.TH_KABINET || {}).api || '').replace(/\/+$/, '');
+  if (API && window.fetch) fetch(API + '/royxat?y=' + encodeURIComponent(kalit)).then(function (r) { return r.json(); }).then(function (j) {
+    if (!j || !j.royxat) return; tartibla((B.royxat || []).concat(j.royxat)); saralash(); chiz();
+    var e = sar.querySelectorAll('[data-uz]'), l = til(); for (var i = 0; i < e.length; i++) e[i].textContent = e[i].getAttribute('data-' + l);
+  }).catch(function () {});
   var qo = el('div', 'qosh'), qc = el('div'); qc.appendChild(el('b', '', 'Mutaxassismisiz?', 'Вы специалист?')); qc.appendChild(el('p', '', 'Röyxatga qöşiliş bepul. Mijoz sizga töğridan-töğri yozadi.', 'Добавление в список бесплатно. Клиент пишет вам напрямую.'));
-  qo.appendChild(qc); qo.appendChild(havola('tugma asosiy', TG, 'Röyxatga qöşiliş', 'Добавиться в список')); K.appendChild(qo);
+  var qa = el('a', 'tugma asosiy'); qa.href = 'kabinet.html'; qa.appendChild(el('span', '', 'Röyxatga qöşiliş', 'Добавиться в список')); qo.appendChild(qc); qo.appendChild(qa); K.appendChild(qo);
 })();
