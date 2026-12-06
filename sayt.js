@@ -115,12 +115,31 @@
   function iosOyna() {
     var ul = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13"/><path d="M8 7l4-4 4 4"/><path d="M5 12v8h14v-8"/></svg>';
     var qo = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
-    var chrome = /CriOS|FxiOS|EdgiOS/.test(ua);   // iPhone'dagi Chrome va boshqalar: «Ulashish» manzil satrining o'ng tomonida
-    var m = ru() ? ['Установить приложение', (chrome ? 'Нажмите ' + ul + ' «Поделиться» справа в адресной строке' : 'Нажмите ' + ul + ' «Поделиться» внизу экрана'), 'Выберите ' + qo + ' «На экран «Домой»»', 'Нажмите «Добавить»', 'Понятно']
-                 : ['Ilovani örnatiş', (chrome ? 'Manzil satrining öng tomonidagi ' + ul + ' «Ulaşiş» (Share) belgisini bosing' : 'Pastdagi ' + ul + ' «Ulaşiş» (Share) belgisini bosing'), qo + ' «Ekranga qöşiş» (Add to Home Screen) ni tanlang', '«Qöşiş» (Add) ni bosing', 'Tuşunarli'];
+    var safari = !/CriOS|FxiOS|EdgiOS|OPiOS|YaBrowser|GSA\//.test(ua);   // iPhone'da ilova faqat Safari orqali ishonchli o'rnatiladi
+    var R = ru(), qadam = [], izoh;
+    if (safari) {
+      izoh = R ? 'На iPhone приложение устанавливается через Safari.' : 'iPhone’da ilova Safari brauzeri orqali örnatiladi.';
+    } else {
+      izoh = R ? 'На iPhone приложение устанавливается только через браузер <b class="saf">Safari</b>. Сейчас сайт открыт в другом браузере.' : 'iPhone’da ilova faqat <b class="saf">Safari</b> brauzeri orqali örnatiladi. Hozir sayt boşqa brauzerda oçilgan.';
+      qadam.push(R ? 'Нажмите <button type="button" class="nusxa">Скопировать ссылку</button>' : '<button type="button" class="nusxa">Havolani nusxalaş</button> tugmasini bosing');
+      qadam.push(R ? 'Откройте <strong class="saf">Safari</strong>, вставьте ссылку в адресную строку и откройте сайт' : '<strong class="saf">Safari</strong>ni oçing, havolani manzil satriga qöying va saytni oçing');
+    }
+    qadam.push(R ? 'Нажмите ' + ul + ' «Поделиться» внизу экрана' : 'Pastdagi ' + ul + ' «Ulaşiş» (Share) belgisini bosing');
+    qadam.push(R ? 'Выберите ' + qo + ' «На экран «Домой»»' : qo + ' «Ekranga qöşiş» (Add to Home Screen) ni tanlang');
+    qadam.push(R ? 'Нажмите «Добавить»' : '«Qöşiş» (Add) ni bosing');
+    var li = qadam.map(function (q, i) { return '<li><b>' + (i + 1) + '</b><span>' + q + '</span></li>'; }).join('');
     var o = document.createElement('div'); o.className = 'ornat-oyna';
-    o.innerHTML = '<div class="q" role="dialog" aria-modal="true"><h3>' + m[0] + '</h3><ol><li><b>1</b><span>' + m[1] + '</span></li><li><b>2</b><span>' + m[2] + '</span></li><li><b>3</b><span>' + m[3] + '</span></li></ol><button type="button">' + m[4] + '</button></div>';
-    o.addEventListener('click', function (e) { if (e.target === o || e.target.tagName === 'BUTTON') o.remove(); });
+    o.innerHTML = '<div class="q" role="dialog" aria-modal="true"><h3>' + (R ? 'Установить приложение' : 'Ilovani örnatiş') + '</h3><p class="saf-izoh">' + izoh + '</p><ol>' + li + '</ol><button type="button" class="yop">' + (R ? 'Понятно' : 'Tuşunarli') + '</button></div>';
+    o.addEventListener('click', function (e) {
+      var n = e.target.closest && e.target.closest('.nusxa');
+      if (n) {
+        var ok = function () { n.textContent = R ? '✓ Скопировано' : '✓ Nusxalandi'; };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText('https://thehisobchi.uz/').then(ok, function () { prompt('', 'https://thehisobchi.uz/'); });
+        else prompt('', 'https://thehisobchi.uz/');
+        return;
+      }
+      if (e.target === o || (e.target.closest && e.target.closest('.yop'))) o.remove();
+    });
     document.body.appendChild(o);
   }
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); taklif = e; korsat(true); });

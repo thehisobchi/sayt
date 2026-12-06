@@ -225,3 +225,6 @@ footer { padding-top: 22px; }
 @media (max-width: 560px) { .ornat-bosh .toliq { display: none; } .ornat-bosh .qisqa { display: inline; } .ornat-bosh { padding: 8px 12px; } }
 footer span { opacity: 1; }
 footer > span { opacity: .65; }
+.ornat-oyna .saf-izoh { font-size: 15px; line-height: 1.45; background: var(--s); border-radius: 12px; padding: 10px 12px; margin-bottom: 14px; }
+.ornat-oyna .saf { color: #0a84ff; font-weight: 500; }
+.ornat-oyna .nusxa { width: auto; display: inline-block; font-size: 15px; padding: 6px 12px; border-radius: 999px; background: #0a84ff; margin: 0 2px; }
