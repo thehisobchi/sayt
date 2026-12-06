@@ -229,3 +229,16 @@ footer > span { opacity: .65; }
 .ornat-oyna .saf { color: #0a84ff; font-weight: 500; }
 .ornat-oyna .nusxa { width: auto; display: inline-block; font-size: 15px; padding: 6px 12px; border-radius: 999px; background: #0a84ff; margin: 0 2px; }
 .tugma.ochmas { opacity: .6; cursor: default; pointer-events: none; }
+/* Office: tizimlar ro'yxati (har qanday qurilmada bir xil) */
+.yukla2 { margin: 20px 0 30px; }
+.tzlar { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.tz { display: flex; flex-direction: column; gap: 2px; padding: 16px 18px; border-radius: 16px; border: 1px solid var(--ch); background: #fff; text-decoration: none; color: var(--m); min-height: 108px; }
+.tz b { font-weight: 500; font-size: 19px; }
+.tz small { font-size: 14px; opacity: .7; }
+.tz .tzh { margin-top: auto; padding-top: 10px; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; opacity: .55; }
+.tz.bor { background: var(--z); border-color: var(--z); color: #fff; transition: transform .15s, box-shadow .15s; }
+.tz.bor:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(47,48,22,.18); }
+.tz.bor .tzh { opacity: 1; font-weight: 500; letter-spacing: 0; text-transform: none; font-size: 15px; }
+.tz.bor small { opacity: .8; }
+.yukla2 .yizoh { margin-top: 12px; font-size: 15px; color: #5d5e3c; }
+@media (max-width: 900px) { .tzlar { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tz.bor { grid-column: 1 / -1; } .tz { min-height: 0; } }
