@@ -27,8 +27,6 @@
   }
   var tv = B.tavsif || '', tvr = B.tavsif_ru || tv;
   if (B.rasmiy && B.rasmiy.nom) blok('THE HISOBCHI rasmiy hamkori', 'Официальный партнёр THE HISOBCHI', B.rasmiy.nom, B.rasmiy.nom, B.rasmiy.izoh || '', B.rasmiy.izoh_ru || B.rasmiy.izoh || '', 'Telegramda yoziş', 'Написать в Telegram', B.rasmiy.tg || TG);
-  else if (B.oz) blok('THE HISOBCHI — öz xizmatimiz', 'THE HISOBCHI — наша услуга', 'Bu işni özimiz bajaramiz', 'Эту работу выполняем мы сами', tv, tvr, 'Murojaat qiliş', 'Обратиться', TG);
-  else blok('THE HISOBCHI — öz xizmatimiz', 'THE HISOBCHI — наша услуга', 'Bu xizmatni özimiz ham boşlaymiz', 'Эту услугу запустим и мы сами', tv, tvr, 'Tez orada', 'Скоро', '');
   var joy = el('div'); K.appendChild(joy);
   function karta(x, top) {
     var a = el('article', 'kk' + (top ? ' top' : '')), av = el('div', 'av', String(x.nom).charAt(0).toUpperCase()), kt = el('div', 'kt'), kn = el('div', 'kn');
@@ -36,6 +34,12 @@
     kt.appendChild(kn); kt.appendChild(el('div', 'ks', [x.shahar, x.tur].filter(Boolean).join(' · '), [x.shahar_ru || x.shahar, x.tur_ru || x.tur].filter(Boolean).join(' · ')));
     a.appendChild(av); a.appendChild(kt); a.appendChild(havola('kyoz', x.tg, 'Telegramda yoziş', 'Написать в Telegram'));
     if (top) a.appendChild(el('span', 'rek', 'Reklama', 'Реклама')); return a;
+  }
+  // THE HISOBCHI kartasi: ro'yxatda doim birinchi, zaytun rangda; xizmat hali boshlanmagan bo'lsa tugma o'rnida «Tez orada»
+  function bizniki() {
+    var a = el('article', 'kk biz'), av = el('div', 'av', 'TH'), kt = el('div', 'kt'), kn = el('div', 'kn');
+    kn.appendChild(el('b', '', 'THE HISOBCHI')); kt.appendChild(kn); kt.appendChild(el('div', 'ks', tv, tvr));
+    a.appendChild(av); a.appendChild(kt); a.appendChild(B.oz ? havola('kyoz', TG, 'Telegramda yoziş', 'Написать в Telegram') : el('span', 'tezb', 'Tez orada', 'Скоро')); return a;
   }
   function mos(x) { return (!tanlov.shahar || x.shahar === tanlov.shahar) && (!tanlov.tur || x.tur === tanlov.tur) && (!tanlov.tek || x.tek); }
   function tanla(maydon, uz, ru) {
@@ -50,11 +54,11 @@
   function til() { return document.documentElement.lang === 'ru' ? 'ru' : 'uz'; }
   function chiz() {
     joy.textContent = '';
-    var t = tepa.filter(mos), q = qolgan.filter(mos);
-    if (t.length) { var h = el('div', 'hb'); h.appendChild(el('h2', '', 'Yuqori örinlar', 'Верхние места')); joy.appendChild(h); var k = el('div', 'kr'); t.forEach(function (x) { k.appendChild(karta(x, true)); }); joy.appendChild(k); }
-    if (q.length) { var h2 = el('div', 'hb'); h2.appendChild(el('h2', '', 'Barça mutaxassislar', 'Все специалисты')); h2.appendChild(el('span', 'alm', 'Tartib har kuni almaşadi — hammaga teng', 'Порядок меняется каждый день — поровну для всех')); joy.appendChild(h2);
+    var t = tepa.filter(mos), q = qolgan.filter(mos), k = el('div', 'kr');
+    k.appendChild(bizniki()); t.forEach(function (x) { k.appendChild(karta(x, true)); }); joy.appendChild(k);
+    if (q.length) { var h2 = el('div', 'hb'); h2.appendChild(el('span', 'alm', 'Tartib har kuni almaşadi — hammaga teng', 'Порядок меняется каждый день — поровну для всех')); joy.appendChild(h2);
       var k2 = el('div', 'kr'); q.forEach(function (x) { k2.appendChild(karta(x, false)); }); joy.appendChild(k2); }
-    if (!t.length && !q.length) joy.appendChild(el('p', 'boshq', R.length ? 'Tanlovga mos mutaxassis topilmadi.' : 'Bu yönalişda hozirça hamkor mutaxassislar yöq.', R.length ? 'По выбранным условиям специалистов нет.' : 'В этом направлении пока нет специалистов-партнёров.'));
+    if (R.length && !t.length && !q.length) joy.appendChild(el('p', 'boshq', 'Tanlovga mos mutaxassis topilmadi.', 'По выбранным условиям специалистов нет.'));
     var e = joy.querySelectorAll('[data-uz]'), l = til(); for (var i = 0; i < e.length; i++) e[i].textContent = e[i].getAttribute('data-' + l);
   }
   if (sar.children.length) { var sq = el('div', 'hb sarq'); sq.appendChild(sar); K.insertBefore(sq, joy); }
