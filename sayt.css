@@ -176,3 +176,30 @@ footer span { opacity: .65; }
 .tgyol p { margin: 0 0 8px; }
 .tgl { display: flex; gap: 8px; flex-wrap: wrap; }
 .tgl a { text-decoration: none; }
+/* katalog: kvadrat kartalar (kompyuterda 3 ustun, telefonda 1) */
+.kr { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.kq { position: relative; background: #fff; border: 1px solid var(--ch); border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 10px; }
+.kq.top { border-color: #B98A2E; box-shadow: 0 0 0 1px #B98A2E inset; }
+.kq.biz { background: var(--z); border-color: var(--z); color: var(--s); }
+.kq-bosh { display: flex; align-items: center; gap: 14px; }
+.kq-av { flex: none; width: 56px; height: 56px; border-radius: 16px; color: var(--s); background: #3F6476; display: grid; place-items: center; font-size: 22px; font-weight: 600; }
+.kq.biz .kq-av { background: rgba(243, 239, 217, .16); font-size: 18px; }
+.kq-nm { font-size: 18px; font-weight: 600; line-height: 1.25; }
+.kq-tur { font-size: 14px; color: #6b6c52; margin-top: 2px; } .kq.biz .kq-tur { color: rgba(243, 239, 217, .85); }
+.kq .tek { display: inline-block; margin-top: 4px; }
+.kq-tv { margin: 0; font-size: 15px; line-height: 1.45; color: #3d3e22; } .kq.biz .kq-tv { color: var(--s); }
+.kq-ch { display: flex; flex-wrap: wrap; gap: 6px; }
+.kq-ch span { font-size: 12.5px; padding: 3px 10px; border-radius: 999px; background: var(--f); border: 1px solid var(--ch); color: #55562A; }
+.kq.biz .kq-ch span { background: rgba(243, 239, 217, .12); border-color: rgba(243, 239, 217, .25); color: var(--s); }
+.kq-tug { margin-top: auto; padding-top: 6px; display: flex; flex-direction: column; gap: 8px; }
+.kq-tg, .kq-tel { display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px; border-radius: 999px; font: 500 15px Jost, sans-serif; text-decoration: none; cursor: pointer; box-sizing: border-box; }
+.kq-tg { background: #2AABEE; color: #fff; } .kq-tg:hover { background: #229ED9; }
+.kq-tg svg, .kq-tel svg { width: 17px; height: 17px; flex: none; }
+.kq-tel { background: #fff; border: 1px solid var(--z); color: var(--m); } .kq-tel.ochiq { background: var(--s); font-weight: 600; letter-spacing: .02em; }
+.kq-tel:disabled { opacity: .6; cursor: progress; }
+.kq.biz .kq-tg { background: var(--s); color: var(--m); }
+.kq .rek { top: -9px; right: 22px; }
+.may select, .may textarea { font: 400 16px Jost, sans-serif; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--ch); background: #FBFAF5; color: var(--m); min-width: 0; }
+.may textarea { resize: vertical; min-height: 76px; line-height: 1.45; }
+.may .kich-izoh { font-size: 12.5px; color: #8b8c74; }
+.alm-q { justify-content: flex-end; margin: 0 0 10px; }

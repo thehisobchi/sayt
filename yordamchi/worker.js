@@ -62,13 +62,28 @@ async function tgWebhookOrnat(env, db, ozi) {
 
 const XIZMAT = ['buxgalteriya', 'soliq-hisobotlari', 'huquqiy-xizmat', 'kadr-va-ish-haqi', 'tekshiruv-va-xulosa', 'korxona-ochish', 'intellektual-mulk', 'manzil-va-kovorking', 'bojxona-tif', 'grant-va-subsidiya', 'ozini-band-qilgan', 'onlayn-yurist', 'ruxsatnomalar', 'tenderlar'];
 const qisqa = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+// telefon: faqat O'zbekiston raqami (+998 va 9 raqam); bo'sh bo'lishi mumkin; noto'g'ri bo'lsa null
+export function telTozala(t) {
+  let d = String(t == null ? '' : t).replace(/\D/g, '');
+  if (!d) return '';
+  if (d.length === 9) d = '998' + d;
+  return /^998\d{9}$/.test(d) ? '+' + d : null;
+}
 export function tozala(b) {
   const x = Array.isArray(b.xizmatlar) ? [...new Set(b.xizmatlar.filter((s) => XIZMAT.includes(s)))] : [];
-  return { nom: qisqa(b.nom, 80), shahar: qisqa(b.shahar, 40), shahar_ru: qisqa(b.shahar_ru, 40), tur: qisqa(b.tur, 80), tur_ru: qisqa(b.tur_ru, 80), xizmatlar: x };
+  return { nom: qisqa(b.nom, 80), shahar: qisqa(b.shahar, 40), shahar_ru: qisqa(b.shahar_ru, 40), tur: qisqa(b.tur, 80), tur_ru: qisqa(b.tur_ru, 80), tavsif: qisqa(b.tavsif, 160), telefon: telTozala(b.telefon), xizmatlar: x };
+}
+// yangi ustunlar (tavsif, telefon) — eski bazaga bir marta qo'shiladi
+let ustunTayyor = false;
+async function ustunlar(db) {
+  if (ustunTayyor) return;
+  const r = await db.prepare('PRAGMA table_info(hamkor)').all(); const bor = new Set((r.results || []).map((c) => c.name));
+  for (const u of ['tavsif', 'telefon']) if (!bor.has(u)) await db.prepare(`ALTER TABLE hamkor ADD COLUMN ${u} TEXT`).run();
+  ustunTayyor = true;
 }
 const koz = (h, env) => ({   // kabinet egasiga ko'rsatiladigan ko'rinish
   id: h.id, email: h.email || '', google: !!h.google_sub, telegram: !!h.tg_id, tg_user: h.tg_user || '',
-  nom: h.nom || '', shahar: h.shahar || '', shahar_ru: h.shahar_ru || '', tur: h.tur || '', tur_ru: h.tur_ru || '',
+  nom: h.nom || '', shahar: h.shahar || '', shahar_ru: h.shahar_ru || '', tur: h.tur || '', tur_ru: h.tur_ru || '', tavsif: h.tavsif || '', telefon: h.telefon || '',
   xizmatlar: JSON.parse(h.xizmatlar || '[]'), holat: h.holat, egasi: !!h.egasi || (!!h.email && h.email === String(env.ADMIN_EMAIL || '').toLowerCase()),
 });
 
@@ -79,7 +94,7 @@ export default {
     const javob = (o, s = 200, q = {}) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', ...cors, ...q } });
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     try {
-      const db = env.DB;
+      const db = env.DB; await ustunlar(db);
       const tana = req.method === 'POST' ? await req.json().catch(() => ({})) : {};
       const kim = async () => { const id = await sessOqi(env, (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '')); return id ? db.prepare('SELECT * FROM hamkor WHERE id = ?').bind(id).first() : null; };
       const admin = (h) => !!h && (!!h.egasi || (!!h.email && h.email === String(env.ADMIN_EMAIL || '').toLowerCase()));
@@ -87,8 +102,13 @@ export default {
       // ---- ochiq: bitta yo'nalishdagi tasdiqlangan hamkorlar (saytdagi katalog shu yerdan o'qiydi)
       if (yol === '/royxat' && req.method === 'GET') {
         const y = url.searchParams.get('y') || ''; if (!XIZMAT.includes(y)) return javob({ royxat: [] });
-        const r = await db.prepare("SELECT nom, shahar, shahar_ru, tur, tur_ru, tg_user, tek, yuqori, egasi FROM hamkor WHERE holat = 'tasdiq' AND tg_id IS NOT NULL AND xizmatlar LIKE ?").bind(`%"${y}"%`).all();
-        return javob({ royxat: r.results.map((h) => ({ nom: h.nom, shahar: h.shahar, shahar_ru: h.shahar_ru, tur: h.tur, tur_ru: h.tur_ru, tg: h.tg_user ? 'https://t.me/' + h.tg_user : '', tek: !!h.tek, yuqori: !!h.yuqori, egasi: !!h.egasi })) }, 200, { 'cache-control': 'public, max-age=120' });
+        const r = await db.prepare("SELECT id, nom, shahar, shahar_ru, tur, tur_ru, tavsif, telefon, xizmatlar, tg_user, tek, yuqori, egasi FROM hamkor WHERE holat = 'tasdiq' AND tg_id IS NOT NULL AND xizmatlar LIKE ?").bind(`%"${y}"%`).all();
+        // telefon raqamining o'zi ro'yxatda berilmaydi (avtomatik yig'ib olinmasin) — «Raqamni ko'rsatish» bosilganda /tel dan olinadi
+        return javob({ royxat: r.results.map((h) => ({ id: h.id, nom: h.nom, shahar: h.shahar, shahar_ru: h.shahar_ru, tur: h.tur, tur_ru: h.tur_ru, tavsif: h.tavsif || '', xizmatlar: JSON.parse(h.xizmatlar || '[]'), tg: h.tg_user ? 'https://t.me/' + h.tg_user : '', tel: !!h.telefon, tek: !!h.tek, yuqori: !!h.yuqori, egasi: !!h.egasi })) }, 200, { 'cache-control': 'public, max-age=120' });
+      }
+      if (yol === '/tel' && req.method === 'GET') {
+        const h = await db.prepare("SELECT telefon FROM hamkor WHERE id = ? AND holat = 'tasdiq'").bind(Number(url.searchParams.get('id') || 0)).first();
+        return javob({ telefon: (h && h.telefon) || '' }, h && h.telefon ? 200 : 404, { 'cache-control': 'no-store' });
       }
       // Bot kaliti kiritilmaguncha kirish va kabinet yopiq turadi (kalitsiz sessiya imzosi ishonchsiz bo'lardi)
       if (!env.BOT_TOKEN || String(env.BOT_TOKEN).length < 30) return javob({ xato: 'sozlanmagan' }, 503);
@@ -182,9 +202,10 @@ export default {
       // ---- ma'lumotni saqlash: har o'zgarish qayta ko'rib chiqishga ketadi (sayt egasining o'zi bundan mustasno)
       if (yol === '/men' && req.method === 'POST') {
         const m = tozala(tana); if (!m.nom || !m.xizmatlar.length) return javob({ xato: 'toliq-emas' }, 400);
+        if (m.telefon === null) return javob({ xato: 'telefon' }, 400);
         const holat = admin(men) ? 'tasdiq' : 'kutmoqda';
-        await db.prepare("UPDATE hamkor SET nom = ?, shahar = ?, shahar_ru = ?, tur = ?, tur_ru = ?, xizmatlar = ?, holat = ?, egasi = ?, yangilangan = datetime('now') WHERE id = ?")
-          .bind(m.nom, m.shahar, m.shahar_ru, m.tur, m.tur_ru, JSON.stringify(m.xizmatlar), holat, admin(men) ? 1 : 0, men.id).run();
+        await db.prepare("UPDATE hamkor SET nom = ?, shahar = ?, shahar_ru = ?, tur = ?, tur_ru = ?, tavsif = ?, telefon = ?, xizmatlar = ?, holat = ?, egasi = ?, yangilangan = datetime('now') WHERE id = ?")
+          .bind(m.nom, m.shahar, m.shahar_ru, m.tur, m.tur_ru, m.tavsif, m.telefon, JSON.stringify(m.xizmatlar), holat, admin(men) ? 1 : 0, men.id).run();
         if (!admin(men) && env.ADMIN_CHAT) await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/sendMessage`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: env.ADMIN_CHAT, text: `Yangi ariza: ${m.nom} (${m.shahar}) — ${m.xizmatlar.length} ta xizmat.\n${sayt}/kabinet.html` }) }).catch(() => {});
         return javob({ men: koz({ ...men, ...m, xizmatlar: JSON.stringify(m.xizmatlar), holat }, env) });
       }

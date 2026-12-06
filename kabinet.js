@@ -13,7 +13,7 @@
     return fetch(API + yol, o).then(function (r) { return r.json().then(function (j) { j._kod = r.status; return j; }); });
   }
   var XATO = { google: ['Google orqali kirib bölmadi. Qayta urinib köring.', 'Не удалось войти через Google. Попробуйте ещё раз.'], telegram: ['Telegram orqali kirib bölmadi. Qayta urinib köring.', 'Не удалось войти через Telegram. Попробуйте ещё раз.'],
-    band: ['Bu hisob boşqa kabinetga boğlangan.', 'Этот аккаунт уже привязан к другому кабинету.'], 'toliq-emas': ['Nomini yozing va kamida bitta xizmatni belgilang.', 'Укажите название и выберите хотя бы одну услугу.'], tarmoq: ['Aloqa uzildi. Birozdan söng qayta urinib köring.', 'Нет связи. Попробуйте чуть позже.'] };
+    band: ['Bu hisob boşqa kabinetga boğlangan.', 'Этот аккаунт уже привязан к другому кабинету.'], 'toliq-emas': ['Nomini yozing va kamida bitta xizmatni belgilang.', 'Укажите название и выберите хотя бы одну услугу.'], telefon: ['Telefon raqami noto‘g‘ri. Masalan: +998 90 123 45 67', 'Неверный номер телефона. Например: +998 90 123 45 67'], tarmoq: ['Aloqa uzildi. Birozdan söng qayta urinib köring.', 'Нет связи. Попробуйте чуть позже.'] };
   function xato(k) { xabar = XATO[k] || XATO.tarmoq; band = false; chiz(); }
   function yukla(src, tayyor) { var s = document.createElement('script'); s.src = src; s.async = true; if (tayyor) s.onload = tayyor; document.head.appendChild(s); return s; }
 
@@ -98,6 +98,15 @@
     else { var b = el('button', 'kich' + (bor ? '' : ' t2'), bor ? 'Özgartiriş' : 'Tasdiqlaş', bor ? 'Изменить' : 'Подтвердить'); b.type = 'button'; b.addEventListener('click', function () { ochiq = usul; chiz(); }); q.appendChild(b); }
     return q;
   }
+  var TURLAR = [['YaTT', 'ИП'], ['MChJ', 'ООО'], ['Jismoniy şaxs', 'Физическое лицо'], ['Öz-özini band qilgan', 'Самозанятый']];
+  var SHAHARLAR = [['Toshkent şahri', 'г. Ташкент'], ['Toshkent viloyati', 'Ташкентская обл.'], ['Andijon', 'Андижан'], ['Buxoro', 'Бухара'], ['Farg‘ona', 'Фергана'], ['Jizzax', 'Джизак'], ['Xorazm', 'Хорезм'], ['Namangan', 'Наманган'], ['Navoiy', 'Навои'], ['Qaşqadaryo', 'Кашкадарья'], ['Qoraqalpoğiston', 'Каракалпакстан'], ['Samarqand', 'Самарканд'], ['Sirdaryo', 'Сырдарья'], ['Surxondaryo', 'Сурхандарья']];
+  function royxatMaydon(nomi_uz, nomi_ru, kalit, ROY) {
+    var l = el('label', ''); l.appendChild(el('span', '', nomi_uz, nomi_ru)); var s = document.createElement('select'); var o = el('option', '', 'Tanlang', 'Выберите'); o.value = ''; s.appendChild(o);
+    ROY.forEach(function (r) { var q = el('option', '', r[0], r[1]); q.value = r[0]; if (men[kalit] === r[0]) q.selected = true; s.appendChild(q); });
+    if (men[kalit] && !ROY.some(function (r) { return r[0] === men[kalit]; })) { var e = el('option', '', men[kalit]); e.value = men[kalit]; e.selected = true; s.appendChild(e); }
+    s.addEventListener('change', function () { men[kalit] = s.value; var r = ROY.filter(function (x) { return x[0] === s.value; })[0]; men[kalit + '_ru'] = r ? r[1] : s.value; });
+    l.appendChild(s); return l;
+  }
   function maydon(nomi_uz, nomi_ru, kalit, keng) { var l = el('label', keng ? 'keng' : ''); l.appendChild(el('span', '', nomi_uz, nomi_ru)); var i = document.createElement('input'); i.type = 'text'; i.maxLength = 80; i.value = men[kalit] || ''; i.setAttribute('data-k', kalit); i.addEventListener('input', function () { men[kalit] = i.value; }); l.appendChild(i); return l; }
   function chiz() {
     K.textContent = ''; K.appendChild(el('h1', '', men ? 'Kabinetim' : 'Kiriş', men ? 'Мой кабинет' : 'Вход'));
@@ -127,14 +136,21 @@
       return;
     }
     var q2 = el('div', 'qut'); q2.appendChild(el('h2', '', 'Ma’lumotlarim', 'Мои данные')); var m = el('div', 'may');
-    m.appendChild(maydon('Nomi', 'Название', 'nom')); m.appendChild(maydon('Şahar', 'Город', 'shahar')); m.appendChild(maydon('Yönaliş (qisqa)', 'Специализация (кратко)', 'tur', true)); q2.appendChild(m); K.appendChild(q2);
+    m.appendChild(maydon('Nomi', 'Название', 'nom'));
+    m.appendChild(royxatMaydon('Turi', 'Тип', 'tur', TURLAR));
+    m.appendChild(royxatMaydon('Şahar (viloyat)', 'Город (область)', 'shahar', SHAHARLAR));
+    var tl = el('label', ''); tl.appendChild(el('span', '', 'Telefon (ixtiyoriy)', 'Телефон (необязательно)')); var ti = document.createElement('input'); ti.type = 'tel'; ti.inputMode = 'tel'; ti.maxLength = 20; ti.placeholder = '+998 90 123 45 67'; ti.value = men.telefon || ''; ti.addEventListener('input', function () { men.telefon = ti.value; }); tl.appendChild(ti);
+    tl.appendChild(el('small', 'kich-izoh', 'Saytda faqat «Raqamni körsatiş» bosilganda körinadi.', 'На сайте виден только после нажатия «Показать номер».')); m.appendChild(tl);
+    var dl = el('label', 'keng'); dl.appendChild(el('span', '', 'Qisqa tavsif', 'Краткое описание')); var da = document.createElement('textarea'); da.maxLength = 160; da.rows = 3; da.value = men.tavsif || ''; da.placeholder = (document.documentElement.lang === 'ru') ? 'Например: бухгалтерия для ИП и небольших ООО, 8 лет опыта.' : 'Masalan: YaTT va kiçik MChJlar uçun buxgalteriya, 8 yillik tajriba.';
+    var dc = el('small', 'kich-izoh', (men.tavsif || '').length + ' / 160'); da.addEventListener('input', function () { men.tavsif = da.value; dc.textContent = da.value.length + ' / 160'; }); dl.appendChild(da); dl.appendChild(dc); m.appendChild(dl);
+    q2.appendChild(m); K.appendChild(q2);
     var q3 = el('div', 'qut'); q3.appendChild(el('h2', '', 'Xizmatlarim', 'Мои услуги')); var x = el('div', 'xz');
     Object.keys(Y).forEach(function (k) { var l = el('label', men.xizmatlar.indexOf(k) >= 0 ? 'h' : ''), c = document.createElement('input'); c.type = 'checkbox'; c.checked = men.xizmatlar.indexOf(k) >= 0;
       c.addEventListener('change', function () { var i = men.xizmatlar.indexOf(k); if (c.checked && i < 0) men.xizmatlar.push(k); if (!c.checked && i >= 0) men.xizmatlar.splice(i, 1); l.classList.toggle('h', c.checked); });
       l.appendChild(c); l.appendChild(el('span', '', Y[k].nom, Y[k].nom_ru)); x.appendChild(l); }); q3.appendChild(x); K.appendChild(q3);
     var p = el('div', 'past'), ch = el('button', 'kich', 'Çiqiş', 'Выйти'), sq = el('button', 'tugma asosiy', men.egasi ? 'Saqlaş' : 'Saqlaş va yuboriş', men.egasi ? 'Сохранить' : 'Сохранить и отправить'); ch.type = 'button'; sq.type = 'button'; sq.disabled = band;
     ch.addEventListener('click', function () { belgi(''); men = null; arizalar = null; xabar = null; chiz(); });
-    sq.addEventListener('click', function () { band = true; xabar = null; sor('/men', { nom: men.nom, shahar: men.shahar, shahar_ru: men.shahar_ru, tur: men.tur, tur_ru: men.tur_ru, xizmatlar: men.xizmatlar }).then(function (j) { band = false; if (j.xato) return xato(j.xato); men = j.men; if (men.egasi) arizaOl(); chiz(); window.scrollTo(0, 0); }).catch(function () { xato('tarmoq'); }); });
+    sq.addEventListener('click', function () { band = true; xabar = null; sor('/men', { nom: men.nom, shahar: men.shahar, shahar_ru: men.shahar_ru, tur: men.tur, tur_ru: men.tur_ru, tavsif: men.tavsif || '', telefon: men.telefon || '', xizmatlar: men.xizmatlar }).then(function (j) { band = false; if (j.xato) return xato(j.xato); men = j.men; if (men.egasi) arizaOl(); chiz(); window.scrollTo(0, 0); }).catch(function () { xato('tarmoq'); }); });
     p.appendChild(ch); p.appendChild(sq); K.appendChild(p);
     if (men.egasi && arizalar) {   // ---- faqat sayt egasiga: arizalar
       var q4 = el('div', 'qut'); q4.appendChild(el('h2', '', 'Arizalar', 'Заявки'));
@@ -142,7 +158,7 @@
       if (!boshqa.length) q4.appendChild(el('p', 'eslat', 'Hozirça arizalar yöq.', 'Заявок пока нет.'));
       boshqa.forEach(function (a) {
         var r = el('div', 'ariza'), c = el('div', 'kt'); c.appendChild(el('b', '', a.nom || '—'));
-        c.appendChild(el('div', 'ks', [a.shahar, a.tur, a.tg_user ? '@' + a.tg_user : (a.email || '')].filter(Boolean).join(' · ')));
+        c.appendChild(el('div', 'ks', [a.tur, a.shahar, a.telefon, a.tg_user ? '@' + a.tg_user : (a.email || '')].filter(Boolean).join(' · '))); if (a.tavsif) c.appendChild(el('div', 'ks', a.tavsif));
         c.appendChild(el('div', 'ks', a.xizmatlar.map(function (k) { return Y[k] ? Y[k].nom : k; }).join(', '), a.xizmatlar.map(function (k) { return Y[k] ? Y[k].nom_ru : k; }).join(', ')));
         var hol = { kutmoqda: ['Kutmoqda', 'Ожидает'], tasdiq: ['Tasdiqlangan', 'Подтверждён'], rad: ['Rad etilgan', 'Отклонён'] }[a.holat]; c.appendChild(el('span', a.holat === 'tasdiq' ? 'ok' : 'yoq', hol[0], hol[1])); if (!a.telegram) c.appendChild(el('span', 'yoq', 'Telegram tasdiqlanmagan', 'Telegram не подтверждён'));
         var t = el('div', 'atug'); function kat(nomi_uz, nomi_ru, kalit) { var l = el('label', 'akat'), i = document.createElement('input'); i.type = 'checkbox'; i.checked = !!a[kalit]; i.addEventListener('change', function () { a[kalit] = i.checked; }); l.appendChild(i); l.appendChild(el('span', '', nomi_uz, nomi_ru)); return l; }

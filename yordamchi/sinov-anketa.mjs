@@ -1,0 +1,31 @@
+// Anketa: tavsif va telefon; ro'yxatda raqam berilmasligi; /tel orqali olinishi
+import { DatabaseSync } from 'node:sqlite';
+import { readFileSync } from 'node:fs';
+import worker, { telTozala } from './worker.js';
+const sql = new DatabaseSync(':memory:'); sql.exec(readFileSync('./sxema.sql', 'utf8'));
+const st = (q) => { let a = []; const o = { bind: (...x) => { a = x; return o; }, first: async () => sql.prepare(q).get(...a) ?? null, all: async () => ({ results: sql.prepare(q).all(...a) }), run: async () => sql.prepare(q).run(...a) }; return o; };
+const DB = { prepare: st, batch: async (l) => { for (const p of l) await p.run(); } };
+const env = { DB, BOT_TOKEN: '123456:SINOV-KALITI-uzunroq-qilingan-kalit-0001', SAYT: 'https://thehisobchi.uz', ADMIN_EMAIL: 'egasi@example.com' };
+globalThis.fetch = async () => new Response('{"ok":true}');
+const ORG = 'https://kabinet.thehisobchi.workers.dev';
+const so = (yol, tana, h = {}, m = 'POST') => worker.fetch(new Request(ORG + yol, { method: m, headers: { 'content-type': 'application/json', ...h }, body: m === 'POST' ? JSON.stringify(tana) : undefined }), env).then(async (r) => ({ s: r.status, j: await r.json() }));
+const ok = [];
+ok.push(['telefon tozalash', telTozala('90 123 45 67') === '+998901234567' && telTozala('+998 (90) 123-45-67') === '+998901234567' && telTozala('') === '' && telTozala('12345') === null]);
+// foydalanuvchi: Telegram orqali
+sql.prepare("INSERT INTO hamkor (tg_id, tg_user, holat, xizmatlar) VALUES ('77','aziza','qoralama','[]')").run();
+// sessiya: /tg oqimi o'rniga to'g'ridan-to'g'ri — worker eksport qilmasa, tg/holat orqali
+let belgi;
+{ const b = await so('/tg/boshla', { maqsad: 'kir' }); const kod = b.j.kod; sql.prepare("UPDATE tgkir SET holat='tasdiq', tg_id='77', tg_user='aziza' WHERE kod=?").run(kod); belgi = (await so('/tg/holat', { kod })).j.belgi; }
+const A = { authorization: 'Bearer ' + belgi };
+ok.push(['noto\'g\'ri telefon rad', (await so('/men', { nom: 'Aziza Karimova', shahar: 'Toshkent', tur: 'YaTT', xizmatlar: ['buxgalteriya'], telefon: '123' }, A)).j.xato === 'telefon']);
+const s = await so('/men', { nom: 'Aziza Karimova', shahar: 'Toshkent', tur: 'YaTT', tavsif: 'YaTT uchun buxgalteriya <b>', xizmatlar: ['buxgalteriya'], telefon: '90 123 45 67' }, A);
+ok.push(['saqlandi', s.s === 200 && s.j.men.telefon === '+998901234567' && s.j.men.tavsif === 'YaTT uchun buxgalteriya b' && s.j.men.holat === 'kutmoqda']);
+sql.prepare("UPDATE hamkor SET holat='tasdiq' WHERE tg_id='77'").run();
+const r = await so('/royxat?y=buxgalteriya', null, {}, 'GET');
+const x = r.j.royxat[0];
+ok.push(['ro\'yxatda tavsif, raqam yo\'q', x && x.tavsif && x.tel === true && !('telefon' in x) && !JSON.stringify(r.j).includes('901234567')]);
+const t = await so('/tel?id=' + x.id, null, {}, 'GET');
+ok.push(['/tel raqam beradi', t.s === 200 && t.j.telefon === '+998901234567']);
+ok.push(['/tel tasdiqlanmaganga yo\'q', (await so('/tel?id=999', null, {}, 'GET')).s === 404]);
+for (const [n, v] of ok) console.log(v ? 'OK  ' : 'XATO', n);
+process.exit(ok.every((q) => q[1]) ? 0 : 1);
