@@ -8,7 +8,7 @@ const DB = { prepare: st, batch: async (l) => { for (const p of l) await p.run()
 const env = { DB, BOT_TOKEN: '123456:SINOV-KALITI-uzunroq-qilingan-kalit-0001', SAYT: 'https://thehisobchi.uz', ADMIN_EMAIL: 'egasi@example.com' };
 globalThis.fetch = async () => new Response('{"ok":true}');
 const ORG = 'https://kabinet.thehisobchi.workers.dev';
-const so = (yol, tana, h = {}, m = 'POST') => worker.fetch(new Request(ORG + yol, { method: m, headers: { 'content-type': 'application/json', ...h }, body: m === 'POST' ? JSON.stringify(tana) : undefined }), env).then(async (r) => ({ s: r.status, j: await r.json() }));
+const so = (yol, tana, h = {}, m = 'POST') => worker.fetch(new Request(ORG + yol, { method: m, headers: { 'content-type': 'application/json', ...h }, body: m === 'POST' ? JSON.stringify(tana) : undefined }), env).then(async (r) => { const t = await r.text(); let j; try { j = JSON.parse(t); } catch { j = t; } return { s: r.status, j }; });
 const ok = [];
 ok.push(['telefon tozalash', telTozala('90 123 45 67') === '+998901234567' && telTozala('+998 (90) 123-45-67') === '+998901234567' && telTozala('') === '' && telTozala('12345') === null]);
 // foydalanuvchi: Telegram orqali
@@ -17,9 +17,23 @@ sql.prepare("INSERT INTO hamkor (tg_id, tg_user, holat, xizmatlar) VALUES ('77',
 let belgi;
 { const b = await so('/tg/boshla', { maqsad: 'kir' }); const kod = b.j.kod; sql.prepare("UPDATE tgkir SET holat='tasdiq', tg_id='77', tg_user='aziza' WHERE kod=?").run(kod); belgi = (await so('/tg/holat', { kod })).j.belgi; }
 const A = { authorization: 'Bearer ' + belgi };
-ok.push(['noto\'g\'ri telefon rad', (await so('/men', { nom: 'Aziza Karimova', shahar: 'Toshkent', tur: 'YaTT', xizmatlar: ['buxgalteriya'], telefon: '123' }, A)).j.xato === 'telefon']);
 const s = await so('/men', { nom: 'Aziza Karimova', shahar: 'Toshkent', tur: 'YaTT', tavsif: 'YaTT uchun buxgalteriya <b>', xizmatlar: ['buxgalteriya'], telefon: '90 123 45 67' }, A);
-ok.push(['saqlandi', s.s === 200 && s.j.men.telefon === '+998901234567' && s.j.men.tavsif === 'YaTT uchun buxgalteriya b' && s.j.men.holat === 'kutmoqda']);
+ok.push(['saqlandi, qo\'lda telefon olinmaydi', s.s === 200 && s.j.men.telefon === '' && s.j.men.tavsif === 'YaTT uchun buxgalteriya b' && s.j.men.holat === 'kutmoqda']);
+// webhook sirini olish
+const calls = []; globalThis.fetch = async (u, o) => { calls.push({ u: String(u), b: o && o.body ? JSON.parse(o.body) : null }); return new Response('{"ok":true}'); };
+sql.prepare("DELETE FROM sozlama").run();
+const tb = await so('/tg/boshla', { maqsad: 'tel' }, A);
+ok.push(['telefon havolasi t_', /start=t_/.test(tb.j.havola)]);
+const sir = calls.find((c) => c.u.endsWith('/setWebhook')).b.secret_token, H = { 'x-telegram-bot-api-secret-token': sir };
+await so('/tg/webhook', { message: { chat: { id: 9, type: 'private' }, from: { id: 99 }, text: '/start t_' + tb.j.kod } }, H);
+ok.push(['begona Telegram rad', /faqat kabinetingizga/.test(calls.at(-1).b.text)]);
+await so('/tg/webhook', { message: { chat: { id: 7, type: 'private' }, from: { id: 77 }, text: '/start t_' + tb.j.kod } }, H);
+ok.push(['«Raqamni ulashish» tugmasi', calls.at(-1).b.reply_markup.keyboard[0][0].request_contact === true]);
+await so('/tg/webhook', { message: { chat: { id: 7, type: 'private' }, from: { id: 77 }, contact: { phone_number: '+998911112233', user_id: 55 } } }, H);
+ok.push(['boshqaning raqami rad', /o‘zingizning/.test(calls.at(-1).b.text)]);
+await so('/tg/webhook', { message: { chat: { id: 7, type: 'private' }, from: { id: 77 }, contact: { phone_number: '998901234567', user_id: 77 } } }, H);
+const hl = await so('/tg/holat', { kod: tb.j.kod }, A);
+ok.push(['raqam saqlandi', hl.s === 200 && hl.j.men.telefon === '+998901234567']);
 sql.prepare("UPDATE hamkor SET holat='tasdiq' WHERE tg_id='77'").run();
 const r = await so('/royxat?y=buxgalteriya', null, {}, 'GET');
 const x = r.j.royxat[0];
@@ -27,5 +41,7 @@ ok.push(['ro\'yxatda tavsif, raqam yo\'q', x && x.tavsif && x.tel === true && !(
 const t = await so('/tel?id=' + x.id, null, {}, 'GET');
 ok.push(['/tel raqam beradi', t.s === 200 && t.j.telefon === '+998901234567']);
 ok.push(['/tel tasdiqlanmaganga yo\'q', (await so('/tel?id=999', null, {}, 'GET')).s === 404]);
+const del = await so('/men/tel-ochir', {}, A);
+ok.push(['raqamni o\'chirish', del.j.men.telefon === '' && (await so('/tel?id=' + x.id, null, {}, 'GET')).s === 404]);
 for (const [n, v] of ok) console.log(v ? 'OK  ' : 'XATO', n);
 process.exit(ok.every((q) => q[1]) ? 0 : 1);
