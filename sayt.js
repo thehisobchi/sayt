@@ -101,3 +101,5 @@
     if (ichki && history.length > 1) { e.preventDefault(); history.back(); }
   });
 })();
+// Pastki qatordagi yil har yili o'zi yangilanadi
+(function () { var y = String(new Date().getFullYear()); document.querySelectorAll('.yil').forEach(function (s) { s.textContent = y; }); })();
