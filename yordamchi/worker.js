@@ -36,6 +36,30 @@ async function googleTekshir(credential, env) {
   return { sub: String(j.sub), email: String(j.email || '').toLowerCase() };
 }
 
+
+// ---- Telegram bot orqali kirish (telefonda Telegram ilovasi o'zi ochiladi): sayt kod oladi -> t.me/bot?start=k_KOD ->
+// bot «Tasdiqlash» tugmasini yuboradi -> foydalanuvchi bosadi -> sayt kodni tekshirib kiradi. Kod 10 daqiqa, bir martalik.
+const TG_MUDDAT = 600;
+async function tgJadval(db) {
+  await db.batch([
+    db.prepare('CREATE TABLE IF NOT EXISTS tgkir (kod TEXT PRIMARY KEY, maqsad TEXT NOT NULL, hamkor_id INTEGER, tg_id TEXT, tg_user TEXT, holat TEXT NOT NULL DEFAULT \'kutmoqda\', vaqt INTEGER NOT NULL)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS sozlama (k TEXT PRIMARY KEY, v TEXT)'),
+  ]);
+}
+async function tgSir(env) { return hex(await hmac(enc.encode(env.BOT_TOKEN), 'th-webhook-v1')).slice(0, 48); }
+function tasodif(n) { const b = new Uint8Array(n); crypto.getRandomValues(b); return btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+async function tgApi(env, usul, tana) {
+  const r = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/${usul}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(tana) });
+  return r.json().catch(() => ({}));
+}
+async function tgWebhookOrnat(env, db, ozi) {
+  const v = await db.prepare("SELECT v FROM sozlama WHERE k = 'webhook'").first();
+  const kerak = `${ozi}/tg/webhook|v1`;
+  if (v && v.v === kerak) return;
+  const j = await tgApi(env, 'setWebhook', { url: `${ozi}/tg/webhook`, secret_token: await tgSir(env), allowed_updates: ['message', 'callback_query'], drop_pending_updates: true });
+  if (j.ok) await db.prepare("INSERT INTO sozlama (k, v) VALUES ('webhook', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(kerak).run();
+}
+
 const XIZMAT = ['buxgalteriya', 'soliq-hisobotlari', 'huquqiy-xizmat', 'kadr-va-ish-haqi', 'tekshiruv-va-xulosa', 'korxona-ochish', 'intellektual-mulk', 'manzil-va-kovorking', 'bojxona-tif', 'grant-va-subsidiya', 'ozini-band-qilgan', 'onlayn-yurist', 'ruxsatnomalar', 'tenderlar'];
 const qisqa = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 export function tozala(b) {
@@ -68,6 +92,64 @@ export default {
       }
       // Bot kaliti kiritilmaguncha kirish va kabinet yopiq turadi (kalitsiz sessiya imzosi ishonchsiz bo'lardi)
       if (!env.BOT_TOKEN || String(env.BOT_TOKEN).length < 30) return javob({ xato: 'sozlanmagan' }, 503);
+      // ---- Telegram bot: Telegram serveri chaqiradi (maxfiy sarlavha bilan)
+      if (yol === '/tg/webhook' && req.method === 'POST') {
+        if (!teng(req.headers.get('x-telegram-bot-api-secret-token') || '', await tgSir(env))) return new Response('', { status: 403 });
+        await tgJadval(db); const u = tana, hozir = Math.floor(Date.now() / 1000);
+        const ochish = { inline_keyboard: [[{ text: 'Saytga qaytish / Вернуться на сайт', url: `${sayt}/kabinet.html` }]] };
+        if (u.message && u.message.chat && u.message.chat.type === 'private') {
+          const m = u.message, k = /^\/start\s+k_([A-Za-z0-9_-]{16,40})$/.exec(String(m.text || '').trim());
+          if (k) {
+            const r = await db.prepare('SELECT * FROM tgkir WHERE kod = ?').bind(k[1]).first();
+            if (!r || r.holat !== 'kutmoqda' || hozir - r.vaqt > TG_MUDDAT) await tgApi(env, 'sendMessage', { chat_id: m.chat.id, text: 'Bu kirish havolasi eskirgan. Saytda «Telegram orqali kirish»ni qayta bosing.\n\nСсылка для входа устарела. Нажмите «Войти через Telegram» на сайте ещё раз.', reply_markup: ochish });
+            else await tgApi(env, 'sendMessage', { chat_id: m.chat.id, text: 'THE HISOBCHI saytiga kirasizmi?\nAgar hozir saytda kirish tugmasini o‘zingiz bosmagan bo‘lsangiz, tasdiqlamang.\n\nВойти на сайт THE HISOBCHI?\nЕсли вы сейчас сами не нажимали кнопку входа на сайте, не подтверждайте.', reply_markup: { inline_keyboard: [[{ text: '✅ Tasdiqlash / Подтвердить', callback_data: 'ok:' + k[1] }], [{ text: 'Yo‘q / Нет', callback_data: 'yoq:' + k[1] }]] } });
+          } else if (/^\/start\b/.test(String(m.text || ''))) {
+            await tgApi(env, 'sendMessage', { chat_id: m.chat.id, text: 'Assalomu alaykum! Bu THE HISOBCHI saytiga kirish boti. Saytda «Kiriş» → «Telegram orqali kirish» tugmasini bosing.\n\nЗдравствуйте! Это бот для входа на сайт THE HISOBCHI. На сайте нажмите «Вход» → «Войти через Telegram».', reply_markup: ochish });
+          }
+        }
+        if (u.callback_query) {
+          const c = u.callback_query, d = /^(ok|yoq):([A-Za-z0-9_-]{16,40})$/.exec(String(c.data || ''));
+          let matn = 'Havola eskirgan. / Ссылка устарела.';
+          if (d) {
+            const r = await db.prepare('SELECT * FROM tgkir WHERE kod = ?').bind(d[2]).first();
+            if (r && r.holat === 'kutmoqda' && hozir - r.vaqt <= TG_MUDDAT) {
+              if (d[1] === 'ok') { await db.prepare("UPDATE tgkir SET holat = 'tasdiq', tg_id = ?, tg_user = ? WHERE kod = ? AND holat = 'kutmoqda'").bind(String(c.from.id), c.from.username ? String(c.from.username) : '', d[2]).run(); matn = '✅ Tasdiqlandi. Saytga qayting — u o‘zi kiradi.\n✅ Подтверждено. Вернитесь на сайт — вход выполнится сам.'; }
+              else { await db.prepare('DELETE FROM tgkir WHERE kod = ?').bind(d[2]).run(); matn = 'Bekor qilindi. / Отменено.'; }
+            }
+          }
+          await tgApi(env, 'answerCallbackQuery', { callback_query_id: c.id });
+          if (c.message) await tgApi(env, 'editMessageText', { chat_id: c.message.chat.id, message_id: c.message.message_id, text: matn, reply_markup: ochish });
+        }
+        return new Response('ok');
+      }
+      // ---- sayt: kirish kodini olish (bog'lash uchun sessiya bilan)
+      if (yol === '/tg/boshla' && req.method === 'POST') {
+        await tgJadval(db); await tgWebhookOrnat(env, db, url.origin);
+        const maqsad = tana.maqsad === 'bogla' ? 'bogla' : 'kir'; let hid = null;
+        if (maqsad === 'bogla') { const h = await kim(); if (!h) return javob({ xato: 'kirilmagan' }, 401); hid = h.id; }
+        const kod = tasodif(18), hozir = Math.floor(Date.now() / 1000);
+        await db.batch([db.prepare('DELETE FROM tgkir WHERE vaqt < ?').bind(hozir - TG_MUDDAT * 3), db.prepare('INSERT INTO tgkir (kod, maqsad, hamkor_id, vaqt) VALUES (?, ?, ?, ?)').bind(kod, maqsad, hid, hozir)]);
+        const bot = String(env.BOT_USERNAME || 'thehisobchi_kabinet_bot');
+        return javob({ kod, havola: `https://t.me/${bot}?start=k_${kod}`, muddat: TG_MUDDAT });
+      }
+      // ---- sayt: kod tasdiqlandimi? Tasdiqlangan bo'lsa — kiradi (yoki bog'laydi) va kod o'chiriladi
+      if (yol === '/tg/holat' && req.method === 'POST') {
+        await tgJadval(db); const hozir = Math.floor(Date.now() / 1000);
+        const r = await db.prepare('SELECT * FROM tgkir WHERE kod = ?').bind(String(tana.kod || '')).first();
+        if (!r || hozir - r.vaqt > TG_MUDDAT) return javob({ xato: 'eskirgan' }, 410);
+        if (r.holat !== 'tasdiq') return javob({ kutish: true });
+        await db.prepare('DELETE FROM tgkir WHERE kod = ?').bind(r.kod).run();
+        if (r.maqsad === 'bogla') {
+          const h = await kim(); if (!h || h.id !== r.hamkor_id) return javob({ xato: 'kirilmagan' }, 401);
+          const b = await db.prepare('SELECT id FROM hamkor WHERE tg_id = ? AND id <> ?').bind(r.tg_id, h.id).first(); if (b) return javob({ xato: 'band' }, 409);
+          await db.prepare('UPDATE hamkor SET tg_id = ?, tg_user = ? WHERE id = ?').bind(r.tg_id, r.tg_user, h.id).run();
+          return javob({ men: koz({ ...h, tg_id: r.tg_id, tg_user: r.tg_user }, env) });
+        }
+        let h = await db.prepare('SELECT * FROM hamkor WHERE tg_id = ?').bind(r.tg_id).first();
+        if (!h) { await db.prepare("INSERT INTO hamkor (tg_id, tg_user, holat, xizmatlar) VALUES (?, ?, 'qoralama', '[]')").bind(r.tg_id, r.tg_user).run(); h = await db.prepare('SELECT * FROM hamkor WHERE tg_id = ?').bind(r.tg_id).first(); }
+        else if (r.tg_user && r.tg_user !== h.tg_user) await db.prepare('UPDATE hamkor SET tg_user = ? WHERE id = ?').bind(r.tg_user, h.id).run();
+        return javob({ belgi: await sessYasa(env, h.id), men: koz({ ...h, tg_user: r.tg_user || h.tg_user }, env) });
+      }
       // ---- kirish
       if (yol === '/kir/google' && req.method === 'POST') {
         const g = await googleTekshir(tana.credential, env); if (!g) return javob({ xato: 'google' }, 401);

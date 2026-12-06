@@ -24,12 +24,45 @@
       window.google.accounts.id.renderButton(joy, { theme: 'outline', size: 'large', shape: 'pill', text: maqsad === 'kir' ? 'signin_with' : 'continue_with', locale: til(), width: 300 }); }
     if (window.google && window.google.accounts) qoy(); else yukla('https://accounts.google.com/gsi/client', qoy);
   }
+  // Telegram: bot orqali kirish — telefonda Telegram ilovasi o'zi ochiladi; botda «Tasdiqlash» bosilgach sayt o'zi kiradi
+  var tg = { kod: '', havola: '', vaqt: 0, maqsad: '', kutish: false, taymer: 0, olinmoqda: false };
+  function tgKodOl(maqsad) {
+    if (tg.olinmoqda) return; tg.olinmoqda = true;
+    sor('/tg/boshla', { maqsad: maqsad }).then(function (j) { tg.olinmoqda = false; if (!j.kod) return; tg.kod = j.kod; tg.havola = j.havola; tg.vaqt = Date.now(); tg.maqsad = maqsad; chiz(); }).catch(function () { tg.olinmoqda = false; });
+  }
+  function tgTekshir() {
+    if (!tg.kutish || !tg.kod) return;
+    if (Date.now() - tg.vaqt > 10 * 60 * 1000) { tgToxta(); tg.kod = ''; chiz(); return; }
+    sor('/tg/holat', { kod: tg.kod }).then(function (j) {
+      if (j.kutish) return;
+      tgToxta(); tg.kod = '';
+      if (j.xato === 'eskirgan') { chiz(); return; }
+      if (j.xato) return xato(j.xato);
+      if (j.belgi) belgi(j.belgi); men = j.men; ochiq = ''; if (men.egasi) arizaOl(); chiz();
+    }).catch(function () {});
+  }
+  function tgToxta() { tg.kutish = false; if (tg.taymer) clearInterval(tg.taymer); tg.taymer = 0; }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) tgTekshir(); });
   function telegramTugma(joy, maqsad) {
     if (!S.bot) return;
-    window.thTgKirdi = function (u) { kirdi(window.thTgMaqsad || 'kir', 'telegram', u); }; window.thTgMaqsad = maqsad;
-    var s = document.createElement('script'); s.src = 'https://telegram.org/js/telegram-widget.js?22'; s.async = true;
-    s.setAttribute('data-telegram-login', S.bot); s.setAttribute('data-size', 'large'); s.setAttribute('data-radius', '20'); s.setAttribute('data-request-access', 'write'); s.setAttribute('data-onauth', 'thTgKirdi(user)'); s.setAttribute('data-lang', til());
-    joy.appendChild(s);
+    var eski = !tg.kod || tg.maqsad !== maqsad || Date.now() - tg.vaqt > 8 * 60 * 1000;
+    if (eski && !tg.kutish) { tg.kod = ''; tgKodOl(maqsad); }
+    var a = el('a', 'tgb'); a.target = '_blank'; a.rel = 'noopener';
+    a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.9 4.3 18.7 19.4c-.2 1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.3-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.2 13 1.4 11.5c-1-.3-1-1 .2-1.5l18.9-7.3c.9-.3 1.6.2 1.4 1.6z"/></svg>';
+    a.appendChild(el('span', '', maqsad === 'kir' ? 'Telegram orqali kiriş' : 'Telegram orqali tasdiqlaş', maqsad === 'kir' ? 'Войти через Telegram' : 'Подтвердить через Telegram'));
+    if (tg.havola && tg.kod) a.href = tg.havola; else a.classList.add('kut');
+    a.addEventListener('click', function (e) {
+      if (!tg.kod) { e.preventDefault(); return; }
+      tg.kutish = true; if (!tg.taymer) tg.taymer = setInterval(tgTekshir, 2000);
+      setTimeout(chiz, 50);
+    });
+    joy.appendChild(a);
+    if (tg.kutish) {
+      var k = el('div', 'tgkut');
+      k.appendChild(el('p', '', 'Telegram oçildi. Botda «Start», keyin «Tasdiqlaş» tugmasini bosing — sayt özi kiradi.', 'Telegram открыт. Нажмите в боте «Start», затем «Подтвердить» — сайт войдёт сам.'));
+      var q = el('button', 'kich', 'Qayta urinish', 'Попробовать снова'); q.type = 'button'; q.addEventListener('click', function () { tgToxta(); tg.kod = ''; chiz(); }); k.appendChild(q);
+      joy.appendChild(k);
+    }
   }
   function kirdi(maqsad, usul, tana) {
     band = true; xabar = null;

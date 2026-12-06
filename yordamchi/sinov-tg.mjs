@@ -1,0 +1,35 @@
+// Telegram bot orqali kirish oqimining sinovi: soxta D1 (node:sqlite) va soxta Telegram API bilan
+import { DatabaseSync } from 'node:sqlite';
+import { readFileSync } from 'node:fs';
+import worker from './worker.js';
+const sql = new DatabaseSync(':memory:'); sql.exec(readFileSync('./sxema.sql', 'utf8'));
+const st = (q) => { let a = []; const o = { bind: (...x) => { a = x; return o; }, first: async () => sql.prepare(q).get(...a) ?? null, all: async () => ({ results: sql.prepare(q).all(...a) }), run: async () => sql.prepare(q).run(...a) }; return o; };
+const DB = { prepare: st, batch: async (l) => { for (const p of l) await p.run(); } };
+const BOT = '123456:SINOV-KALITI-uzunroq-qilingan-kalit-0001';
+const env = { DB, BOT_TOKEN: BOT, SAYT: 'https://thehisobchi.uz', ADMIN_EMAIL: 'thehisobchi@gmail.com' };
+const tgChaqiruv = []; globalThis.fetch = async (u, o) => { tgChaqiruv.push({ u: String(u), b: o && o.body ? JSON.parse(o.body) : null }); return new Response(JSON.stringify({ ok: true })); };
+const ORG = 'https://kabinet.thehisobchi.workers.dev';
+const so = (yol, tana, h = {}) => worker.fetch(new Request(ORG + yol, { method: 'POST', headers: { 'content-type': 'application/json', ...h }, body: JSON.stringify(tana) }), env).then(async (r) => ({ s: r.status, j: await r.text().then((t) => { try { return JSON.parse(t); } catch { return t; } }) }));
+const ok = [];
+const b = await so('/tg/boshla', { maqsad: 'kir' });
+ok.push(['kod olindi', b.s === 200 && /^https:\/\/t\.me\/thehisobchi_kabinet_bot\?start=k_[A-Za-z0-9_-]{24}$/.test(b.j.havola)]);
+ok.push(['webhook o\'rnatildi', tgChaqiruv.some((c) => c.u.endsWith('/setWebhook') && c.b.url === ORG + '/tg/webhook' && c.b.secret_token)]);
+const sir = tgChaqiruv.find((c) => c.u.endsWith('/setWebhook')).b.secret_token;
+ok.push(['kutmoqda', (await so('/tg/holat', { kod: b.j.kod })).j.kutish === true]);
+ok.push(['soxta webhook rad', (await so('/tg/webhook', { message: {} }, { 'x-telegram-bot-api-secret-token': 'xato' })).s === 403]);
+await so('/tg/webhook', { message: { chat: { id: 5, type: 'private' }, from: { id: 555, username: 'ali' }, text: '/start k_' + b.j.kod } }, { 'x-telegram-bot-api-secret-token': sir });
+const tug = tgChaqiruv.at(-1); ok.push(['bot tasdiq so\'radi', tug.u.endsWith('/sendMessage') && tug.b.reply_markup.inline_keyboard[0][0].callback_data === 'ok:' + b.j.kod]);
+ok.push(['bosilmaguncha kirmaydi', (await so('/tg/holat', { kod: b.j.kod })).j.kutish === true]);
+await so('/tg/webhook', { callback_query: { id: 'c1', from: { id: 555, username: 'ali' }, data: 'ok:' + b.j.kod, message: { chat: { id: 5 }, message_id: 9 } } }, { 'x-telegram-bot-api-secret-token': sir });
+const h = await so('/tg/holat', { kod: b.j.kod });
+ok.push(['kirdi', h.s === 200 && !!h.j.belgi && h.j.men.telegram && h.j.men.tg_user === 'ali']);
+ok.push(['kod bir martalik', (await so('/tg/holat', { kod: b.j.kod })).s === 410]);
+const m = await worker.fetch(new Request(ORG + '/men', { headers: { authorization: 'Bearer ' + h.j.belgi } }), env).then((r) => r.json());
+ok.push(['sessiya ishlaydi', m.men && m.men.tg_user === 'ali']);
+// bekor qilish
+const b2 = await so('/tg/boshla', { maqsad: 'kir' });
+await so('/tg/webhook', { callback_query: { id: 'c2', from: { id: 556 }, data: 'yoq:' + b2.j.kod, message: { chat: { id: 6 }, message_id: 10 } } }, { 'x-telegram-bot-api-secret-token': sir });
+ok.push(['«Yo\'q» bekor qiladi', (await so('/tg/holat', { kod: b2.j.kod })).s === 410]);
+ok.push(['bog\'lash sessiyasiz rad', (await so('/tg/boshla', { maqsad: 'bogla' })).s === 401]);
+for (const [n, v] of ok) console.log(v ? 'OK  ' : 'XATO', n);
+process.exit(ok.every((x) => x[1]) ? 0 : 1);
