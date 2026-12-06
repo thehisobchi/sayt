@@ -63,7 +63,7 @@ async function tgWebhookOrnat(env, db, ozi) {
   if (j.ok) await db.prepare("INSERT INTO sozlama (k, v) VALUES ('webhook', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(kerak).run();
 }
 
-const XIZMAT = ['buxgalteriya', 'soliq-hisobotlari', 'huquqiy-xizmat', 'kadr-va-ish-haqi', 'tekshiruv-va-xulosa', 'korxona-ochish', 'intellektual-mulk', 'manzil-va-kovorking', 'bojxona-tif', 'grant-va-subsidiya', 'ozini-band-qilgan', 'onlayn-yurist', 'ruxsatnomalar', 'tenderlar'];
+const XIZMAT = ['buxgalteriya', 'soliq-hisobotlari', 'huquqiy-xizmat', 'kadr-va-ish-haqi', 'tekshiruv-va-xulosa', 'korxona-ochish', 'intellektual-mulk', 'bojxona-tif', 'ruxsatnomalar', 'tenderlar'];
 const qisqa = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 // telefon: faqat O'zbekiston raqami (+998 va 9 raqam); bo'sh bo'lishi mumkin; noto'g'ri bo'lsa null
 export function telTozala(t) {

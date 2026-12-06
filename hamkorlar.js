@@ -85,17 +85,6 @@ window.TH_HAMKOR = {
       "rasmiy": null,
       "royxat": []
     },
-    "manzil-va-kovorking": {
-      "nom": "Manzil va kovorking",
-      "nom_ru": "Адрес и коворкинг",
-      "izoh": "Mutaxassisni özingiz tanlang va töğridan-töğri kelişing.",
-      "izoh_ru": "Выберите специалиста сами и договоритесь напрямую.",
-      "oz": false,
-      "tavsif": "Yangi korxonaga yuridik manzil va kerak bölsa iş joyi.",
-      "tavsif_ru": "Юридический адрес и, при необходимости, рабочее место для новой компании.",
-      "rasmiy": null,
-      "royxat": []
-    },
     "bojxona-tif": {
       "nom": "Bojxona (TIF)",
       "nom_ru": "Таможня (ВЭД)",
@@ -104,39 +93,6 @@ window.TH_HAMKOR = {
       "oz": false,
       "tavsif": "Import va eksport uçun bojxona deklaratsiyalari va taşqi savdo hujjatlari.",
       "tavsif_ru": "Таможенные декларации и внешнеторговые документы для импорта и экспорта.",
-      "rasmiy": null,
-      "royxat": []
-    },
-    "grant-va-subsidiya": {
-      "nom": "Grant va subsidiya",
-      "nom_ru": "Гранты и субсидии",
-      "izoh": "Mutaxassisni özingiz tanlang va töğridan-töğri kelişing.",
-      "izoh_ru": "Выберите специалиста сами и договоритесь напрямую.",
-      "oz": false,
-      "tavsif": "Davlat imtiyozlari, subsidiya, imtiyozli kredit va grantlarni topiş, hujjatlarini tayyorlaş.",
-      "tavsif_ru": "Поиск государственных льгот, субсидий, льготных кредитов и грантов, подготовка документов.",
-      "rasmiy": null,
-      "royxat": []
-    },
-    "ozini-band-qilgan": {
-      "nom": "Özini band qilgan",
-      "nom_ru": "Самозанятые",
-      "izoh": "Mutaxassisni özingiz tanlang va töğridan-töğri kelişing.",
-      "izoh_ru": "Выберите специалиста сами и договоритесь напрямую.",
-      "oz": false,
-      "tavsif": "Hunarmand, usta, repetitor va frilanserlarni röyxatdan ötkaziş, soliq va daromad hisobini soddalaştiriş.",
-      "tavsif_ru": "Регистрация ремесленников, мастеров, репетиторов и фрилансеров, упрощённый учёт налогов и доходов.",
-      "rasmiy": null,
-      "royxat": []
-    },
-    "onlayn-yurist": {
-      "nom": "Onlayn yurist",
-      "nom_ru": "Онлайн-юрист",
-      "izoh": "Mutaxassisni özingiz tanlang va töğridan-töğri kelişing.",
-      "izoh_ru": "Выберите специалиста сами и договоритесь напрямую.",
-      "oz": false,
-      "tavsif": "Meros, oila, mehnat nizosi kabi masalalarda onlayn yuridik maslahat.",
-      "tavsif_ru": "Онлайн-консультации по наследству, семейным и трудовым спорам.",
       "rasmiy": null,
       "royxat": []
     },
