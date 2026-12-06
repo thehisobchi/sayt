@@ -115,8 +115,9 @@
   function iosOyna() {
     var ul = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13"/><path d="M8 7l4-4 4 4"/><path d="M5 12v8h14v-8"/></svg>';
     var qo = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
-    var m = ru() ? ['Установить приложение', 'Нажмите ' + ul + ' «Поделиться» внизу экрана', 'Выберите ' + qo + ' «На экран «Домой»»', 'Нажмите «Добавить»', 'Понятно']
-                 : ['Ilovani örnatiş', 'Pastdagi ' + ul + ' «Ulaşiş» (Share) belgisini bosing', qo + ' «Ekranga qöşiş» (Add to Home Screen) ni tanlang', '«Qöşiş» (Add) ni bosing', 'Tuşunarli'];
+    var chrome = /CriOS|FxiOS|EdgiOS/.test(ua);   // iPhone'dagi Chrome va boshqalar: «Ulashish» manzil satrining o'ng tomonida
+    var m = ru() ? ['Установить приложение', (chrome ? 'Нажмите ' + ul + ' «Поделиться» справа в адресной строке' : 'Нажмите ' + ul + ' «Поделиться» внизу экрана'), 'Выберите ' + qo + ' «На экран «Домой»»', 'Нажмите «Добавить»', 'Понятно']
+                 : ['Ilovani örnatiş', (chrome ? 'Manzil satrining öng tomonidagi ' + ul + ' «Ulaşiş» (Share) belgisini bosing' : 'Pastdagi ' + ul + ' «Ulaşiş» (Share) belgisini bosing'), qo + ' «Ekranga qöşiş» (Add to Home Screen) ni tanlang', '«Qöşiş» (Add) ni bosing', 'Tuşunarli'];
     var o = document.createElement('div'); o.className = 'ornat-oyna';
     o.innerHTML = '<div class="q" role="dialog" aria-modal="true"><h3>' + m[0] + '</h3><ol><li><b>1</b><span>' + m[1] + '</span></li><li><b>2</b><span>' + m[2] + '</span></li><li><b>3</b><span>' + m[3] + '</span></li></ol><button type="button">' + m[4] + '</button></div>';
     o.addEventListener('click', function (e) { if (e.target === o || e.target.tagName === 'BUTTON') o.remove(); });
