@@ -49,6 +49,8 @@
                     kb: 'Korxona haqida ma’lumot', km: 'STIR böyiça korxona ma’lumotini körsatiş xizmati tez orada işga tuşadi. Hozirça şu korxona böyiça savolingizni Telegram orqali yozing.' },
               ru: { yoq: 'Ничего не найдено. Напишите свой вопрос в Telegram — мы поможем.', yoz: 'Написать в Telegram', tez: 'Скоро',
                     kb: 'Сведения о компании', km: 'Сервис сведений о компании по ИНН скоро заработает. А пока напишите свой вопрос по этой компании в Telegram.' } };
+    // Xizmatlar bo'limidagi har bir xizmat mutaxassislar katalogi orqali ochiq
+    function ochiq(o) { return bor(o.n) || /^xizmatlar\.html/.test(o.s); }
     chiz = function () {
       var v = q.value.trim(); nat.textContent = '';
       if (v.length < 2) { nat.hidden = true; return; }
@@ -61,13 +63,13 @@
       for (var i = 0; i < Q.length; i++) {
         var o = Q[i], nomi = sodda(til === 'ru' ? o.r : o.u), ikki = sodda(o.u + ' ' + o.r + ' ' + o.n), tav = sodda(til === 'ru' ? o.dr : o.du);
         var b = nomi.indexOf(s) === 0 ? 0 : ikki.indexOf(s) !== -1 ? 1 : tav.indexOf(s) !== -1 ? 2 : -1;
-        if (b !== -1) top.push([b + (bor(o.n) ? 0 : 1.2), i]);
+        if (b !== -1) top.push([b + (ochiq(o) ? 0 : 1.2), i]);
       }
       top.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
       if (!top.length) { var y = el('div', 'xabar'); y.appendChild(el('small', '', m.yoq)); var ya = el('a', '', m.yoz); ya.href = TG; ya.target = '_blank'; ya.rel = 'noopener'; y.appendChild(ya); nat.appendChild(y); nat.hidden = false; return; }
       for (var k = 0; k < top.length && k < 7; k++) {
-        var it = Q[top[k][1]], l = el('a'); l.href = it.s;
-        if (!bor(it.n)) l.appendChild(el('span', 'belgi', m.tez));
+        var it = Q[top[k][1]], l = el('a'), xz = /^xizmatlar\.html#(.+)$/.exec(it.s); l.href = xz ? 'hamkorlar.html?y=' + xz[1] : it.s;
+        if (!ochiq(it)) l.appendChild(el('span', 'belgi', m.tez));
         l.appendChild(el('b', '', til === 'ru' ? it.r : it.u)); l.appendChild(el('small', '', til === 'ru' ? it.dr : it.du)); nat.appendChild(l);
       }
       nat.hidden = false;
