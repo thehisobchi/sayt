@@ -18,18 +18,17 @@ const sir = tgChaqiruv.find((c) => c.u.endsWith('/setWebhook')).b.secret_token;
 ok.push(['kutmoqda', (await so('/tg/holat', { kod: b.j.kod })).j.kutish === true]);
 ok.push(['soxta webhook rad', (await so('/tg/webhook', { message: {} }, { 'x-telegram-bot-api-secret-token': 'xato' })).s === 403]);
 await so('/tg/webhook', { message: { chat: { id: 5, type: 'private' }, from: { id: 555, username: 'ali' }, text: '/start k_' + b.j.kod } }, { 'x-telegram-bot-api-secret-token': sir });
-const tug = tgChaqiruv.at(-1); ok.push(['bot tasdiq so\'radi', tug.u.endsWith('/sendMessage') && tug.b.reply_markup.inline_keyboard[0][0].callback_data === 'ok:' + b.j.kod]);
-ok.push(['bosilmaguncha kirmaydi', (await so('/tg/holat', { kod: b.j.kod })).j.kutish === true]);
-await so('/tg/webhook', { callback_query: { id: 'c1', from: { id: 555, username: 'ali' }, data: 'ok:' + b.j.kod, message: { chat: { id: 5 }, message_id: 9 } } }, { 'x-telegram-bot-api-secret-token': sir });
+const tug = tgChaqiruv.at(-1); ok.push(['bot darhol kiritadi', tug.u.endsWith('/sendMessage') && /Kirdingiz/.test(tug.b.text) && tug.b.reply_markup.inline_keyboard[0][0].callback_data === 'yoq:' + b.j.kod && !JSON.stringify(tug.b).includes('"url"')]);
 const h = await so('/tg/holat', { kod: b.j.kod });
 ok.push(['kirdi', h.s === 200 && !!h.j.belgi && h.j.men.telegram && h.j.men.tg_user === 'ali']);
 ok.push(['kod bir martalik', (await so('/tg/holat', { kod: b.j.kod })).s === 410]);
 const m = await worker.fetch(new Request(ORG + '/men', { headers: { authorization: 'Bearer ' + h.j.belgi } }), env).then((r) => r.json());
 ok.push(['sessiya ishlaydi', m.men && m.men.tg_user === 'ali']);
-// bekor qilish
-const b2 = await so('/tg/boshla', { maqsad: 'kir' });
-await so('/tg/webhook', { callback_query: { id: 'c2', from: { id: 556 }, data: 'yoq:' + b2.j.kod, message: { chat: { id: 6 }, message_id: 10 } } }, { 'x-telegram-bot-api-secret-token': sir });
-ok.push(['«Yo\'q» bekor qiladi', (await so('/tg/holat', { kod: b2.j.kod })).s === 410]);
+// «Bu men emasman» — kirish bajarilgandan keyin ham sessiyani yopadi
+await new Promise((r) => setTimeout(r, 1100));
+await so('/tg/webhook', { callback_query: { id: 'c2', from: { id: 555 }, data: 'yoq:' + b.j.kod, message: { chat: { id: 5 }, message_id: 10 } } }, { 'x-telegram-bot-api-secret-token': sir });
+const m2 = await worker.fetch(new Request(ORG + '/men', { headers: { authorization: 'Bearer ' + h.j.belgi } }), env);
+ok.push(['«Bu men emasman» sessiyani yopadi', m2.status === 401]);
 ok.push(['bog\'lash sessiyasiz rad', (await so('/tg/boshla', { maqsad: 'bogla' })).s === 401]);
 for (const [n, v] of ok) console.log(v ? 'OK  ' : 'XATO', n);
 process.exit(ok.every((x) => x[1]) ? 0 : 1);

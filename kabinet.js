@@ -24,7 +24,7 @@
       window.google.accounts.id.renderButton(joy, { theme: 'outline', size: 'large', shape: 'pill', text: maqsad === 'kir' ? 'signin_with' : 'continue_with', locale: til(), width: 300 }); }
     if (window.google && window.google.accounts) qoy(); else yukla('https://accounts.google.com/gsi/client', qoy);
   }
-  // Telegram: bot orqali kirish — telefonda Telegram ilovasi o'zi ochiladi; botda «Tasdiqlash» bosilgach sayt o'zi kiradi
+  // Telegram: bot orqali kirish — telefonda Telegram ilovasi o'zi ochiladi; botda «Start» bosilishi bilan sayt o'zi kiradi
   var tg = { kod: '', havola: '', vaqt: 0, maqsad: '', kutish: false, taymer: 0, olinmoqda: false };
   function tgKodOl(maqsad) {
     if (tg.olinmoqda) return; tg.olinmoqda = true;
@@ -69,12 +69,12 @@
     if (!tg.kutish || !tg.kod) return;
     var k = el('div', 'tgkut');
     if (TELEFON) {
-      k.appendChild(maqsad === 'tel' ? el('p', '', 'Telegram oçildi. Botda «Start», keyin «📱 Raqamni ulaşiş» tugmasini bosing — raqam özi saqlanadi.', 'Telegram открыт. Нажмите в боте «Start», затем «📱 Поделиться номером» — номер сохранится сам.') : el('p', '', 'Telegram oçildi. Botda «Start», keyin «Tasdiqlaş» tugmasini bosing — sayt özi kiradi.', 'Telegram открыт. Нажмите в боте «Start», затем «Подтвердить» — сайт войдёт сам.'));
+      k.appendChild(maqsad === 'tel' ? el('p', '', 'Telegram oçildi. Botda «Start», keyin «📱 Raqamni ulaşiş» tugmasini bosing — raqam özi saqlanadi.', 'Telegram открыт. Нажмите в боте «Start», затем «📱 Поделиться номером» — номер сохранится сам.') : el('p', '', 'Telegram oçildi. «Start» ni bosing va şu sahifaga qayting — sayt özi kiradi.', 'Telegram открыт. Нажмите «Start» и вернитесь на эту страницу — сайт войдёт сам.'));
     } else {
       var qr = el('div', 'tgqr'), qj = el('div', 'tgqrr'); qr.appendChild(qj); qrChiz(qj, tg.havola);
       var yo = el('div', 'tgyol');
       yo.appendChild(el('b', '', 'Telefoningiz kamerasi bilan skanerlang', 'Отсканируйте камерой телефона'));
-      yo.appendChild(maqsad === 'tel' ? el('p', '', 'Telegram oçiladi: «Start», keyin «📱 Raqamni ulaşiş» ni bosing — raqam özi saqlanadi.', 'Откроется Telegram: нажмите «Start», затем «📱 Поделиться номером» — номер сохранится сам.') : el('p', '', 'Telegram oçiladi: «Start», keyin «Tasdiqlaş» ni bosing — bu sahifa özi kiradi.', 'Откроется Telegram: нажмите «Start», затем «Подтвердить» — эта страница войдёт сама.'));
+      yo.appendChild(maqsad === 'tel' ? el('p', '', 'Telegram oçiladi: «Start», keyin «📱 Raqamni ulaşiş» ni bosing — raqam özi saqlanadi.', 'Откроется Telegram: нажмите «Start», затем «📱 Поделиться номером» — номер сохранится сам.') : el('p', '', 'Telegram oçiladi: «Start» ni bosing — bu sahifa özi kiradi.', 'Откроется Telegram: нажмите «Start» — эта страница войдёт сама.'));
       yo.appendChild(el('p', 'eslat', 'Yoki shu kompyuterda oçing:', 'Или откройте на этом компьютере:'));
       var l1 = el('a', 'kich t2', 'Telegram dasturida', 'В приложении Telegram'); l1.href = 'tg://resolve?domain=' + bot + '&start=' + start;
       var l2 = el('a', 'kich', 'Telegram Web’da', 'В Telegram Web'); l2.href = 'https://web.telegram.org/k/#?tgaddr=' + encodeURIComponent('tg://resolve?domain=' + bot + '&start=' + start); l2.target = '_blank'; l2.rel = 'noopener';

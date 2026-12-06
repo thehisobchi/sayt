@@ -23,6 +23,8 @@ export async function sessYasa(env, id, hozir = Date.now()) {
   const tana = `${id}.${Math.floor(hozir / 1000) + 30 * 86400}`;
   return `${tana}.${hex(await hmac(await sessKalit(env), tana))}`;
 }
+// sessiya berilgan vaqt (soniya): muddatdan 30 kun oldin
+export function sessVaqt(belgi) { const p = String(belgi || '').split('.'); return p.length === 3 ? Number(p[1]) - 30 * 86400 : 0; }
 export async function sessOqi(env, belgi, hozir = Date.now()) {
   const p = String(belgi || '').split('.'); if (p.length !== 3) return null;
   const tana = `${p[0]}.${p[1]}`;
@@ -79,7 +81,7 @@ let ustunTayyor = false;
 async function ustunlar(db) {
   if (ustunTayyor) return;
   const r = await db.prepare('PRAGMA table_info(hamkor)').all(); const bor = new Set((r.results || []).map((c) => c.name));
-  for (const u of ['tavsif', 'telefon']) if (!bor.has(u)) await db.prepare(`ALTER TABLE hamkor ADD COLUMN ${u} TEXT`).run();
+  for (const u of ['tavsif', 'telefon', 'chiq']) if (!bor.has(u)) await db.prepare(`ALTER TABLE hamkor ADD COLUMN ${u} ${u === 'chiq' ? 'INTEGER' : 'TEXT'}`).run();
   ustunTayyor = true;
 }
 const koz = (h, env) => ({   // kabinet egasiga ko'rsatiladigan ko'rinish
@@ -97,7 +99,7 @@ export default {
     try {
       const db = env.DB; await ustunlar(db);
       const tana = req.method === 'POST' ? await req.json().catch(() => ({})) : {};
-      const kim = async () => { const id = await sessOqi(env, (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '')); return id ? db.prepare('SELECT * FROM hamkor WHERE id = ?').bind(id).first() : null; };
+      const kim = async () => { const b = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, ''); const id = await sessOqi(env, b); if (!id) return null; const h = await db.prepare('SELECT * FROM hamkor WHERE id = ?').bind(id).first(); if (h && h.chiq && sessVaqt(b) < h.chiq) return null; return h; };
       const admin = (h) => !!h && (!!h.egasi || (!!h.email && h.email === String(env.ADMIN_EMAIL || '').toLowerCase()));
 
       // ---- ochiq: bitta yo'nalishdagi tasdiqlangan hamkorlar (saytdagi katalog shu yerdan o'qiydi)
@@ -117,14 +119,13 @@ export default {
       if (yol === '/tg/webhook' && req.method === 'POST') {
         if (!teng(req.headers.get('x-telegram-bot-api-secret-token') || '', await tgSir(env))) return new Response('', { status: 403 });
         await tgJadval(db); const u = tana, hozir = Math.floor(Date.now() / 1000);
-        const ochish = { inline_keyboard: [[{ text: 'Saytga qaytish / Вернуться на сайт', url: `${sayt}/kabinet.html` }]] };
         if (u.message && u.message.chat && u.message.chat.type === 'private') {
           const m = u.message, k = /^\/start\s+k_([A-Za-z0-9_-]{16,40})$/.exec(String(m.text || '').trim()), tk = /^\/start\s+t_([A-Za-z0-9_-]{16,40})$/.exec(String(m.text || '').trim());
           if (tk) {   // telefon raqamini ulashish: kodni shu Telegram foydalanuvchisiga bog'lab, «Raqamni ulashish» tugmasini yuboramiz
             const r = await db.prepare("SELECT * FROM tgkir WHERE kod = ? AND maqsad = 'tel'").bind(tk[1]).first();
             const h = r ? await db.prepare('SELECT tg_id FROM hamkor WHERE id = ?').bind(r.hamkor_id).first() : null;
-            if (!r || r.holat !== 'kutmoqda' || hozir - r.vaqt > TG_MUDDAT) await tgApi(env, 'sendMessage', { chat_id: m.chat.id, text: 'Bu havola eskirgan. Saytda qayta bosing.\n\nСсылка устарела. Нажмите на сайте ещё раз.', reply_markup: ochish });
-            else if (!h || String(h.tg_id) !== String(m.from.id)) await tgApi(env, 'sendMessage', { chat_id: m.chat.id, text: 'Raqamni faqat kabinetingizga bog‘langan Telegram hisobidan ulashish mumkin.\n\nНомер можно передать только из Telegram-аккаунта, привязанного к вашему кабинету.', reply_markup: ochish });
+            if (!r || r.holat !== 'kutmoqda' || hozir - r.vaqt > TG_MUDDAT) await tgApi(env, 'sendMessage', { chat_id: m.chat.id, text: 'Bu havola eskirgan. Saytda qayta bosing.\n\nСсылка устарела. Нажмите на сайте ещё раз.' });
+            else if (!h || String(h.tg_id) !== String(m.from.id)) await tgApi(env, 'sendMessage', { chat_id: m.chat.id, text: 'Raqamni faqat kabinetingizga bog‘langan Telegram hisobidan ulashish mumkin.\n\nНомер можно передать только из Telegram-аккаунта, привязанного к вашему кабинету.' });
             else { await db.prepare('UPDATE tgkir SET tg_id = ? WHERE kod = ?').bind(String(m.from.id), tk[1]).run();
               await tgApi(env, 'sendMessage', { chat_id: m.chat.id, text: 'Telefon raqamingizni saytdagi kartangizga qo‘shish uchun pastdagi tugmani bosing.\n\nЧтобы добавить номер в вашу карточку на сайте, нажмите кнопку ниже.', reply_markup: { keyboard: [[{ text: '📱 Raqamni ulashish / Поделиться номером', request_contact: true }]], resize_keyboard: true, one_time_keyboard: true } }); }
           } else if (m.contact) {
@@ -135,15 +136,17 @@ export default {
             else if (String(c.user_id || '') !== String(m.from.id)) matn = 'Faqat o‘zingizning raqamingizni ulashing (pastdagi tugma orqali).\n\nПоделитесь только своим номером (кнопкой ниже).';
             else if (!tel) matn = 'Hozircha faqat O‘zbekiston raqamlari qabul qilinadi.\n\nПока принимаются только номера Узбекистана.';
             else { await db.batch([db.prepare('UPDATE hamkor SET telefon = ? WHERE id = ?').bind(tel, r.hamkor_id), db.prepare("UPDATE tgkir SET holat = 'tasdiq' WHERE kod = ?").bind(r.kod)]);
-              matn = '✅ Raqam saqlandi. Saytga qayting.\n✅ Номер сохранён. Вернитесь на сайт.'; }
+              matn = '✅ Raqam saqlandi. Brauzerga qayting — sahifa o‘zi yangilanadi.\n✅ Номер сохранён. Вернитесь в браузер — страница обновится сама.'; }
             await tgApi(env, 'sendMessage', { chat_id: m.chat.id, text: matn, reply_markup: { remove_keyboard: true } });
-            if (r && tel && String(c.user_id || '') === String(m.from.id)) await tgApi(env, 'sendMessage', { chat_id: m.chat.id, text: '↩️', reply_markup: ochish });
-          } else if (k) {
+          } else if (k) {   // kirish: bot darhol tasdiqlaydi (qo'shimcha tugmasiz); «Bu men emasman» — xavfsizlik uchun
             const r = await db.prepare('SELECT * FROM tgkir WHERE kod = ?').bind(k[1]).first();
-            if (!r || r.holat !== 'kutmoqda' || hozir - r.vaqt > TG_MUDDAT) await tgApi(env, 'sendMessage', { chat_id: m.chat.id, text: 'Bu kirish havolasi eskirgan. Saytda «Telegram orqali kirish»ni qayta bosing.\n\nСсылка для входа устарела. Нажмите «Войти через Telegram» на сайте ещё раз.', reply_markup: ochish });
-            else await tgApi(env, 'sendMessage', { chat_id: m.chat.id, text: 'THE HISOBCHI saytiga kirasizmi?\nAgar hozir saytda kirish tugmasini o‘zingiz bosmagan bo‘lsangiz, tasdiqlamang.\n\nВойти на сайт THE HISOBCHI?\nЕсли вы сейчас сами не нажимали кнопку входа на сайте, не подтверждайте.', reply_markup: { inline_keyboard: [[{ text: '✅ Tasdiqlash / Подтвердить', callback_data: 'ok:' + k[1] }], [{ text: 'Yo‘q / Нет', callback_data: 'yoq:' + k[1] }]] } });
+            if (!r || r.holat !== 'kutmoqda' || hozir - r.vaqt > TG_MUDDAT) await tgApi(env, 'sendMessage', { chat_id: m.chat.id, text: 'Bu kirish havolasi eskirgan. Saytda «Telegram orqali kirish»ni qayta bosing.\n\nСсылка для входа устарела. Нажмите «Войти через Telegram» на сайте ещё раз.' });
+            else {
+              await db.prepare("UPDATE tgkir SET holat = 'tasdiq', tg_id = ?, tg_user = ? WHERE kod = ? AND holat = 'kutmoqda'").bind(String(m.from.id), m.from.username ? String(m.from.username) : '', k[1]).run();
+              await tgApi(env, 'sendMessage', { chat_id: m.chat.id, text: '✅ Kirdingiz! Brauzerga qayting — sayt o‘zi ochiladi.\n\n✅ Вы вошли! Вернитесь в браузер — сайт откроется сам.\n\nAgar hozir saytga siz kirmagan bo‘lsangiz / Если это были не вы:', reply_markup: { inline_keyboard: [[{ text: '🚫 Bu men emasman / Это не я', callback_data: 'yoq:' + k[1] }]] } });
+            }
           } else if (/^\/start\b/.test(String(m.text || ''))) {
-            await tgApi(env, 'sendMessage', { chat_id: m.chat.id, text: 'Assalomu alaykum! Bu THE HISOBCHI saytiga kirish boti. Saytda «Kiriş» → «Telegram orqali kirish» tugmasini bosing.\n\nЗдравствуйте! Это бот для входа на сайт THE HISOBCHI. На сайте нажмите «Вход» → «Войти через Telegram».', reply_markup: ochish });
+            await tgApi(env, 'sendMessage', { chat_id: m.chat.id, text: 'Assalomu alaykum! Bu THE HISOBCHI saytiga kirish boti. Saytda «Kiriş» → «Telegram orqali kirish» tugmasini bosing.\n\nЗдравствуйте! Это бот для входа на сайт THE HISOBCHI. На сайте нажмите «Вход» → «Войти через Telegram».' });
           }
         }
         if (u.callback_query) {
@@ -154,10 +157,13 @@ export default {
             if (r && r.holat === 'kutmoqda' && hozir - r.vaqt <= TG_MUDDAT) {
               if (d[1] === 'ok') { await db.prepare("UPDATE tgkir SET holat = 'tasdiq', tg_id = ?, tg_user = ? WHERE kod = ? AND holat = 'kutmoqda'").bind(String(c.from.id), c.from.username ? String(c.from.username) : '', d[2]).run(); matn = '✅ Tasdiqlandi. Saytga qayting — u o‘zi kiradi.\n✅ Подтверждено. Вернитесь на сайт — вход выполнится сам.'; }
               else { await db.prepare('DELETE FROM tgkir WHERE kod = ?').bind(d[2]).run(); matn = 'Bekor qilindi. / Отменено.'; }
+            } else if (d[1] === 'yoq') {   // kirish allaqachon bajarilgan bo'lsa ham — shu Telegram hisobining barcha sessiyalari yopiladi
+              await db.prepare('UPDATE hamkor SET chiq = ? WHERE tg_id = ?').bind(hozir + 1, String(c.from.id)).run();
+              matn = '🔒 Barcha kirishlar bekor qilindi. Saytga faqat o‘zingiz kirishingiz mumkin.\n🔒 Все входы отменены.';
             }
           }
           await tgApi(env, 'answerCallbackQuery', { callback_query_id: c.id });
-          if (c.message) await tgApi(env, 'editMessageText', { chat_id: c.message.chat.id, message_id: c.message.message_id, text: matn, reply_markup: ochish });
+          if (c.message) await tgApi(env, 'editMessageText', { chat_id: c.message.chat.id, message_id: c.message.message_id, text: matn });
         }
         return new Response('ok');
       }
