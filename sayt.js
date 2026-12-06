@@ -45,20 +45,14 @@
   }
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   if (q && nat) {
-    var M = { uz: { yoq: 'Hech narsa topilmadi. Savolingizni Telegram orqali yozing — yordam beramiz.', yoz: 'Telegram orqali yoziş', tez: 'Tez orada',
-                    kb: 'Korxona haqida ma’lumot', km: 'STIR böyiça korxona ma’lumotini körsatiş xizmati tez orada işga tuşadi. Hozirça şu korxona böyiça savolingizni Telegram orqali yozing.' },
-              ru: { yoq: 'Ничего не найдено. Напишите свой вопрос в Telegram — мы поможем.', yoz: 'Написать в Telegram', tez: 'Скоро',
-                    kb: 'Сведения о компании', km: 'Сервис сведений о компании по ИНН скоро заработает. А пока напишите свой вопрос по этой компании в Telegram.' } };
+    var M = { uz: { yoq: 'Hech narsa topilmadi. Savolingizni Telegram orqali yozing — yordam beramiz.', yoz: 'Telegram orqali yoziş', tez: 'Tez orada' },
+              ru: { yoq: 'Ничего не найдено. Напишите свой вопрос в Telegram — мы поможем.', yoz: 'Написать в Telegram', tez: 'Скоро' } };
     // Xizmatlar bo'limidagi har bir xizmat mutaxassislar katalogi orqali ochiq
     function ochiq(o) { return bor(o.n) || /^xizmatlar\.html/.test(o.s); }
     chiz = function () {
       var v = q.value.trim(); nat.textContent = '';
       if (v.length < 2) { nat.hidden = true; return; }
-      var raqam = v.replace(/[\s-]/g, ''), m = M[til];
-      if (/^\d{9}$/.test(raqam) || /^\d{14}$/.test(raqam)) {
-        var x = el('div', 'xabar'); x.appendChild(el('b', '', m.kb + ' — ' + raqam)); x.appendChild(el('small', '', m.km));
-        var a = el('a', '', m.yoz); a.href = TG; a.target = '_blank'; a.rel = 'noopener'; x.appendChild(a); nat.appendChild(x); nat.hidden = false; return;
-      }
+      var m = M[til];
       var s = sodda(v), top = [];
       for (var i = 0; i < Q.length; i++) {
         var o = Q[i], nomi = sodda(til === 'ru' ? o.r : o.u), ikki = sodda(o.u + ' ' + o.r + ' ' + o.n), tav = sodda(til === 'ru' ? o.dr : o.du);
