@@ -11,7 +11,7 @@
     K.appendChild(el('h1', '', 'Mutaxassislar', 'Специалисты'));
     K.appendChild(el('p', 'izoh', 'Yönalişni tanlang.', 'Выберите направление.'));
     var pl = el('div', 'plitkalar');
-    Object.keys(Y).forEach(function (k) { var a = el('a', 'plitka'); a.href = 'hamkorlar.html?y=' + k; var s = el('span', 'mt'); s.appendChild(el('b', '', Y[k].nom, Y[k].nom_ru)); a.appendChild(s); var i = el('i', '', '→'); i.setAttribute('aria-hidden', 'true'); a.appendChild(i); pl.appendChild(a); });
+    Object.keys(Y).forEach(function (k) { var a = el('a', 'plitka'); a.href = 'hamkorlar.html?y=' + k; var s = el('span', 'mt'); s.appendChild(el('b', '', Y[k].nom, Y[k].nom_ru)); a.appendChild(s); pl.appendChild(a); });
     K.appendChild(pl); return;
   }
   // yo'nalish sahifasida orqaga havola — «Xizmatlar» bo'limiga
