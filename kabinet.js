@@ -55,7 +55,8 @@
     if (!men) {   // ---- kirish sahifasi
       K.appendChild(el('p', 'izoh', 'THE HISOBCHI’ga bitta hisob bilan kiring — mijozlar ham, mutaxassislar ham.', 'Войдите в THE HISOBCHI одним аккаунтом — и клиенты, и специалисты.'));
       var k = el('div', 'kir'), g = el('div', 'kjoy'), t = el('div', 'kjoy'); k.appendChild(g); k.appendChild(t); K.appendChild(k); googleTugma(g, 'kir'); telegramTugma(t, 'kir');
-      K.appendChild(el('p', 'eslat', 'Parol kerak emas. Birinçi marta kirsangiz, hisobingiz özi oçiladi.', 'Пароль не нужен. При первом входе аккаунт создаётся сам.')); return;
+      K.appendChild(el('p', 'eslat', 'Parol kerak emas. Birinçi marta kirsangiz, hisobingiz özi oçiladi.', 'Пароль не нужен. При первом входе аккаунт создаётся сам.'));
+      var mx = el('a', 'eslat', 'Maxfiylik siyosati', 'Политика конфиденциальности'); mx.href = 'maxfiylik.html'; K.appendChild(mx); return;
     }
     var mutBor = men.egasi || men.holat !== 'qoralama' || (men.xizmatlar && men.xizmatlar.length) || mutOch;
     var H = { qoralama: ['Ma’lumotlaringizni töldirib, yuboring.', 'Заполните данные и отправьте.'], kutmoqda: ['⏳ Arizangiz körib çiqilmoqda. Tasdiqlangaç, tanlagan xizmatlaringiz sahifasida paydo bölasiz.', '⏳ Заявка на рассмотрении. После подтверждения вы появитесь на страницах выбранных услуг.'],
