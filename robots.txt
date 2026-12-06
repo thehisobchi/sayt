@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /kabinet.html
+
+Sitemap: https://thehisobchi.uz/sitemap.xml
