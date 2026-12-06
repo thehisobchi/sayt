@@ -118,13 +118,13 @@
     var safari = !/CriOS|FxiOS|EdgiOS|OPiOS|YaBrowser|GSA\//.test(ua);   // iPhone'da ilova faqat Safari orqali ishonchli o'rnatiladi
     var R = ru(), qadam = [], izoh;
     if (safari) {
-      izoh = R ? 'На iPhone приложение устанавливается через Safari.' : 'iPhone’da ilova Safari brauzeri orqali örnatiladi.';
+      izoh = R ? 'На iPhone и iPad приложение устанавливается через Safari.' : 'iPhone va iPad’da ilova Safari brauzeri orqali örnatiladi.';
     } else {
-      izoh = R ? 'На iPhone приложение устанавливается только через браузер <b class="saf">Safari</b>. Сейчас сайт открыт в другом браузере.' : 'iPhone’da ilova faqat <b class="saf">Safari</b> brauzeri orqali örnatiladi. Hozir sayt boşqa brauzerda oçilgan.';
+      izoh = R ? 'На iPhone и iPad приложение устанавливается только через браузер <b class="saf">Safari</b>. Сейчас сайт открыт в другом браузере.' : 'iPhone va iPad’da ilova faqat <b class="saf">Safari</b> brauzeri orqali örnatiladi. Hozir sayt boşqa brauzerda oçilgan.';
       qadam.push(R ? 'Нажмите <button type="button" class="nusxa">Скопировать ссылку</button>' : '<button type="button" class="nusxa">Havolani nusxalaş</button> tugmasini bosing');
       qadam.push(R ? 'Откройте <strong class="saf">Safari</strong>, вставьте ссылку в адресную строку и откройте сайт' : '<strong class="saf">Safari</strong>ni oçing, havolani manzil satriga qöying va saytni oçing');
     }
-    qadam.push(R ? 'Нажмите ' + ul + ' «Поделиться» внизу экрана' : 'Pastdagi ' + ul + ' «Ulaşiş» (Share) belgisini bosing');
+    qadam.push(R ? 'Нажмите ' + ul + ' «Поделиться» на панели Safari' : 'Safari panelidagi ' + ul + ' «Ulaşiş» (Share) belgisini bosing');
     qadam.push(R ? 'Выберите ' + qo + ' «На экран «Домой»»' : qo + ' «Ekranga qöşiş» (Add to Home Screen) ni tanlang');
     qadam.push(R ? 'Нажмите «Добавить»' : '«Qöşiş» (Add) ni bosing');
     var li = qadam.map(function (q, i) { return '<li><b>' + (i + 1) + '</b><span>' + q + '</span></li>'; }).join('');
@@ -160,12 +160,12 @@
   var win = /Windows/i.test(ua) && !android;
   var a = q.querySelector('a.tugma'), iz = q.querySelector('.yizoh'), ru = document.documentElement.lang === 'ru';
   function yoz(el, uz, r) { if (!el) return; el.setAttribute('data-uz', uz); el.setAttribute('data-ru', r); el.textContent = ru ? r : uz; }
-  if (android || ios) {
+  var mac = !ios && /Macintosh|Mac OS X/.test(ua);
+  if (!win) {
+    var tz = android ? 'Android' : ios ? 'iOS' : mac ? 'macOS' : '';
     a.removeAttribute('href'); a.classList.add('ochmas'); a.setAttribute('aria-disabled', 'true');
     var o = a.querySelector('[aria-hidden]'); if (o) o.remove();
-    yoz(a.querySelector('span'), (android ? 'Android' : 'iPhone') + ' versiyasi tez orada', 'Версия для ' + (android ? 'Android' : 'iPhone') + ' скоро');
-    yoz(iz, 'Hozircha THE HISOBCHI Office Windows 10 va 11 uçun. Uni kompyuterda şu sahifani oçib yuklab oling.', 'Пока THE HISOBCHI Office доступен для Windows 10 и 11. Откройте эту страницу на компьютере и скачайте.');
-  } else if (!win) {
-    yoz(iz, 'Hozircha faqat Windows 10 va 11 uçun. Boşqa tizimlar uçun versiya tez orada.', 'Пока только для Windows 10 и 11. Версии для других систем скоро.');
+    yoz(a.querySelector('span'), tz ? tz + ' versiyasi tez orada' : 'Bu tizim uçun versiya tez orada', tz ? 'Версия для ' + tz + ' скоро' : 'Версия для этой системы скоро');
+    yoz(iz, 'Hozircha THE HISOBCHI Office Windows 10 va 11 uçun. Uni Windows kompyuterda şu sahifani oçib yuklab oling.', 'Пока THE HISOBCHI Office доступен для Windows 10 и 11. Откройте эту страницу на компьютере с Windows и скачайте.');
   }
 })();
