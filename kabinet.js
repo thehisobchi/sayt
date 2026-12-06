@@ -10,7 +10,7 @@
   function sor(yol, tana) {
     var o = { method: tana ? 'POST' : 'GET', headers: {} }; if (tana) { o.headers['content-type'] = 'application/json'; o.body = JSON.stringify(tana); }
     if (belgi()) o.headers.authorization = 'Bearer ' + belgi();
-    return fetch(API + yol, o).then(function (r) { return r.json().then(function (j) { j._kod = r.status; return j; }); });
+    return window.thSor(yol, o).then(function (r) { return r.json().then(function (j) { j._kod = r.status; return j; }); });
   }
   var XATO = { google: ['Google orqali kirib bölmadi. Qayta urinib köring.', 'Не удалось войти через Google. Попробуйте ещё раз.'], telegram: ['Telegram orqali kirib bölmadi. Qayta urinib köring.', 'Не удалось войти через Telegram. Попробуйте ещё раз.'],
     band: ['Bu hisob boşqa kabinetga boğlangan.', 'Этот аккаунт уже привязан к другому кабинету.'], 'toliq-emas': ['Nomini yozing va kamida bitta xizmatni belgilang.', 'Укажите название и выберите хотя бы одну услугу.'], telefon: ['Telefon raqami noto‘g‘ri. Masalan: +998 90 123 45 67', 'Неверный номер телефона. Например: +998 90 123 45 67'], tarmoq: ['Aloqa uzildi. Birozdan söng qayta urinib köring.', 'Нет связи. Попробуйте чуть позже.'] };

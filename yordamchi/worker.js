@@ -53,6 +53,7 @@ async function tgApi(env, usul, tana) {
   return r.json().catch(() => ({}));
 }
 async function tgWebhookOrnat(env, db, ozi) {
+  ozi = String(env.WEBHOOK_ORIGIN || ozi).replace(/\/+$/, '');   // webhook doim bitta manzilda turadi (domenlar almashib ketmasin)
   const v = await db.prepare("SELECT v FROM sozlama WHERE k = 'webhook'").first();
   const kerak = `${ozi}/tg/webhook|v2`;
   if (v && v.v === kerak) return;

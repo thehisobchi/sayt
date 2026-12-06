@@ -45,7 +45,7 @@
     var b = el('button', 'kq-tel'); b.type = 'button'; b.insertAdjacentHTML('afterbegin', IK_TEL); b.appendChild(el('span', '', 'Raqamni körsatiş', 'Показать номер'));
     b.addEventListener('click', function () {
       if (!API || b.disabled) return; b.disabled = true;
-      fetch(API + '/tel?id=' + encodeURIComponent(id)).then(function (r) { return r.json(); }).then(function (j) {
+      window.thSor('/tel?id=' + encodeURIComponent(id)).then(function (r) { return r.json(); }).then(function (j) {
         if (!j || !j.telefon) { b.disabled = false; return; }
         var a = el('a', 'kq-tel ochiq'); a.href = 'tel:' + j.telefon; a.insertAdjacentHTML('afterbegin', IK_TEL); a.appendChild(el('span', '', telKor(j.telefon))); b.parentNode.replaceChild(a, b);
       }).catch(function () { b.disabled = false; });
@@ -99,7 +99,7 @@
   var sq = el('div', 'hb sarq'); sq.appendChild(sar); K.insertBefore(sq, joy);
   saralash(); chiz();
   // kabinet yordamchisi sozlangan bo'lsa, tasdiqlangan hamkorlar o'sha yerdan olinadi
-  if (API && window.fetch) fetch(API + '/royxat?y=' + encodeURIComponent(kalit)).then(function (r) { return r.json(); }).then(function (j) {
+  if (API && window.fetch && window.thSor) window.thSor('/royxat?y=' + encodeURIComponent(kalit)).then(function (r) { return r.json(); }).then(function (j) {
     if (!j || !j.royxat) return; tartibla((B.royxat || []).concat(j.royxat)); saralash(); chiz();
     var e = sar.querySelectorAll('[data-uz]'), l = til(); for (var i = 0; i < e.length; i++) e[i].textContent = e[i].getAttribute('data-' + l);
   }).catch(function () {});
