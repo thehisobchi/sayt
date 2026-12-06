@@ -168,3 +168,11 @@ footer span { opacity: .65; }
 .tgkut { margin-top: 12px; max-width: 420px; }
 .tgkut p { margin: 0 0 8px; font-size: 15px; }
 @media (max-width: 400px) { .tgb { min-width: 0; width: 100%; } }
+.tgqr { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; padding: 16px; border: 1px solid rgba(47,48,22,.15); border-radius: 16px; background: #fff; margin-bottom: 10px; max-width: 560px; }
+.tgqrr { width: 176px; height: 176px; flex: none; }
+.tgqrr img, .tgqrr canvas { display: block; }
+.tgyol { flex: 1; min-width: 220px; }
+.tgyol b { display: block; font-size: 16px; margin-bottom: 4px; }
+.tgyol p { margin: 0 0 8px; }
+.tgl { display: flex; gap: 8px; flex-wrap: wrap; }
+.tgl a { text-decoration: none; }
