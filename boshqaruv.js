@@ -1,0 +1,82 @@
+/* THE HISOBCHI sayti: mutaxassislar boshqaruvi (boshqaruv.html) — faqat sayt egasi uchun. sayt.js dan OLDIN ulanadi. */
+(function () {
+  'use strict';
+  var K = document.getElementById('boshqaruv'), Y = (window.TH_HAMKOR || {}).yonalish || {};
+  if (!K) return;
+  var royxat = null, men = null, bolim = 'kutmoqda', izla = '', ochirKut = 0, xabar = '', cheklov = '';
+  function til() { return document.documentElement.lang === 'ru' ? 'ru' : 'uz'; }
+  function el(tag, cls, uz, ru) { var e = document.createElement(tag); if (cls) e.className = cls; if (uz != null) { e.textContent = til() === 'ru' && ru != null ? ru : uz; if (ru != null) { e.setAttribute('data-uz', uz); e.setAttribute('data-ru', ru); } } return e; }
+  function belgi() { try { return localStorage.getItem('thKab') || ''; } catch (e) { return ''; } }
+  function sor(yol, tana) {
+    var o = { method: tana ? 'POST' : 'GET', headers: {} }; if (tana) { o.headers['content-type'] = 'application/json'; o.body = JSON.stringify(tana); }
+    if (belgi()) o.headers.authorization = 'Bearer ' + belgi();
+    return window.thSor(yol, o).then(function (r) { return r.json().then(function (j) { j._kod = r.status; return j; }); });
+  }
+  var BOLIM = [['kutmoqda', 'Kutmoqda', 'Ожидают'], ['tasdiq', 'Tasdiqlangan', 'Подтверждённые'], ['rad', 'Rad etilgan', 'Отклонённые'], ['hammasi', 'Hammasi', 'Все']];
+  function yuklash() { sor('/admin/arizalar').then(function (j) { if (j._kod === 401) return chiqar('kirilmagan'); if (j._kod === 403) return chiqar('ruxsat'); royxat = (j.arizalar || []).filter(function (a) { return !men || a.id !== men.id; }); chiz(); }).catch(function () { xabar = 'tarmoq'; chiz(); }); }
+  function chiqar(sabab) { cheklov = sabab; K.textContent = ''; var q = el('div', 'qut');
+    if (sabab === 'kirilmagan') { q.appendChild(el('p', 'eslat', 'Bu sahifani ochish uçun kabinetga kiring.', 'Чтобы открыть эту страницу, войдите в кабинет.')); var a = el('a', 'tugma asosiy', 'Kabinetga kiriş', 'Войти в кабинет'); a.href = 'kabinet.html'; q.appendChild(a); }
+    else q.appendChild(el('p', 'eslat', 'Bu sahifa faqat sayt egasi uçun.', 'Эта страница только для владельца сайта.'));
+    K.appendChild(q); }
+  function mos(a) {
+    if (bolim !== 'hammasi' && a.holat !== bolim) return false;
+    if (!izla) return true;
+    var s = [a.nom, a.tur, a.shahar, a.telefon, a.tg_user, a.email, a.tavsif].join(' ').toLowerCase();
+    return s.indexOf(izla) >= 0;
+  }
+  function qator(a) {
+    var r = el('div', 'ariza'), c = el('div', 'kt'); c.appendChild(el('b', '', a.nom || '—'));
+    c.appendChild(el('div', 'ks', [a.tur, a.shahar, a.telefon, a.tg_user ? '@' + a.tg_user : (a.email || '')].filter(Boolean).join(' · ')));
+    if (a.tavsif) c.appendChild(el('div', 'ks', a.tavsif));
+    var xz = (a.xizmatlar || []).filter(function (k) { return Y[k]; });
+    c.appendChild(el('div', 'ks', xz.map(function (k) { return Y[k].nom; }).join(', '), xz.map(function (k) { return Y[k].nom_ru; }).join(', ')));
+    var hol = { kutmoqda: ['Kutmoqda', 'Ожидает'], tasdiq: ['Tasdiqlangan', 'Подтверждён'], rad: ['Rad etilgan', 'Отклонён'] }[a.holat] || ['—', '—'];
+    var bel = el('div', 'abel'); bel.appendChild(el('span', a.holat === 'tasdiq' ? 'ok' : 'yoq', hol[0], hol[1])); if (!a.telegram) bel.appendChild(el('span', 'yoq', 'Telegram tasdiqlanmagan', 'Telegram не подтверждён')); c.appendChild(bel);
+    var t = el('div', 'atug');
+    if (ochirKut === a.id) {
+      t.appendChild(el('span', 'osor', 'Butunlay öçirilsinmi? Qaytarib bölmaydi.', 'Удалить навсегда? Восстановить нельзя.'));
+      var ha = el('button', 'kich xavf', 'Ha, öçiriş', 'Да, удалить'), yoq = el('button', 'kich', 'Yöq', 'Нет'); ha.type = yoq.type = 'button';
+      ha.addEventListener('click', function () { ha.disabled = true; sor('/admin/ochir', { id: a.id }).then(function (j) { ochirKut = 0; if (j.ok) royxat = royxat.filter(function (x) { return x.id !== a.id; }); else xabar = 'xato'; chiz(); }).catch(function () { xabar = 'tarmoq'; chiz(); }); });
+      yoq.addEventListener('click', function () { ochirKut = 0; chiz(); });
+      t.appendChild(ha); t.appendChild(yoq); r.appendChild(c); r.appendChild(t); return r;
+    }
+    function kat(uz, ru, kalit) { var l = el('label', 'akat'), i = document.createElement('input'); i.type = 'checkbox'; i.checked = !!a[kalit]; i.addEventListener('change', function () { a[kalit] = i.checked; if (a.holat === 'tasdiq') qaror('tasdiq'); }); l.appendChild(i); l.appendChild(el('span', '', uz, ru)); return l; }
+    function qaror(q) { return sor('/admin/qaror', { id: a.id, qaror: q, tek: a.tek, yuqori: a.yuqori }).then(function (j) { if (j.ok) { a.holat = q; chiz(); } else { xabar = 'xato'; chiz(); } }).catch(function () { xabar = 'tarmoq'; chiz(); }); }
+    function tug(uz, ru, cls, f) { var b = el('button', 'kich ' + cls, uz, ru); b.type = 'button'; b.addEventListener('click', f); return b; }
+    t.appendChild(kat('Tekşirilgan', 'Проверен', 'tek')); t.appendChild(kat('Yuqori örin', 'Верхнее место', 'yuqori'));
+    if (a.holat !== 'tasdiq') t.appendChild(tug('Tasdiqlaş', 'Подтвердить', 't2', function () { qaror('tasdiq'); }));
+    if (a.holat !== 'rad') t.appendChild(tug('Rad etiş', 'Отклонить', '', function () { qaror('rad'); }));
+    t.appendChild(tug('Öçiriş', 'Удалить', 'xavf-ch', function () { ochirKut = a.id; chiz(); }));
+    r.appendChild(c); r.appendChild(t); return r;
+  }
+  function chiz() {
+    if (cheklov) return chiqar(cheklov);
+    K.textContent = '';
+    K.appendChild(el('h1', '', 'Mutaxassislar', 'Специалисты'));
+    if (xabar) { K.appendChild(el('p', 'xabar', xabar === 'tarmoq' ? 'Serverga ulanib bölmadi. Qayta urinib köring.' : 'Amal bajarilmadi. Sahifani yangilab, qayta urinib köring.', xabar === 'tarmoq' ? 'Не удалось подключиться к серверу. Попробуйте ещё раз.' : 'Действие не выполнено. Обновите страницу и попробуйте снова.')); xabar = ''; }
+    if (!royxat) { K.appendChild(el('p', 'eslat', 'Yuklanmoqda…', 'Загрузка…')); return; }
+    var bt = el('div', 'btab');
+    BOLIM.forEach(function (b) {
+      var n = royxat.filter(function (a) { return b[0] === 'hammasi' || a.holat === b[0]; }).length;
+      var x = el('button', 'bt' + (bolim === b[0] ? ' faol' : '')); x.type = 'button';
+      x.appendChild(el('span', '', b[1], b[2])); x.appendChild(el('span', 'son', String(n)));
+      x.addEventListener('click', function () { bolim = b[0]; ochirKut = 0; chiz(); }); bt.appendChild(x);
+    });
+    K.appendChild(bt);
+    var iz = document.createElement('input'); iz.type = 'search'; iz.className = 'bizla'; iz.value = izla;
+    iz.placeholder = til() === 'ru' ? 'Поиск: имя, телефон, @telegram' : 'Qidiruv: nom, telefon, @telegram';
+    iz.setAttribute('data-ph-uz', 'Qidiruv: nom, telefon, @telegram'); iz.setAttribute('data-ph-ru', 'Поиск: имя, телефон, @telegram');
+    iz.addEventListener('input', function () { izla = iz.value.trim().toLowerCase().replace(/^@/, ''); var p = K.querySelector('.qut'); if (p) p.replaceWith(ruyxat()); });
+    K.appendChild(iz); K.appendChild(ruyxat());
+  }
+  function ruyxat() {
+    var q = el('div', 'qut'), m = royxat.filter(mos);
+    if (!m.length) q.appendChild(el('p', 'eslat', izla ? 'Hech narsa topilmadi.' : 'Bu bölimda hozirça hech kim yöq.', izla ? 'Ничего не найдено.' : 'В этом разделе пока никого нет.'));
+    m.forEach(function (a) { q.appendChild(qator(a)); });
+    return q;
+  }
+  window.thKabChiz = chiz;
+  chiz();
+  if (!belgi()) chiqar('kirilmagan');
+  else sor('/men').then(function (j) { if (!j.men) return chiqar('kirilmagan'); men = j.men; if (!men.egasi) return chiqar('ruxsat'); yuklash(); }).catch(function () { xabar = 'tarmoq'; chiz(); });
+})();
