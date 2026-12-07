@@ -76,7 +76,7 @@
     t.appendChild(el('div', 'kq-nm', 'THE HISOBCHI'));
     av.innerHTML = '<svg viewBox="0 0 256 256" aria-hidden="true"><g fill="#F3EFD9" transform="translate(128 128) scale(1.65) translate(-67.4 -55.1)"><rect x="18" y="15" width="58.9" height="10.8"/><rect x="37.5" y="15" width="13.5" height="69.4"/><rect x="55.3" y="27" width="13.2" height="68.2"/><rect x="103.6" y="24.2" width="13.2" height="71"/><rect x="55.3" y="52.8" width="61.5" height="11.8"/></g></svg>';
     bo.appendChild(av); bo.appendChild(t); a.appendChild(bo);
-    if (tv) a.appendChild(el('p', 'kq-tv', tv, tvr));
+    if (ega && ega.izoh) a.appendChild(el('p', 'kq-tv', ega.izoh, ega.izoh)); else if (tv) a.appendChild(el('p', 'kq-tv', tv, tvr));   // sayt egasi kabinetda shu xizmat uchun izoh yozgan bo'lsa — o'sha
     xizmatlar(a, Object.keys(Y).filter(function (k) { return ega ? (ega.xizmatlar || []).indexOf(k) >= 0 : Y[k].oz; }));
     var tg = el('div', 'kq-tug'); tg.appendChild(tgTugma(TG)); a.appendChild(tg); return a;
   }

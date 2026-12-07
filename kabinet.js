@@ -152,16 +152,33 @@
     m.appendChild(maydon('Nomi', 'Название', 'nom'));
     m.appendChild(royxatMaydon('Turi', 'Тип', 'tur', TURLAR));
     m.appendChild(royxatMaydon('Şahar (viloyat)', 'Город (область)', 'shahar', SHAHARLAR));
-    var dl = el('label', 'keng'); dl.appendChild(el('span', '', 'Qisqa tavsif', 'Краткое описание')); var da = document.createElement('textarea'); da.maxLength = 160; da.rows = 3; da.value = men.tavsif || ''; da.placeholder = (document.documentElement.lang === 'ru') ? 'Например: бухгалтерия для ИП и небольших ООО, 8 лет опыта.' : 'Masalan: YaTT va kiçik MChJlar uçun buxgalteriya, 8 yillik tajriba.';
+    var dl = el('label', 'keng'); dl.appendChild(el('span', '', 'Umumiy tavsif', 'Общее описание')); var da = document.createElement('textarea'); da.maxLength = 160; da.rows = 3; da.value = men.tavsif || ''; da.placeholder = (document.documentElement.lang === 'ru') ? 'Например: бухгалтерия для ИП и небольших ООО, 8 лет опыта.' : 'Masalan: YaTT va kiçik MChJlar uçun buxgalteriya, 8 yillik tajriba.';
     var dc = el('small', 'kich-izoh', (men.tavsif || '').length + ' / 160'); da.addEventListener('input', function () { men.tavsif = da.value; dc.textContent = da.value.length + ' / 160'; }); dl.appendChild(da); dl.appendChild(dc); m.appendChild(dl);
     q2.appendChild(m); K.appendChild(q2);
     var q3 = el('div', 'qut'); q3.appendChild(el('h2', '', 'Xizmatlarim', 'Мои услуги')); var x = el('div', 'xz');
     Object.keys(Y).forEach(function (k) { var l = el('label', men.xizmatlar.indexOf(k) >= 0 ? 'h' : ''), c = document.createElement('input'); c.type = 'checkbox'; c.checked = men.xizmatlar.indexOf(k) >= 0;
       c.addEventListener('change', function () { var i = men.xizmatlar.indexOf(k); if (c.checked && i < 0) men.xizmatlar.push(k); if (!c.checked && i >= 0) men.xizmatlar.splice(i, 1); l.classList.toggle('h', c.checked); });
-      l.appendChild(c); l.appendChild(el('span', '', Y[k].nom, Y[k].nom_ru)); x.appendChild(l); }); q3.appendChild(x); K.appendChild(q3);
+      l.appendChild(c); l.appendChild(el('span', '', Y[k].nom, Y[k].nom_ru)); x.appendChild(l); }); q3.appendChild(x);
+    // har bir tanlangan xizmat uchun alohida izoh (bo'sh qolsa — umumiy tavsif chiqadi)
+    if (!men.izohlar || typeof men.izohlar !== 'object') men.izohlar = {};
+    var iz = el('div', 'xizoh');
+    function izohChiz() {
+      iz.textContent = ''; var tan = Object.keys(Y).filter(function (k) { return men.xizmatlar.indexOf(k) >= 0; });
+      if (!tan.length) return;
+      iz.appendChild(el('h3', '', 'Har bir xizmat uçun izoh', 'Описание для каждой услуги'));
+      iz.appendChild(el('p', 'eslat', 'Bu izoh mijozga faqat şu xizmat sahifasida körinadi. Böş qoldirsangiz, umumiy tavsif çiqadi.', 'Это описание клиент увидит только на странице этой услуги. Если оставить пустым, покажется общее описание.'));
+      tan.forEach(function (k) {
+        var w = el('label', 'keng'); w.appendChild(el('span', '', Y[k].nom, Y[k].nom_ru));
+        var t = document.createElement('textarea'); t.maxLength = 160; t.rows = 2; t.value = men.izohlar[k] || ''; t.placeholder = men.tavsif || (til() === 'ru' ? 'Общее описание' : 'Umumiy tavsif');
+        var sn = el('small', 'kich-izoh', t.value.length + ' / 160');
+        t.addEventListener('input', function () { if (t.value) men.izohlar[k] = t.value; else delete men.izohlar[k]; sn.textContent = t.value.length + ' / 160'; });
+        w.appendChild(t); w.appendChild(sn); iz.appendChild(w);
+      });
+    }
+    izohChiz(); x.addEventListener('change', izohChiz); q3.appendChild(iz); K.appendChild(q3);
     var p = el('div', 'past'), ch = el('button', 'kich', 'Çiqiş', 'Выйти'), sq = el('button', 'tugma asosiy', men.egasi ? 'Saqlaş' : 'Saqlaş va yuboriş', men.egasi ? 'Сохранить' : 'Сохранить и отправить'); ch.type = 'button'; sq.type = 'button'; sq.disabled = band;
     ch.addEventListener('click', function () { belgi(''); men = null; arizalar = null; xabar = null; chiz(); });
-    sq.addEventListener('click', function () { band = true; xabar = null; sor('/men', { nom: men.nom, shahar: men.shahar, shahar_ru: men.shahar_ru, tur: men.tur, tur_ru: men.tur_ru, tavsif: men.tavsif || '', xizmatlar: men.xizmatlar }).then(function (j) { band = false; if (j.xato) return xato(j.xato); men = j.men; if (men.egasi) arizaOl(); chiz(); window.scrollTo(0, 0); }).catch(function () { xato('tarmoq'); }); });
+    sq.addEventListener('click', function () { band = true; xabar = null; sor('/men', { nom: men.nom, shahar: men.shahar, shahar_ru: men.shahar_ru, tur: men.tur, tur_ru: men.tur_ru, tavsif: men.tavsif || '', izohlar: men.izohlar || {}, xizmatlar: men.xizmatlar }).then(function (j) { band = false; if (j.xato) return xato(j.xato); men = j.men; if (men.egasi) arizaOl(); chiz(); window.scrollTo(0, 0); }).catch(function () { xato('tarmoq'); }); });
     p.appendChild(ch); p.appendChild(sq); K.appendChild(p);
     if (men.egasi && arizalar) {   // ---- faqat sayt egasiga: qisqa holat va to'liq ro'yxat sahifasiga havola
       var q4 = el('div', 'qut'); q4.appendChild(el('h2', '', 'Mutaxassislar', 'Специалисты'));

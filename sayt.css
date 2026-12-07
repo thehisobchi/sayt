@@ -256,3 +256,10 @@ footer > span { opacity: .65; }
 .abel { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 .kich.xavf { background: #9C3B33; border-color: #9C3B33; color: #fff; } .kich.xavf-ch { border-color: rgba(156,59,51,.45); color: #9C3B33; }
 .osor { font-size: 14px; color: #9C3B33; align-self: center; }
+.xizoh { margin-top: 22px; display: grid; gap: 14px; } .xizoh h3 { margin: 0; font-size: 18px; } .xizoh .eslat { margin: -6px 0 2px; }
+.xizoh label.keng span { font-weight: 600; }
+.xizoh label { display: grid; gap: 6px; font-size: 14px; color: #6b6c52; }
+.xizoh textarea { font: 400 16px Jost, sans-serif; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--ch); background: #FBFAF5; color: var(--m); resize: vertical; min-width: 0; }
+.xizoh label.keng span { color: var(--m); }
+.xizoh .kich-izoh { font-size: 12.5px; color: #8b8c74; }
+.ks.aiz b { font-weight: 600; color: var(--m); }

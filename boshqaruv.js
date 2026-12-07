@@ -30,6 +30,7 @@
     if (a.tavsif) c.appendChild(el('div', 'ks', a.tavsif));
     var xz = (a.xizmatlar || []).filter(function (k) { return Y[k]; });
     c.appendChild(el('div', 'ks', xz.map(function (k) { return Y[k].nom; }).join(', '), xz.map(function (k) { return Y[k].nom_ru; }).join(', ')));
+    var izl = a.izohlar || {}; xz.forEach(function (k) { if (izl[k]) { var d = el('div', 'ks aiz'); d.appendChild(el('b', '', Y[k].nom + ': ', Y[k].nom_ru + ': ')); d.appendChild(document.createTextNode(izl[k])); c.appendChild(d); } });
     var hol = { kutmoqda: ['Kutmoqda', 'Ожидает'], tasdiq: ['Tasdiqlangan', 'Подтверждён'], rad: ['Rad etilgan', 'Отклонён'] }[a.holat] || ['—', '—'];
     var bel = el('div', 'abel'); bel.appendChild(el('span', a.holat === 'tasdiq' ? 'ok' : 'yoq', hol[0], hol[1])); if (!a.telegram) bel.appendChild(el('span', 'yoq', 'Telegram tasdiqlanmagan', 'Telegram не подтверждён')); c.appendChild(bel);
     var t = el('div', 'atug');
