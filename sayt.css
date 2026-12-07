@@ -240,3 +240,6 @@ footer > span { opacity: .65; }
 .kk.biz .av { background: var(--z); color: var(--s); } .kk.biz .ks { color: #6b6c52; }
 .kk.biz .kyoz { background: var(--z); border-color: var(--z); color: var(--s); }
 .kk.biz .tezb { border-color: rgba(105,106,48,.5); color: var(--zt); }
+.kat-sar { display: flex; align-items: center; gap: 18px; } .kat-sar h1 { margin: 0; }
+.kat-sar .ik-sar { flex: none; width: 64px; height: 64px; border-radius: 15px; }
+@media (max-width: 600px) { .kat-sar { gap: 14px; } .kat-sar .ik-sar { width: 48px; height: 48px; border-radius: 11px; } }

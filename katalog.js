@@ -26,7 +26,9 @@
   }
   tartibla(B.royxat);
   var tanlov = { shahar: '', tur: '', tek: false };
-  K.appendChild(el('h1', '', B.nom, B.nom_ru)); K.appendChild(el('p', 'izoh', B.izoh, B.izoh_ru));
+  (function () { var ik = (window.TH_IKON || {})[kalit], h = el('h1', '', B.nom, B.nom_ru);
+    if (ik) { var w = el('div', 'kat-sar'); w.innerHTML = ik; w.appendChild(h); K.appendChild(w); } else K.appendChild(h); })();
+  K.appendChild(el('p', 'izoh', B.izoh, B.izoh_ru));
   function blok(belgi_uz, belgi_ru, s_uz, s_ru, i_uz, i_ru, t_uz, t_ru, url) {
     var d = el('div', 'oz'), c = el('div'); c.appendChild(el('span', 'ozb', belgi_uz, belgi_ru)); c.appendChild(el('h2', '', s_uz, s_ru)); c.appendChild(el('p', '', i_uz, i_ru));
     d.appendChild(c); d.appendChild(url ? havola('tugma', url, t_uz, t_ru) : el('span', 'tezb', t_uz, t_ru)); K.appendChild(d);
