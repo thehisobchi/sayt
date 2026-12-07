@@ -6,7 +6,7 @@ const sql = new DatabaseSync(':memory:'); sql.exec(readFileSync('./sxema.sql', '
 const st = (q) => { let a = []; const o = { bind: (...x) => { a = x; return o; }, first: async () => sql.prepare(q).get(...a) ?? null, all: async () => ({ results: sql.prepare(q).all(...a) }), run: async () => sql.prepare(q).run(...a) }; return o; };
 const DB = { prepare: st, batch: async (l) => { for (const p of l) await p.run(); } };
 const env = { DB, BOT_TOKEN: '123456:SINOV-KALITI-uzunroq-qilingan-kalit-0001', SAYT: 'https://thehisobchi.uz', ADMIN_EMAIL: 'egasi@example.com' };
-globalThis.fetch = async () => new Response('{"ok":true}');
+const tgx = []; globalThis.fetch = async (u, o) => { if (String(u).includes('sendMessage')) tgx.push(JSON.parse(o.body)); return new Response('{"ok":true}'); };
 const ORG = 'https://kabinet.thehisobchi.workers.dev';
 const so = (yol, tana, h = {}, m = 'POST') => worker.fetch(new Request(ORG + yol, { method: m, headers: { 'content-type': 'application/json', ...h }, body: m === 'POST' ? JSON.stringify(tana) : undefined }), env).then(async (r) => { const t = await r.text(); let j; try { j = JSON.parse(t); } catch { j = t; } return { s: r.status, j }; });
 const ok = [];
@@ -53,5 +53,10 @@ sql.prepare("DELETE FROM hamkor WHERE tg_id = '88'").run();
 AIJ = { verdict: 'green', reason: '', t: { tavsif: { text: 'Полный учёт' }, 'i_soliq-hisobotlari': { text: 'Квартальная отчётность' } } };
 s = await so('/men', anketa(), A);
 ok.push(['{text} shakli va noto‘g‘ri til tashlanadi', s.j.men.holat === 'tasdiq' && s.j.men.tarjima.tavsif.ru === 'Полный учёт' && s.j.men.tarjima.izohlar['soliq-hisobotlari'].uz === 'Ежеквартальная налоговая отчётность' && aiSorov.messages[1].content.includes('"to":"uz"')]);
+// 8) egasiga Telegram xabari (ADMIN_CHAT yo'q — egasining tg_id siga)
+sql.prepare("INSERT INTO hamkor (tg_id, nom, holat, xizmatlar, egasi) VALUES ('5005','THE HISOBCHI','tasdiq','[]',1)").run();
+tgx.length = 0; AIJ = { verdict: 'yellow', reason: 'Shubhali', t: {} };
+await so('/men', anketa(), A);
+ok.push(['egasiga xabar ketdi', tgx.length === 1 && String(tgx[0].chat_id) === '5005' && /🟡/.test(tgx[0].text) && /Şubhali/.test(tgx[0].text)]);
 for (const [n, v] of ok) console.log(v ? 'OK  ' : 'XATO', n);
 process.exit(ok.every((q) => q[1]) ? 0 : 1);

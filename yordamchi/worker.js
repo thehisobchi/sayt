@@ -289,7 +289,9 @@ export default {
         await db.prepare("UPDATE hamkor SET nom = ?, shahar = ?, shahar_ru = ?, tur = ?, tur_ru = ?, tavsif = ?, izohlar = ?, tarjima = ?, sabab = ?, xizmatlar = ?, holat = ?, egasi = ?, yangilangan = datetime('now') WHERE id = ?")
           .bind(m.nom, m.shahar, m.shahar_ru, m.tur, m.tur_ru, m.tavsif, JSON.stringify(m.izohlar), tj, n.sabab, JSON.stringify(m.xizmatlar), holat, admin(men) ? 1 : 0, men.id).run();
         const belgi = { yashil: '🟢 Saytga avtomatik chiqdi', sariq: '🟡 Ko‘rib chiqishingiz kerak', qizil: '🔴 Avtomatik rad etildi' }[n.rang];
-        if (!admin(men) && env.ADMIN_CHAT) await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/sendMessage`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: env.ADMIN_CHAT, text: `${belgi}: ${m.nom} (${m.shahar}) — ${m.xizmatlar.length} ta xizmat.${n.sabab ? '\nSabab: ' + n.sabab : ''}\n${sayt}/boshqaruv.html` }) }).catch(() => {});
+        // sayt egasiga Telegram xabari: ADMIN_CHAT berilmagan bo'lsa — egasining kabinetiga ulangan Telegram (bot bilan shaxsiy chat)
+        const egaChat = admin(men) ? null : (env.ADMIN_CHAT || ((await db.prepare('SELECT tg_id FROM hamkor WHERE egasi = 1 AND tg_id IS NOT NULL ORDER BY id LIMIT 1').first()) || {}).tg_id);
+        if (egaChat) await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/sendMessage`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: egaChat, text: `${belgi}: ${m.nom} (${m.shahar}) — ${m.xizmatlar.length} ta xizmat.${n.sabab ? '\nSabab: ' + n.sabab : ''}\n${sayt}/boshqaruv.html` }) }).catch(() => {});
         return javob({ men: koz({ ...men, ...m, telefon: men.telefon, izohlar: JSON.stringify(m.izohlar), tarjima: tj, sabab: n.sabab, xizmatlar: JSON.stringify(m.xizmatlar), holat }, env) });
       }
       if (yol === '/men/tel-ochir' && req.method === 'POST') { await db.prepare('UPDATE hamkor SET telefon = NULL WHERE id = ?').bind(men.id).run(); return javob({ men: koz({ ...men, telefon: '' }, env) }); }
