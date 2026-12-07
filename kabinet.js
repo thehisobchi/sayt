@@ -184,6 +184,12 @@
     ch.addEventListener('click', function () { belgi(''); men = null; arizalar = null; xabar = null; chiz(); });
     sq.addEventListener('click', function () { band = true; xabar = null; sor('/men', { nom: men.nom, shahar: men.shahar, shahar_ru: men.shahar_ru, tur: men.tur, tur_ru: men.tur_ru, tavsif: men.tavsif || '', izohlar: men.izohlar || {}, xizmatlar: men.xizmatlar }).then(function (j) { band = false; if (j.xato) return xato(j.xato); men = j.men; if (men.egasi) arizaOl(); chiz(); window.scrollTo(0, 0); }).catch(function () { xato('tarmoq'); }); });
     p.appendChild(ch); p.appendChild(sq); K.appendChild(p);
+    if (men.operator) {   // ---- xodimlar va sayt egasi: mijozlar murojaatlari paneli
+      var q5 = el('div', 'qut'); q5.appendChild(el('h2', '', 'Mijozlar murojaatlari', 'Обращения клиентов'));
+      q5.appendChild(el('p', '', 'Telegram bot va saytdan kelgan murojaatlarga javob beriş paneli.', 'Панель для ответов на обращения из Telegram-бота и сайта.'));
+      var op = el('a', 'tugma asosiy', 'Panelni oçiş', 'Открыть панель'); op.href = 'operator.html'; q5.appendChild(op);
+      K.appendChild(q5);
+    }
     if (men.egasi && arizalar) {   // ---- faqat sayt egasiga: qisqa holat va to'liq ro'yxat sahifasiga havola
       var q4 = el('div', 'qut'); q4.appendChild(el('h2', '', 'Mutaxassislar', 'Специалисты'));
       var boshqa = arizalar.filter(function (a) { return a.id !== men.id; });
