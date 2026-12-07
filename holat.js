@@ -11,6 +11,7 @@ window.TH_HOLAT = {
     "Tekshiruv va xulosa": "",
     "THDocs": "",
     "THSheets": "",
-    "THSlides": ""
+    "THSlides": "",
+    "THLotin": ""
   }
 };
