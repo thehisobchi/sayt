@@ -74,19 +74,64 @@ export function telTozala(t) {
 }
 export function tozala(b) {
   const x = Array.isArray(b.xizmatlar) ? [...new Set(b.xizmatlar.filter((s) => XIZMAT.includes(s)))] : [];
-  return { nom: qisqa(b.nom, 80), shahar: qisqa(b.shahar, 40), shahar_ru: qisqa(b.shahar_ru, 40), tur: qisqa(b.tur, 80), tur_ru: qisqa(b.tur_ru, 80), tavsif: qisqa(b.tavsif, 160), telefon: telTozala(b.telefon), xizmatlar: x };
+  return { nom: qisqa(b.nom, 80), shahar: qisqa(b.shahar, 40), shahar_ru: qisqa(b.shahar_ru, 40), tur: qisqa(b.tur, 80), tur_ru: qisqa(b.tur_ru, 80), tavsif: qisqa(b.tavsif, 160), telefon: telTozala(b.telefon), xizmatlar: x, izohlar: izohTozala(b.izohlar, x) };
 }
+// har xizmat uchun alohida izoh: { xizmat: matn } — faqat tanlangan xizmatlar, har biri 160 belgigacha
+export function izohTozala(o, x) { const r = {}; if (o && typeof o === 'object') for (const k of x) { const v = qisqa(o[k], 160); if (v) r[k] = v; } return r; }
+const izohOqi = (h) => { try { const o = JSON.parse(h.izohlar || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } };
+
+// ---- nazoratchi va tarjimon (Bratan, 2026-12-07): anketa saqlanganda qoidalar + Workers AI; yashil = darhol saytda, sariq = egasi ko'radi, qizil = rad
+const APS = /['ʻʼ‘’`]/;
+export function yangiAlif(s) { return String(s || "").split(/(https?:\/\/\S+|MChJ|MCHJ|JShShIR|YaTT|THE HISOBCHI)/).map((q, i) => i % 2 ? q : q.replace(new RegExp("([OoGg])" + APS.source, "g"), (m, h) => ({ O: "Ö", o: "ö", G: "Ğ", g: "ğ" })[h]).replace(/SH/g, "Ş").replace(/Sh/g, "Ş").replace(/sh/g, "ş").replace(/CH/g, "Ç").replace(/Ch/g, "Ç").replace(/ch/g, "ç")).join(""); }
+export const ruMi = (s) => (String(s || "").match(/[Ѐ-ӿ]/g) || []).length > String(s || "").length * 0.3;
+const QIZIL_SOZ = /kazino|казино|stavka|ставк|1xbet|melbet|porn|порн|seks|секс|narkot|наркот|jalab|сука|бля|хуй|пизд|ебан/i;
+const SARIQ_SOZ = /https?:\/\/|www\.|t\.me\/|@[a-z0-9_]{4,}|\+?998[\s-]?\d|\d{2}[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}/i;
+export function qoidaTekshir(m, nomBand) {
+  const matn = [m.nom, m.tur, m.tavsif, ...Object.values(m.izohlar || {})].join(" ");
+  if (QIZIL_SOZ.test(matn)) return { rang: "qizil", sabab: "Matnda taqiqlangan so‘z bor." };
+  if (SARIQ_SOZ.test(matn)) return { rang: "sariq", sabab: "Matnda havola yoki telefon raqami bor (bog‘lanish tugmalari kartaning o‘zida bor)." };
+  if (nomBand) return { rang: "sariq", sabab: "Shu nomli boshqa anketa bor." };
+  return { rang: "yashil", sabab: "" };
+}
+const RANG_TARTIB = { yashil: 0, sariq: 1, qizil: 2 };
+export async function aiTekshir(env, m) {
+  const matnlar = {}; if (m.tavsif) matnlar.tavsif = m.tavsif; for (const [k, v] of Object.entries(m.izohlar || {})) matnlar["i_" + k] = v;
+  const sorov = { nom: m.nom, faoliyat: m.tur, xizmatlar: m.xizmatlar, matnlar };
+  const tizim = "You moderate and translate partner profiles for THE HISOBCHI, an Uzbek marketplace of accounting, tax, payroll, audit, legal and business services. "
+    + "1) verdict: green = a genuine professional description that fits the selected services; yellow = suspicious (ads for other companies or sites, unrelated activity, misleading promises, nonsense, very low quality); red = offensive, spam, fraud, gambling, adult or illegal content. "
+    + "2) translate every value of matnlar: Uzbek (Latin script) into Russian, Russian into Uzbek in official Latin script. Professional business tone, keep names and numbers. "
+    + "Answer with JSON only: {\"verdict\":\"green|yellow|red\",\"reason\":\"short reason in Uzbek, empty if green\",\"t\":{same keys as matnlar: translation}}";
+  if (!env.AI) return null;
+  try {
+    const r = await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", { messages: [{ role: "system", content: tizim }, { role: "user", content: JSON.stringify(sorov) }], max_tokens: 1500, temperature: 0.1 });
+    let o = r && r.response; if (typeof o === "string") { const a = o.indexOf("{"), b = o.lastIndexOf("}"); o = a >= 0 && b > a ? JSON.parse(o.slice(a, b + 1)) : null; }
+    if (!o || typeof o !== "object") return null;
+    const rang = { green: "yashil", yellow: "sariq", red: "qizil" }[String(o.verdict || "").toLowerCase()] || "sariq";
+    return { rang, sabab: qisqa(o.reason, 200), t: o.t && typeof o.t === "object" ? o.t : {} };
+  } catch (e) { return null; }
+}
+export function ikkiTil(asl, tarj) { const a = qisqa(asl, 160), t = qisqa(tarj, 240); if (!a) return { uz: "", ru: "" }; return ruMi(a) ? { uz: t ? yangiAlif(t) : a, ru: a } : { uz: yangiAlif(a), ru: t || a }; }
+export async function nazorat(env, m, nomBand, egasi) {
+  const q = qoidaTekshir(m, nomBand), ai = await aiTekshir(env, m), t = (ai && ai.t) || {};
+  const tarjima = { tavsif: ikkiTil(m.tavsif, t.tavsif), izohlar: {} };
+  for (const [k, v] of Object.entries(m.izohlar || {})) tarjima.izohlar[k] = ikkiTil(v, t["i_" + k]);
+  let r = ai ? (RANG_TARTIB[ai.rang] > RANG_TARTIB[q.rang] ? ai : q) : (q.rang === "yashil" ? { rang: "sariq", sabab: "Avtomatik tekshiruv ishlamadi, sayt egasi ko‘rib chiqadi." } : q);
+  if (egasi) r = { rang: "yashil", sabab: "" };
+  return { rang: r.rang, sabab: yangiAlif(r.sabab || ""), holat: { yashil: "tasdiq", sariq: "kutmoqda", qizil: "rad" }[r.rang], tarjima };
+}
+const tjOqi = (h) => { try { const o = JSON.parse(h.tarjima || "{}"); return o && typeof o === "object" ? o : {}; } catch (e) { return {}; } };
+const ikkiOqi = (h, y) => { const tj = tjOqi(h), iz = izohOqi(h)[y]; const z = iz ? (tj.izohlar || {})[y] : tj.tavsif; const asl = iz || h.tavsif || ""; return z && z.uz ? z : { uz: asl, ru: asl }; };
 // yangi ustunlar (tavsif, telefon) — eski bazaga bir marta qo'shiladi
 let ustunTayyor = false;
 async function ustunlar(db) {
   if (ustunTayyor) return;
   const r = await db.prepare('PRAGMA table_info(hamkor)').all(); const bor = new Set((r.results || []).map((c) => c.name));
-  for (const u of ['tavsif', 'telefon', 'chiq']) if (!bor.has(u)) await db.prepare(`ALTER TABLE hamkor ADD COLUMN ${u} ${u === 'chiq' ? 'INTEGER' : 'TEXT'}`).run();
+  for (const u of ['tavsif', 'telefon', 'chiq', 'izohlar', 'tarjima', 'sabab']) if (!bor.has(u)) await db.prepare(`ALTER TABLE hamkor ADD COLUMN ${u} ${u === 'chiq' ? 'INTEGER' : 'TEXT'}`).run();
   ustunTayyor = true;
 }
 const koz = (h, env) => ({   // kabinet egasiga ko'rsatiladigan ko'rinish
   id: h.id, email: h.email || '', google: !!h.google_sub, telegram: !!h.tg_id, tg_user: h.tg_user || '',
-  nom: h.nom || '', shahar: h.shahar || '', shahar_ru: h.shahar_ru || '', tur: h.tur || '', tur_ru: h.tur_ru || '', tavsif: h.tavsif || '', telefon: h.telefon || '',
+  nom: h.nom || '', shahar: h.shahar || '', shahar_ru: h.shahar_ru || '', tur: h.tur || '', tur_ru: h.tur_ru || '', tavsif: h.tavsif || '', izohlar: izohOqi(h), telefon: h.telefon || '', tarjima: tjOqi(h), sabab: h.sabab || '',
   xizmatlar: JSON.parse(h.xizmatlar || '[]'), holat: h.holat, egasi: !!h.egasi || (!!h.email && h.email === String(env.ADMIN_EMAIL || '').toLowerCase()),
 });
 
@@ -105,9 +150,9 @@ export default {
       // ---- ochiq: bitta yo'nalishdagi tasdiqlangan hamkorlar (saytdagi katalog shu yerdan o'qiydi)
       if (yol === '/royxat' && req.method === 'GET') {
         const y = url.searchParams.get('y') || ''; if (!XIZMAT.includes(y)) return javob({ royxat: [] });
-        const r = await db.prepare("SELECT id, nom, shahar, shahar_ru, tur, tur_ru, tavsif, telefon, xizmatlar, tg_user, tek, yuqori, egasi FROM hamkor WHERE holat = 'tasdiq' AND tg_id IS NOT NULL AND xizmatlar LIKE ?").bind(`%"${y}"%`).all();
+        const r = await db.prepare("SELECT id, nom, shahar, shahar_ru, tur, tur_ru, tavsif, izohlar, tarjima, telefon, xizmatlar, tg_user, tek, yuqori, egasi FROM hamkor WHERE holat = 'tasdiq' AND tg_id IS NOT NULL AND xizmatlar LIKE ?").bind(`%"${y}"%`).all();
         // telefon raqamining o'zi ro'yxatda berilmaydi (avtomatik yig'ib olinmasin) — «Raqamni ko'rsatish» bosilganda /tel dan olinadi
-        return javob({ royxat: r.results.map((h) => ({ id: h.id, nom: h.nom, shahar: h.shahar, shahar_ru: h.shahar_ru, tur: h.tur, tur_ru: h.tur_ru, tavsif: h.tavsif || '', xizmatlar: JSON.parse(h.xizmatlar || '[]'), tg: h.tg_user ? 'https://t.me/' + h.tg_user : '', tel: !!h.telefon, tek: !!h.tek, yuqori: !!h.yuqori, egasi: !!h.egasi })) }, 200, { 'cache-control': 'public, max-age=120' });
+        return javob({ royxat: r.results.map((h) => ({ id: h.id, nom: h.nom, shahar: h.shahar, shahar_ru: h.shahar_ru, tur: h.tur, tur_ru: h.tur_ru, tavsif: ikkiOqi(h, y).uz, tavsif_ru: ikkiOqi(h, y).ru, izoh: izohOqi(h)[y] ? ikkiOqi(h, y).uz : '', izoh_ru: izohOqi(h)[y] ? ikkiOqi(h, y).ru : '', xizmatlar: JSON.parse(h.xizmatlar || '[]'), tg: h.tg_user ? 'https://t.me/' + h.tg_user : '', tel: !!h.telefon, tek: !!h.tek, yuqori: !!h.yuqori, egasi: !!h.egasi })) }, 200, { 'cache-control': 'public, max-age=120' });
       }
       if (yol === '/tel' && req.method === 'GET') {
         const h = await db.prepare("SELECT telefon FROM hamkor WHERE id = ? AND holat = 'tasdiq'").bind(Number(url.searchParams.get('id') || 0)).first();
@@ -237,19 +282,26 @@ export default {
       // ---- ma'lumotni saqlash: har o'zgarish qayta ko'rib chiqishga ketadi (sayt egasining o'zi bundan mustasno)
       if (yol === '/men' && req.method === 'POST') {
         const m = tozala(tana); if (!m.nom || !m.xizmatlar.length) return javob({ xato: 'toliq-emas' }, 400);
-        const holat = admin(men) ? 'tasdiq' : 'kutmoqda';
-        await db.prepare("UPDATE hamkor SET nom = ?, shahar = ?, shahar_ru = ?, tur = ?, tur_ru = ?, tavsif = ?, xizmatlar = ?, holat = ?, egasi = ?, yangilangan = datetime('now') WHERE id = ?")
-          .bind(m.nom, m.shahar, m.shahar_ru, m.tur, m.tur_ru, m.tavsif, JSON.stringify(m.xizmatlar), holat, admin(men) ? 1 : 0, men.id).run();
-        if (!admin(men) && env.ADMIN_CHAT) await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/sendMessage`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: env.ADMIN_CHAT, text: `Yangi ariza: ${m.nom} (${m.shahar}) — ${m.xizmatlar.length} ta xizmat.\n${sayt}/kabinet.html` }) }).catch(() => {});
-        return javob({ men: koz({ ...men, ...m, telefon: men.telefon, xizmatlar: JSON.stringify(m.xizmatlar), holat }, env) });
+        const band = await db.prepare('SELECT id FROM hamkor WHERE lower(nom) = lower(?) AND id <> ?').bind(m.nom, men.id).first();
+        const n = await nazorat(env, m, !!band, admin(men)); const holat = n.holat, tj = JSON.stringify(n.tarjima);
+        await db.prepare("UPDATE hamkor SET nom = ?, shahar = ?, shahar_ru = ?, tur = ?, tur_ru = ?, tavsif = ?, izohlar = ?, tarjima = ?, sabab = ?, xizmatlar = ?, holat = ?, egasi = ?, yangilangan = datetime('now') WHERE id = ?")
+          .bind(m.nom, m.shahar, m.shahar_ru, m.tur, m.tur_ru, m.tavsif, JSON.stringify(m.izohlar), tj, n.sabab, JSON.stringify(m.xizmatlar), holat, admin(men) ? 1 : 0, men.id).run();
+        const belgi = { yashil: '🟢 Saytga avtomatik chiqdi', sariq: '🟡 Ko‘rib chiqishingiz kerak', qizil: '🔴 Avtomatik rad etildi' }[n.rang];
+        if (!admin(men) && env.ADMIN_CHAT) await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/sendMessage`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: env.ADMIN_CHAT, text: `${belgi}: ${m.nom} (${m.shahar}) — ${m.xizmatlar.length} ta xizmat.${n.sabab ? '\nSabab: ' + n.sabab : ''}\n${sayt}/boshqaruv.html` }) }).catch(() => {});
+        return javob({ men: koz({ ...men, ...m, telefon: men.telefon, izohlar: JSON.stringify(m.izohlar), tarjima: tj, sabab: n.sabab, xizmatlar: JSON.stringify(m.xizmatlar), holat }, env) });
       }
       if (yol === '/men/tel-ochir' && req.method === 'POST') { await db.prepare('UPDATE hamkor SET telefon = NULL WHERE id = ?').bind(men.id).run(); return javob({ men: koz({ ...men, telefon: '' }, env) }); }
       if (yol === '/men/ochir' && req.method === 'POST') { await db.prepare('DELETE FROM hamkor WHERE id = ?').bind(men.id).run(); return javob({ ok: true }); }
       // ---- sayt egasi: arizalar va qaror
       if (!admin(men)) return javob({ xato: 'ruxsat-yoq' }, 403);
       if (yol === '/admin/arizalar' && req.method === 'GET') {
-        const r = await db.prepare("SELECT * FROM hamkor WHERE holat IN ('kutmoqda', 'tasdiq', 'rad') ORDER BY holat = 'kutmoqda' DESC, yangilangan DESC LIMIT 500").all();
+        const r = await db.prepare("SELECT * FROM hamkor WHERE holat IN ('kutmoqda', 'tasdiq', 'rad') ORDER BY holat = 'kutmoqda' DESC, yangilangan DESC LIMIT 5000").all();
         return javob({ arizalar: r.results.map((h) => ({ ...koz(h, env), tek: !!h.tek, yuqori: !!h.yuqori })) });
+      }
+      if (yol === '/admin/ochir' && req.method === 'POST') {   // sayt egasi mutaxassisni butunlay o'chiradi (o'zini emas)
+        const id = Number(tana.id || 0); if (!id || id === men.id) return javob({ xato: 'ochir' }, 400);
+        await db.batch([db.prepare('DELETE FROM tgkir WHERE hamkor_id = ?').bind(id), db.prepare('DELETE FROM hamkor WHERE id = ?').bind(id)]);
+        return javob({ ok: true });
       }
       if (yol === '/admin/qaror' && req.method === 'POST') {
         const q = { tasdiq: 'tasdiq', rad: 'rad' }[tana.qaror]; if (!q || !tana.id) return javob({ xato: 'qaror' }, 400);

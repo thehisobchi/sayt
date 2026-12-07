@@ -132,9 +132,9 @@
       var mx = el('a', 'eslat', 'Maxfiylik siyosati', 'Политика конфиденциальности'); mx.href = 'maxfiylik.html'; K.appendChild(mx); return;
     }
     var mutBor = men.egasi || men.holat !== 'qoralama' || (men.xizmatlar && men.xizmatlar.length) || mutOch;
-    var H = { qoralama: ['Ma’lumotlaringizni töldirib, yuboring.', 'Заполните данные и отправьте.'], kutmoqda: ['⏳ Arizangiz körib çiqilmoqda. Tasdiqlangaç, tanlagan xizmatlaringiz sahifasida paydo bölasiz.', '⏳ Заявка на рассмотрении. После подтверждения вы появитесь на страницах выбранных услуг.'],
-      tasdiq: ['✓ Tasdiqlangan. Siz saytda körinasiz.', '✓ Подтверждено. Вы видны на сайте.'], rad: ['Ariza qabul qilinmadi. Ma’lumotni tuzatib, qayta yuboring.', 'Заявка не принята. Исправьте данные и отправьте снова.'] }[men.holat] || null;
-    if (H && mutBor) K.appendChild(el('div', 'hol' + (men.holat === 'tasdiq' ? ' yx' : ''), H[0], H[1]));
+    var H = { qoralama: ['Ma’lumotlaringizni töldirib, yuboring.', 'Заполните данные и отправьте.'], kutmoqda: ['⏳ Anketangiz sayt egasiga körib çiqiş uçun yuborildi. Tasdiqlangaç, tanlagan xizmatlaringiz sahifasida paydo bölasiz.', '⏳ Анкета отправлена владельцу сайта на проверку. После подтверждения вы появитесь на страницах выбранных услуг.'],
+      tasdiq: ['✓ Tasdiqlangan. Siz saytda körinasiz.', '✓ Подтверждено. Вы видны на сайте.'], rad: ['Anketa qabul qilinmadi. Ma’lumotni tuzatib, qayta yuboring.', 'Анкета не принята. Исправьте данные и отправьте снова.'] }[men.holat] || null;
+    if (H && mutBor) { var hb = el('div', 'hol' + (men.holat === 'tasdiq' ? ' yx' : ''), H[0], H[1]); if (men.sabab && men.holat !== 'tasdiq') hb.appendChild(el('div', 'hol-sabab', 'Sabab: ' + men.sabab, 'Причина: ' + men.sabab)); K.appendChild(hb); }
     if (men.holat === 'tasdiq' && !men.telegram) K.appendChild(el('div', 'hol', 'Saytda körinişingiz uçun Telegramni tasdiqlang: mijozlar sizga Telegram orqali yozadi.', 'Чтобы появиться на сайте, подтвердите Telegram: клиенты пишут вам в Telegram.'));
     var q1 = el('div', 'qut'); q1.appendChild(el('h2', '', 'Hisobim', 'Мой аккаунт'));
     q1.appendChild(usulQator('Telegram', men.telegram, men.tg_user ? '@' + men.tg_user : '', 'telegram'));
@@ -148,12 +148,16 @@
       var pc = el('div', 'past'), cb = el('button', 'kich', 'Çiqiş', 'Выйти'); cb.type = 'button'; cb.addEventListener('click', function () { belgi(''); men = null; arizalar = null; xabar = null; mutOch = false; chiz(); }); pc.appendChild(cb); K.appendChild(pc);
       return;
     }
+    // saqlangan matnning avtomatik tarjimasi (server tarjima qiladi; matn o'zgarsa yashiriladi)
+    var TJ = men.tarjima || {};
+    function tarjKor(tj, asl) { if (!tj || !asl) return null; var ru = /[\u0400-\u04FF]/.test(asl), t = ru ? tj.uz : tj.ru; if (!t || t === asl) return null; return el('small', 'tarj', (ru ? 'Özbekça tarjimasi: ' : 'Rusça tarjimasi: ') + t, (ru ? 'Перевод на узбекский: ' : 'Перевод на русский: ') + t); }
+    function tarjUla(w, ta, tj) { var asl = ta.value, k = tarjKor(tj, asl); if (!k) return; w.appendChild(k); ta.addEventListener('input', function () { k.style.display = ta.value === asl ? '' : 'none'; }); }
     var q2 = el('div', 'qut'); q2.appendChild(el('h2', '', 'Ma’lumotlarim', 'Мои данные')); var m = el('div', 'may');
     m.appendChild(maydon('Nomi', 'Название', 'nom'));
     m.appendChild(royxatMaydon('Turi', 'Тип', 'tur', TURLAR));
     m.appendChild(royxatMaydon('Şahar (viloyat)', 'Город (область)', 'shahar', SHAHARLAR));
     var dl = el('label', 'keng'); dl.appendChild(el('span', '', 'Umumiy tavsif', 'Общее описание')); var da = document.createElement('textarea'); da.maxLength = 160; da.rows = 3; da.value = men.tavsif || ''; da.placeholder = (document.documentElement.lang === 'ru') ? 'Например: бухгалтерия для ИП и небольших ООО, 8 лет опыта.' : 'Masalan: YaTT va kiçik MChJlar uçun buxgalteriya, 8 yillik tajriba.';
-    var dc = el('small', 'kich-izoh', (men.tavsif || '').length + ' / 160'); da.addEventListener('input', function () { men.tavsif = da.value; dc.textContent = da.value.length + ' / 160'; }); dl.appendChild(da); dl.appendChild(dc); m.appendChild(dl);
+    var dc = el('small', 'kich-izoh', (men.tavsif || '').length + ' / 160'); da.addEventListener('input', function () { men.tavsif = da.value; dc.textContent = da.value.length + ' / 160'; }); dl.appendChild(da); dl.appendChild(dc); tarjUla(dl, da, TJ.tavsif); m.appendChild(dl);
     q2.appendChild(m); K.appendChild(q2);
     var q3 = el('div', 'qut'); q3.appendChild(el('h2', '', 'Xizmatlarim', 'Мои услуги')); var x = el('div', 'xz');
     Object.keys(Y).forEach(function (k) { var l = el('label', men.xizmatlar.indexOf(k) >= 0 ? 'h' : ''), c = document.createElement('input'); c.type = 'checkbox'; c.checked = men.xizmatlar.indexOf(k) >= 0;
@@ -166,13 +170,13 @@
       iz.textContent = ''; var tan = Object.keys(Y).filter(function (k) { return men.xizmatlar.indexOf(k) >= 0; });
       if (!tan.length) return;
       iz.appendChild(el('h3', '', 'Har bir xizmat uçun izoh', 'Описание для каждой услуги'));
-      iz.appendChild(el('p', 'eslat', 'Bu izoh mijozga faqat şu xizmat sahifasida körinadi. Böş qoldirsangiz, umumiy tavsif çiqadi.', 'Это описание клиент увидит только на странице этой услуги. Если оставить пустым, покажется общее описание.'));
+      iz.appendChild(el('p', 'eslat', 'Bu izoh mijozga faqat şu xizmat sahifasida körinadi. Böş qoldirsangiz, umumiy tavsif çiqadi. Özbekça yoki rusça yozing: saqlaganingizda ikkinçi tilga avtomatik tarjima qilinadi.', 'Это описание клиент увидит только на странице этой услуги. Если оставить пустым, покажется общее описание. Пишите на узбекском или русском: при сохранении текст автоматически переводится на второй язык.'));
       tan.forEach(function (k) {
         var w = el('label', 'keng'); w.appendChild(el('span', '', Y[k].nom, Y[k].nom_ru));
         var t = document.createElement('textarea'); t.maxLength = 160; t.rows = 2; t.value = men.izohlar[k] || ''; t.placeholder = men.tavsif || (til() === 'ru' ? 'Общее описание' : 'Umumiy tavsif');
         var sn = el('small', 'kich-izoh', t.value.length + ' / 160');
         t.addEventListener('input', function () { if (t.value) men.izohlar[k] = t.value; else delete men.izohlar[k]; sn.textContent = t.value.length + ' / 160'; });
-        w.appendChild(t); w.appendChild(sn); iz.appendChild(w);
+        w.appendChild(t); w.appendChild(sn); tarjUla(w, t, (TJ.izohlar || {})[k]); iz.appendChild(w);
       });
     }
     izohChiz(); x.addEventListener('change', izohChiz); q3.appendChild(iz); K.appendChild(q3);

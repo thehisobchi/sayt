@@ -290,3 +290,6 @@ footer > span { opacity: .65; }
   .kirb { padding: 6px 12px 6px 9px; }
 }
 @media (max-width: 350px) { .kirb .kirm { display: none; } .kirb { padding: 6px 9px; } }
+/* kabinet: avtomatik tarjima va nazorat sababi */
+.tarj { display: block; margin-top: 6px; padding: 7px 10px; background: #F1EEDD; border-left: 3px solid var(--z); border-radius: 6px; font-size: 13px; color: #55562A; line-height: 1.45; }
+.hol-sabab { margin-top: 6px; font-size: 14px; opacity: .9; }

@@ -43,5 +43,19 @@ ok.push(['/tel raqam beradi', t.s === 200 && t.j.telefon === '+998901234567']);
 ok.push(['/tel tasdiqlanmaganga yo\'q', (await so('/tel?id=999', null, {}, 'GET')).s === 404]);
 const del = await so('/men/tel-ochir', {}, A);
 ok.push(['raqamni o\'chirish', del.j.men.telefon === '' && (await so('/tel?id=' + x.id, null, {}, 'GET')).s === 404]);
+// har xizmat uchun alohida izoh
+{ const s2 = await so('/men', { nom: 'Aziza Karimova', shahar: 'Toshkent', tur: 'YaTT', tavsif: 'Umumiy izoh', xizmatlar: ['buxgalteriya', 'bojxona-tif'], izohlar: { 'buxgalteriya': 'Buxgalteriya izohi', 'bojxona-tif': '', 'tenderlar': 'tanlanmagan' } }, A);
+  ok.push(['izohlar saqlanadi (faqat tanlanganlar, bo\'shi tashlanadi)', JSON.stringify(s2.j.men.izohlar) === '{"buxgalteriya":"Buxgalteriya izohi"}']);
+  sql.prepare("UPDATE hamkor SET holat='tasdiq' WHERE tg_id='77'").run();
+  const rb = (await so('/royxat?y=buxgalteriya', null, {}, 'GET')).j.royxat[0], rj = (await so('/royxat?y=bojxona-tif', null, {}, 'GET')).j.royxat[0];
+  ok.push(['ro\'yxatda xizmat izohi, yo\'q bo\'lsa umumiy', rb.tavsif === 'Buxgalteriya izohi' && rj.tavsif === 'Umumiy izoh']); }
+// sayt egasi: mutaxassisni butunlay o'chirish
+ok.push(['oddiy foydalanuvchi o\'chira olmaydi', (await so('/admin/ochir', { id: x.id }, A)).s === 403]);
+sql.prepare("INSERT INTO hamkor (tg_id, tg_user, holat, xizmatlar, egasi) VALUES ('88','ega','tasdiq','[]',1)").run();
+let eb; { const b = await so('/tg/boshla', { maqsad: 'kir' }); sql.prepare("UPDATE tgkir SET holat='tasdiq', tg_id='88', tg_user='ega' WHERE kod=?").run(b.j.kod); eb = (await so('/tg/holat', { kod: b.j.kod })).j.belgi; }
+const EA = { authorization: 'Bearer ' + eb }, egaId = sql.prepare("SELECT id FROM hamkor WHERE tg_id='88'").get().id;
+ok.push(['egasi o\'zini o\'chira olmaydi', (await so('/admin/ochir', { id: egaId }, EA)).s === 400]);
+const oc = await so('/admin/ochir', { id: x.id }, EA);
+ok.push(['egasi mutaxassisni o\'chiradi', oc.j.ok === true && !sql.prepare('SELECT id FROM hamkor WHERE id = ?').get(x.id) && !(await so('/royxat?y=buxgalteriya', null, {}, 'GET')).j.royxat.length]);
 for (const [n, v] of ok) console.log(v ? 'OK  ' : 'XATO', n);
 process.exit(ok.every((q) => q[1]) ? 0 : 1);
