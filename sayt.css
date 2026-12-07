@@ -273,3 +273,20 @@ footer > span { opacity: .65; }
   .kirb { padding: 6px 12px 6px 9px; gap: 5px; }
 }
 @media (max-width: 350px) { .kirb .kirm { display: none; } .kirb { padding: 6px 9px; } }
+/* Sarlavha o'ng tomoni: til (yengil matn) | Kabinet (asosiy tugma, eng o'ngda) */
+.ung { gap: 14px; }
+.til { border: 0; padding: 0; gap: 0; align-items: center; }
+.til button { padding: 6px 8px; border-radius: 6px; opacity: .62; font-weight: 500; letter-spacing: .03em; position: relative; }
+.til button + button::before { content: ''; position: absolute; left: -1px; top: 28%; height: 44%; width: 1px; background: rgba(243,239,217,.45); }
+.til button[aria-pressed="true"] { background: transparent; color: var(--s); opacity: 1; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+.til button:hover { opacity: 1; }
+.kirb { background: var(--s); color: var(--m); border-color: var(--s); font-weight: 500; }
+.kirb:hover { background: #fff; }
+.kirb.ichida::after { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #5BA34A; margin-left: 1px; }
+@media (max-width: 560px) {
+  .ung { gap: 8px; }
+  .til button { padding: 6px 6px; font-size: 13px; }
+  .kirb .kirm { display: inline; }
+  .kirb { padding: 6px 12px 6px 9px; }
+}
+@media (max-width: 350px) { .kirb .kirm { display: none; } .kirb { padding: 6px 9px; } }
