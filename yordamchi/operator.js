@@ -1,6 +1,7 @@
 // THE HISOBCHI — operator paneli (murojaatlar navbati) uchun server qismi.
 // Mijoz Telegram'dagi @TheHisobchiAloqaBot ga (keyinchalik saytdagi chatga) yozadi → murojaat navbatga tushadi →
 // xodim «Qabul qilaman» bosadi → murojaat faqat unga biriktiriladi → javobi mijozga bot orqali boradi.
+import { vapidOl, pushYubor } from './webpush.js';
 // Xodim = hamkor jadvalidagi kabinet egasi, operator = 1 (sayt egasi belgilaydi). Sayt egasining o'zi doim operator.
 
 const qisqa = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, ' ').trim().slice(0, n);
@@ -22,6 +23,8 @@ export async function opJadval(db) {
       id INTEGER PRIMARY KEY AUTOINCREMENT, mur_id INTEGER NOT NULL, kim TEXT NOT NULL, op_id INTEGER,
       matn TEXT, fayl TEXT, vaqt INTEGER NOT NULL, tg_msg INTEGER)`),
     db.prepare('CREATE INDEX IF NOT EXISTS mxabar_mur ON mxabar (mur_id, id)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS op_push (endpoint TEXT PRIMARY KEY, op_id INTEGER NOT NULL, p256dh TEXT NOT NULL, auth TEXT NOT NULL, vaqt INTEGER NOT NULL)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS sozlama (k TEXT PRIMARY KEY, v TEXT)'),
   ]);
   const r = await db.prepare('PRAGMA table_info(hamkor)').all(); const bor = new Set((r.results || []).map((c) => c.name));
   for (const [u, t] of [['operator', 'INTEGER'], ['op_ism', 'TEXT'], ['op_korindi', 'INTEGER']]) if (!bor.has(u)) await db.prepare(`ALTER TABLE hamkor ADD COLUMN ${u} ${t}`).run();
@@ -50,18 +53,40 @@ const korinish = (matn, fayl) => matn || (fayl ? FAYL_YOZUV[fayl.tur] || 'Fayl' 
 export async function mijozYozdi(db, { kanal, mijoz, ism, user, manba, matn, fayl, tg_msg }) {
   await opJadval(db);
   const t = soniya();
-  let m = await db.prepare("SELECT id, holat FROM mur WHERE kanal = ? AND mijoz = ? AND holat <> 'yopildi' ORDER BY id DESC LIMIT 1").bind(kanal, String(mijoz)).first();
+  let m = await db.prepare("SELECT id, holat, op_id FROM mur WHERE kanal = ? AND mijoz = ? AND holat <> 'yopildi' ORDER BY id DESC LIMIT 1").bind(kanal, String(mijoz)).first();
   let yangi = false;
   if (!m) {
     await db.prepare("INSERT INTO mur (kanal, mijoz, ism, user, manba, holat, ochildi, oxirgi) VALUES (?, ?, ?, ?, ?, 'navbat', ?, ?)").bind(kanal, String(mijoz), ism || '', user || '', manba || '', t, t).run();
-    m = await db.prepare("SELECT id, holat FROM mur WHERE kanal = ? AND mijoz = ? AND holat = 'navbat' ORDER BY id DESC LIMIT 1").bind(kanal, String(mijoz)).first();
+    m = await db.prepare("SELECT id, holat, op_id FROM mur WHERE kanal = ? AND mijoz = ? AND holat = 'navbat' ORDER BY id DESC LIMIT 1").bind(kanal, String(mijoz)).first();
     yangi = true;
   }
   await db.batch([
     db.prepare("INSERT INTO mxabar (mur_id, kim, matn, fayl, vaqt, tg_msg) VALUES (?, 'mijoz', ?, ?, ?, ?)").bind(m.id, matn || '', fayl ? JSON.stringify(fayl) : null, t, tg_msg || null),
     db.prepare('UPDATE mur SET oxirgi = ?, oxirgi_matn = ?, oqilmagan = oqilmagan + 1, ism = ?, user = ? WHERE id = ?').bind(t, qisqa(korinish(matn, fayl), 200), ism || '', user || '', m.id),
   ]);
+  // bildirişnoma: yangi murojaat — hamma xodimlarga; ochiq suhbatdagi xabar — faqat biriktirilgan xodimga
+  try {
+    const qisqaMatn = qisqa(korinish(matn, fayl), 140), kim = ism || 'Mijoz';
+    if (yangi) await pushTarqat(db, null, { sarlavha: 'Yangi murojaat', matn: `${kim}: ${qisqaMatn}`, url: `/operator.html#m${m.id}`, tag: `mur-${m.id}` });
+    else if (m.holat === 'jarayon' && m.op_id) await pushTarqat(db, [m.op_id], { sarlavha: `${kim} yozdi`, matn: qisqaMatn, url: `/operator.html#m${m.id}`, tag: `mur-${m.id}` });
+  } catch (e) { console.log('push', e && e.message); }
   return { id: m.id, yangi };
+}
+
+// Bildirişnomani xodimlarning qurilmalariga tarqatiş (opIds = null — barcha xodimlar va sayt egasi)
+export async function pushTarqat(db, opIds, malumot) {
+  await opJadval(db);
+  const r = opIds
+    ? await db.prepare(`SELECT * FROM op_push WHERE op_id IN (${opIds.map(() => '?').join(',')})`).bind(...opIds).all()
+    : await db.prepare('SELECT op_push.* FROM op_push JOIN hamkor ON hamkor.id = op_push.op_id WHERE hamkor.operator = 1 OR hamkor.egasi = 1').all();
+  const obunalar = r.results || []; if (!obunalar.length) return 0;
+  const vapid = await vapidOl(db); let ok = 0;
+  await Promise.all(obunalar.map(async (o) => {
+    const n = await pushYubor(vapid, o, malumot);
+    if (n === 'eskirgan') await db.prepare('DELETE FROM op_push WHERE endpoint = ?').bind(o.endpoint).run();
+    if (n === 'ok') ok++;
+  }));
+  return ok;
 }
 
 // Xodim (yoki sayt egasi Telegram orqali) javob berganini yozib qo'yish
@@ -166,7 +191,9 @@ export async function opYol({ yol, req, url, tana, men, admin, db, javob, yubori
     if (!kimga) { await db.prepare("UPDATE mur SET holat = 'navbat', op_id = NULL, qabul = NULL WHERE id = ?").bind(m.id).run(); await tizimYoz(db, m.id, `${opNomi(men)} navbatga qaytardi`); return javob({ ok: true }); }
     const h = await db.prepare('SELECT * FROM hamkor WHERE id = ? AND (operator = 1 OR egasi = 1)').bind(kimga).first(); if (!h) return javob({ xato: 'xodim-yoq' }, 400);
     await db.prepare('UPDATE mur SET op_id = ?, qabul = ? WHERE id = ?').bind(h.id, t, m.id).run();
-    await tizimYoz(db, m.id, `${opNomi(men)} → ${opNomi(h)} ga o'tkazdi`); return javob({ ok: true });
+    await tizimYoz(db, m.id, `${opNomi(men)} → ${opNomi(h)} ga o'tkazdi`);
+    try { await pushTarqat(db, [h.id], { sarlavha: 'Sizga suhbat ötkazildi', matn: `${opNomi(men)}: ${m.ism || 'Mijoz'}`, url: `/operator.html#m${m.id}`, tag: `mur-${m.id}` }); } catch (e) {}
+    return javob({ ok: true });
   }
   if (yol === '/op/yop' && req.method === 'POST') {
     const m = await ol(tana.id); if (!m || m.holat === 'yopildi' || !(meniki(m) || (ega && m.holat === 'navbat'))) return javob({ xato: 'ruxsat-yoq' }, 403);
@@ -182,12 +209,25 @@ export async function opYol({ yol, req, url, tana, men, admin, db, javob, yubori
     let f; try { f = JSON.parse(x.fayl); } catch (e) { return javob({ xato: 'topilmadi' }, 404); }
     return faylOl(f);
   }
+  // bildirişnoma obunasi (telefon yoki kompyuter brauzeri)
+  if (yol === '/op/push/kalit' && req.method === 'GET') return javob({ kalit: (await vapidOl(db)).ochiq });
+  if (yol === '/op/push/obuna' && req.method === 'POST') {
+    const e = String(tana.endpoint || ''), k = tana.keys || {};
+    if (!/^https:\/\/[^\s]{10,800}$/.test(e) || !k.p256dh || !k.auth || String(k.p256dh).length > 200 || String(k.auth).length > 100) return javob({ xato: 'obuna' }, 400);
+    await db.prepare('INSERT INTO op_push (endpoint, op_id, p256dh, auth, vaqt) VALUES (?, ?, ?, ?, ?) ON CONFLICT(endpoint) DO UPDATE SET op_id = excluded.op_id, p256dh = excluded.p256dh, auth = excluded.auth, vaqt = excluded.vaqt').bind(e, men.id, String(k.p256dh), String(k.auth), t).run();
+    return javob({ ok: true });
+  }
+  if (yol === '/op/push/ochir' && req.method === 'POST') { await db.prepare('DELETE FROM op_push WHERE endpoint = ? AND op_id = ?').bind(String(tana.endpoint || ''), men.id).run(); return javob({ ok: true }); }
+  if (yol === '/op/push/sinov' && req.method === 'POST') {
+    const n = await pushTarqat(db, [men.id], { sarlavha: 'THE HISOBCHI Operator', matn: 'Sinov xabari: bildirişnomalar işlayapti ✓', url: '/operator.html', tag: 'sinov' });
+    return javob({ ok: n > 0, soni: n });
+  }
   // sayt egasi: xodim qo'shish / olib tashlash / ismini belgilash
   if (yol === '/op/xodim' && req.method === 'POST') {
     if (!ega) return javob({ xato: 'ruxsat-yoq' }, 403);
     const id = Number(tana.id || 0); const h = await db.prepare('SELECT * FROM hamkor WHERE id = ?').bind(id).first(); if (!h) return javob({ xato: 'topilmadi' }, 404);
     await db.prepare('UPDATE hamkor SET operator = ?, op_ism = ? WHERE id = ?').bind(tana.operator ? 1 : 0, qisqa(tana.ism, 60) || h.op_ism || null, id).run();
-    if (!tana.operator) await db.prepare("UPDATE mur SET holat = 'navbat', op_id = NULL, qabul = NULL WHERE holat = 'jarayon' AND op_id = ?").bind(id).run();   // ketgan xodimning suhbatlari navbatga qaytadi
+    if (!tana.operator) { await db.prepare("UPDATE mur SET holat = 'navbat', op_id = NULL, qabul = NULL WHERE holat = 'jarayon' AND op_id = ?").bind(id).run(); await db.prepare('DELETE FROM op_push WHERE op_id = ?').bind(id).run(); }   // ketgan xodimning suhbatlari navbatga qaytadi
     return javob({ ok: true });
   }
   if (yol === '/op/nomzodlar' && req.method === 'GET') {   // xodim qilish uchun: saytga kirgan foydalanuvchilar

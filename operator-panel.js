@@ -46,7 +46,7 @@
   function jiring() { try { ovozCtx = ovozCtx || new (window.AudioContext || window.webkitAudioContext)(); var o = ovozCtx.createOscillator(), g = ovozCtx.createGain(); o.type = 'sine'; o.frequency.value = 880; g.gain.setValueAtTime(0.0001, ovozCtx.currentTime); g.gain.exponentialRampToValueAtTime(0.25, ovozCtx.currentTime + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, ovozCtx.currentTime + 0.5); o.connect(g); g.connect(ovozCtx.destination); o.start(); o.stop(ovozCtx.currentTime + 0.55); } catch (e) {} }
   function xabarBer(sarlavha, matn) {
     jiring();
-    try { if (document.hidden && window.Notification && Notification.permission === 'granted') { var n = new Notification(sarlavha, { body: matn, icon: '/favicon-192.png', tag: 'th-op' }); n.onclick = function () { window.focus(); n.close(); }; } } catch (e) {}
+    try { if (document.hidden && window.Notification && Notification.permission === 'granted') { var n = new Notification(sarlavha, { body: matn, icon: '/operator-192.png', tag: 'th-op' }); n.onclick = function () { window.focus(); n.close(); }; } } catch (e) {}
   }
   function ruxsatSora() { try { if (window.Notification && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {} }
   document.addEventListener('click', ruxsatSora, { once: true });
@@ -131,6 +131,7 @@
       b.onclick = function () { S.kanal = x[0]; royxatOl().then(royxatChiz); chiz(); }; ch.appendChild(b);
     });
     rb.appendChild(ch); r.appendChild(rb);
+    Q.push = el('div'); r.appendChild(Q.push); pushBanner();
     Q.qr = el('div', 'qator-r'); r.appendChild(Q.qr); a.appendChild(r);
     // suhbat
     Q.suhbat = el('main', 'suhbat'); a.appendChild(Q.suhbat);
@@ -336,6 +337,7 @@
     b1.onclick = function () { sor('/admin/aloqa-rejim', { rejim: 'telegram' }).then(function (j) { if (j.ok) bildir('Xabarlar Telegramingizga ham keladi'); }); };
     b2.onclick = function () { if (confirm('Endi mijoz xabarlari Telegramingizga kelmaydi, faqat şu panelga tuşadi. Davom etilsinmi?')) sor('/admin/aloqa-rejim', { rejim: 'panel' }).then(function (j) { if (j.ok) bildir('Endi xabarlar faqat panelga tuşadi'); }); };
     d.appendChild(b1); d.appendChild(b2);
+    var b3 = el('button', 'tg', 'Sinov bildirişnomasi'); b3.style.marginLeft = '8px'; b3.onclick = function () { sor('/op/push/sinov', {}).then(function (j) { bildir(j.ok ? 'Yuborildi — telefoningizni tekşiring' : 'Bu qurilmada bildirişnoma yoqilmagan'); }); }; d.appendChild(b3);
     d.appendChild(el('h3', null, 'E’lonlar uçun havolalar')); d.lastChild.style.marginTop = '18px';
     d.appendChild(el('p', null, 'Har e’longa öz havolasini qöying — panelda mijoz qayerdan kelgani körinadi.'));
     [['olx', 'OLX'], ['hhuz', 'hh.uz'], ['insta', 'Instagram'], ['sayt', 'Sayt'], ['kanal', 'Telegram kanal'], ['uybor', 'Uybor']].forEach(function (x) {
@@ -346,6 +348,45 @@
     if (window.matchMedia('(max-width: 760px)').matches) { var x1 = el('button', 'tg', 'Xodimlar'), x2 = el('button', 'tg', 'Hisobot'); x1.style.margin = '16px 8px 0 0'; x2.style.marginTop = '16px'; x1.onclick = xodimlarOyna; x2.onclick = hisobotOyna; d.appendChild(x1); d.appendChild(x2); }
     oyna('Sozlamalar', d);
   }
+
+  // ---------- bildirişnomalar (Web Push): ilova yopiq bölsa ham telefon/kompyuterga xabar
+  var SW = null, PUSH = 'nomalum';
+  function ub64(t) { t = t.replace(/-/g, '+').replace(/_/g, '/'); while (t.length % 4) t += '='; var b = atob(t), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  var IOS = /iphone|ipad|ipod/i.test(navigator.userAgent), ORNATILGAN = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  function pushHolat() {
+    if (!('serviceWorker' in navigator)) return Promise.resolve('yoq');
+    if (!('PushManager' in window)) return Promise.resolve(IOS && !ORNATILGAN ? 'ios' : 'yoq');
+    return navigator.serviceWorker.register('/operator-sw.js', { scope: '/operator' }).then(function (r) { SW = r; return r.pushManager.getSubscription(); }).then(function (o) {
+      if (o && Notification.permission === 'granted') { sor('/op/push/obuna', o.toJSON()); return 'bor'; }
+      return Notification.permission === 'denied' ? 'taqiq' : 'kerak';
+    }).catch(function () { return 'yoq'; });
+  }
+  function pushYoq() {
+    return Notification.requestPermission().then(function (p) {
+      if (p !== 'granted') { PUSH = 'taqiq'; pushBanner(); throw new Error('ruxsat'); }
+      return sor('/op/push/kalit');
+    }).then(function (j) {
+      return SW.pushManager.getSubscription().then(function (o) { return o || SW.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: ub64(j.kalit) }); });
+    }).then(function (o) { return sor('/op/push/obuna', o.toJSON()); }).then(function (j) {
+      if (j.ok) { PUSH = 'bor'; pushBanner(); bildir('Bildirişnomalar yoqildi'); sor('/op/push/sinov', {}); }
+    }).catch(function (e) { if (String(e && e.message) !== 'ruxsat') bildir('Yoqib bölmadi. Qayta urinib köring.'); });
+  }
+  function pushBanner() {
+    if (!Q.push) return; Q.push.innerHTML = '';
+    var M = {
+      kerak: ['Ilova yopiq bölsa ham yangi murojaatlar haqida telefon va kompyuterga xabar kelişi uçun bildirişnomalarni yoqing.', 'Yoqiş'],
+      ios: ['iPhone’da xabar olish uçun: pastdagi «Поделиться» (⬆) → «На экран «Домой»», söng ilovani şu belgidan oçing.', null],
+      taqiq: ['Bildirişnomalar brauzer sozlamasida taqiqlangan. Manzil satridagi qulf belgisini bosib, «Уведомления» ni «Разрешить» qiling.', null]
+    }[PUSH];
+    if (!M) return;
+    var b = el('div', 'qabul-band'); b.style.margin = '0 12px 8px'; b.style.fontSize = '13px'; b.appendChild(el('span', null, M[0]));
+    if (M[1]) { var t = el('button', 'tg yash', M[1]); t.style.height = '36px'; t.onclick = pushYoq; b.appendChild(t); }
+    Q.push.appendChild(b);
+  }
+  pushHolat().then(function (h) { PUSH = h; pushBanner(); });
+  if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', function (e) { var m = /#m(\d+)/.exec((e.data && e.data.och) || ''); if (m) murniOch(Number(m[1])); });
+  function murniOch(id) { if (!S.men) { S.kutilgan = id; return; } och(id); }
+  window.addEventListener('hashchange', function () { var m = /^#m(\d+)$/.exec(location.hash); if (m) murniOch(Number(m[1])); });
 
   // ---------- yangilab turiş: ro'yxat har 5 soniyada, ochiq suhbat har 3 soniyada
   var band = false;
@@ -360,6 +401,7 @@
         var tb = Q.ilova && Q.ilova.querySelectorAll('.tab span');
         if (toliq) chiz(); else royxatChiz();
         if (toliq && S.faol) { S.xabarlar = []; S.oxirgiId = 0; Q.xl = null; murOl(true); }
+        var hm = /^#m(\d+)$/.exec(location.hash); if (toliq && !S.faol && (S.kutilgan || hm)) { var kid = S.kutilgan || Number(hm[1]); S.kutilgan = null; history.replaceState(null, '', location.pathname); och(kid); }
         if (!toliq && tb) { var h = S.holat; Q.ilova.querySelectorAll('.tab').forEach(function (b) { var s = b.querySelector('span'); if (!s) return; if (b.classList.contains('nv')) s.textContent = h.navbat || ''; else if (b.textContent.indexOf('Meniki') === 0) s.textContent = h.meniki || ''; }); }
       });
     }).catch(function () { band = false; });
