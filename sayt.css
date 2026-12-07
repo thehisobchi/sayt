@@ -69,7 +69,7 @@ h2 { font-size: clamp(26px, 3.4vw, 34px); font-weight: 500; letter-spacing: -.00
 .karta.havola:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(47,48,22,.10); }
 /* hali ochilmagan bandlar: xiraroq, ustida blik va «Tez orada» */
 .karta.kut { background: #FBFAF5; }
-.karta.kut .ik, .karta.kut .mt h3:not(:has(.kh)), .karta.kut .mt p { opacity: .62; filter: saturate(.6); }
+.karta.kut .mt h3:not(:has(.kh)), .karta.kut .mt p { opacity: .62; filter: saturate(.6); }
 .karta.kut .kh { color: rgba(47,48,22,.62); }
 .karta.kut h3 { padding-right: 92px; }
 .karta.kut::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, rgba(255,255,255,0) 35%, rgba(255,255,255,.75) 50%, rgba(255,255,255,0) 65%); background-size: 250% 100%; background-position: 120% 0; animation: blik 5.5s ease-in-out infinite; }
@@ -229,3 +229,4 @@ footer > span { opacity: .65; }
 .ornat-oyna .saf { color: #0a84ff; font-weight: 500; }
 .ornat-oyna .nusxa { width: auto; display: inline-block; font-size: 15px; padding: 6px 12px; border-radius: 999px; background: #0a84ff; margin: 0 2px; }
 .tugma.ochmas { opacity: .6; cursor: default; pointer-events: none; }
+.karta.kut .ik { opacity: .88; }
