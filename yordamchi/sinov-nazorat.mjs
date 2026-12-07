@@ -48,5 +48,10 @@ AIJ = { verdict: 'green', t: {} };
 sql.prepare("INSERT INTO hamkor (tg_id, nom, holat, xizmatlar) VALUES ('88','aziza karimova','tasdiq','[]')").run();
 s = await so('/men', anketa(), A);
 ok.push(['takror nom -> sariq', s.j.men.holat === 'kutmoqda' && /nomli/.test(s.j.men.sabab)]);
+// 7) haqiqiy Workers AI javob shakli: t qiymatlari {text}, va ruschani ruschaga 'tarjima' qilsa tashlanadi
+sql.prepare("DELETE FROM hamkor WHERE tg_id = '88'").run();
+AIJ = { verdict: 'green', reason: '', t: { tavsif: { text: 'Полный учёт' }, 'i_soliq-hisobotlari': { text: 'Квартальная отчётность' } } };
+s = await so('/men', anketa(), A);
+ok.push(['{text} shakli va noto‘g‘ri til tashlanadi', s.j.men.holat === 'tasdiq' && s.j.men.tarjima.tavsif.ru === 'Полный учёт' && s.j.men.tarjima.izohlar['soliq-hisobotlari'].uz === 'Ежеквартальная налоговая отчётность' && aiSorov.messages[1].content.includes('"to":"uz"')]);
 for (const [n, v] of ok) console.log(v ? 'OK  ' : 'XATO', n);
 process.exit(ok.every((q) => q[1]) ? 0 : 1);

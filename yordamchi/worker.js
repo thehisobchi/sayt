@@ -95,22 +95,24 @@ export function qoidaTekshir(m, nomBand) {
 }
 const RANG_TARTIB = { yashil: 0, sariq: 1, qizil: 2 };
 export async function aiTekshir(env, m) {
-  const matnlar = {}; if (m.tavsif) matnlar.tavsif = m.tavsif; for (const [k, v] of Object.entries(m.izohlar || {})) matnlar["i_" + k] = v;
+  const matnlar = {}, bir = (v) => ({ text: v, to: ruMi(v) ? "uz" : "ru" }); if (m.tavsif) matnlar.tavsif = bir(m.tavsif); for (const [k, v] of Object.entries(m.izohlar || {})) matnlar["i_" + k] = bir(v);
   const sorov = { nom: m.nom, faoliyat: m.tur, xizmatlar: m.xizmatlar, matnlar };
   const tizim = "You moderate and translate partner profiles for THE HISOBCHI, an Uzbek marketplace of accounting, tax, payroll, audit, legal and business services. "
     + "1) verdict: green = a genuine professional description that fits the selected services; yellow = suspicious (ads for other companies or sites, unrelated activity, misleading promises, nonsense, very low quality); red = offensive, spam, fraud, gambling, adult or illegal content. "
-    + "2) translate every value of matnlar: Uzbek (Latin script) into Russian, Russian into Uzbek in official Latin script. Professional business tone, keep names and numbers. "
-    + "Answer with JSON only: {\"verdict\":\"green|yellow|red\",\"reason\":\"short reason in Uzbek, empty if green\",\"t\":{same keys as matnlar: translation}}";
+    + "2) translate: each item of matnlar has text and to. to=ru: translate the Uzbek text into natural Russian. to=uz: translate the Russian text into natural Uzbek in official Latin script. Never return the text in its original language. Write as a native business copywriter, not word by word. "
+    + "Glossary: YaTT = ИП, MChJ = ООО, buxgalteriya hisobi = бухгалтерский учёт, hisobot = отчётность, ish haqi = заработная плата, INPS = ИНПС, soliq = налог. Keep names, abbreviations and numbers. "
+    + "Answer with JSON only: " + JSON.stringify({ verdict: "green|yellow|red", reason: "short reason in Uzbek Latin, empty if green", t: { "same key": "translation text" } });
   if (!env.AI) return null;
   try {
     const r = await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", { messages: [{ role: "system", content: tizim }, { role: "user", content: JSON.stringify(sorov) }], max_tokens: 1500, temperature: 0.1 });
     let o = r && r.response; if (typeof o === "string") { const a = o.indexOf("{"), b = o.lastIndexOf("}"); o = a >= 0 && b > a ? JSON.parse(o.slice(a, b + 1)) : null; }
     if (!o || typeof o !== "object") return null;
     const rang = { green: "yashil", yellow: "sariq", red: "qizil" }[String(o.verdict || "").toLowerCase()] || "sariq";
-    return { rang, sabab: qisqa(o.reason, 200), t: o.t && typeof o.t === "object" ? o.t : {} };
+    const t = {}; if (o.t && typeof o.t === "object") for (const [k, v] of Object.entries(o.t)) t[k] = v && typeof v === "object" ? v.text : v;
+    return { rang, sabab: qisqa(o.reason, 200), t };
   } catch (e) { return null; }
 }
-export function ikkiTil(asl, tarj) { const a = qisqa(asl, 160), t = qisqa(tarj, 240); if (!a) return { uz: "", ru: "" }; return ruMi(a) ? { uz: t ? yangiAlif(t) : a, ru: a } : { uz: yangiAlif(a), ru: t || a }; }
+export function ikkiTil(asl, tarj) { const a = qisqa(asl, 160); let t = qisqa(tarj, 240); if (t && ruMi(t) === ruMi(a)) t = ""; if (!a) return { uz: "", ru: "" }; return ruMi(a) ? { uz: t ? yangiAlif(t) : a, ru: a } : { uz: yangiAlif(a), ru: t || a }; }
 export async function nazorat(env, m, nomBand, egasi) {
   const q = qoidaTekshir(m, nomBand), ai = await aiTekshir(env, m), t = (ai && ai.t) || {};
   const tarjima = { tavsif: ikkiTil(m.tavsif, t.tavsif), izohlar: {} };
