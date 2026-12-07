@@ -1,6 +1,6 @@
 // THE HISOBCHI ilovasi: har doim avval internetdan yangi nusxa olinadi (o'zgarishlar darhol ko'rinadi),
 // internet bo'lmasa — oxirgi saqlangan nusxa ko'rsatiladi.
-var KESH = 'th-v2';
+var KESH = 'th-v3';
 var ASOS = ['/', '/index.html', '/sayt.css', '/sayt.js', '/favicon.svg', '/favicon-192.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(KESH).then(function (c) { return c.addAll(ASOS); }).then(function () { return self.skipWaiting(); }));
