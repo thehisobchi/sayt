@@ -60,6 +60,33 @@
   function xizmatlar(qut, slaglar) {
     var c = el('div', 'kq-ch'); (slaglar || []).forEach(function (k) { if (Y[k]) c.appendChild(el('span', '', Y[k].nom, Y[k].nom_ru || Y[k].nom)); }); if (c.childNodes.length) qut.appendChild(c);
   }
+  // mijoz shikoyati: kartaning pastida kichik havola; 3 ta turli odam shikoyat qilsa, server kartani yashiradi va sayt egasiga xabar beradi
+  function shikoyat(id) {
+    var w = el('div', 'kq-sh'), b = el('button', 'kq-sh-b', 'Şikoyat qiliş', 'Пожаловаться'); b.type = 'button'; w.appendChild(b);
+    b.addEventListener('click', function () {
+      w.textContent = ''; var f = el('div', 'kq-sh-f'), tur = '';
+      f.appendChild(el('b', '', 'Nima böldi?', 'Что случилось?'));
+      var tg = el('div', 'kq-sh-t');
+      [['firib', 'Firibgarlik', 'Мошенничество'], ['notogri', 'Notöğri ma’lumot', 'Неверные данные'], ['javobsiz', 'Javob bermaydi', 'Не отвечает'], ['boshqa', 'Boşqa', 'Другое']].forEach(function (q) {
+        var t = el('button', '', q[1], q[2]); t.type = 'button';
+        t.addEventListener('click', function () { tur = q[0]; var all = tg.querySelectorAll('button'); for (var i = 0; i < all.length; i++) all[i].classList.toggle('h', all[i] === t); yb.disabled = false; });
+        tg.appendChild(t);
+      }); f.appendChild(tg);
+      var iz = document.createElement('textarea'); iz.rows = 2; iz.maxLength = 300; iz.setAttribute('data-ph-uz', 'Qisqaça yozing (ixtiyoriy)'); iz.setAttribute('data-ph-ru', 'Коротко опишите (необязательно)'); iz.placeholder = iz.getAttribute('data-ph-' + til()); f.appendChild(iz);
+      var tq = el('div', 'kq-sh-q'), yb = el('button', 'kq-sh-y', 'Yuboriş', 'Отправить'), bk = el('button', 'kq-sh-b', 'Bekor qiliş', 'Отмена'); yb.type = bk.type = 'button'; yb.disabled = true;
+      bk.addEventListener('click', function () { w.parentNode.replaceChild(shikoyat(id), w); });
+      yb.addEventListener('click', function () {
+        yb.disabled = true;
+        window.thSor('/shikoyat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: id, tur: tur, izoh: iz.value }) }).then(function () {
+          w.textContent = ''; w.appendChild(el('p', 'kq-sh-ok', 'Rahmat. Şikoyatingiz sayt egasiga yuborildi.', 'Спасибо. Жалоба отправлена владельцу сайта.'));
+          var e = w.querySelectorAll('[data-uz]'), l = til(); for (var i = 0; i < e.length; i++) e[i].textContent = e[i].getAttribute('data-' + l);
+        }).catch(function () { yb.disabled = false; });
+      });
+      tq.appendChild(bk); tq.appendChild(yb); f.appendChild(tq); w.appendChild(f);
+      var e = w.querySelectorAll('[data-uz]'), l = til(); for (var i = 0; i < e.length; i++) e[i].textContent = e[i].getAttribute('data-' + l);
+    });
+    return w;
+  }
   function karta(x, top) {
     var a = el('article', 'kq' + (top ? ' top' : '')), bo = el('div', 'kq-bosh'), av = el('div', 'kq-av', String(x.nom).charAt(0).toUpperCase()), t = el('div');
     av.style.background = rang(x.nom); t.appendChild(el('div', 'kq-nm', x.nom));
@@ -68,6 +95,7 @@
     bo.appendChild(av); bo.appendChild(t); a.appendChild(bo);
     if (x.tavsif) a.appendChild(el('p', 'kq-tv', x.tavsif, x.tavsif_ru || x.tavsif)); xizmatlar(a, x.xizmatlar);
     var tg = el('div', 'kq-tug'); tg.appendChild(tgTugma(x.tg)); if (x.tel && x.id) tg.appendChild(telTugma(x.id)); a.appendChild(tg);
+    if (x.id && API) a.appendChild(shikoyat(x.id));
     if (top) a.appendChild(el('span', 'rek', 'Reklama', 'Реклама')); return a;
   }
   // THE HISOBCHI kartasi: faqat o'zimiz qiladigan xizmatlarda (oz: true) chiqadi — ro'yxatda doim birinchi, zaytun rangda

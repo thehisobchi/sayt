@@ -293,3 +293,19 @@ footer > span { opacity: .65; }
 /* kabinet: avtomatik tarjima va nazorat sababi */
 .tarj { display: block; margin-top: 6px; padding: 7px 10px; background: #F1EEDD; border-left: 3px solid var(--z); border-radius: 6px; font-size: 13px; color: #55562A; line-height: 1.45; }
 .hol-sabab { margin-top: 6px; font-size: 14px; opacity: .9; }
+/* hamkor kartasi: shikoyat */
+.kq-sh { margin-top: 2px; }
+.kq-sh-b { background: none; border: 0; padding: 2px 0; font: inherit; font-size: 13px; color: #8A8B6A; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.kq-sh-b:hover { color: var(--m); }
+.kq-sh-f { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--ch); border-radius: 12px; background: #FBFAF4; }
+.kq-sh-f b { font-weight: 500; font-size: 14px; }
+.kq-sh-t { display: flex; flex-wrap: wrap; gap: 6px; }
+.kq-sh-t button { font: inherit; font-size: 13px; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--ch); background: #fff; color: var(--m); cursor: pointer; }
+.kq-sh-t button.h { background: var(--z); border-color: var(--z); color: var(--s); }
+.kq-sh-f textarea { font: inherit; font-size: 13.5px; padding: 8px 10px; border: 1px solid var(--ch); border-radius: 8px; resize: vertical; }
+.kq-sh-q { display: flex; justify-content: flex-end; gap: 12px; align-items: center; }
+.kq-sh-y { font: inherit; font-size: 13.5px; padding: 6px 16px; border-radius: 999px; border: 0; background: var(--z); color: var(--s); cursor: pointer; }
+.kq-sh-y:disabled { opacity: .45; cursor: default; }
+.kq-sh-ok { font-size: 13.5px; color: var(--zt); }
+.ks.asab { color: #8A5A1E; }
+.ks.ashk { color: #9C3B33; } .ks.ashk div { font-size: 13px; opacity: .9; }

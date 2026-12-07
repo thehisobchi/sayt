@@ -31,6 +31,8 @@
     var xz = (a.xizmatlar || []).filter(function (k) { return Y[k]; });
     c.appendChild(el('div', 'ks', xz.map(function (k) { return Y[k].nom; }).join(', '), xz.map(function (k) { return Y[k].nom_ru; }).join(', ')));
     var izl = a.izohlar || {}; xz.forEach(function (k) { if (izl[k]) { var d = el('div', 'ks aiz'); d.appendChild(el('b', '', Y[k].nom + ': ', Y[k].nom_ru + ': ')); d.appendChild(document.createTextNode(izl[k])); c.appendChild(d); } });
+    if (a.sabab && a.holat !== 'tasdiq') c.appendChild(el('div', 'ks asab', 'Sabab: ' + a.sabab, 'Причина: ' + a.sabab));
+    if (a.shikoyatlar && a.shikoyatlar.length) { var sk = el('div', 'ks ashk'); sk.appendChild(el('b', '', '⚠️ Şikoyatlar: ' + a.shikoyatlar.length, '⚠️ Жалобы: ' + a.shikoyatlar.length)); a.shikoyatlar.slice(0, 5).forEach(function (x) { sk.appendChild(el('div', '', String(x.vaqt || '').slice(0, 10) + ' — ' + x.tur + (x.izoh ? ': «' + x.izoh + '»' : ''))); }); c.appendChild(sk); }
     var hol = { kutmoqda: ['Kutmoqda', 'Ожидает'], tasdiq: ['Tasdiqlangan', 'Подтверждён'], rad: ['Rad etilgan', 'Отклонён'] }[a.holat] || ['—', '—'];
     var bel = el('div', 'abel'); bel.appendChild(el('span', a.holat === 'tasdiq' ? 'ok' : 'yoq', hol[0], hol[1])); if (!a.telegram) bel.appendChild(el('span', 'yoq', 'Telegram tasdiqlanmagan', 'Telegram не подтверждён')); c.appendChild(bel);
     var t = el('div', 'atug');
@@ -42,10 +44,10 @@
       t.appendChild(ha); t.appendChild(yoq); r.appendChild(c); r.appendChild(t); return r;
     }
     function kat(uz, ru, kalit) { var l = el('label', 'akat'), i = document.createElement('input'); i.type = 'checkbox'; i.checked = !!a[kalit]; i.addEventListener('change', function () { a[kalit] = i.checked; if (a.holat === 'tasdiq') qaror('tasdiq'); }); l.appendChild(i); l.appendChild(el('span', '', uz, ru)); return l; }
-    function qaror(q) { return sor('/admin/qaror', { id: a.id, qaror: q, tek: a.tek, yuqori: a.yuqori }).then(function (j) { if (j.ok) { a.holat = q; chiz(); } else { xabar = 'xato'; chiz(); } }).catch(function () { xabar = 'tarmoq'; chiz(); }); }
+    function qaror(q, toz) { return sor('/admin/qaror', { id: a.id, qaror: q, tek: a.tek, yuqori: a.yuqori, shikoyatTozala: !!toz }).then(function (j) { if (j.ok) { a.holat = q; chiz(); } else { xabar = 'xato'; chiz(); } }).catch(function () { xabar = 'tarmoq'; chiz(); }); }
     function tug(uz, ru, cls, f) { var b = el('button', 'kich ' + cls, uz, ru); b.type = 'button'; b.addEventListener('click', f); return b; }
     t.appendChild(kat('Tekşirilgan', 'Проверен', 'tek')); t.appendChild(kat('Yuqori örin', 'Верхнее место', 'yuqori'));
-    if (a.holat !== 'tasdiq') t.appendChild(tug('Tasdiqlaş', 'Подтвердить', 't2', function () { qaror('tasdiq'); }));
+    if (a.holat !== 'tasdiq') t.appendChild(tug('Tasdiqlaş', 'Подтвердить', 't2', function () { qaror('tasdiq', true); if (a.shikoyatlar) a.shikoyatlar = []; }));
     if (a.holat !== 'rad') t.appendChild(tug('Rad etiş', 'Отклонить', '', function () { qaror('rad'); }));
     t.appendChild(tug('Öçiriş', 'Удалить', 'xavf-ch', function () { ochirKut = a.id; chiz(); }));
     r.appendChild(c); r.appendChild(t); return r;
