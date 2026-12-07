@@ -1,6 +1,7 @@
 // THE HISOBCHI — kabinet yordamchisi (Cloudflare Worker + D1).
 // Maxfiy: BOT_TOKEN (Telegram bot kaliti). Ochiq sozlamalar: GOOGLE_CLIENT_ID, ADMIN_EMAIL, SAYT (https://thehisobchi.uz).
 // Parol saqlanmaydi: kirish faqat Google yoki Telegram orqali. Sessiya — imzolangan qisqa belgi (30 kun).
+import { opYol, mijozYozdi, opYozdi, xabarMazmuni, bahoQoy, opJadval } from './operator.js';
 const enc = new TextEncoder();
 const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
 async function hmac(keyBytes, msg) {
@@ -73,12 +74,34 @@ async function aloqaSir(env) { return hex(await hmac(enc.encode(env.ALOQA_TOKEN)
 async function aloqaJadval(db) {
   await db.prepare('CREATE TABLE IF NOT EXISTS aloqa_xabar (admin_msg INTEGER PRIMARY KEY, chat_id INTEGER NOT NULL, vaqt TEXT DEFAULT CURRENT_TIMESTAMP)').run();
   await db.prepare('CREATE TABLE IF NOT EXISTS aloqa_mijoz (chat_id INTEGER PRIMARY KEY, ism TEXT, user TEXT, oxirgi_avto INTEGER DEFAULT 0, soni INTEGER DEFAULT 0, vaqt TEXT DEFAULT CURRENT_TIMESTAMP)').run();
+  const r = await db.prepare('PRAGMA table_info(aloqa_mijoz)').all();
+  if (!(r.results || []).some((c) => c.name === 'manba')) await db.prepare('ALTER TABLE aloqa_mijoz ADD COLUMN manba TEXT').run();
+}
+// panel rejimi: 'panel' bo'lsa mijoz xabarlari sayt egasining Telegramiga emas, faqat operator paneliga tushadi
+async function aloqaRejim(db) { try { const v = await db.prepare("SELECT v FROM sozlama WHERE k = 'aloqa_rejim'").first(); return (v && v.v) || 'telegram'; } catch (e) { return 'telegram'; } }
+// mijozga Telegram orqali yuborish (operator panelidan)
+async function aloqaYubor(env, m, matn, q = {}) {
+  if (m.kanal !== 'tg') return { ok: false, xato: 'kanal' };
+  const j = q.baho
+    ? await aloqaApi(env, 'sendMessage', { chat_id: m.mijoz, text: 'Murojaatingiz yakunlandi. Xizmatimizni baholang:\nОбращение завершено. Оцените нашу работу:', reply_markup: { inline_keyboard: [[1, 2, 3, 4, 5].map((b) => ({ text: '⭐'.repeat(b), callback_data: `baho:${q.baho}:${b}` }))] } })
+    : await aloqaApi(env, 'sendMessage', { chat_id: m.mijoz, text: matn });
+  return j.ok ? { ok: true, message_id: j.result && j.result.message_id } : { ok: false, xato: String(j.description || 'xato').slice(0, 150) };
+}
+// Telegram faylini xodimga ko'rsatish (bot kaliti brauzerga chiqmaydi)
+async function aloqaFayl(env, f) {
+  const g = await aloqaApi(env, 'getFile', { file_id: f.id });
+  if (!g.ok || !g.result || !g.result.file_path) return new Response('fayl topilmadi', { status: 404 });
+  const r = await fetch(`https://api.telegram.org/file/bot${env.ALOQA_TOKEN}/${g.result.file_path}`);
+  const tur = { rasm: 'image/jpeg', ovoz: 'audio/ogg' }[f.tur] || r.headers.get('content-type') || 'application/octet-stream';
+  const h = { 'content-type': tur, 'cache-control': 'private, max-age=3600', 'Access-Control-Allow-Origin': 'https://thehisobchi.uz' };
+  if (f.tur === 'hujjat') h['content-disposition'] = `attachment; filename*=UTF-8''${encodeURIComponent(f.nom || 'fayl')}`;
+  return new Response(r.body, { status: r.status, headers: h });
 }
 async function aloqaWebhook(env, db, ozi) {
   ozi = String(env.WEBHOOK_ORIGIN || ozi).replace(/\/+$/, '');
-  const kerak = `${ozi}/aloqa/webhook|v1`, v = await db.prepare("SELECT v FROM sozlama WHERE k = 'aloqa_webhook'").first();
+  const kerak = `${ozi}/aloqa/webhook|v2`, v = await db.prepare("SELECT v FROM sozlama WHERE k = 'aloqa_webhook'").first();
   if (v && v.v === kerak) return;
-  const j = await aloqaApi(env, 'setWebhook', { url: `${ozi}/aloqa/webhook`, secret_token: await aloqaSir(env), allowed_updates: ['message'], drop_pending_updates: false });
+  const j = await aloqaApi(env, 'setWebhook', { url: `${ozi}/aloqa/webhook`, secret_token: await aloqaSir(env), allowed_updates: ['message', 'callback_query'], drop_pending_updates: false });
   if (j.ok) await db.prepare("INSERT INTO sozlama (k, v) VALUES ('aloqa_webhook', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(kerak).run();
 }
 const ALOQA_SALOM = 'Assalomu alaykum! Bu THE HISOBCHI’ning aloqa boti.\nSavolingizni şu yerga yozing — mutaxassis javob beradi. Hujjat, rasm yoki ovozli xabar ham yuboriş mumkin.\n\nЗдравствуйте! Это бот для связи с THE HISOBCHI.\nНапишите ваш вопрос здесь — специалист ответит. Можно отправить документ, фото или голосовое сообщение.';
@@ -93,21 +116,31 @@ async function aloqaKeldi(env, db, m) {
     if (!r) { await aloqaApi(env, 'sendMessage', { chat_id: m.chat.id, text: 'Mijozga javob beriş uçun uning xabariga «Ответить» (reply) qilib yozing. Bot javobingizni mijozga yetkazadi.' }); return; }
     const j = await aloqaApi(env, 'copyMessage', { chat_id: r.chat_id, from_chat_id: m.chat.id, message_id: m.message_id });
     if (j.ok) await db.prepare('INSERT OR REPLACE INTO aloqa_xabar (admin_msg, chat_id) VALUES (?, ?)').bind(m.message_id, r.chat_id).run();
+    if (j.ok) try {   // panelda ham ko'rinsin: ochiq murojaatga sayt egasining javobi sifatida
+      await opJadval(db); const eh = await db.prepare('SELECT id FROM hamkor WHERE egasi = 1 ORDER BY id LIMIT 1').first();
+      const mr = await db.prepare("SELECT id, holat FROM mur WHERE kanal = 'tg' AND mijoz = ? AND holat <> 'yopildi' ORDER BY id DESC LIMIT 1").bind(String(r.chat_id)).first();
+      if (mr && eh) { if (mr.holat === 'navbat') await db.prepare("UPDATE mur SET holat = 'jarayon', op_id = ?, qabul = ? WHERE id = ?").bind(eh.id, Math.floor(Date.now() / 1000), mr.id).run();
+        const x = xabarMazmuni(m); await opYozdi(db, mr.id, eh.id, x.matn, x.fayl, j.result && j.result.message_id); }
+    } catch (e) { console.log('panel yozuv', e && e.message); }
     await aloqaApi(env, 'sendMessage', { chat_id: m.chat.id, reply_to_message_id: m.message_id, text: j.ok ? '✓ Mijozga yuborildi' : '⚠️ Yuborilmadi: ' + String(j.description || 'xato').slice(0, 150) });
     return;
   }
   const ism = qisqa([m.from.first_name, m.from.last_name].filter(Boolean).join(' '), 80), user = m.from.username ? '@' + m.from.username : '';
   if (/^\/start\b/.test(m.text || '')) {
+    const manba = (/^\/start\s+([a-z0-9_]{2,30})$/i.exec(String(m.text).trim()) || [])[1] || '';
     await aloqaApi(env, 'sendMessage', { chat_id: m.chat.id, text: ALOQA_SALOM, reply_markup: { inline_keyboard: [[{ text: '🌐 thehisobchi.uz', url: env.SAYT || 'https://thehisobchi.uz' }, { text: '📢 Kanal / Канал', url: 'https://t.me/thehisobchi' }]] } });
-    await db.prepare('INSERT INTO aloqa_mijoz (chat_id, ism, user) VALUES (?, ?, ?) ON CONFLICT(chat_id) DO UPDATE SET ism = excluded.ism, user = excluded.user').bind(m.chat.id, ism, user).run();
-    if (ega) await aloqaApi(env, 'sendMessage', { chat_id: ega, text: `👋 Yangi mijoz botni oçdi: ${ism}${user ? ' (' + user + ')' : ''}` });
+    await db.prepare("INSERT INTO aloqa_mijoz (chat_id, ism, user, manba) VALUES (?, ?, ?, ?) ON CONFLICT(chat_id) DO UPDATE SET ism = excluded.ism, user = excluded.user, manba = CASE WHEN excluded.manba <> '' THEN excluded.manba ELSE aloqa_mijoz.manba END").bind(m.chat.id, ism, user, manba.toLowerCase()).run();
+    if (ega && (await aloqaRejim(db)) !== 'panel') await aloqaApi(env, 'sendMessage', { chat_id: ega, text: `👋 Yangi mijoz botni oçdi: ${ism}${user ? ' (' + user + ')' : ''}${manba ? ' — manba: ' + manba : ''}` });
     return;
   }
-  if (!ega) return;
-  const s = await db.prepare('SELECT oxirgi_avto, soni FROM aloqa_mijoz WHERE chat_id = ?').bind(m.chat.id).first();
+  const s = await db.prepare('SELECT oxirgi_avto, soni, manba FROM aloqa_mijoz WHERE chat_id = ?').bind(m.chat.id).first();
+  const xm = xabarMazmuni(m);
+  try { await mijozYozdi(db, { kanal: 'tg', mijoz: m.chat.id, ism, user, manba: (s && s.manba) || '', matn: xm.matn, fayl: xm.fayl, tg_msg: m.message_id }); } catch (e) { console.log('panel yozuv', e && e.message); }
+  if (ega && (await aloqaRejim(db)) !== 'panel') {
   const h = await aloqaApi(env, 'sendMessage', { chat_id: ega, text: `📩 ${ism}${user ? ' (' + user + ')' : ''}${s && s.soni ? '' : ' — yangi mijoz'}\nJavob beriş uçun pastdagi xabarga «Ответить» qiling.` });
   const c = await aloqaApi(env, 'copyMessage', { chat_id: ega, from_chat_id: m.chat.id, message_id: m.message_id });
   for (const x of [h, c]) if (x && x.ok && x.result && x.result.message_id) await db.prepare('INSERT OR REPLACE INTO aloqa_xabar (admin_msg, chat_id) VALUES (?, ?)').bind(x.result.message_id, m.chat.id).run();
+  }
   const hozir = Math.floor(Date.now() / 1000);
   await db.prepare('INSERT INTO aloqa_mijoz (chat_id, ism, user, soni) VALUES (?, ?, ?, 1) ON CONFLICT(chat_id) DO UPDATE SET ism = excluded.ism, user = excluded.user, soni = soni + 1').bind(m.chat.id, ism, user).run();
   if (!s || hozir - (s.oxirgi_avto || 0) > 6 * 3600) {   // avtomatik javob: 6 soatda bir marta
@@ -205,7 +238,7 @@ async function ustunlar(db) {
 const koz = (h, env) => ({   // kabinet egasiga ko'rsatiladigan ko'rinish
   id: h.id, email: h.email || '', google: !!h.google_sub, telegram: !!h.tg_id, tg_user: h.tg_user || '',
   nom: h.nom || '', shahar: h.shahar || '', shahar_ru: h.shahar_ru || '', tur: h.tur || '', tur_ru: h.tur_ru || '', tavsif: h.tavsif || '', izohlar: izohOqi(h), telefon: h.telefon || '', tarjima: tjOqi(h), sabab: h.sabab || '',
-  xizmatlar: JSON.parse(h.xizmatlar || '[]'), holat: h.holat, egasi: !!h.egasi || (!!h.email && h.email === String(env.ADMIN_EMAIL || '').toLowerCase()),
+  operator: !!h.operator || !!h.egasi, xizmatlar: JSON.parse(h.xizmatlar || '[]'), holat: h.holat, egasi: !!h.egasi || (!!h.email && h.email === String(env.ADMIN_EMAIL || '').toLowerCase()),
 });
 
 export default {
@@ -249,7 +282,14 @@ export default {
       // ---- @TheHisobchiAloqaBot: mijozlar murojaati (o'z kaliti ALOQA_TOKEN bilan)
       if (yol === '/aloqa/webhook' && req.method === 'POST') {
         if (!env.ALOQA_TOKEN || !teng(req.headers.get('x-telegram-bot-api-secret-token') || '', await aloqaSir(env))) return new Response('', { status: 403 });
-        try { await aloqaKeldi(env, db, tana.message); } catch (e) { console.log('aloqa xato', e && e.message); }
+        try {
+          if (tana.callback_query) {
+            const c = tana.callback_query, d = /^baho:(\d+):([1-5])$/.exec(String(c.data || ''));
+            const ok = d ? await bahoQoy(db, d[1], d[2]) : false;
+            await aloqaApi(env, 'answerCallbackQuery', { callback_query_id: c.id, text: ok ? 'Rahmat! / Спасибо!' : '' });
+            if (ok && c.message) await aloqaApi(env, 'editMessageText', { chat_id: c.message.chat.id, message_id: c.message.message_id, text: `Bahoyingiz: ${'⭐'.repeat(Number(d[2]))}\nRahmat! / Спасибо!` });
+          } else await aloqaKeldi(env, db, tana.message);
+        } catch (e) { console.log('aloqa xato', e && e.message); }
         return new Response('ok');
       }
       if (yol === '/aloqa/tekshir' && req.method === 'GET') {
@@ -367,6 +407,14 @@ export default {
       }
       const men = await kim(); if (!men) return javob({ xato: 'kirilmagan' }, 401);
       if (yol === '/men' && req.method === 'GET') return javob({ men: koz(men, env) });
+      // ---- operator paneli (murojaatlar): xodimlar va sayt egasi
+      const op = await opYol({ yol, req, url, tana, men, admin, db, javob, yuborish: (m, matn, q) => aloqaYubor(env, m, matn, q), faylOl: (f) => aloqaFayl(env, f) });
+      if (op) return op;
+      if (yol === '/admin/aloqa-rejim' && req.method === 'POST' && admin(men)) {
+        const v = tana.rejim === 'panel' ? 'panel' : 'telegram';
+        await db.prepare("INSERT INTO sozlama (k, v) VALUES ('aloqa_rejim', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(v).run();
+        return javob({ ok: true, rejim: v });
+      }
       // ---- ikkinchi kirish usulini bog'lash yoki almashtirish (faqat yangisiga kirib tasdiqlash orqali; bittasi faqat bitta kabinetga)
       if (yol === '/bogla/google' && req.method === 'POST') {
         const g = await googleTekshir(tana.credential, env); if (!g) return javob({ xato: 'google' }, 401);
