@@ -67,8 +67,9 @@
   }
   // THE HISOBCHI kartasi: faqat o'zimiz qiladigan xizmatlarda (oz: true) chiqadi — ro'yxatda doim birinchi, zaytun rangda
   function bizniki() {
-    var a = el('article', 'kq biz'), bo = el('div', 'kq-bosh'), av = el('div', 'kq-av', 'TH'), t = el('div');
+    var a = el('article', 'kq biz'), bo = el('div', 'kq-bosh'), av = el('div', 'kq-av'), t = el('div');
     t.appendChild(el('div', 'kq-nm', 'THE HISOBCHI')); t.appendChild(el('div', 'kq-tur', 'Buxgalteriya firmasi', 'Бухгалтерская фирма'));
+    av.innerHTML = '<svg viewBox="0 0 256 256" aria-hidden="true"><g fill="#F3EFD9" transform="translate(128 128) scale(1.65) translate(-67.4 -55.1)"><rect x="18" y="15" width="58.9" height="10.8"/><rect x="37.5" y="15" width="13.5" height="69.4"/><rect x="55.3" y="27" width="13.2" height="68.2"/><rect x="103.6" y="24.2" width="13.2" height="71"/><rect x="55.3" y="52.8" width="61.5" height="11.8"/></g></svg>';
     bo.appendChild(av); bo.appendChild(t); a.appendChild(bo);
     if (tv) a.appendChild(el('p', 'kq-tv', tv, tvr));
     xizmatlar(a, Object.keys(Y).filter(function (k) { return Y[k].oz; }));
