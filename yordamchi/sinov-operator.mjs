@@ -84,6 +84,11 @@ await hook({ message: { message_id: 8, chat: { id: 9100, type: 'private' }, from
 const pushlar = chaq.filter((c) => c.u.startsWith('https://fcm.googleapis.com/'));
 tek('yangi murojaatda ikkala qurilmaga push ketdi', pushlar.length === 2);
 const sv = await api('/op/push/sinov', X, {}); tek('sinov xabari', sv.j.ok);
+// o'chirish: faqat ega
+const oxirgi = (await env.DB.prepare('SELECT id FROM mur ORDER BY id DESC LIMIT 1').first()).id;
+tek('xodim o\'chira olmaydi', (await api('/op/ochir', X, { id: oxirgi })).s === 403);
+const oc = await api('/op/ochir', E, { id: oxirgi });
+tek('ega o\'chiradi', oc.j.ok && !(await env.DB.prepare('SELECT id FROM mur WHERE id = ?').bind(oxirgi).first()) && !(await env.DB.prepare('SELECT id FROM mxabar WHERE mur_id = ?').bind(oxirgi).first()));
 const yiq = ok.filter((x) => !x[1]);
 for (const [n, v] of ok) console.log(v ? '✓' : '✗', n);
 console.log(yiq.length ? `XATO: ${yiq.length}` : `HAMMASI O'TDI (${ok.length})`);

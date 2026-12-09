@@ -202,6 +202,13 @@ export async function opYol({ yol, req, url, tana, men, admin, db, javob, yubori
     if (tana.baho !== false) await yuborish(m, null, { baho: m.id });
     return javob({ ok: true });
   }
+  // suhbatni butunlay o'chirish — faqat sayt egasi (Bratan talabi, 2026-12-10); xodimlar o'chira olmaydi
+  if (yol === '/op/ochir' && req.method === 'POST') {
+    if (!ega) return javob({ xato: 'ruxsat-yoq' }, 403);
+    const m = await ol(tana.id); if (!m) return javob({ xato: 'topilmadi' }, 404);
+    await db.batch([db.prepare('DELETE FROM mxabar WHERE mur_id = ?').bind(m.id), db.prepare('DELETE FROM mur WHERE id = ?').bind(m.id)]);
+    return javob({ ok: true });
+  }
   // fayl (rasm, hujjat, ovoz): Telegram'dan olib beriladi — kalit brauzerga chiqmaydi
   if (yol === '/op/fayl' && req.method === 'GET') {
     const x = await db.prepare('SELECT mxabar.fayl, mur.op_id, mur.holat FROM mxabar JOIN mur ON mur.id = mxabar.mur_id WHERE mxabar.id = ?').bind(Number(url.searchParams.get('id') || 0)).first();

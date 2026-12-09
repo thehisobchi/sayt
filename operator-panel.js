@@ -179,6 +179,14 @@
     } else if (m.holat === 'navbat' && S.men.ega) {
       var y2 = el('button', 'tg', 'Javobsiz yopiş'); y2.onclick = function () { if (confirm('Bu murojaat javobsiz yopilsinmi (masalan, spam)?')) amal('/op/yop', { id: m.id, baho: false }, 'Yopildi'); }; Q.sb.appendChild(y2);
     }
+    if (S.men.ega) {   // o'chirish — faqat ega
+      var oc = el('button', 'tg xavf', 'O‘çiriş'); oc.title = 'Suhbatni butunlay o‘çiriş';
+      oc.onclick = function () {
+        if (!confirm('«' + m.ism + '» bilan butun yozişma butunlay o‘çirilsinmi?\n\nUni qayta tiklab bölmaydi. Mijozning Telegram\'idagi xabarlar qoladi.')) return;
+        sor('/op/ochir', { id: m.id }).then(function (j) { if (j.ok) { bildir('Yozişma o‘çirildi'); S.faol = null; S.mur = null; S.mobilOch = false; Q.ilova.classList.remove('och'); yangila(true); } else bildir('O‘çirib bölmadi'); });
+      };
+      Q.sb.appendChild(oc);
+    }
   }
 
   function suhbatChiz(toliq) {
