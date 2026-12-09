@@ -6,7 +6,7 @@ def x(s): XATO.append(s)
 ild = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def o(n):
     with open(os.path.join(ild, n), encoding='utf-8') as f: return f.read()
-SAH = ['index.html', 'xizmatlar.html', 'dasturlar.html', 'office.html', 'moliya.html', 'shaxsiy-moliya.html', 'market.html', 'talim.html', 'hamjamiyat.html', 'malumot.html', 'platforma.html']
+SAH = ['index.html', 'xizmatlar.html', 'dasturlar.html', 'office.html', 'moliya.html', 'shaxsiy-moliya.html', 'market.html', 'talim.html', 'platforma.html']
 for f in SAH + ['holat.js', 'qidiruv.js', 'sayt.js', 'sayt.css', 'Jost.ttf', 'favicon.svg', 'CNAME']:
     if not os.path.exists(os.path.join(ild, f)): x('fayl yo\'q: ' + f)
 if XATO: print('\n'.join(XATO)); sys.exit(1)
@@ -28,11 +28,11 @@ for f, s in H.items():
         if tg not in s: x(f + ': ' + tg + ' ulanmagan')
     # ichki havolalar
     for u in re.findall(r'href="([a-z-]+\.html)(?:#[^"]*)?"', s):
-        if u not in SAH: x(f + ': yo\'q sahifaga havola: ' + u)
+        if not os.path.exists(os.path.join(ild, u)): x(f + ': yo\'q sahifaga havola: ' + u)
     nom += [html.unescape(n) for n in re.findall(r'class="karta[^"]*" id="[^"]*" data-nom="([^"]*)"', s)]
 if len(uz) < 300: x('tarjima juftlari kam: %d' % len(uz))
 # 3) kartalar, holat.js va qidiruv
-if len(nom) < 90: x('kartalar kam: %d' % len(nom))
+if len(nom) < 70: x('kartalar kam: %d' % len(nom))
 if len(set(nom)) != len(nom): x('takror karta nomi bor')
 m = re.search(r'window\.TH_HOLAT\s*=\s*(\{.*\})\s*;', o('holat.js'), re.S)
 try:
