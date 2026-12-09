@@ -121,12 +121,14 @@
   }
   function maydon(nomi_uz, nomi_ru, kalit, keng) { var l = el('label', keng ? 'keng' : ''); l.appendChild(el('span', '', nomi_uz, nomi_ru)); var i = document.createElement('input'); i.type = 'text'; i.maxLength = 80; i.value = men[kalit] || ''; i.setAttribute('data-k', kalit); i.addEventListener('input', function () { men[kalit] = i.value; }); l.appendChild(i); return l; }
   function chiz() {
-    K.textContent = ''; K.appendChild(el('h1', '', men ? 'Kabinetim' : 'Kiriş', men ? 'Мой кабинет' : 'Вход'));
+    var HK = /[?&]h=1/.test(location.search);   // hamkor sifatida kelgan (bosh sahifa «Men mutaxassisman»)
+    K.textContent = ''; K.appendChild(el('h1', '', men ? 'Kabinetim' : (HK ? 'Xizmatingizni joylang' : 'Kiriş'), men ? 'Мой кабинет' : (HK ? 'Разместите свою услугу' : 'Вход')));
     if (!API) { K.appendChild(el('p', 'izoh', 'Kiriş tez orada işga tuşadi. Hozirça savollaringizni Telegram orqali yozing.', 'Вход скоро заработает. Пока пишите свои вопросы в Telegram.'));
       var a = el('a', 'tugma asosiy'); a.href = 'https://t.me/TheHisobchiAloqaBot?start=sayt'; a.target = '_blank'; a.rel = 'noopener'; a.appendChild(el('span', '', 'Telegram orqali yoziş', 'Написать в Telegram')); K.appendChild(a); return; }
     if (xabar) K.appendChild(el('div', 'hol xt', xabar[0], xabar[1]));
     if (!men) {   // ---- kirish sahifasi
-      K.appendChild(el('p', 'izoh', 'THE HISOBCHI’ga bitta hisob bilan kiring — mijozlar ham, mutaxassislar ham.', 'Войдите в THE HISOBCHI одним аккаунтом — и клиенты, и специалисты.'));
+      if (HK) { var qd = el('ol', 'hqadam'); [['Google orqali kiring','Войдите через Google'],['Xizmatingiz haqida qisqa yozing','Коротко опишите свою услугу'],['Mijozlar sizni özi topadi','Клиенты найдут вас сами']].forEach(function (x) { qd.appendChild(el('li', '', x[0], x[1])); }); K.appendChild(qd); }
+      else K.appendChild(el('p', 'izoh', 'THE HISOBCHI’ga bitta hisob bilan kiring — mijozlar ham, mutaxassislar ham.', 'Войдите в THE HISOBCHI одним аккаунтом — и клиенты, и специалисты.'));
       var k = el('div', 'kir'), g = el('div', 'kjoy kgoogle'); k.appendChild(g); K.appendChild(k); googleTugma(g, 'kir');
       if (!S.google) telegramTugma(g, 'kir');
       else {   // Telegram — qo'shimcha usul (asosiysi Google, Bratan qarori 2026-12-10)

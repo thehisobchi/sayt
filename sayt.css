@@ -356,3 +356,6 @@ header.katta2 .ung { display: flex; align-items: center; gap: 14px; }
 .tan.qora .bel { background: #E6D98E; color: #2F3016; }
 .tan.qora .ok { color: #E6D98E; }
 @media (max-width: 640px) { .ikki { grid-template-columns: 1fr; } .tanlov h1 { font-size: 24px; } .xj { padding: 6px 12px; font-size: 14px; } header.katta2 .ung { gap: 8px; } }
+.hqadam { counter-reset: q; list-style: none; padding: 0; margin: 4px 0 22px; display: grid; gap: 10px; max-width: 420px; }
+.hqadam li { counter-increment: q; display: flex; align-items: center; gap: 12px; font-size: 16px; }
+.hqadam li::before { content: counter(q); flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--z); color: #F3EFD9; display: grid; place-items: center; font-weight: 600; font-size: 14px; }
