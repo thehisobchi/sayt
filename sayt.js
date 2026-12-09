@@ -1,7 +1,7 @@
 /* THE HISOBCHI sayti: til, bandlar holati va qidiruv */
 (function () {
   'use strict';
-  var TG = 'https://t.me/thehisobchi';
+  var TG = 'https://t.me/TheHisobchiAloqaBot?start=sayt';
   function ol() { try { return localStorage.getItem('til'); } catch (e) { return null; } }
   function yoz(v) { try { localStorage.setItem('til', v); } catch (e) {} }
   var til = 'uz';

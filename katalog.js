@@ -3,7 +3,7 @@
   'use strict';
   var K = document.getElementById('katalog'), D = window.TH_HAMKOR || {}, Y = D.yonalish || {};
   if (!K) return;
-  var TG = 'https://t.me/thehisobchi';
+  var TG = 'https://t.me/TheHisobchiAloqaBot?start=sayt';
   function el(tag, cls, uz, ru) { var e = document.createElement(tag); if (cls) e.className = cls; if (uz != null) { e.textContent = uz; if (ru != null) { e.setAttribute('data-uz', uz); e.setAttribute('data-ru', ru); } } return e; }
   function havola(cls, url, uz, ru) { var a = el('a', cls); a.href = /^https:\/\/t\.me\//.test(url || '') ? url : TG; a.target = '_blank'; a.rel = 'noopener'; a.appendChild(el('span', '', uz, ru)); return a; }
   var m = /[?&]y=([a-z0-9-]+)/.exec(location.search), kalit = m ? m[1] : '', B = Y[kalit];
