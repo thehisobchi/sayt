@@ -91,16 +91,16 @@
     var a = el('article', 'kq' + (top ? ' top' : '')), bo = el('div', 'kq-bosh'), av = el('div', 'kq-av', String(x.nom).charAt(0).toUpperCase()), t = el('div');
     av.style.background = rang(x.nom); t.appendChild(el('div', 'kq-nm', x.nom));
     var ks = [x.tur, x.shahar].filter(Boolean).join(' · '), ksr = [x.tur_ru || x.tur, x.shahar_ru || x.shahar].filter(Boolean).join(' · ');
-    if (ks) t.appendChild(el('div', 'kq-tur', ks, ksr)); if (x.tek) t.appendChild(el('span', 'tek', '✓ Tekşirilgan', '✓ Проверен'));
+    if (ks) t.appendChild(el('div', 'kq-tur', ks, ksr));
     bo.appendChild(av); bo.appendChild(t); a.appendChild(bo);
     if (x.tavsif) a.appendChild(el('p', 'kq-tv', x.tavsif, x.tavsif_ru || x.tavsif)); xizmatlar(a, x.xizmatlar);
     var tg = el('div', 'kq-tug'); tg.appendChild(tgTugma(x.tg)); if (x.tel && x.id) tg.appendChild(telTugma(x.id)); a.appendChild(tg);
     if (x.id && API) a.appendChild(shikoyat(x.id));
     if (top) a.appendChild(el('span', 'rek', 'Reklama', 'Реклама')); return a;
   }
-  // THE HISOBCHI kartasi: faqat o'zimiz qiladigan xizmatlarda (oz: true) chiqadi — ro'yxatda doim birinchi, zaytun rangda
+  // THE HISOBCHI kartasi: faqat o'zimiz qiladigan xizmatlarda chiqadi — ro'yxatda birinchi, lekin ko'rinishi hamkorlarniki bilan BIR XIL (Bratan, 2026-12-10: ustunlik sezilmasin)
   function bizniki() {
-    var a = el('article', 'kq biz'), bo = el('div', 'kq-bosh'), av = el('div', 'kq-av'), t = el('div');
+    var a = el('article', 'kq'), bo = el('div', 'kq-bosh'), av = el('div', 'kq-av'), t = el('div'); av.style.background = rang('THE HISOBCHI');
     t.appendChild(el('div', 'kq-nm', 'THE HISOBCHI'));
     av.innerHTML = '<svg viewBox="0 0 256 256" aria-hidden="true"><g fill="#F3EFD9" transform="translate(128 128) scale(1.65) translate(-67.4 -55.1)"><rect x="18" y="15" width="58.9" height="10.8"/><rect x="37.5" y="15" width="13.5" height="69.4"/><rect x="55.3" y="27" width="13.2" height="68.2"/><rect x="103.6" y="24.2" width="13.2" height="71"/><rect x="55.3" y="52.8" width="61.5" height="11.8"/></g></svg>';
     bo.appendChild(av); bo.appendChild(t); a.appendChild(bo);
@@ -118,8 +118,6 @@
   function saralash() {
     sar.textContent = ''; if (R.length < 2) return;
     sar.appendChild(tanla('shahar', 'Şahar', 'Город')); sar.appendChild(tanla('tur', 'Turi', 'Тип'));
-    var tb = el('button', 'ch', 'Tekşirilganlar', 'Проверенные'); tb.type = 'button'; tb.setAttribute('aria-pressed', 'false');
-    tb.addEventListener('click', function () { tanlov.tek = !tanlov.tek; tb.setAttribute('aria-pressed', String(tanlov.tek)); tb.classList.toggle('faol', tanlov.tek); chiz(); }); sar.appendChild(tb);
   }
   function til() { return document.documentElement.lang === 'ru' ? 'ru' : 'uz'; }
   function chiz() {

@@ -335,3 +335,24 @@ footer .hamkor-k:hover { opacity: 1; border-color: rgba(255,255,255,.7); }
 /* Kirish: Google asosiy, Telegram — qo'shimcha */
 .kboshqa { margin-top: 14px; }
 .kgoogle { min-height: 44px; }
+/* Bosh sahifa: ikki tanlov (2026-12-10) */
+header.katta2 { background: var(--z); color: var(--s); padding-bottom: 40px; }
+header.katta2 .ung { display: flex; align-items: center; gap: 14px; }
+.xj { color: var(--s); border: 1.5px solid rgba(243,239,217,.55); border-radius: 999px; padding: 7px 16px; text-decoration: none; font-size: 15px; white-space: nowrap; }
+.xj:hover { background: rgba(255,255,255,.1); }
+.tanlov { text-align: center; padding-top: 12px; }
+.tanlov h1 { font-size: 30px; margin: 0 0 20px; font-weight: 600; }
+.ikki { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 760px; margin: 0 auto; }
+.tan { display: flex; align-items: center; gap: 14px; text-align: left; background: #F3EFD9; color: #2F3016; border-radius: 16px; padding: 14px 18px; text-decoration: none; transition: transform .15s; }
+.tan:hover { transform: translateY(-2px); }
+.tan .bel { flex: none; width: 40px; height: 40px; border-radius: 11px; background: var(--z); color: #F3EFD9; display: grid; place-items: center; }
+.tan .bel svg { width: 20px; height: 20px; }
+.tan .mt { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.tan b { font-size: 18px; }
+.tan small { font-size: 14px; color: #5d5e45; }
+.tan .ok { font-size: 20px; color: var(--z); background: none !important; width: auto !important; height: auto !important; padding: 0 !important; border: 0 !important; }
+.tan.qora { background: #2F3016; color: #F3EFD9; }
+.tan.qora small { color: #d8d4b8; }
+.tan.qora .bel { background: #E6D98E; color: #2F3016; }
+.tan.qora .ok { color: #E6D98E; }
+@media (max-width: 640px) { .ikki { grid-template-columns: 1fr; } .tanlov h1 { font-size: 24px; } .xj { padding: 6px 12px; font-size: 14px; } header.katta2 .ung { gap: 8px; } }
