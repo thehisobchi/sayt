@@ -311,7 +311,9 @@ footer > span { opacity: .65; }
 .ks.ashk { color: #9C3B33; } .ks.ashk div { font-size: 13px; opacity: .9; }
 
 /* Narxlar */
-.narx-h { margin: 6px 0 22px; }
+.narx-o { display: flex; justify-content: flex-end; margin: 28px 0 4px; }
+.narx-h { margin: 0; padding: 10px 20px; font-size: 15px; }
+.eslatma { margin: 6px 0 0; padding: 10px 14px; border-left: 3px solid #696A30; background: #F7F6F0; color: #55562A; font-size: 15px; }
 .qadam { background: #F7F6F0; border: 1px solid #E3E0CC; border-radius: 18px; padding: 20px 24px; margin: 8px 0 26px; }
 .qadam h2 { margin: 0 0 10px; font-size: 20px; }
 .qadam ol { margin: 0 0 8px; padding-left: 22px; line-height: 1.8; font-size: 17px; }
