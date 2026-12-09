@@ -1,4 +1,4 @@
-/* THE HISOBCHI sayti: mutaxassis kabineti (kabinet.html). sayt.js dan OLDIN ulanadi. Parol yo'q — kirish Google yoki Telegram orqali. */
+/* THE HISOBCHI sayti: mutaxassis kabineti (kabinet.html). sayt.js dan OLDIN ulanadi. Parol yo'q — kirish asosan Google orqali (Telegram — qo'shimcha usul). */
 (function () {
   'use strict';
   var K = document.getElementById('kabinet'), S = window.TH_KABINET || {}, Y = (window.TH_HAMKOR || {}).yonalish || {};
@@ -127,7 +127,14 @@
     if (xabar) K.appendChild(el('div', 'hol xt', xabar[0], xabar[1]));
     if (!men) {   // ---- kirish sahifasi
       K.appendChild(el('p', 'izoh', 'THE HISOBCHI’ga bitta hisob bilan kiring — mijozlar ham, mutaxassislar ham.', 'Войдите в THE HISOBCHI одним аккаунтом — и клиенты, и специалисты.'));
-      var k = el('div', 'kir'), t = el('div', 'kjoy'); k.appendChild(t); K.appendChild(k); telegramTugma(t, 'kir');
+      var k = el('div', 'kir'), g = el('div', 'kjoy kgoogle'); k.appendChild(g); K.appendChild(k); googleTugma(g, 'kir');
+      if (!S.google) telegramTugma(g, 'kir');
+      else {   // Telegram — qo'shimcha usul (asosiysi Google, Bratan qarori 2026-12-10)
+        var bq = el('div', 'kboshqa');
+        if (ochiq === 'tgkir') { var tj = el('div', 'kjoy'); bq.appendChild(tj); telegramTugma(tj, 'kir'); }
+        else { var tb = el('button', 'kich', 'Boşqa usul: Telegram orqali kiriş', 'Другой способ: войти через Telegram'); tb.type = 'button'; tb.addEventListener('click', function () { ochiq = 'tgkir'; chiz(); }); bq.appendChild(tb); }
+        K.appendChild(bq);
+      }
       K.appendChild(el('p', 'eslat', 'Parol kerak emas. Birinçi marta kirsangiz, hisobingiz özi oçiladi.', 'Пароль не нужен. При первом входе аккаунт создаётся сам.'));
       var mx = el('a', 'eslat', 'Maxfiylik siyosati', 'Политика конфиденциальности'); mx.href = 'maxfiylik.html'; K.appendChild(mx); return;
     }
@@ -139,7 +146,7 @@
     var q1 = el('div', 'qut'); q1.appendChild(el('h2', '', 'Hisobim', 'Мой аккаунт'));
     q1.appendChild(usulQator('Telegram', men.telegram, men.tg_user ? '@' + men.tg_user : '', 'telegram'));
     q1.appendChild(telQator());
-    q1.appendChild(el('p', 'eslat', 'Saytga Telegram orqali kirasiz. Telefon raqami ham Telegram orqali ulaşiladi — şunda u sizniki ekani tasdiqlanadi. Raqam saytda faqat «Raqamni körsatiş» bosilganda körinadi.', 'Вы входите на сайт через Telegram. Номер телефона тоже передаётся через Telegram — так подтверждается, что он ваш. На сайте номер виден только после нажатия «Показать номер».')); K.appendChild(q1);
+    q1.appendChild(el('p', 'eslat', 'Saytga Google yoki Telegram orqali kirasiz. Telefon raqami esa Telegram orqali ulaşiladi — şunda u sizniki ekani tasdiqlanadi. Raqam saytda faqat «Raqamni körsatiş» bosilganda körinadi.', 'Вы входите на сайт через Google или Telegram. Номер телефона же передаётся через Telegram — так подтверждается, что он ваш. На сайте номер виден только после нажатия «Показать номер».')); K.appendChild(q1);
     if (!mutBor) {
       var mq = el('div', 'qut mut'), mc = el('div'); mc.appendChild(el('h2', '', 'Mutaxassismisiz?', 'Вы специалист?'));
       mc.appendChild(el('p', 'eslat', 'Xizmatlaringizni saytga joylang — mijozlar sizga töğridan-töğri yozadi. Bepul.', 'Разместите свои услуги на сайте — клиенты напишут вам напрямую. Бесплатно.'));
