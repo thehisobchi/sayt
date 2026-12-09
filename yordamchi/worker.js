@@ -160,9 +160,12 @@ export function telTozala(t) {
 }
 export function tozala(b) {
   const x = Array.isArray(b.xizmatlar) ? [...new Set(b.xizmatlar.filter((s) => XIZMAT.includes(s)))] : [];
-  return { nom: qisqa(b.nom, 80), shahar: qisqa(b.shahar, 40), shahar_ru: qisqa(b.shahar_ru, 40), tur: qisqa(b.tur, 80), tur_ru: qisqa(b.tur_ru, 80), tavsif: qisqa(b.tavsif, 160), telefon: telTozala(b.telefon), xizmatlar: x, izohlar: izohTozala(b.izohlar, x) };
+  return { nom: qisqa(b.nom, 80), shahar: qisqa(b.shahar, 40), shahar_ru: qisqa(b.shahar_ru, 40), tur: qisqa(b.tur, 80), tur_ru: qisqa(b.tur_ru, 80), tavsif: qisqa(b.tavsif, 160), telefon: telTozala(b.telefon), xizmatlar: x, narxlar: narxTozala(b.narxlar, x), izohlar: izohTozala(b.izohlar, x) };
 }
 // har xizmat uchun alohida izoh: { xizmat: matn } — faqat tanlangan xizmatlar, har biri 160 belgigacha
+// har xizmat uchun hamkorning o'z narxi (so'mda, «...dan»): { xizmat: son } — ixtiyoriy; 10 000 dan 1 mlrd gacha, minggacha yaxlitlanadi
+export function narxTozala(o, x) { const r = {}; if (o && typeof o === 'object') for (const k of x) { const v = Math.round(Number(String(o[k] ?? '').replace(/[^0-9]/g, '')) / 1000) * 1000; if (v >= 10000 && v <= 1e9) r[k] = v; } return r; }
+const narxOqi = (h) => { try { const o = JSON.parse(h.narxlar || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } };
 export function izohTozala(o, x) { const r = {}; if (o && typeof o === 'object') for (const k of x) { const v = qisqa(o[k], 160); if (v) r[k] = v; } return r; }
 const izohOqi = (h) => { try { const o = JSON.parse(h.izohlar || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } };
 
@@ -231,13 +234,13 @@ let ustunTayyor = false;
 async function ustunlar(db) {
   if (ustunTayyor) return;
   const r = await db.prepare('PRAGMA table_info(hamkor)').all(); const bor = new Set((r.results || []).map((c) => c.name));
-  for (const u of ['tavsif', 'telefon', 'chiq', 'izohlar', 'tarjima', 'sabab']) if (!bor.has(u)) await db.prepare(`ALTER TABLE hamkor ADD COLUMN ${u} ${u === 'chiq' ? 'INTEGER' : 'TEXT'}`).run();
+  for (const u of ['tavsif', 'telefon', 'chiq', 'izohlar', 'tarjima', 'sabab', 'narxlar']) if (!bor.has(u)) await db.prepare(`ALTER TABLE hamkor ADD COLUMN ${u} ${u === 'chiq' ? 'INTEGER' : 'TEXT'}`).run();
   await db.prepare('CREATE TABLE IF NOT EXISTS shikoyat (id INTEGER PRIMARY KEY AUTOINCREMENT, hamkor_id INTEGER NOT NULL, ipx TEXT NOT NULL, tur TEXT, izoh TEXT, vaqt TEXT DEFAULT (datetime(\'now\')))').run();
   ustunTayyor = true;
 }
 const koz = (h, env) => ({   // kabinet egasiga ko'rsatiladigan ko'rinish
   id: h.id, email: h.email || '', google: !!h.google_sub, telegram: !!h.tg_id, tg_user: h.tg_user || '',
-  nom: h.nom || '', shahar: h.shahar || '', shahar_ru: h.shahar_ru || '', tur: h.tur || '', tur_ru: h.tur_ru || '', tavsif: h.tavsif || '', izohlar: izohOqi(h), telefon: h.telefon || '', tarjima: tjOqi(h), sabab: h.sabab || '',
+  nom: h.nom || '', shahar: h.shahar || '', shahar_ru: h.shahar_ru || '', tur: h.tur || '', tur_ru: h.tur_ru || '', tavsif: h.tavsif || '', izohlar: izohOqi(h), narxlar: narxOqi(h), telefon: h.telefon || '', tarjima: tjOqi(h), sabab: h.sabab || '',
   operator: !!h.operator || !!h.egasi, xizmatlar: JSON.parse(h.xizmatlar || '[]'), holat: h.holat, egasi: !!h.egasi || (!!h.email && h.email === String(env.ADMIN_EMAIL || '').toLowerCase()),
 });
 
@@ -256,9 +259,9 @@ export default {
       // ---- ochiq: bitta yo'nalishdagi tasdiqlangan hamkorlar (saytdagi katalog shu yerdan o'qiydi)
       if (yol === '/royxat' && req.method === 'GET') {
         const y = url.searchParams.get('y') || ''; if (!XIZMAT.includes(y)) return javob({ royxat: [] });
-        const r = await db.prepare("SELECT id, nom, shahar, shahar_ru, tur, tur_ru, tavsif, izohlar, tarjima, telefon, xizmatlar, tg_user, tek, yuqori, egasi FROM hamkor WHERE holat = 'tasdiq' AND tg_id IS NOT NULL AND xizmatlar LIKE ?").bind(`%"${y}"%`).all();
+        const r = await db.prepare("SELECT id, nom, shahar, shahar_ru, tur, tur_ru, tavsif, izohlar, narxlar, tarjima, telefon, xizmatlar, tg_user, tek, yuqori, egasi FROM hamkor WHERE holat = 'tasdiq' AND tg_id IS NOT NULL AND xizmatlar LIKE ?").bind(`%"${y}"%`).all();
         // telefon raqamining o'zi ro'yxatda berilmaydi (avtomatik yig'ib olinmasin) — «Raqamni ko'rsatish» bosilganda /tel dan olinadi
-        return javob({ royxat: r.results.map((h) => ({ id: h.id, nom: h.nom, shahar: h.shahar, shahar_ru: h.shahar_ru, tur: h.tur, tur_ru: h.tur_ru, tavsif: ikkiOqi(h, y).uz, tavsif_ru: ikkiOqi(h, y).ru, izoh: izohOqi(h)[y] ? ikkiOqi(h, y).uz : '', izoh_ru: izohOqi(h)[y] ? ikkiOqi(h, y).ru : '', xizmatlar: JSON.parse(h.xizmatlar || '[]'), tg: h.tg_user ? 'https://t.me/' + h.tg_user : '', tel: !!h.telefon, tek: !!h.tek, yuqori: !!h.yuqori, egasi: !!h.egasi })) }, 200, { 'cache-control': 'public, max-age=120' });
+        return javob({ royxat: r.results.map((h) => ({ id: h.id, nom: h.nom, shahar: h.shahar, shahar_ru: h.shahar_ru, tur: h.tur, tur_ru: h.tur_ru, tavsif: ikkiOqi(h, y).uz, tavsif_ru: ikkiOqi(h, y).ru, izoh: izohOqi(h)[y] ? ikkiOqi(h, y).uz : '', izoh_ru: izohOqi(h)[y] ? ikkiOqi(h, y).ru : '', narx: narxOqi(h)[y] || 0, xizmatlar: JSON.parse(h.xizmatlar || '[]'), tg: h.tg_user ? 'https://t.me/' + h.tg_user : '', tel: !!h.telefon, tek: !!h.tek, yuqori: !!h.yuqori, egasi: !!h.egasi })) }, 200, { 'cache-control': 'public, max-age=120' });
       }
       // ---- ochiq: mijoz hamkor kartasi ustidan shikoyat qiladi (bir odam bir hamkorga 30 kunda bir marta; kuniga 10 tadan ko'p emas)
       if (yol === '/shikoyat' && req.method === 'POST') {
@@ -433,11 +436,11 @@ export default {
         const m = tozala(tana); if (!m.nom || !m.xizmatlar.length) return javob({ xato: 'toliq-emas' }, 400);
         const band = await db.prepare('SELECT id FROM hamkor WHERE lower(nom) = lower(?) AND id <> ?').bind(m.nom, men.id).first();
         const n = await nazorat(env, m, !!band, admin(men)); const holat = n.holat, tj = JSON.stringify(n.tarjima);
-        await db.prepare("UPDATE hamkor SET nom = ?, shahar = ?, shahar_ru = ?, tur = ?, tur_ru = ?, tavsif = ?, izohlar = ?, tarjima = ?, sabab = ?, xizmatlar = ?, holat = ?, egasi = ?, yangilangan = datetime('now') WHERE id = ?")
-          .bind(m.nom, m.shahar, m.shahar_ru, m.tur, m.tur_ru, m.tavsif, JSON.stringify(m.izohlar), tj, n.sabab, JSON.stringify(m.xizmatlar), holat, admin(men) ? 1 : 0, men.id).run();
+        await db.prepare("UPDATE hamkor SET nom = ?, shahar = ?, shahar_ru = ?, tur = ?, tur_ru = ?, tavsif = ?, izohlar = ?, narxlar = ?, tarjima = ?, sabab = ?, xizmatlar = ?, holat = ?, egasi = ?, yangilangan = datetime('now') WHERE id = ?")
+          .bind(m.nom, m.shahar, m.shahar_ru, m.tur, m.tur_ru, m.tavsif, JSON.stringify(m.izohlar), JSON.stringify(m.narxlar), tj, n.sabab, JSON.stringify(m.xizmatlar), holat, admin(men) ? 1 : 0, men.id).run();
         const belgi = { yashil: '🟢 Saytga avtomatik chiqdi', sariq: '🟡 Ko‘rib chiqishingiz kerak', qizil: '🔴 Avtomatik rad etildi' }[n.rang];
         if (!admin(men)) await egagaYoz(db, env, `${belgi}: ${m.nom} (${m.shahar}) — ${m.xizmatlar.length} ta xizmat.${n.sabab ? '\nSabab: ' + n.sabab : ''}\n${sayt}/boshqaruv.html`);
-        return javob({ men: koz({ ...men, ...m, telefon: men.telefon, izohlar: JSON.stringify(m.izohlar), tarjima: tj, sabab: n.sabab, xizmatlar: JSON.stringify(m.xizmatlar), holat }, env) });
+        return javob({ men: koz({ ...men, ...m, telefon: men.telefon, izohlar: JSON.stringify(m.izohlar), narxlar: JSON.stringify(m.narxlar), tarjima: tj, sabab: n.sabab, xizmatlar: JSON.stringify(m.xizmatlar), holat }, env) });
       }
       if (yol === '/men/tel-ochir' && req.method === 'POST') { await db.prepare('UPDATE hamkor SET telefon = NULL WHERE id = ?').bind(men.id).run(); return javob({ men: koz({ ...men, telefon: '' }, env) }); }
       if (yol === '/men/ochir' && req.method === 'POST') { await db.prepare('DELETE FROM hamkor WHERE id = ?').bind(men.id).run(); return javob({ ok: true }); }

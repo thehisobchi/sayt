@@ -174,24 +174,32 @@
       l.appendChild(c); l.appendChild(el('span', '', Y[k].nom, Y[k].nom_ru)); x.appendChild(l); }); q3.appendChild(x);
     // har bir tanlangan xizmat uchun alohida izoh (bo'sh qolsa — umumiy tavsif chiqadi)
     if (!men.izohlar || typeof men.izohlar !== 'object') men.izohlar = {};
+    if (!men.narxlar || typeof men.narxlar !== 'object') men.narxlar = {};
     var iz = el('div', 'xizoh');
     function izohChiz() {
       iz.textContent = ''; var tan = Object.keys(Y).filter(function (k) { return men.xizmatlar.indexOf(k) >= 0; });
       if (!tan.length) return;
-      iz.appendChild(el('h3', '', 'Har bir xizmat uçun izoh', 'Описание для каждой услуги'));
-      iz.appendChild(el('p', 'eslat', 'Bu izoh mijozga faqat şu xizmat sahifasida körinadi. Böş qoldirsangiz, umumiy tavsif çiqadi. Özbekça yoki rusça yozing: saqlaganingizda ikkinçi tilga avtomatik tarjima qilinadi.', 'Это описание клиент увидит только на странице этой услуги. Если оставить пустым, покажется общее описание. Пишите на узбекском или русском: при сохранении текст автоматически переводится на второй язык.'));
+      iz.appendChild(el('h3', '', 'Har bir xizmat uçun izoh va narx', 'Описание и цена для каждой услуги'));
+      iz.appendChild(el('p', 'eslat', 'Bu izoh va narx mijozga faqat şu xizmat sahifasida körinadi. Izohni böş qoldirsangiz, umumiy tavsif çiqadi; narxni böş qoldirsangiz, «Narx kelişuv asosida» deb yoziladi. Özbekça yoki rusça yozing: saqlaganingizda ikkinçi tilga avtomatik tarjima qilinadi.', 'Это описание и цену клиент увидит только на странице этой услуги. Если описание пустое, покажется общее; если цена пустая, будет «Цена по договорённости». Пишите на узбекском или русском: при сохранении текст автоматически переводится на второй язык.'));
       tan.forEach(function (k) {
         var w = el('label', 'keng'); w.appendChild(el('span', '', Y[k].nom, Y[k].nom_ru));
         var t = document.createElement('textarea'); t.maxLength = 160; t.rows = 2; t.value = men.izohlar[k] || ''; t.placeholder = men.tavsif || (til() === 'ru' ? 'Общее описание' : 'Umumiy tavsif');
         var sn = el('small', 'kich-izoh', t.value.length + ' / 160');
         t.addEventListener('input', function () { if (t.value) men.izohlar[k] = t.value; else delete men.izohlar[k]; sn.textContent = t.value.length + ' / 160'; });
         w.appendChild(t); w.appendChild(sn); tarjUla(w, t, (TJ.izohlar || {})[k]); iz.appendChild(w);
+        // narx — ixtiyoriy; katalogda «... sömdan» bo'lib chiqadi, bo'sh qolsa «Narx kelişuv asosida»
+        var nl = el('label', 'narx-q'); nl.appendChild(el('span', '', 'Narxi (sömdan, ixtiyoriy)', 'Цена (от, сум, необязательно)'));
+        var ni = document.createElement('input'); ni.type = 'text'; ni.inputMode = 'numeric'; ni.maxLength = 13; ni.placeholder = til() === 'ru' ? 'Например: 500 000' : 'Masalan: 500 000';
+        var ochir = function (v) { v = String(v || '').replace(/[^0-9]/g, ''); return v ? Number(v).toLocaleString('ru-RU').replace(/\u00a0/g, ' ') : ''; };
+        ni.value = ochir(men.narxlar[k]);
+        ni.addEventListener('input', function () { var v = ni.value.replace(/[^0-9]/g, ''); ni.value = ochir(v); if (v) men.narxlar[k] = Number(v); else delete men.narxlar[k]; });
+        nl.appendChild(ni); iz.appendChild(nl);
       });
     }
     izohChiz(); x.addEventListener('change', izohChiz); q3.appendChild(iz); K.appendChild(q3);
     var p = el('div', 'past'), ch = el('button', 'kich', 'Çiqiş', 'Выйти'), sq = el('button', 'tugma asosiy', men.egasi ? 'Saqlaş' : 'Saqlaş va yuboriş', men.egasi ? 'Сохранить' : 'Сохранить и отправить'); ch.type = 'button'; sq.type = 'button'; sq.disabled = band;
     ch.addEventListener('click', function () { belgi(''); men = null; arizalar = null; xabar = null; chiz(); });
-    sq.addEventListener('click', function () { band = true; xabar = null; sor('/men', { nom: men.nom, shahar: men.shahar, shahar_ru: men.shahar_ru, tur: men.tur, tur_ru: men.tur_ru, tavsif: men.tavsif || '', izohlar: men.izohlar || {}, xizmatlar: men.xizmatlar }).then(function (j) { band = false; if (j.xato) return xato(j.xato); men = j.men; if (men.egasi) arizaOl(); chiz(); window.scrollTo(0, 0); }).catch(function () { xato('tarmoq'); }); });
+    sq.addEventListener('click', function () { band = true; xabar = null; sor('/men', { nom: men.nom, shahar: men.shahar, shahar_ru: men.shahar_ru, tur: men.tur, tur_ru: men.tur_ru, tavsif: men.tavsif || '', izohlar: men.izohlar || {}, narxlar: men.narxlar || {}, xizmatlar: men.xizmatlar }).then(function (j) { band = false; if (j.xato) return xato(j.xato); men = j.men; if (men.egasi) arizaOl(); chiz(); window.scrollTo(0, 0); }).catch(function () { xato('tarmoq'); }); });
     p.appendChild(ch); p.appendChild(sq); K.appendChild(p);
     if (men.operator) {   // ---- xodimlar va sayt egasi: mijozlar murojaatlari paneli
       var q5 = el('div', 'qut'); q5.appendChild(el('h2', '', 'Mijozlar murojaatlari', 'Обращения клиентов'));
