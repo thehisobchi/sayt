@@ -406,3 +406,4 @@ footer.ff { background: #5F6029; color: #F3EFD9; padding: 48px 0 0; font-size: 1
 .ff .fb:hover { background: rgba(243,239,217,.1); border-color: rgba(243,239,217,.8); }
 .ff .fb svg { width: 18px; height: 18px; flex: none; }
 .ff .ftar { margin-top: 6px; }
+footer.bosh-f .hamkor-k { display: inline; }   /* bosh sahifada ham ko‘rinadi — ro‘yxatdan o‘tgan hamkorlar kirishi uchun (2026-12-10) */
