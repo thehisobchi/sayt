@@ -6,6 +6,6 @@ CREATE TABLE IF NOT EXISTS hamkor (
   xizmatlar TEXT NOT NULL DEFAULT '[]',
   holat TEXT NOT NULL DEFAULT 'qoralama',
   egasi INTEGER NOT NULL DEFAULT 0, tek INTEGER NOT NULL DEFAULT 0, yuqori INTEGER NOT NULL DEFAULT 0,
-  narxlar TEXT,
+  narxlar TEXT, yangilash INTEGER, kirgan INTEGER, ogoh TEXT,
   yangilangan TEXT DEFAULT (datetime('now'))
 );

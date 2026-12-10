@@ -144,6 +144,15 @@
     var H = { qoralama: ['Ma’lumotlaringizni töldirib, yuboring.', 'Заполните данные и отправьте.'], kutmoqda: ['⏳ Anketangiz sayt egasiga körib çiqiş uçun yuborildi. Tasdiqlangaç, tanlagan xizmatlaringiz sahifasida paydo bölasiz.', '⏳ Анкета отправлена владельцу сайта на проверку. После подтверждения вы появитесь на страницах выбранных услуг.'],
       tasdiq: ['✓ Tasdiqlangan. Siz saytda körinasiz.', '✓ Подтверждено. Вы видны на сайте.'], rad: ['Anketa qabul qilinmadi. Ma’lumotni tuzatib, qayta yuboring.', 'Анкета не принята. Исправьте данные и отправьте снова.'] }[men.holat] || null;
     if (H && mutBor) { var hb = el('div', 'hol' + (men.holat === 'tasdiq' ? ' yx' : ''), H[0], H[1]); if (men.sabab && men.holat !== 'tasdiq') hb.appendChild(el('div', 'hol-sabab', 'Sabab: ' + men.sabab, 'Причина: ' + men.sabab)); K.appendChild(hb); }
+    // e'lon muddati: 30 kun ichida yangilanmasa katalogdan yashiriladi (sayt egasi bundan ozod)
+    if (men.holat === 'tasdiq' && !men.egasi && men.muddat) {
+      var tug = men.muddat <= Date.now(), sana = new Date(men.muddat), ss = ('0' + sana.getDate()).slice(-2) + '.' + ('0' + (sana.getMonth() + 1)).slice(-2) + '.' + sana.getFullYear();
+      var mq = el('div', 'hol elon' + (tug ? ' xt' : (men.muddat - Date.now() < 3 * 864e5 ? ' tez' : '')));
+      mq.appendChild(el('span', '', tug ? 'E’loningiz muddati tugagan, u hozir saytda körinmayapti.' : 'E’loningiz ' + ss + ' gaça saytda turadi.', tug ? 'Срок объявления истёк, сейчас его не видно на сайте.' : 'Объявление на сайте до ' + ss + '.'));
+      var yb = el('button', 'tugma asosiy kich-t', 'Yangilaş', 'Обновить'); yb.type = 'button'; yb.disabled = band;
+      yb.addEventListener('click', function () { band = true; yb.disabled = true; sor('/yangila', {}).then(function (j) { band = false; if (j.xato) return xato(j.xato); men = j.men; chiz(); }); });
+      mq.appendChild(yb); mq.appendChild(el('small', '', 'Bir marta bossangiz, e’lon yana 30 kun saytda turadi.', 'Одно нажатие — и объявление ещё 30 дней на сайте.')); K.appendChild(mq);
+    }
     if (men.holat === 'tasdiq' && !men.telegram) K.appendChild(el('div', 'hol', 'Saytda körinişingiz uçun Telegramni tasdiqlang: mijozlar sizga Telegram orqali yozadi.', 'Чтобы появиться на сайте, подтвердите Telegram: клиенты пишут вам в Telegram.'));
     var q1 = el('div', 'qut'); q1.appendChild(el('h2', '', 'Hisobim', 'Мой аккаунт'));
     q1.appendChild(usulQator('Telegram', men.telegram, men.tg_user ? '@' + men.tg_user : '', 'telegram'));

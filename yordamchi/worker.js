@@ -217,6 +217,31 @@ async function sha(s) { const b = await crypto.subtle.digest('SHA-256', new Text
 export const SHIKOYAT_TUR = { firib: 'Firibgarlik', notogri: 'Noto‘g‘ri ma’lumot', javobsiz: 'Javob bermaydi', boshqa: 'Boshqa' };
 export const SHIKOYAT_CHEGARA = 3;   // 30 kun ichida shuncha turli odam shikoyat qilsa — karta yashiriladi
 // har kuni ertalab sayt egasiga qisqa hisobot (o'tgan 24 soat; hech narsa bo'lmasa yuborilmaydi)
+// E'lon muddati: hamkor 30 kun ichida yangilamasa katalogdan yashiriladi (kabinetda saqlanadi). Sayt egasi bundan ozod.
+export const ELON_MUDDAT = 30 * 86400, ELON_OGOH = 3 * 86400;
+// Kabinet: 12 oy kirilmasa butunlay o'chiriladi; 30 va 7 kun oldin Telegram orqali ogohlantiriladi. Egasi va xodimlar ozod.
+export const KAB_MUDDAT = 365 * 86400;
+const ogohBor = (h, k) => String(h.ogoh || '').split(',').includes(k);
+const ogohQosh = (h, k) => [...new Set(String(h.ogoh || '').split(',').filter(Boolean).concat(k))].join(',');
+export async function muddatlar(env, hozir = Math.floor(Date.now() / 1000)) {
+  const db = env.DB; await ustunlar(db); await opJadval(db); const sayt = env.SAYT || 'https://thehisobchi.uz', n = { ogoh: 0, kabOgoh: 0, ochdi: 0 };
+  const yoz = async (h, matn) => { if (!h.tg_id) return false; try { await tgApi(env, 'sendMessage', { chat_id: h.tg_id, text: matn }); return true; } catch (e) { return false; } };
+  // 1) e'lon tugashiga 3 kun qolganda eslatma
+  const e = await db.prepare("SELECT * FROM hamkor WHERE holat = 'tasdiq' AND egasi = 0 AND yangilash <= ? AND yangilash > ?").bind(hozir - ELON_MUDDAT + ELON_OGOH, hozir - ELON_MUDDAT).all();
+  for (const h of e.results || []) { if (ogohBor(h, 'y')) continue;
+    await yoz(h, `E'loningiz «${h.nom || ''}» 3 kundan keyin thehisobchi.uz katalogidan olinadi. Saqlab qolish uchun kabinetingizga kirib «Yangilash» tugmasini bosing: ${sayt}/kabinet.html\n\nВаше объявление «${h.nom || ''}» через 3 дня будет скрыто из каталога thehisobchi.uz. Чтобы сохранить его, войдите в кабинет и нажмите «Обновить».`);
+    await db.prepare('UPDATE hamkor SET ogoh = ? WHERE id = ?').bind(ogohQosh(h, 'y'), h.id).run(); n.ogoh++; }
+  // 2) uzoq kirilmagan kabinetlar: 30 va 7 kun oldin ogohlantirish, muddat tugasa o'chirish
+  const k = await db.prepare('SELECT * FROM hamkor WHERE egasi = 0 AND COALESCE(operator, 0) = 0 AND kirgan <= ?').bind(hozir - KAB_MUDDAT + 30 * 86400).all();
+  for (const h of k.results || []) {
+    const qoldi = h.kirgan + KAB_MUDDAT - hozir;
+    if (qoldi <= 0) { await db.batch([db.prepare('DELETE FROM shikoyat WHERE hamkor_id = ?').bind(h.id), db.prepare('DELETE FROM hamkor WHERE id = ?').bind(h.id)]); n.ochdi++; continue; }
+    const bel = qoldi <= 7 * 86400 ? 'k7' : 'k30'; if (ogohBor(h, bel)) continue;
+    const kun = Math.ceil(qoldi / 86400);
+    await yoz(h, `THE HISOBCHI kabinetingizga bir yildan beri kirilmagan. ${kun} kundan keyin kabinet va undagi barcha ma'lumotlar butunlay o'chiriladi. Saqlab qolish uchun kabinetga bir marta kiring: ${sayt}/kabinet.html\n\nВ ваш кабинет THE HISOBCHI не входили почти год. Через ${kun} дн. кабинет и все данные будут удалены. Чтобы сохранить, просто войдите: ${sayt}/kabinet.html`);
+    await db.prepare('UPDATE hamkor SET ogoh = ? WHERE id = ?').bind(ogohQosh(h, bel), h.id).run(); n.kabOgoh++; }
+  return n;
+}
 export async function kunlikHisobot(env) {
   const db = env.DB; await ustunlar(db);
   const r = await db.prepare("SELECT holat, COUNT(*) n FROM hamkor WHERE egasi = 0 AND yangilangan >= datetime('now', '-1 day') GROUP BY holat").all();
@@ -234,14 +259,17 @@ let ustunTayyor = false;
 async function ustunlar(db) {
   if (ustunTayyor) return;
   const r = await db.prepare('PRAGMA table_info(hamkor)').all(); const bor = new Set((r.results || []).map((c) => c.name));
-  for (const u of ['tavsif', 'telefon', 'chiq', 'izohlar', 'tarjima', 'sabab', 'narxlar']) if (!bor.has(u)) await db.prepare(`ALTER TABLE hamkor ADD COLUMN ${u} ${u === 'chiq' ? 'INTEGER' : 'TEXT'}`).run();
+  for (const u of ['tavsif', 'telefon', 'chiq', 'izohlar', 'tarjima', 'sabab', 'narxlar', 'yangilash', 'kirgan', 'ogoh']) if (!bor.has(u)) await db.prepare(`ALTER TABLE hamkor ADD COLUMN ${u} ${['chiq', 'yangilash', 'kirgan'].includes(u) ? 'INTEGER' : 'TEXT'}`).run();
+  // eski kabinetlar: e'lon muddati va oxirgi kirish hozirdan boshlanadi (birdan yashirinib qolmasin)
+  await db.prepare("UPDATE hamkor SET yangilash = CAST(strftime('%s','now') AS INTEGER) WHERE yangilash IS NULL").run();
+  await db.prepare("UPDATE hamkor SET kirgan = CAST(strftime('%s','now') AS INTEGER) WHERE kirgan IS NULL").run();
   await db.prepare('CREATE TABLE IF NOT EXISTS shikoyat (id INTEGER PRIMARY KEY AUTOINCREMENT, hamkor_id INTEGER NOT NULL, ipx TEXT NOT NULL, tur TEXT, izoh TEXT, vaqt TEXT DEFAULT (datetime(\'now\')))').run();
   ustunTayyor = true;
 }
 const koz = (h, env) => ({   // kabinet egasiga ko'rsatiladigan ko'rinish
   id: h.id, email: h.email || '', google: !!h.google_sub, telegram: !!h.tg_id, tg_user: h.tg_user || '',
   nom: h.nom || '', shahar: h.shahar || '', shahar_ru: h.shahar_ru || '', tur: h.tur || '', tur_ru: h.tur_ru || '', tavsif: h.tavsif || '', izohlar: izohOqi(h), narxlar: narxOqi(h), telefon: h.telefon || '', tarjima: tjOqi(h), sabab: h.sabab || '',
-  operator: !!h.operator || !!h.egasi, xizmatlar: JSON.parse(h.xizmatlar || '[]'), holat: h.holat, egasi: !!h.egasi || (!!h.email && h.email === String(env.ADMIN_EMAIL || '').toLowerCase()),
+  muddat: h.yangilash ? (h.yangilash + ELON_MUDDAT) * 1000 : 0, operator: !!h.operator || !!h.egasi, xizmatlar: JSON.parse(h.xizmatlar || '[]'), holat: h.holat, egasi: !!h.egasi || (!!h.email && h.email === String(env.ADMIN_EMAIL || '').toLowerCase()),
 });
 
 export default {
@@ -253,13 +281,13 @@ export default {
     try {
       const db = env.DB; await ustunlar(db);
       const tana = req.method === 'POST' ? await req.json().catch(() => ({})) : {};
-      const kim = async () => { const b = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, ''); const id = await sessOqi(env, b); if (!id) return null; const h = await db.prepare('SELECT * FROM hamkor WHERE id = ?').bind(id).first(); if (h && h.chiq && sessVaqt(b) < h.chiq) return null; return h; };
+      const kim = async () => { const b = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, ''); const id = await sessOqi(env, b); if (!id) return null; const h = await db.prepare('SELECT * FROM hamkor WHERE id = ?').bind(id).first(); if (h && h.chiq && sessVaqt(b) < h.chiq) return null; if (h) { const hz = Math.floor(Date.now() / 1000); if (!h.kirgan || hz - h.kirgan > 3600) { await db.prepare("UPDATE hamkor SET kirgan = ?, ogoh = NULLIF(REPLACE(REPLACE(REPLACE(COALESCE(ogoh, ''), 'k30', ''), 'k7', ''), ',,', ','), ',') WHERE id = ?").bind(hz, h.id).run(); h.kirgan = hz; } } return h; };
       const admin = (h) => !!h && (!!h.egasi || (!!h.email && h.email === String(env.ADMIN_EMAIL || '').toLowerCase()));
 
       // ---- ochiq: bitta yo'nalishdagi tasdiqlangan hamkorlar (saytdagi katalog shu yerdan o'qiydi)
       if (yol === '/royxat' && req.method === 'GET') {
         const y = url.searchParams.get('y') || ''; if (!XIZMAT.includes(y)) return javob({ royxat: [] });
-        const r = await db.prepare("SELECT id, nom, shahar, shahar_ru, tur, tur_ru, tavsif, izohlar, narxlar, tarjima, telefon, xizmatlar, tg_user, tek, yuqori, egasi FROM hamkor WHERE holat = 'tasdiq' AND tg_id IS NOT NULL AND xizmatlar LIKE ?").bind(`%"${y}"%`).all();
+        const r = await db.prepare("SELECT id, nom, shahar, shahar_ru, tur, tur_ru, tavsif, izohlar, narxlar, tarjima, telefon, xizmatlar, tg_user, tek, yuqori, egasi FROM hamkor WHERE holat = 'tasdiq' AND tg_id IS NOT NULL AND xizmatlar LIKE ? AND (egasi = 1 OR yangilash > ?)").bind(`%"${y}"%`, Math.floor(Date.now() / 1000) - ELON_MUDDAT).all();
         // telefon raqamining o'zi ro'yxatda berilmaydi (avtomatik yig'ib olinmasin) — «Raqamni ko'rsatish» bosilganda /tel dan olinadi
         return javob({ royxat: r.results.map((h) => ({ id: h.id, nom: h.nom, shahar: h.shahar, shahar_ru: h.shahar_ru, tur: h.tur, tur_ru: h.tur_ru, tavsif: ikkiOqi(h, y).uz, tavsif_ru: ikkiOqi(h, y).ru, izoh: izohOqi(h)[y] ? ikkiOqi(h, y).uz : '', izoh_ru: izohOqi(h)[y] ? ikkiOqi(h, y).ru : '', narx: narxOqi(h)[y] || 0, xizmatlar: JSON.parse(h.xizmatlar || '[]'), tg: h.tg_user ? 'https://t.me/' + h.tg_user : '', tel: !!h.telefon, tek: !!h.tek, yuqori: !!h.yuqori, egasi: !!h.egasi })) }, 200, { 'cache-control': 'public, max-age=120' });
       }
@@ -410,6 +438,12 @@ export default {
       }
       const men = await kim(); if (!men) return javob({ xato: 'kirilmagan' }, 401);
       if (yol === '/men' && req.method === 'GET') return javob({ men: koz(men, env) });
+      // ---- e'lonni yana 30 kunga uzaytirish (qayta tekshiruvsiz)
+      if (yol === '/yangila' && req.method === 'POST') {
+        const hz = Math.floor(Date.now() / 1000), og = String(men.ogoh || '').split(',').filter((x) => x && x !== 'y').join(',') || null;
+        await db.prepare('UPDATE hamkor SET yangilash = ?, ogoh = ? WHERE id = ?').bind(hz, og, men.id).run();
+        return javob({ men: koz({ ...men, yangilash: hz, ogoh: og }, env) });
+      }
       // ---- operator paneli (murojaatlar): xodimlar va sayt egasi
       const op = await opYol({ yol, req, url, tana, men, admin, db, javob, yuborish: (m, matn, q) => aloqaYubor(env, m, matn, q), faylOl: (f) => aloqaFayl(env, f) });
       if (op) return op;
@@ -436,11 +470,11 @@ export default {
         const m = tozala(tana); if (!m.nom || !m.xizmatlar.length) return javob({ xato: 'toliq-emas' }, 400);
         const band = await db.prepare('SELECT id FROM hamkor WHERE lower(nom) = lower(?) AND id <> ?').bind(m.nom, men.id).first();
         const n = await nazorat(env, m, !!band, admin(men)); const holat = n.holat, tj = JSON.stringify(n.tarjima);
-        await db.prepare("UPDATE hamkor SET nom = ?, shahar = ?, shahar_ru = ?, tur = ?, tur_ru = ?, tavsif = ?, izohlar = ?, narxlar = ?, tarjima = ?, sabab = ?, xizmatlar = ?, holat = ?, egasi = ?, yangilangan = datetime('now') WHERE id = ?")
+        await db.prepare("UPDATE hamkor SET nom = ?, shahar = ?, shahar_ru = ?, tur = ?, tur_ru = ?, tavsif = ?, izohlar = ?, narxlar = ?, tarjima = ?, sabab = ?, xizmatlar = ?, holat = ?, egasi = ?, yangilash = CAST(strftime('%s','now') AS INTEGER), ogoh = NULL, yangilangan = datetime('now') WHERE id = ?")
           .bind(m.nom, m.shahar, m.shahar_ru, m.tur, m.tur_ru, m.tavsif, JSON.stringify(m.izohlar), JSON.stringify(m.narxlar), tj, n.sabab, JSON.stringify(m.xizmatlar), holat, admin(men) ? 1 : 0, men.id).run();
         const belgi = { yashil: '🟢 Saytga avtomatik chiqdi', sariq: '🟡 Ko‘rib chiqishingiz kerak', qizil: '🔴 Avtomatik rad etildi' }[n.rang];
         if (!admin(men)) await egagaYoz(db, env, `${belgi}: ${m.nom} (${m.shahar}) — ${m.xizmatlar.length} ta xizmat.${n.sabab ? '\nSabab: ' + n.sabab : ''}\n${sayt}/boshqaruv.html`);
-        return javob({ men: koz({ ...men, ...m, telefon: men.telefon, izohlar: JSON.stringify(m.izohlar), narxlar: JSON.stringify(m.narxlar), tarjima: tj, sabab: n.sabab, xizmatlar: JSON.stringify(m.xizmatlar), holat }, env) });
+        return javob({ men: koz({ ...men, ...m, telefon: men.telefon, izohlar: JSON.stringify(m.izohlar), narxlar: JSON.stringify(m.narxlar), tarjima: tj, sabab: n.sabab, xizmatlar: JSON.stringify(m.xizmatlar), holat, yangilash: Math.floor(Date.now() / 1000) }, env) });
       }
       if (yol === '/men/tel-ochir' && req.method === 'POST') { await db.prepare('UPDATE hamkor SET telefon = NULL WHERE id = ?').bind(men.id).run(); return javob({ men: koz({ ...men, telefon: '' }, env) }); }
       if (yol === '/men/ochir' && req.method === 'POST') { await db.prepare('DELETE FROM hamkor WHERE id = ?').bind(men.id).run(); return javob({ ok: true }); }
@@ -466,5 +500,5 @@ export default {
       return javob({ xato: 'topilmadi' }, 404);
     } catch (e) { return javob({ xato: 'ichki' }, 500); }
   },
-  async scheduled(ev, env, ctx) { ctx.waitUntil(kunlikHisobot(env).catch(() => {})); },
+  async scheduled(ev, env, ctx) { ctx.waitUntil(kunlikHisobot(env).catch(() => {})); ctx.waitUntil(muddatlar(env).catch(() => {})); },
 };
