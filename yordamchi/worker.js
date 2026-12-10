@@ -2,6 +2,7 @@
 // Maxfiy: BOT_TOKEN (Telegram bot kaliti). Ochiq sozlamalar: GOOGLE_CLIENT_ID, ADMIN_EMAIL, SAYT (https://thehisobchi.uz).
 // Parol saqlanmaydi: kirish faqat Google yoki Telegram orqali. Sessiya — imzolangan qisqa belgi (30 kun).
 import { opYol, mijozYozdi, opYozdi, xabarMazmuni, bahoQoy, opJadval } from './operator.js';
+import { arizaYol, arizaBot, arizaTugma, arizaTozalash } from './ariza.js';
 const enc = new TextEncoder();
 const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
 async function hmac(keyBytes, msg) {
@@ -224,7 +225,7 @@ export const KAB_MUDDAT = 365 * 86400;
 const ogohBor = (h, k) => String(h.ogoh || '').split(',').includes(k);
 const ogohQosh = (h, k) => [...new Set(String(h.ogoh || '').split(',').filter(Boolean).concat(k))].join(',');
 export async function muddatlar(env, hozir = Math.floor(Date.now() / 1000)) {
-  const db = env.DB; await ustunlar(db); await opJadval(db); const sayt = env.SAYT || 'https://thehisobchi.uz', n = { ogoh: 0, kabOgoh: 0, ochdi: 0 };
+  const db = env.DB; await ustunlar(db); await opJadval(db); await arizaTozalash(db, hozir); const sayt = env.SAYT || 'https://thehisobchi.uz', n = { ogoh: 0, kabOgoh: 0, ochdi: 0 };
   const yoz = async (h, matn) => { if (!h.tg_id) return false; try { await tgApi(env, 'sendMessage', { chat_id: h.tg_id, text: matn }); return true; } catch (e) { return false; } };
   // 1) e'lon tugashiga 3 kun qolganda eslatma
   const e = await db.prepare("SELECT * FROM hamkor WHERE holat = 'tasdiq' AND egasi = 0 AND yangilash <= ? AND yangilash > ?").bind(hozir - ELON_MUDDAT + ELON_OGOH, hozir - ELON_MUDDAT).all();
@@ -350,7 +351,8 @@ export default {
       if (yol === '/tg/webhook' && req.method === 'POST') {
         if (!teng(req.headers.get('x-telegram-bot-api-secret-token') || '', await tgSir(env))) return new Response('', { status: 403 });
         await tgJadval(db); const u = tana, hozir = Math.floor(Date.now() / 1000);
-        if (u.message && u.message.chat && u.message.chat.type === 'private') {
+        const ac = { db, tgApi: (usul, t) => tgApi(env, usul, t), egagaYoz: (t) => egagaYoz(db, env, t), sayt, telTozala };
+        if (u.message && u.message.chat && u.message.chat.type === 'private' && u.message.from && !(await arizaBot(ac, u.message))) {
           const m = u.message, k = /^\/start\s+k_([A-Za-z0-9_-]{16,40})$/.exec(String(m.text || '').trim()), tk = /^\/start\s+t_([A-Za-z0-9_-]{16,40})$/.exec(String(m.text || '').trim());
           if (tk) {   // telefon raqamini ulashish: kodni shu Telegram foydalanuvchisiga bog'lab, «Raqamni ulashish» tugmasini yuboramiz
             const r = await db.prepare("SELECT * FROM tgkir WHERE kod = ? AND maqsad = 'tel'").bind(tk[1]).first();
@@ -383,7 +385,7 @@ export default {
             await tgApi(env, 'sendMessage', { chat_id: m.chat.id, text: 'Assalomu alaykum! Bu THE HISOBCHI saytiga kirish boti. Saytda «Kiriş» → «Telegram orqali kirish» tugmasini bosing.\n\nЗдравствуйте! Это бот для входа на сайт THE HISOBCHI. На сайте нажмите «Вход» → «Войти через Telegram».' });
           }
         }
-        if (u.callback_query) {
+        if (u.callback_query && !(await arizaTugma(ac, u.callback_query))) {
           const c = u.callback_query, d = /^(ok|yoq):([A-Za-z0-9_-]{16,40})$/.exec(String(c.data || ''));
           let matn = 'Havola eskirgan. / Ссылка устарела.';
           if (d) {
@@ -452,6 +454,13 @@ export default {
         if (!h) { await db.prepare("INSERT INTO hamkor (tg_id, tg_user, holat, xizmatlar) VALUES (?, ?, 'qoralama', '[]')").bind(t.id, t.user).run(); h = await db.prepare('SELECT * FROM hamkor WHERE tg_id = ?').bind(t.id).first(); }
         else if (t.user && t.user !== h.tg_user) await db.prepare('UPDATE hamkor SET tg_user = ? WHERE id = ?').bind(t.user, h.id).run();
         return javob({ belgi: await sessYasa(env, h.id), men: koz({ ...h, tg_user: t.user || h.tg_user }, env) });
+      }
+      // ---- mijoz arizalari va hamkor hamyoni (ariza.js)
+      if (/^\/(ariza|hamyon|admin\/ariza|admin\/hamyon)/.test(yol)) {
+        const ar = await arizaYol({ yol, req, url, tana, db, javob, men: await kim(), admin, XIZMAT, sayt, tasodif, chegara: (nom, n, oyna) => chegara(db, env, req, nom, n, oyna),
+          botNomi: String(env.BOT_USERNAME || 'thehisobchi_kabinet_bot'), egagaYoz: (t) => egagaYoz(db, env, t),
+          tgYoz: async (chat, text, rm) => { const j = await tgApi(env, 'sendMessage', { chat_id: chat, text, disable_web_page_preview: true, reply_markup: rm }); return !!j.ok; } });
+        if (ar) return ar;
       }
       const men = await kim(); if (!men) return javob({ xato: 'kirilmagan' }, 401);
       if (yol === '/men' && req.method === 'GET') return javob({ men: koz(men, env) });

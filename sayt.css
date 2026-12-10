@@ -431,3 +431,35 @@ footer.ff.fk { padding: 0; font-size: 14px; }
 .fk .ftar svg { width: 16px; height: 16px; }
 @media (max-width: 700px) { .fkq { gap: 10px 16px; padding: 18px 0; } .fkl { flex-basis: 100%; order: 3; } .fk .ftar { margin-left: auto; } }
 .topilmadi { text-align: center; padding: 70px 0 90px; } .topilmadi .izoh { margin: 0 auto 26px; }
+/* ---- mijoz arizalari (ariza.html, kabinet va boshqaruvdagi «Arizalar») */
+.ar-ch { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 20px; margin: 18px 0 26px; padding: 18px 22px; border-radius: 18px; background: #F1EEDC; border: 1px solid var(--ch); }
+.ar-ch b { display: block; font-size: 17px; color: var(--m); }
+.ar-ch span { color: #5d5e45; font-size: 15px; }
+.ar-ch .tugma span { color: inherit; font-size: inherit; }
+.ar-hamyon { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 6px 0 10px; font-size: 17px; font-weight: 500; color: var(--m); }
+.ar-bepul { padding: 4px 12px; border-radius: 999px; background: #E6EBD3; font-size: 14px; font-weight: 500; }
+.ar-k { margin: 14px 0; padding: 16px 18px; border: 1px solid var(--ch); border-radius: 16px; background: #fff; }
+.ar-k.kut { border-color: #C9B45A; background: #FFFCEF; }
+.ar-k.ochiq { background: #FBFAF5; }
+.ar-t { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13.5px; color: #6b6c52; }
+.ar-y { font-weight: 600; color: var(--z); }
+.ar-v { margin-left: auto; }
+.ar-i { margin: 8px 0 6px; font-size: 16px; line-height: 1.5; color: var(--m); white-space: pre-line; }
+.ar-q { margin: 2px 0; font-size: 14px; color: #5d5e45; }
+.ar-p { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 12px; }
+.ar-p input, .ar-p select { font: 400 15px Jost, sans-serif; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--ch); background: #FBFAF5; color: var(--m); min-width: 0; }
+.ar-joy { font-size: 14px; color: #6b6c52; }
+.ar-m { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 10px; font-size: 16px; }
+.ar-sh { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.ar-sh textarea { flex: 1 1 260px; font: 400 15px Jost, sans-serif; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--ch); }
+.ar-bosh { color: #6b6c52; }
+.ar-ok { padding: 10px 14px; border-radius: 12px; background: #E6EBD3; color: var(--m); }
+.ariza-t .tugma { margin: 10px 0 14px; }
+#ariza .tq { margin-top: 18px; }
+#ariza .xato, #kab-ariza .xato { color: #9A3B2E; }
+#ariza label.xz, #ariza .may label.xz { display: flex; align-items: flex-start; gap: 10px; font-size: 14.5px; color: #4f503a; }
+#ariza label.xz input { margin-top: 2px; }
+#ariza button.tugma, #kab-ariza button.tugma, #bosh-ariza button.tugma { border: 0; font-family: Jost, sans-serif; cursor: pointer; padding: 12px 24px; font-size: 16px; }
+#ariza button.tugma:disabled, #kab-ariza button.tugma:disabled, #bosh-ariza button.tugma:disabled { opacity: .55; cursor: default; }
+#ariza .kich-izoh, #kab-ariza .kich-izoh, #bosh-ariza .kich-izoh { font-size: 13.5px; color: #7b7c63; margin: 10px 0 0; }
+.ar-tel { padding: 6px 14px; border-radius: 999px; background: #E6EBD3; color: var(--m); font-weight: 500; text-decoration: none; white-space: nowrap; }
