@@ -13,7 +13,7 @@
     return window.thSor(yol, o).then(function (r) { return r.json().then(function (j) { j._kod = r.status; return j; }); });
   }
   var XATO = { google: ['Google orqali kirib bölmadi. Qayta urinib köring.', 'Не удалось войти через Google. Попробуйте ещё раз.'], telegram: ['Telegram orqali kirib bölmadi. Qayta urinib köring.', 'Не удалось войти через Telegram. Попробуйте ещё раз.'],
-    band: ['Bu hisob boşqa kabinetga boğlangan.', 'Этот аккаунт уже привязан к другому кабинету.'], 'toliq-emas': ['Nomini yozing va kamida bitta xizmatni belgilang.', 'Укажите название и выберите хотя бы одну услугу.'], telefon: ['Telefon raqami noto‘g‘ri. Masalan: +998 90 123 45 67', 'Неверный номер телефона. Например: +998 90 123 45 67'], tarmoq: ['Aloqa uzildi. Birozdan söng qayta urinib köring.', 'Нет связи. Попробуйте чуть позже.'] };
+    band: ['Bu hisob boşqa kabinetga boğlangan.', 'Этот аккаунт уже привязан к другому кабинету.'], 'toliq-emas': ['Nomini yozing va kamida bitta xizmatni belgilang.', 'Укажите название и выберите хотя бы одну услугу.'], telefon: ['Telefon raqami notöğri. Masalan: +998 90 123 45 67', 'Неверный номер телефона. Например: +998 90 123 45 67'], tarmoq: ['Aloqa uzildi. Birozdan söng qayta urinib köring.', 'Нет связи. Попробуйте чуть позже.'] };
   function xato(k) { xabar = XATO[k] || XATO.tarmoq; band = false; chiz(); }
   function yukla(src, tayyor) { var s = document.createElement('script'); s.src = src; s.async = true; if (tayyor) s.onload = tayyor; document.head.appendChild(s); return s; }
 
@@ -111,7 +111,7 @@
     return q;
   }
   var TURLAR = [['YaTT', 'ИП'], ['MChJ', 'ООО'], ['Jismoniy şaxs', 'Физическое лицо'], ['Öz-özini band qilgan', 'Самозанятый']];
-  var SHAHARLAR = [['Toshkent şahri', 'г. Ташкент'], ['Toshkent viloyati', 'Ташкентская обл.'], ['Andijon', 'Андижан'], ['Buxoro', 'Бухара'], ['Farg‘ona', 'Фергана'], ['Jizzax', 'Джизак'], ['Xorazm', 'Хорезм'], ['Namangan', 'Наманган'], ['Navoiy', 'Навои'], ['Qaşqadaryo', 'Кашкадарья'], ['Qoraqalpoğiston', 'Каракалпакстан'], ['Samarqand', 'Самарканд'], ['Sirdaryo', 'Сырдарья'], ['Surxondaryo', 'Сурхандарья']];
+  var SHAHARLAR = [['Toshkent şahri', 'г. Ташкент'], ['Toshkent viloyati', 'Ташкентская обл.'], ['Andijon', 'Андижан'], ['Buxoro', 'Бухара'], ['Farğona', 'Фергана'], ['Jizzax', 'Джизак'], ['Xorazm', 'Хорезм'], ['Namangan', 'Наманган'], ['Navoiy', 'Навои'], ['Qaşqadaryo', 'Кашкадарья'], ['Qoraqalpoğiston', 'Каракалпакстан'], ['Samarqand', 'Самарканд'], ['Sirdaryo', 'Сырдарья'], ['Surxondaryo', 'Сурхандарья']];
   function royxatMaydon(nomi_uz, nomi_ru, kalit, ROY) {
     var l = el('label', ''); l.appendChild(el('span', '', nomi_uz, nomi_ru)); var s = document.createElement('select'); var o = el('option', '', 'Tanlang', 'Выберите'); o.value = ''; s.appendChild(o);
     ROY.forEach(function (r) { var q = el('option', '', r[0], r[1]); q.value = r[0]; if (men[kalit] === r[0]) q.selected = true; s.appendChild(q); });
