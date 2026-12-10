@@ -375,3 +375,21 @@ footer.bosh-f .hamkor-k { display: none; }
 .narx-q input { width: 160px; padding: 8px 12px; border: 1px solid #D9D5BE; border-radius: 10px; font: inherit; }
 .kq-narx { font-weight: 600; font-size: 16px; color: #2F3016; margin: 2px 0 8px; }
 .kq-narx.kelis { font-weight: 400; font-size: 14px; color: #7a7b62; }
+/* Pastki qism v2 (2026-12-10): uch ustun, tarmoq logotiplari */
+footer.ff { background: #5F6029; color: #F3EFD9; padding: 48px 0 0; font-size: 15px; text-align: left; position: static; }
+.ff a { color: #F3EFD9; text-decoration: none; opacity: .85; }
+.ff a:hover { opacity: 1; }
+.fq { display: grid; grid-template-columns: 1.4fr 1fr 1.2fr; gap: 40px; }
+.ff .logo-k { height: 38px; margin-bottom: 14px; }
+.ff p { margin: 0 0 6px; opacity: .8; line-height: 1.5; }
+.ff h4 { margin: 0 0 14px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; opacity: .6; font-weight: 600; }
+.fl { display: flex; flex-direction: column; gap: 9px; align-items: flex-start; }
+.ff .hamkor-k { position: static; border: 0; padding: 0; background: none; font-size: inherit; }
+.ftar { display: flex; gap: 10px; margin-top: 14px; }
+.ftar a { width: 40px; height: 40px; border-radius: 50%; background: rgba(243,239,217,.12); display: grid; place-items: center; opacity: 1; }
+.ftar a:hover { background: rgba(243,239,217,.22); }
+.ftar svg { width: 20px; height: 20px; }
+.fb { display: inline-flex; align-items: center; gap: 8px; background: #F3EFD9; color: #2F3016 !important; opacity: 1 !important; border-radius: 999px; padding: 9px 18px; font-weight: 600; margin-bottom: 12px; }
+.fb svg { width: 17px; height: 17px; }
+.fpast { border-top: 1px solid rgba(243,239,217,.15); margin-top: 40px; padding: 18px 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13px; opacity: .75; }
+@media (max-width: 700px) { .fq { grid-template-columns: 1fr; gap: 28px; } .fpast { flex-direction: column; align-items: flex-start; gap: 6px; } }
