@@ -401,3 +401,8 @@ footer.ff { background: #5F6029; color: #F3EFD9; padding: 48px 0 0; font-size: 1
 .fpl { align-items: center; }
 .fpl a, .ff .fpl .hamkor-k { margin: 0; line-height: 1.4; }
 @media (max-width: 700px) { .fq { grid-template-columns: 1fr; } .fb { white-space: nowrap; } }
+/* Aloqa tugmalari bir xil (2026-12-10) */
+.ff .fb { display: flex; width: 250px; box-sizing: border-box; justify-content: flex-start; gap: 10px; background: transparent; color: #F3EFD9 !important; border: 1.5px solid rgba(243,239,217,.45); font-weight: 500; padding: 10px 18px; margin-bottom: 10px; white-space: nowrap; }
+.ff .fb:hover { background: rgba(243,239,217,.1); border-color: rgba(243,239,217,.8); }
+.ff .fb svg { width: 18px; height: 18px; flex: none; }
+.ff .ftar { margin-top: 6px; }
