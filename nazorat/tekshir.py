@@ -1,6 +1,6 @@
 # THE HISOBCHI sayti nazoratchisi. Har yuborishda va har kuni ishlaydi; xato topsa ish "qizil" bo'ladi va egasiga xat boradi.
 # Ishlatish:  python nazorat/tekshir.py [--jonli]
-import re, sys, os, json, html, urllib.request
+import re, sys, os, json, html, urllib.request, urllib.error
 XATO = []; OGOH = []
 def x(s): XATO.append(s)
 ild = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -67,9 +67,32 @@ if '--jonli' in sys.argv:
             elif u.endswith('/') and 'THE HISOBCHI' not in body: x('jonli sahifa buzilgan')
             elif u.endswith('/') and body.strip() != H['index.html'].strip(): OGOH.append('jonli sahifa ombordagidan farq qiladi (yangilanish kutilayotgan bo\'lishi mumkin)')
         except Exception as e: x('%s ochilmadi: %s' % (u, e))
+    import time, json as _j
+    # asosiy sahifalar HTTPS orqali, tezligi bilan
+    for f in ('', 'xizmatlar.html', 'office.html', 'narxlar.html', 'kabinet.html', 'maxfiylik.html', 'hamkorlar.html?y=buxgalteriya', 'sayt.css', 'kabinet.js', 'katalog.js'):
+        u = 'https://thehisobchi.uz/' + f; t0 = time.time()
+        try:
+            st, body = ol(u)
+            if st != 200: x('%s javobi %s' % (u, st))
+            elif time.time() - t0 > 8: OGOH.append('%s sekin ochildi (%.1f s)' % (u, time.time() - t0))
+        except Exception as e: x('%s ochilmadi: %s' % (u, str(e)[:80]))
+    # kabinet serveri (Cloudflare): katalog ro'yxati va kirishsiz so'rov 401 qaytarishi
     try:
-        st, _ = ol('https://thehisobchi.uz/')
-    except Exception as e: OGOH.append('HTTPS hali yoqilmagan: %s' % str(e)[:80])
+        st, body = ol('https://api.thehisobchi.uz/royxat?y=buxgalteriya')
+        j = _j.loads(body)
+        if st != 200 or 'royxat' not in j: x('server: katalog ro\'yxati noto\'g\'ri javob berdi')
+        elif not any(r.get('egasi') for r in j['royxat']): OGOH.append('server: katalogda THE HISOBCHI kartasi yo\'q')
+    except Exception as e: x('server (api.thehisobchi.uz) ochilmadi: %s' % str(e)[:80])
+    try:
+        ol('https://api.thehisobchi.uz/men'); x('server: kirishsiz /men ochilib qoldi (xavfsizlik)')
+    except urllib.error.HTTPError as e:
+        if e.code != 401: x('server: /men kutilmagan javob %s' % e.code)
+    except Exception as e: x('server: /men tekshirilmadi: %s' % str(e)[:80])
+    # pochta (info@thehisobchi.uz) uchun MX yozuvlari joyida
+    try:
+        _, body = ol('https://dns.google/resolve?name=thehisobchi.uz&type=MX')
+        if 'mx.cloudflare.net' not in body: x('pochta: thehisobchi.uz MX yozuvlari Cloudflare\'ga ishora qilmayapti')
+    except Exception as e: OGOH.append('pochta MX tekshirilmadi: %s' % str(e)[:60])
 for s in OGOH: print('OGOHLANTIRISH:', s)
 for s in XATO: print('XATO:', s)
 print('Kartalar: %d, ochiq: %d, tarjima juftlari: %d' % (len(nom), len(hol), len(uz)))

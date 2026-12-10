@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /kabinet.html
 Disallow: /boshqaruv.html
+Disallow: /operator.html
 
 Sitemap: https://thehisobchi.uz/sitemap.xml

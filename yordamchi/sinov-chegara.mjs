@@ -1,0 +1,25 @@
+// So'rov chegarasi sinovi: /tel 40 martadan keyin 429, yashirin karta raqami berilmaydi
+import { DatabaseSync } from 'node:sqlite';
+import { readFileSync } from 'node:fs';
+import worker, { sessYasa } from './worker.js';
+const sql = new DatabaseSync(':memory:'); sql.exec(readFileSync('./sxema.sql', 'utf8'));
+sql.exec("CREATE TABLE IF NOT EXISTS sozlama (k TEXT PRIMARY KEY, v TEXT)");
+const st = (q) => { let a = []; const o = { bind: (...x) => { a = x; return o; }, first: async () => sql.prepare(q).get(...a) ?? null, all: async () => ({ results: sql.prepare(q).all(...a) }), run: async () => sql.prepare(q).run(...a) }; return o; };
+const DB = { prepare: st, batch: async (l) => { for (const p of l) await p.run(); } };
+const env = { DB, BOT_TOKEN: '123456:SINOV-KALITI-uzunroq-qilingan-kalit-0001', SAYT: 'https://thehisobchi.uz' };
+globalThis.fetch = async () => new Response(JSON.stringify({ ok: true, result: {} }));
+const so = async (yol, ip, o = {}) => { const r = await worker.fetch(new Request('https://api.thehisobchi.uz' + yol, { headers: { 'cf-connecting-ip': ip, 'content-type': 'application/json', ...(o.h || {}) }, method: o.m || 'GET', body: o.b }), env); return r.status; };
+sql.exec("INSERT INTO hamkor (id, tg_id, nom, holat, telefon, xizmatlar) VALUES (2,'600','Aziz','tasdiq','998901112233','[\"buxgalteriya\"]'), (3,'700','Eski','tasdiq','998907778899','[\"buxgalteriya\"]')");
+await so('/royxat?y=buxgalteriya', '1.1.1.1');
+sql.prepare('UPDATE hamkor SET yangilash = ? WHERE id = 3').run(Math.floor(Date.now() / 1000) - 40 * 86400);
+const ok = []; const tek = (n, v) => ok.push([n, !!v]);
+tek('ko\'rinadigan kartaning raqami beriladi', (await so('/tel?id=2', '2.2.2.2')) === 200);
+tek('muddati o\'tgan kartaning raqami berilmaydi', (await so('/tel?id=3', '2.2.2.2')) === 404);
+let s = 0; for (let i = 0; i < 40; i++) s = await so('/tel?id=2', '3.3.3.3');
+tek('40-so\'rovgacha ruxsat', s === 200);
+tek('41-so\'rov rad etiladi (429)', (await so('/tel?id=2', '3.3.3.3')) === 429);
+tek('boshqa IP ga ta\'sir qilmaydi', (await so('/tel?id=2', '4.4.4.4')) === 200);
+tek('katta so\'rov rad etiladi (413)', (await so('/shikoyat', '5.5.5.5', { m: 'POST', b: '{}', h: { 'content-length': String(300 * 1024) } })) === 413);
+for (const [n, v] of ok) console.log(v ? 'OK  ' : 'XATO', n);
+console.log(ok.every((x) => x[1]) ? `HAMMASI O'TDI (${ok.length})` : 'XATO BOR');
+process.exit(ok.every((x) => x[1]) ? 0 : 1);

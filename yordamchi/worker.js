@@ -264,7 +264,18 @@ async function ustunlar(db) {
   await db.prepare("UPDATE hamkor SET yangilash = CAST(strftime('%s','now') AS INTEGER) WHERE yangilash IS NULL").run();
   await db.prepare("UPDATE hamkor SET kirgan = CAST(strftime('%s','now') AS INTEGER) WHERE kirgan IS NULL").run();
   await db.prepare('CREATE TABLE IF NOT EXISTS shikoyat (id INTEGER PRIMARY KEY AUTOINCREMENT, hamkor_id INTEGER NOT NULL, ipx TEXT NOT NULL, tur TEXT, izoh TEXT, vaqt TEXT DEFAULT (datetime(\'now\')))').run();
+  await db.prepare('CREATE TABLE IF NOT EXISTS chegara (k TEXT NOT NULL, vaqt INTEGER NOT NULL)').run();
+  await db.prepare('CREATE INDEX IF NOT EXISTS chegara_k ON chegara (k, vaqt)').run();
   ustunTayyor = true;
+}
+// So'rov chegarasi (IP bo'yicha; IP o'zi saqlanmaydi, faqat shifrlangan ko'rinishi): oynada n tadan ko'p bo'lsa — false
+export async function chegara(db, env, req, nom, n, oyna) {
+  const hozir = Math.floor(Date.now() / 1000), k = nom + ':' + await sha((req.headers.get('cf-connecting-ip') || '') + '|' + nom + '|' + (env.BOT_TOKEN || ''));
+  const c = ((await db.prepare('SELECT COUNT(*) n FROM chegara WHERE k = ? AND vaqt > ?').bind(k, hozir - oyna).first()) || {}).n || 0;
+  if (c >= n) return false;
+  await db.prepare('INSERT INTO chegara (k, vaqt) VALUES (?, ?)').bind(k, hozir).run();
+  if (Math.random() < 0.02) await db.prepare('DELETE FROM chegara WHERE vaqt < ?').bind(hozir - 2 * 86400).run();
+  return true;
 }
 const koz = (h, env) => ({   // kabinet egasiga ko'rsatiladigan ko'rinish
   id: h.id, email: h.email || '', google: !!h.google_sub, telegram: !!h.tg_id, tg_user: h.tg_user || '',
@@ -276,7 +287,8 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url), yol = url.pathname, sayt = env.SAYT || 'https://thehisobchi.uz';
     const cors = { 'Access-Control-Allow-Origin': sayt, 'Access-Control-Allow-Headers': 'content-type, authorization', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', Vary: 'Origin' };
-    const javob = (o, s = 200, q = {}) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', ...cors, ...q } });
+    const javob = (o, s = 200, q = {}) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', ...cors, ...q } });
+    if (req.method === 'POST' && Number(req.headers.get('content-length') || 0) > 256 * 1024) return javob({ xato: 'katta' }, 413);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     try {
       const db = env.DB; await ustunlar(db);
@@ -307,7 +319,9 @@ export default {
         return javob({ ok: true });
       }
       if (yol === '/tel' && req.method === 'GET') {
-        const h = await db.prepare("SELECT telefon FROM hamkor WHERE id = ? AND holat = 'tasdiq'").bind(Number(url.searchParams.get('id') || 0)).first();
+        // raqamlarni avtomatik yig'ib olishdan himoya: bir IP kuniga 40 marta; faqat katalogda ko'rinib turgan kartalar
+        if (!(await chegara(db, env, req, 'tel', 40, 86400))) return javob({ xato: 'kop' }, 429);
+        const h = await db.prepare("SELECT telefon FROM hamkor WHERE id = ? AND holat = 'tasdiq' AND tg_id IS NOT NULL AND (egasi = 1 OR yangilash > ?)").bind(Number(url.searchParams.get('id') || 0), Math.floor(Date.now() / 1000) - ELON_MUDDAT).first();
         return javob({ telefon: (h && h.telefon) || '' }, h && h.telefon ? 200 : 404, { 'cache-control': 'no-store' });
       }
       // ---- @TheHisobchiAloqaBot: mijozlar murojaati (o'z kaliti ALOQA_TOKEN bilan)
@@ -395,6 +409,7 @@ export default {
       }
       // ---- sayt: kirish kodini olish (bog'lash uchun sessiya bilan)
       if (yol === '/tg/boshla' && req.method === 'POST') {
+        if (!(await chegara(db, env, req, 'tgkod', 30, 600))) return javob({ xato: 'kop' }, 429);
         await tgJadval(db); await tgWebhookOrnat(env, db, url.origin);
         const maqsad = tana.maqsad === 'bogla' || tana.maqsad === 'tel' ? tana.maqsad : 'kir'; let hid = null;
         if (maqsad !== 'kir') { const h = await kim(); if (!h) return javob({ xato: 'kirilmagan' }, 401); hid = h.id; }
@@ -424,12 +439,14 @@ export default {
       }
       // ---- kirish
       if (yol === '/kir/google' && req.method === 'POST') {
+        if (!(await chegara(db, env, req, 'kir', 30, 600))) return javob({ xato: 'kop' }, 429);
         const g = await googleTekshir(tana.credential, env); if (!g) return javob({ xato: 'google' }, 401);
         let h = await db.prepare('SELECT * FROM hamkor WHERE google_sub = ?').bind(g.sub).first();
         if (!h) { await db.prepare("INSERT INTO hamkor (google_sub, email, holat, xizmatlar) VALUES (?, ?, 'qoralama', '[]')").bind(g.sub, g.email).run(); h = await db.prepare('SELECT * FROM hamkor WHERE google_sub = ?').bind(g.sub).first(); }
         return javob({ belgi: await sessYasa(env, h.id), men: koz(h, env) });
       }
       if (yol === '/kir/telegram' && req.method === 'POST') {
+        if (!(await chegara(db, env, req, 'kir', 30, 600))) return javob({ xato: 'kop' }, 429);
         const t = await telegramTekshir(tana, env.BOT_TOKEN); if (!t) return javob({ xato: 'telegram' }, 401);
         let h = await db.prepare('SELECT * FROM hamkor WHERE tg_id = ?').bind(t.id).first();
         if (!h) { await db.prepare("INSERT INTO hamkor (tg_id, tg_user, holat, xizmatlar) VALUES (?, ?, 'qoralama', '[]')").bind(t.id, t.user).run(); h = await db.prepare('SELECT * FROM hamkor WHERE tg_id = ?').bind(t.id).first(); }
@@ -498,7 +515,7 @@ export default {
         return javob({ ok: true });
       }
       return javob({ xato: 'topilmadi' }, 404);
-    } catch (e) { return javob({ xato: 'ichki' }, 500); }
+    } catch (e) { console.error('kabinet xato', yol, e && e.stack || e); return javob({ xato: 'ichki' }, 500); }
   },
-  async scheduled(ev, env, ctx) { ctx.waitUntil(kunlikHisobot(env).catch(() => {})); ctx.waitUntil(muddatlar(env).catch(() => {})); },
+  async scheduled(ev, env, ctx) { ctx.waitUntil(kunlikHisobot(env).catch((e) => console.error('hisobot', e))); ctx.waitUntil(muddatlar(env).catch((e) => console.error('muddatlar', e))); },
 };

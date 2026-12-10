@@ -51,6 +51,7 @@
     b.addEventListener('click', function () {
       if (!API || b.disabled) return; b.disabled = true;
       window.thSor('/tel?id=' + encodeURIComponent(id)).then(function (r) { return r.json(); }).then(function (j) {
+        if (j && j.xato === 'kop') { var sp = b.querySelector('span'); sp.setAttribute('data-uz', 'Keyinroq urinib köring'); sp.setAttribute('data-ru', 'Попробуйте позже'); sp.textContent = document.documentElement.lang === 'ru' ? 'Попробуйте позже' : 'Keyinroq urinib köring'; return; }
         if (!j || !j.telefon) { b.disabled = false; return; }
         var a = el('a', 'kq-tel ochiq'); a.href = 'tel:' + j.telefon; a.insertAdjacentHTML('afterbegin', IK_TEL); a.appendChild(el('span', '', telKor(j.telefon))); b.parentNode.replaceChild(a, b);
       }).catch(function () { b.disabled = false; });
