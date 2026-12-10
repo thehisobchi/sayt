@@ -8,7 +8,7 @@
   var KANAL = { tg: 'Telegram', sayt: 'Sayt', insta: 'Instagram' };
   var TAYYOR = [
     ['Salomlaşiş', 'Assalomu alaykum! THE HISOBCHI, sizni eşitaman. Qanday yordam bera olamiz?'],
-    ['Ma’lumot so‘raş', 'Iltimos, korxonangiz nomi va STIR raqamini yozib yuboring.'],
+    ['Ma’lumot söraş', 'Iltimos, korxonangiz nomi va STIR raqamini yozib yuboring.'],
     ['Ish vaqti', 'Ish vaqtimiz: duşanba – juma, 9:00 – 18:00. Xabaringizni qoldiring, albatta javob beramiz.'],
     ['Rahmat', 'Murojaatingiz uçun rahmat! Yana savollar bölsa, şu yerga yozing.']
   ];
@@ -63,7 +63,7 @@
   // ---------- ma'lumot olish
   function holatOl() {
     return sor('/op/holat').then(function (j) {
-      if (j._kod === 401) { kirishKerak('Panelga kiriş uçun avval kabinetga Telegram yoki Google orqali kiring, so‘ng şu sahifaga qayting.', true); return false; }
+      if (j._kod === 401) { kirishKerak('Panelga kiriş uçun avval kabinetga Telegram yoki Google orqali kiring, söng şu sahifaga qayting.', true); return false; }
       if (j._kod === 403) { kirishKerak('Sizda murojaatlar paneliga ruxsat yöq. Ruxsatni sayt egasi beradi.', false); return false; }
       if (!j.men) return true;
       var eski = S.holat; S.holat = j; S.men = j.men;
@@ -180,10 +180,10 @@
       var y2 = el('button', 'tg', 'Javobsiz yopiş'); y2.onclick = function () { if (confirm('Bu murojaat javobsiz yopilsinmi (masalan, spam)?')) amal('/op/yop', { id: m.id, baho: false }, 'Yopildi'); }; Q.sb.appendChild(y2);
     }
     if (S.men.ega) {   // o'chirish — faqat ega
-      var oc = el('button', 'tg xavf', 'O‘çiriş'); oc.title = 'Suhbatni butunlay o‘çiriş';
+      var oc = el('button', 'tg xavf', 'Öçiriş'); oc.title = 'Suhbatni butunlay öçiriş';
       oc.onclick = function () {
-        if (!confirm('«' + m.ism + '» bilan butun yozişma butunlay o‘çirilsinmi?\n\nUni qayta tiklab bölmaydi. Mijozning Telegram\'idagi xabarlar qoladi.')) return;
-        sor('/op/ochir', { id: m.id }).then(function (j) { if (j.ok) { bildir('Yozişma o‘çirildi'); S.faol = null; S.mur = null; S.mobilOch = false; Q.ilova.classList.remove('och'); yangila(true); } else bildir('O‘çirib bölmadi'); });
+        if (!confirm('«' + m.ism + '» bilan butun yozişma butunlay öçirilsinmi?\n\nUni qayta tiklab bölmaydi. Mijozning Telegram\'idagi xabarlar qoladi.')) return;
+        sor('/op/ochir', { id: m.id }).then(function (j) { if (j.ok) { bildir('Yozişma öçirildi'); S.faol = null; S.mur = null; S.mobilOch = false; Q.ilova.classList.remove('och'); yangila(true); } else bildir('Öçirib bölmadi'); });
       };
       Q.sb.appendChild(oc);
     }
@@ -415,7 +415,7 @@
     }).catch(function () { band = false; });
   }
   if (!window.thSor) { kirishKerak('Sahifa toliq yuklanmadi. Qayta oching.', false); return; }
-  if (!belgi()) { kirishKerak('Panelga kiriş uçun avval kabinetga Telegram yoki Google orqali kiring, so‘ng şu sahifaga qayting.', true); return; }
+  if (!belgi()) { kirishKerak('Panelga kiriş uçun avval kabinetga Telegram yoki Google orqali kiring, söng şu sahifaga qayting.', true); return; }
   ILOVA.textContent = '';
   yangila(true);
   setInterval(function () { if (!document.hidden || (window.Notification && Notification.permission === 'granted')) yangila(false); }, 5000);
