@@ -53,7 +53,7 @@
     if (!S.bot) return;
     var eski = !tg.kod || tg.maqsad !== maqsad || Date.now() - tg.vaqt > 8 * 60 * 1000;
     if (eski && !tg.kutish) { tg.kod = ''; tgKodOl(maqsad); }
-    var bot = String(S.bot), start = tg.kod ? 'k_' + tg.kod : '';
+    var bot = String(S.bot), start = tg.kod ? (tg.maqsad === 'tel' ? 't_' : 'k_') + tg.kod : '';   // telefon uchun bot «t_» kodini kutadi (avval «k_» ketib, raqam saqlanmas edi)
     var a = el('a', 'tgb');
     a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.9 4.3 18.7 19.4c-.2 1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.3-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.2 13 1.4 11.5c-1-.3-1-1 .2-1.5l18.9-7.3c.9-.3 1.6.2 1.4 1.6z"/></svg>';
     var YOZ = { kir: ['Telegram orqali kiriş', 'Войти через Telegram'], bogla: ['Telegram orqali tasdiqlaş', 'Подтвердить через Telegram'], tel: ['Raqamni Telegram orqali ulaşiş', 'Передать номер через Telegram'] }[maqsad] || ['Telegram', 'Telegram'];
