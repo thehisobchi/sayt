@@ -3,5 +3,6 @@ Allow: /
 Disallow: /kabinet.html
 Disallow: /boshqaruv.html
 Disallow: /operator.html
+Disallow: /kontent/
 
 Sitemap: https://thehisobchi.uz/sitemap.xml
