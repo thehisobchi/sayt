@@ -30,33 +30,46 @@
     var u = new URLSearchParams({ rejim: rj, xodim: es.xodim != null ? es.xodim : 1, mulk: es.mulk != null ? es.mulk : 0, oy: oy });
     return window.thSor('/kalendar?' + u.toString(), { method: 'GET' }).then(function (r) { if (!r.ok) throw r.status; return r.json(); });
   }
-  var keyin = M === 12 ? oyS(Y + 1, 1) : oyS(Y, M + 1);
-  var RJ = es.rejim === 'qqs' || es.rejim === 'aylanma' ? [es.rejim] : ['qqs', 'aylanma'], so = [];
-  RJ.forEach(function (rj) { so.push(sor(oyS(Y, M), rj)); so.push(sor(keyin, rj)); });
+  function oyN(n) { var m = M + n, y = Y + Math.floor((m - 1) / 12); m = (m - 1) % 12 + 1; return oyS(y, m); }
+  // Profil tanlanmagan bo'lsa — har bir asosiy soliq turidan eng yaqin muddat va u kimga tegishli ekani
+  // (oddiy odam faqat "aylanma"ni ko'rib, QQS to'lovchilar uchun emas deb o'ylamasin — Bratan, 2026-12-12)
+  var PROFIL = es.rejim === 'qqs' || es.rejim === 'aylanma';
+  var TUR = [[/^JShDS/, 'Xodimi bor barcha korxonalar', 'Все работодатели'], [/^Aylanma/, 'Aylanma soliq to‘lovchilari', 'Плательщики налога с оборота'],
+    [/^QQS/, 'QQS to‘lovchilari', 'Плательщики НДС'], [/^Foyda/, 'Foyda solig‘i to‘lovchilari', 'Плательщики налога на прибыль']];
+  function tur(m) { for (var i = 0; i < TUR.length; i++) if (TUR[i][0].test(m.uz)) return i; return -1; }
+  var so = [];
+  if (PROFIL) { so.push(sor(oyN(0), es.rejim)); so.push(sor(oyN(1), es.rejim)); }
+  else { [0, 1].forEach(function (n) { so.push(sor(oyN(n), 'aylanma')); }); [0, 1, 2, 3].forEach(function (n) { so.push(sor(oyN(n), 'qqs')); }); }
   Promise.all(so).then(function (j) {
     var b = j[0].bugun || bugun.toISOString().slice(0, 10), tB = kun(b), kor = {}, hammasi = [];
     j.forEach(function (x) { (x.muddatlar || []).forEach(function (m) { var k = m.sana + m.uz; if (!kor[k] && m.sana >= b) { kor[k] = 1; hammasi.push(m); } }); });
     hammasi.sort(function (a, c) { return a.sana < c.sana ? -1 : a.sana > c.sana ? 1 : 0; });
-    var uch = hammasi.slice(0, 3); if (!uch.length) throw 'bosh';
+    var uch;
+    if (PROFIL) uch = hammasi.slice(0, 3);
+    else { var bor = {}; uch = hammasi.filter(function (m) { var i = tur(m); if (i < 0 || bor[i]) return false; bor[i] = 1; m.kim = TUR[i]; return true; }); }
+    if (!uch.length) throw 'bosh';
     var bd = b.split('-');
     yoz(BUG, 'Bugun: ' + (+bd[2]) + '-' + OY_UZ[+bd[1] - 1], 'Сегодня: ' + (+bd[2]) + ' ' + OY_RU[+bd[1] - 1]);
     var oylar = {}; uch.forEach(function (m) { oylar[m.sana.slice(0, 7)] = 1; });
     var bitta = Object.keys(oylar).length === 1, om = +uch[0].sana.slice(5, 7) - 1;
-    if (bitta) yoz(SAR, OY_UZB[om] + ' muddatlari', 'Сроки: ' + OY_RUB[om].toLowerCase());
+    if (PROFIL) yoz(SAR, 'Korxonangiz muddatlari', 'Сроки вашей компании');
+    else if (bitta) yoz(SAR, OY_UZB[om] + ' muddatlari', 'Сроки: ' + OY_RUB[om].toLowerCase());
     R.textContent = '';
     uch.forEach(function (m) {
       var li = e('li'), d = e('span', 'kun'), mt = e('div', 'md-m'), bb = e('b'), sm = e('small'), q = e('span', 'qol');
       d.textContent = +m.sana.slice(8, 10); var oyk = e('small'), mi = +m.sana.slice(5, 7) - 1; yoz(oyk, OY_UZ[mi], OY_RU[mi]); d.appendChild(oyk);
       var uz = yangi(m.uz).split(' — '), r = String(m.ru).split(' — ');
-      var asosUz = uz[0].replace(/ hisoboti va töl[oö]vi/, '').replace(/ va badallari/, ''), asosRu = r[0].replace(/: отчёт и уплата/, '').replace(/ и взносы/, '');
-      var dUz = (uz[1] || '').replace(/^\d{4}-yil /, ''), dRu = (r[1] || '').replace(/ \d{4} г\.$/, '');
+      var asosUz = uz[0].replace(/ yillik hisoboti va töl[oö]vi/, ' (yillik hisobot)').replace(/ hisob-kitobi va töl[oö]vi/, '').replace(/ hisoboti va töl[oö]vi/, '').replace(/ va badallari/, ''), asosRu = r[0].replace(/: годовой отчёт и уплата/, ' (годовой отчёт)').replace(/: расчёт и уплата/, '').replace(/: отчёт и уплата/, '').replace(/ и взносы/, '');
+      if (asosUz === 'QQS') { asosUz = yangi('Qo‘shilgan qiymat solig‘i (QQS)'); asosRu = 'НДС'; }
+      var dUz = (uz[1] || '').replace(/^\d{4}-yil (?!uçun)/, ''), dRu = (r[1] || '').replace(/([а-я]{4,}) \d{4} г\.$/, '$1');
       if (m.surildi) { var a = m.asl.split('-'); dUz += ', ' + (+a[2]) + '-' + OY_UZ[+a[1] - 1] + 'dan surildi'; dRu += ', перенесено с ' + (+a[2]) + ' ' + OY_RU[+a[1] - 1]; }
       yoz(bb, asosUz, asosRu); yoz(sm, dUz.charAt(0).toUpperCase() + dUz.slice(1), dRu.charAt(0).toUpperCase() + dRu.slice(1));
+      var ki = null; if (m.kim) { ki = e('small', 'md-kim'); yoz(ki, yangi(m.kim[1]), m.kim[2]); }
       var n = Math.round((kun(m.sana) - tB) / 864e5);
       if (n === 0) yoz(q, 'Bugun', 'Сегодня'); else if (n === 1) yoz(q, 'Ertaga', 'Завтра');
       else yoz(q, n + ' kun qoldi', 'Осталось ' + n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? 'день' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'дня' : 'дней')));
       if (n <= 5) q.classList.add('yaqin');
-      mt.appendChild(bb); mt.appendChild(sm); li.appendChild(d); li.appendChild(mt); li.appendChild(q); R.appendChild(li);
+      mt.appendChild(bb); mt.appendChild(sm); if (ki) mt.appendChild(ki); li.appendChild(d); li.appendChild(mt); li.appendChild(q); R.appendChild(li);
     });
     var K5 = document.getElementById('v5k'), m0 = uch[0];
     if (K5 && m0) {
