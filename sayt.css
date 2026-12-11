@@ -635,3 +635,10 @@ main .bs-b + .bs-b:not(.bs-oq) { border-top: 0; }
 .ox-yil { margin: 4px 0 0; opacity: .75; }
 .ox-sar { margin-top: 44px; }
 @media (max-width: 640px) { .ox-nat { grid-template-columns: 1fr; } .ox-kirit { font-size: 22px; } }
+/* Penya kalkulyatori (2026-12-11) */
+.bs-vlar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 760px) { .bs-vlar { grid-template-columns: 1fr; } }
+.px-forma { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 18px; max-width: 900px; }
+.px-forma .ox-may { margin-top: 14px; } .px-forma .ox-iw { max-width: none; }
+.px-sana, .px-st { font-size: 20px; padding-right: 20px; } .px-st { padding-right: 50px; }
+@media (max-width: 640px) { .px-forma { grid-template-columns: 1fr; } }

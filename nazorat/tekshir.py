@@ -45,7 +45,7 @@ for f, s in H.items():
         if tg not in s: x(f + ': ' + tg + ' ulanmagan')
     # ichki havolalar
     for u in re.findall(r'href="([a-z-]+\.html)(?:#[^"]*)?"', s):
-        if u not in SAH and u not in ('kabinet.html', 'hamkorlar.html', 'maxfiylik.html', 'hamjamiyat.html', 'malumot.html', 'kalendar.html', 'korxona.html', 'biz-haqimizda.html', 'ariza.html', 'oferta.html', 'oylik-kalkulyator.html'): x(f + ': yo\'q sahifaga havola: ' + u)
+        if u not in SAH and u not in ('kabinet.html', 'hamkorlar.html', 'maxfiylik.html', 'hamjamiyat.html', 'malumot.html', 'kalendar.html', 'korxona.html', 'biz-haqimizda.html', 'ariza.html', 'oferta.html', 'oylik-kalkulyator.html', 'penya-kalkulyator.html'): x(f + ': yo\'q sahifaga havola: ' + u)
     nom += [html.unescape(n) for n in re.findall(r'class="karta[^"]*" id="[^"]*" data-nom="([^"]*)"', s)]
 if len(uz) < 150: x('tarjima juftlari kam: %d' % len(uz))
 # 3) kartalar, holat.js va qidiruv
