@@ -94,10 +94,12 @@ export async function sbKeldi(env, db, sayt, u) {
 export async function sbSozla(env, db, ozi, sayt) {
   await db.prepare('CREATE TABLE IF NOT EXISTS sozlama (k TEXT PRIMARY KEY, v TEXT)').run();
   ozi = String(env.WEBHOOK_ORIGIN || ozi).replace(/\/+$/, '');
-  const kerak = `${ozi}/saytbot/webhook|v2`, v = await db.prepare("SELECT v FROM sozlama WHERE k = 'saytbot_sozlama'").first();
+  const kerak = `${ozi}/saytbot/webhook|v3`, v = await db.prepare("SELECT v FROM sozlama WHERE k = 'saytbot_sozlama'").first();
   if (v && v.v === kerak) return { tayyor: true };
   const w = await sbApi(env, 'setWebhook', { url: `${ozi}/saytbot/webhook`, secret_token: await sbSir(env), allowed_updates: ['message', 'callback_query'], drop_pending_updates: false });
   await sbApi(env, 'setChatMenuButton', { menu_button: { type: 'web_app', text: 'THE HISOBCHI', web_app: { url: sayt + '/' } } });
+  await sbApi(env, 'setMyDescription', { description: 'THE HISOBCHI — biznes uçun bepul vositalar va mutaxassislar: soliq kalendari, oylik, kasallik varaqasi, ta’til puli, hujjat namunalari. Hammasi Telegram’ning özida.\n\nБесплатные инструменты и специалисты для бизнеса: налоговый календарь, зарплата, больничный, отпускные, образцы документов — прямо в Telegram.' });
+  await sbApi(env, 'setMyShortDescription', { short_description: 'Biznes uçun bepul vositalar va mutaxassislar · Бесплатные инструменты для бизнеса · thehisobchi.uz' });
   await sbApi(env, 'setMyCommands', { commands: [{ command: 'start', description: 'Menyu' }, { command: 'muddatlar', description: 'Soliq muddatlari' }] });
   await sbApi(env, 'setMyCommands', { commands: [{ command: 'start', description: 'Меню' }, { command: 'muddatlar', description: 'Налоговые сроки' }], language_code: 'ru' });
   if (w.ok) await db.prepare("INSERT INTO sozlama (k, v) VALUES ('saytbot_sozlama', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(kerak).run();
