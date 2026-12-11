@@ -591,3 +591,10 @@ main .bs-b + .bs-b:not(.bs-oq) { border-top: 0; }
 @media (max-width: 640px) { .bs-bosh { padding-bottom: 44px; } .bs-hero { padding-top: 14px; } .bs-hz { font-size: 16px; } .bs-tug a { width: 100%; justify-content: center; } .bs-b { padding: 40px 0; } .bs-hollar, .bs-vlar, .bs-qad, .bs-ishlar { grid-template-columns: 1fr; } .bs-ishlar, .bs-qad { gap: 20px; } .bs-hol { padding: 16px 18px; } }
 .rekv { border-collapse: collapse; margin: 6px 0 20px; width: 100%; max-width: 640px; } .rekv th, .rekv td { text-align: left; padding: 10px 14px 10px 0; border-bottom: 1px solid var(--ch); vertical-align: top; } .rekv th { font-weight: 500; width: 38%; opacity: .7; }
 @media (min-width: 641px) and (max-width: 860px) { .bs-hollar { grid-template-columns: 1fr; } }
+/* Til tanlash — havolalar (har til o'z manzilida, 2026-12-11) */
+.til a { font-size: 14px; color: var(--s); text-decoration: none; padding: 6px 8px; border-radius: 6px; opacity: .62; font-weight: 500; letter-spacing: .03em; position: relative; white-space: nowrap; }
+.til a + a::before { content: ''; position: absolute; left: -1px; top: 28%; height: 44%; width: 1px; background: rgba(243,239,217,.45); }
+.til a[aria-current="true"] { opacity: 1; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+.til a:hover { opacity: 1; } .til a:focus-visible { outline: 2px solid var(--s); outline-offset: 2px; }
+@media (max-width: 900px) { .til a { padding: 6px 6px; font-size: 13px; } .til .tu { display: none; } .til .tq { display: inline; } }
+.alifbo { font: inherit; font-size: 13px; color: inherit; background: transparent; border: 1px solid rgba(243,239,217,.35); border-radius: 999px; padding: 4px 12px; cursor: pointer; opacity: .8; } .alifbo:hover { opacity: 1; }

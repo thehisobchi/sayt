@@ -4,17 +4,65 @@
   var TG = 'https://t.me/TheHisobchiAloqaBot?start=sayt';
   function ol() { try { return localStorage.getItem('til'); } catch (e) { return null; } }
   function yoz(v) { try { localStorage.setItem('til', v); } catch (e) {} }
-  var til = 'uz';
-  function qoy(t) {
-    til = t; var b = document.body;
-    document.documentElement.lang = t;
-    document.title = b.getAttribute('data-t-' + t) || document.title;
-    var m = document.querySelector('meta[name="description"]'); if (m && b.getAttribute('data-d-' + t)) m.setAttribute('content', b.getAttribute('data-d-' + t));
-    var e = document.querySelectorAll('[data-uz]'); for (var i = 0; i < e.length; i++) e[i].textContent = e[i].getAttribute('data-' + t);
-    var p = document.querySelectorAll('[data-ph-uz]'); for (var k = 0; k < p.length; k++) p[k].setAttribute('placeholder', p[k].getAttribute('data-ph-' + t));
-    var tb = document.querySelectorAll('.til button'); for (var j = 0; j < tb.length; j++) tb[j].setAttribute('aria-pressed', tb[j].getAttribute('data-til') === t ? 'true' : 'false');
+  // Til sahifa manzilidan: / — rasmiy lotin, /oz/ — kirill, /ru/ — rus (2026-12-11). «Yangi alifbo» — faqat ko'rinish (lotin sahifada).
+  var HT = document.documentElement, SAHIFA_TIL = HT.getAttribute('data-til') || 'uz';
+  var YAKKA = !!document.querySelector('.til a[href^="?"]');   // faqat ildizda bo'lgan sahifa (kabinet): til joyida almashadi
+  var til = SAHIFA_TIL === 'ru' ? 'ru' : 'uz', yozuv = SAHIFA_TIL === 'oz' ? 'oz' : 'uz';
+  function alifbo() { try { return localStorage.getItem('alifbo') === 'yangi'; } catch (e) { return false; } }
+  var HIMOYA = /https?:\/\/\S+|[\w.+-]+@[\w-]+\.[\w.]+|@\w+|\bTHE HISOBCHI\b|\bthehisobchi(?:\.uz)?\b|\bITECHNOLOGY\b|\bTH[A-Z][A-Za-z]*\b|\bE-IMZO\b|\bUzQR\b|\bIFRS\b|\b(?:Office|Word|Excel|PowerPoint|PDF|Windows|Telegram|Google|Instagram|YouTube|Android|iOS|OLX|QR|API|Jost|Payme|Click|Uzum|Didox|BHMS)\b/g;
+  function parcha(s, f) { var o = '', i = 0, m; HIMOYA.lastIndex = 0; while ((m = HIMOYA.exec(s))) { o += f(s.slice(i, m.index)) + m[0]; i = m.index + m[0].length; } return o + f(s.slice(i)); }
+  var QOLSIN = { MChJ: 1, JShDS: 1, JShShIR: 1, YaTT: 1, JShSh: 1 };
+  function lat1(t) {
+    t = t.replace(/Ş/g, 'Sh').replace(/ş/g, 'sh').replace(/Ç/g, 'Ch').replace(/ç/g, 'ch').replace(/Ö/g, 'O‘').replace(/ö/g, 'o‘').replace(/Ğ/g, 'G‘').replace(/ğ/g, 'g‘');
+    t = t.replace(/([OoGg])['ʻ`’]/g, '$1‘').replace(/'/g, '’');
+    return t.replace(/[A-Za-z‘]+/g, function (w) { if (QOLSIN[w] || w.length < 3) return w; return /[a-gi-z‘]/.test(w.replace(/Sh|Ch/g, '')) ? w : w.replace(/Sh|Ch/g, function (x) { return x.toUpperCase(); }); });
+  }
+  var H1 = { a: 'а', b: 'б', d: 'д', f: 'ф', g: 'г', h: 'ҳ', i: 'и', j: 'ж', k: 'к', l: 'л', m: 'м', n: 'н', o: 'о', p: 'п', q: 'қ', r: 'р', s: 'с', t: 'т', u: 'у', v: 'в', x: 'х', y: 'й', z: 'з', c: 'с' };
+  var UNLI = 'aeiouAEIOUоаэиуўОАЭИУЎ', Y2 = { o: 'ё', u: 'ю', a: 'я', e: 'е' };
+  function kir1(t) {
+    var r = '', i = 0, n = t.length;
+    while (i < n) {
+      var c = t[i], lo = c.toLowerCase(), up = c !== lo, nx = t[i + 1] || '', nx2 = t[i + 2] || '', nl = nx.toLowerCase();
+      var U = function (x) { return up ? x.toUpperCase() : x; };
+      if ((lo === 'o' || lo === 'g') && (nx === '‘' || nx === 'ʻ')) { r += U(lo === 'o' ? 'ў' : 'ғ'); i += 2; continue; }
+      if ((lo === 's' || lo === 'c') && nl === 'h') { r += U(lo === 's' ? 'ш' : 'ч'); i += 2; continue; }
+      if (lo === 'y' && nl && 'oaue'.indexOf(nl) !== -1 && !(nl === 'o' && (nx2 === '‘' || nx2 === 'ʻ'))) { r += U(Y2[nl]); i += 2; continue; }
+      if (lo === 'e') { var bosh = i === 0 || !/[A-Za-zЀ-ӿ‘]/.test(t[i - 1]); r += U(bosh || UNLI.indexOf(t[i - 1]) !== -1 ? 'э' : 'е'); i++; continue; }
+      if (c === '’' || c === 'ʼ') { r += i === 0 ? '’' : 'ъ'; i++; continue; }
+      if (H1[lo]) { r += U(H1[lo]); i++; continue; }
+      r += c; i++;
+    }
+    return r;
+  }
+  function thLat(s) { return parcha(String(s), lat1); }
+  function thKir(s) { return parcha(thLat(s), kir1); }
+  window.thLat = thLat; window.thKir = thKir;
+  function uzMatn(s) { return yozuv === 'oz' ? thKir(s) : (alifbo() ? s : thLat(s)); }
+  function bitta(el) {
+    if (til === 'ru') { if (el.hasAttribute('data-ru')) el.textContent = el.getAttribute('data-ru'); return; }
+    el.textContent = uzMatn(el.getAttribute('data-uz'));
+  }
+  function hammasi(r) {
+    var e = (r || document).querySelectorAll('[data-uz]'); for (var i = 0; i < e.length; i++) bitta(e[i]);
+    var p = (r || document).querySelectorAll('[data-ph-uz]'); for (var k = 0; k < p.length; k++) p[k].setAttribute('placeholder', til === 'ru' ? p[k].getAttribute('data-ph-ru') : uzMatn(p[k].getAttribute('data-ph-uz')));
+  }
+  function qoy() {
+    var b = document.body;
+    HT.lang = til === 'ru' ? 'ru' : (yozuv === 'oz' ? 'uz-Cyrl' : 'uz');
+    if (YAKKA) { var tt = b.getAttribute('data-t-' + til); if (tt) document.title = til === 'ru' ? tt : uzMatn(tt); }
+    hammasi(document);
+    var ta = document.querySelectorAll('.til a'); for (var j = 0; j < ta.length; j++) { var k = ta[j].getAttribute('data-til'); if (k === (til === 'ru' ? 'ru' : yozuv)) ta[j].setAttribute('aria-current', 'true'); else ta[j].removeAttribute('aria-current'); }
+    var ab = document.querySelector('.alifbo'); if (ab) { ab.hidden = !(til === 'uz' && yozuv === 'uz'); ab.textContent = alifbo() ? 'Rasmiy lotin' : 'Yangi alifbo'; ab.setAttribute('aria-pressed', alifbo() ? 'true' : 'false'); }
     if (typeof chiz === 'function') chiz();
   }
+  // Boshqa skriptlar keyin chizgan matnlar ham sahifa yozuviga o'giriladi
+  if (window.MutationObserver) new MutationObserver(function (ml) {
+    if (til === 'ru' && !YAKKA) return;
+    for (var i = 0; i < ml.length; i++) for (var j = 0; j < ml[i].addedNodes.length; j++) {
+      var n = ml[i].addedNodes[j]; if (n.nodeType !== 1) continue;
+      if (n.hasAttribute('data-uz')) bitta(n); hammasi(n);
+    }
+  }).observe(document.documentElement, { childList: true, subtree: true });
 
   // holat.js: tayyor bandlar ochiladi (xiralik va «Tez orada» olinadi), havolasi bo'lsa bosiladigan bo'ladi
   var H = (window.TH_HOLAT && window.TH_HOLAT.tayyor) || {};
@@ -72,10 +120,18 @@
     q.addEventListener('keydown', function (e) { if (e.key === 'Enter') { var a = nat.querySelector('a'); if (a && !nat.hidden) a.click(); } else if (e.key === 'Escape') { q.value = ''; chiz(); } });
   }
 
-  var sor = (location.search.match(/[?&]lang=(uz|ru)/) || [])[1];
-  qoy(sor || ol() || (/^ru/i.test(navigator.language || '') ? 'ru' : 'uz'));
-  var tb = document.querySelectorAll('.til button');
-  for (var i = 0; i < tb.length; i++) tb[i].addEventListener('click', function () { var x = this.getAttribute('data-til'); yoz(x); qoy(x); });
+  // Saqlangan til: lotin sahifaga kelganda boshqa tilni tanlagan bo'lsa, o'sha versiyaga o'tadi (qidiruv robotlari uchun emas)
+  var pref = ol();
+  if (YAKKA) { var sq = (location.search.match(/[?&]til=(uz|oz|ru)/) || [])[1]; var tq = sq || pref || 'uz'; til = tq === 'ru' ? 'ru' : 'uz'; yozuv = tq === 'oz' ? 'oz' : 'uz'; }
+  else if (SAHIFA_TIL === 'uz' && (pref === 'oz' || pref === 'ru') && !/bot|crawl|spider/i.test(navigator.userAgent) && !/[?&]til=uz/.test(location.search)) { location.replace('/' + pref + location.pathname.replace(/^\/(oz|ru)\//, '/') + location.search + location.hash); return; }
+  qoy();
+  var ta = document.querySelectorAll('.til a');
+  for (var i = 0; i < ta.length; i++) ta[i].addEventListener('click', function (e) {
+    var x = this.getAttribute('data-til'); yoz(x);
+    if (YAKKA) { e.preventDefault(); til = x === 'ru' ? 'ru' : 'uz'; yozuv = x === 'oz' ? 'oz' : 'uz'; qoy(); }
+  });
+  var ab = document.querySelector('.alifbo');
+  if (ab) ab.addEventListener('click', function () { try { localStorage.setItem('alifbo', alifbo() ? 'rasmiy' : 'yangi'); } catch (e) {} qoy(); });
 })();
 
 /* Kirish tugmasi: kirgan foydalanuvchiga «Kabinet» deb ko'rsatiladi */
@@ -83,7 +139,7 @@
   var b = document.querySelector('.kirb'); if (!b) return;
   var bor = ''; try { bor = localStorage.getItem('thKab') || ''; } catch (e) {}
   var s = b.querySelector('.kirm');
-  if (bor && s) { s.setAttribute('data-uz', 'Kabinet'); s.setAttribute('data-ru', 'Кабинет'); var t = 'uz'; try { t = localStorage.getItem('til') || 'uz'; } catch (e) {} s.textContent = s.getAttribute('data-' + t); b.classList.add('ichida'); }
+  if (bor && s) { s.setAttribute('data-uz', 'Kabinet'); s.setAttribute('data-ru', 'Кабинет'); s.textContent = /^(ru|uz-Cyrl)$/.test(document.documentElement.lang) ? 'Кабинет' : 'Kabinet'; b.classList.add('ichida'); }
   if (/kabinet\.html$/.test(location.pathname)) b.setAttribute('aria-current', 'page');
 })();
 

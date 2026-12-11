@@ -12,6 +12,16 @@ for f in SAH + ['holat.js', 'qidiruv.js', 'sayt.js', 'sayt.css', 'Jost.ttf', 'fa
     if not os.path.exists(os.path.join(ild, f)): x('fayl yo\'q: ' + f)
 if XATO: print('\n'.join(XATO)); sys.exit(1)
 if o('CNAME').strip() != 'thehisobchi.uz': x('CNAME noto\'g\'ri')
+# Uch til (2026-12-11): / — lotin, /oz/ — kirill, /ru/ — rus; har sahifada lang, canonical va hreflang
+for px, lg in (('', 'uz'), ('oz', 'uz-Cyrl'), ('ru', 'ru')):
+    for f in SAH:
+        fp = os.path.join(ild, px, f)
+        if not os.path.exists(fp): x('fayl yo\'q: ' + (px + '/' if px else '') + f); continue
+        t = open(fp, encoding='utf-8').read()
+        if ('lang="%s"' % lg) not in t[:300]: x((px + '/' if px else '') + f + ': html lang noto\'g\'ri')
+        if 'rel="canonical"' not in t or 'hreflang="uz-Cyrl"' not in t: x((px + '/' if px else '') + f + ': canonical yoki hreflang yo\'q')
+        h1 = re.search(r'<h1[^>]*>([^<]*)', t)
+        if px == 'oz' and h1 and re.search(r'[a-z]{4,}', re.sub(r'THE HISOBCHI|Office|TH[A-Z]\w*', '', h1.group(1))): x('oz/' + f + ': sarlavha kirillga o\'girilmagan')
 for f in YASHIRIN:
     if os.path.exists(os.path.join(ild, f)) and 'noindex' not in o(f): x(f + ': yashirin sahifada noindex yo\'q')
     if f in o('sitemap.xml'): x('sitemap.xml da yashirin sahifa: ' + f)
