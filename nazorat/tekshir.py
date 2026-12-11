@@ -72,6 +72,10 @@ _nm = open('hujjat-namunalari.html', encoding='utf-8').read() if os.path.exists(
 if _nm and ('id="hn2-izla"' not in _nm or 'namuna-izla.js' not in _nm): x('hujjat namunalari: qidiruv maydoni yoki skripti yo\'q')   # ixcham ro'yxat (2026-12-11)
 if '.hn2-r li[hidden]' not in open('sayt.css', encoding='utf-8').read(): x('sayt.css: qidiruvda yashirilgan namunalar ko\'rinib qoladi (li[hidden] qoidasi yo\'q)')
 if 'class="ff fk fk3' not in h: x('bosh sahifada yangi pastki qism (fk3) yo\'q')
+_css = open('sayt.css', encoding='utf-8').read()
+if 'Jost' in _css or _css.count("font-family: 'Commissioner'") < 4: x('sayt.css: shrift Commissioner emas yoki uning to\'rt qismi (lotin, lotin-kengaytma, kirill, kirill-kengaytma) to\'liq ulanmagan — o\'zbek kirill harflari (қ ғ ҳ) boshqa shriftda chiqib qoladi')   # 2026-12-11
+for _sf in ('latin', 'latin-ext', 'cyrillic', 'cyrillic-ext'):
+    if not os.path.exists(f'shrift/commissioner-{_sf}.woff2'): x(f'shrift/commissioner-{_sf}.woff2 yo\'q')
 h = hamma
 # 4) taqiqlangan yozuvlar
 for s in ('Click va Payme', 'Payme', 'Hamkor bank', 'банк-партн', 'Collabora', 'lorem', 'TODO'):
