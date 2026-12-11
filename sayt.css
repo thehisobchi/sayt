@@ -651,3 +651,6 @@ main .bs-b + .bs-b:not(.bs-oq) { border-top: 0; }
 .hn-y { display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--ch); text-decoration: none; font-size: 14px; font-weight: 500; color: var(--m); transition: border-color .15s, background .15s; }
 .hn-y:hover { border-color: var(--z); background: var(--f); } .hn-y:first-child { background: var(--z); color: var(--s); border-color: var(--z); } .hn-y svg { width: 16px; height: 16px; }
 @media (max-width: 760px) { .hn-r { grid-template-columns: 1fr; } }
+.hn-b { flex-basis: 100%; margin: 2px 0 0; font-size: 13px; color: var(--m); opacity: .75; }
+.hn-l { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.hn-l:hover { color: var(--z); }

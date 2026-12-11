@@ -8,7 +8,7 @@
   var HT = document.documentElement, SAHIFA_TIL = HT.getAttribute('data-til') || 'yn', PAPKA = { yn: '', uz: 'lotin', oz: 'oz', ru: 'ru' };
   var YAKKA = !!document.querySelector('.til a[href^="?"]');   // faqat ildizda bo'lgan sahifa (kabinet): til joyida almashadi
   var til = SAHIFA_TIL === 'ru' ? 'ru' : 'uz', yozuv = SAHIFA_TIL === 'ru' ? 'yn' : SAHIFA_TIL;
-  var HIMOYA = /https?:\/\/\S+|[\w.+-]+@[\w-]+\.[\w.]+|@\w+|\bTHE HISOBCHI\b|\bthehisobchi(?:\.uz)?\b|\bITECHNOLOGY\b|\bTH[A-Z][A-Za-z]*\b|\bE-IMZO\b|\bUzQR\b|\bIFRS\b|\b(?:Office|Word|Excel|PowerPoint|PDF|Windows|Telegram|Google|Instagram|YouTube|Android|iOS|OLX|QR|API|Jost|Payme|Click|Uzum|Didox|BHMS)\b/g;
+  var HIMOYA = /https?:\/\/\S+|\b(?:[a-z0-9-]+\.)+(?:uz|com|ru|org|net)\b|[\w.+-]+@[\w-]+\.[\w.]+|@\w+|\bTHE HISOBCHI\b|\bthehisobchi(?:\.uz)?\b|\bITECHNOLOGY\b|\bTH[A-Z][A-Za-z]*\b|\bE-IMZO\b|\bUzQR\b|\bIFRS\b|\b(?:Office|Word|Excel|PowerPoint|PDF|Windows|Telegram|Google|Instagram|YouTube|Android|iOS|OLX|QR|API|Jost|Payme|Click|Uzum|Didox|BHMS)\b/g;
   function parcha(s, f) { var o = '', i = 0, m; HIMOYA.lastIndex = 0; while ((m = HIMOYA.exec(s))) { o += f(s.slice(i, m.index)) + m[0]; i = m.index + m[0].length; } return o + f(s.slice(i)); }
   var QOLSIN = { MChJ: 1, JShDS: 1, JShShIR: 1, YaTT: 1, JShSh: 1 };
   function lat1(t) {
