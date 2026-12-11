@@ -14,10 +14,11 @@ export async function sbSir(env) {
   return [...new Uint8Array(await crypto.subtle.sign('HMAC', k, enc.encode('th-saytbot-v1')))].map((x) => x.toString(16).padStart(2, '0')).join('').slice(0, 48);
 }
 
-const rusmi = (u) => /^(ru|be|uk|kk)/i.test(String((u && u.language_code) || ''));
 async function tilJadval(db) { await db.prepare('CREATE TABLE IF NOT EXISTS saytbot_til (chat_id TEXT PRIMARY KEY, til TEXT NOT NULL)').run(); }
-// foydalanuvchi tanlagan til (yo'q bo'lsa Telegram tilidan)
-async function tilOl(db, chat, from) { await tilJadval(db); const r = await db.prepare('SELECT til FROM saytbot_til WHERE chat_id = ?').bind(String(chat)).first().catch(() => null); return r ? r.til === 'ru' : rusmi(from); }
+// foydalanuvchi tanlagan til: true — rus, false — o'zbek, null — hali tanlanmagan
+async function tilOl(db, chat) { await tilJadval(db); const r = await db.prepare('SELECT til FROM saytbot_til WHERE chat_id = ?').bind(String(chat)).first().catch(() => null); return r ? r.til === 'ru' : null; }
+export const SB_TIL_SAVOL = 'Tilni tanlang · Выберите язык';
+export const SB_TIL_KB = { inline_keyboard: [[{ text: '🇺🇿 O‘zbekcha', callback_data: 'sb:til:uz' }, { text: '🇷🇺 Русский', callback_data: 'sb:til:ru' }]] };
 const som = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 
 function sahifa(sayt, ru, yol = '') { return `${sayt}/${ru ? 'ru/' : ''}${yol}`; }
@@ -81,8 +82,10 @@ export async function sbKeldi(env, db, sayt, u) {
     return;
   }
   const m = u && u.message; if (!m || !m.chat || m.chat.type !== 'private' || !m.from || m.from.is_bot) return;
-  const ru = await tilOl(db, m.chat.id, m.from), t = String(m.text || '').trim();
+  const tanlangan = await tilOl(db, m.chat.id), t = String(m.text || '').trim();
   const yoz = (text, kb) => sbApi(env, 'sendMessage', { chat_id: m.chat.id, text, disable_web_page_preview: true, ...(kb ? { reply_markup: kb } : {}) });
+  if (tanlangan === null || /^\/til\b/.test(t)) return yoz(SB_TIL_SAVOL, SB_TIL_KB);   // birinchi marta (yoki /til): avval til, keyin xizmatlar
+  const ru = tanlangan;
   if (/^\/start\b/.test(t) || /^\/menu\b/.test(t)) return yoz(ru ? SB_SALOM.ru : SB_SALOM.uz, sbMenyu(sayt, ru));
   if (/^\/muddatlar\b/.test(t)) return yoz(await sbMuddat(db, ru), { inline_keyboard: [[{ text: ru ? '📅 Налоговый календарь' : '📅 Soliq kalendari', web_app: { url: sahifa(sayt, ru, 'kalendar.html') } }]] });
   const o = sbOylik(t, ru);
@@ -94,14 +97,14 @@ export async function sbKeldi(env, db, sayt, u) {
 export async function sbSozla(env, db, ozi, sayt) {
   await db.prepare('CREATE TABLE IF NOT EXISTS sozlama (k TEXT PRIMARY KEY, v TEXT)').run();
   ozi = String(env.WEBHOOK_ORIGIN || ozi).replace(/\/+$/, '');
-  const kerak = `${ozi}/saytbot/webhook|v3`, v = await db.prepare("SELECT v FROM sozlama WHERE k = 'saytbot_sozlama'").first();
+  const kerak = `${ozi}/saytbot/webhook|v4`, v = await db.prepare("SELECT v FROM sozlama WHERE k = 'saytbot_sozlama'").first();
   if (v && v.v === kerak) return { tayyor: true };
   const w = await sbApi(env, 'setWebhook', { url: `${ozi}/saytbot/webhook`, secret_token: await sbSir(env), allowed_updates: ['message', 'callback_query'], drop_pending_updates: false });
   await sbApi(env, 'setChatMenuButton', { menu_button: { type: 'web_app', text: 'THE HISOBCHI', web_app: { url: sayt + '/' } } });
   await sbApi(env, 'setMyDescription', { description: 'THE HISOBCHI — biznes uçun bepul vositalar va mutaxassislar: soliq kalendari, oylik, kasallik varaqasi, ta’til puli, hujjat namunalari. Hammasi Telegram’ning özida.\n\nБесплатные инструменты и специалисты для бизнеса: налоговый календарь, зарплата, больничный, отпускные, образцы документов — прямо в Telegram.' });
   await sbApi(env, 'setMyShortDescription', { short_description: 'Biznes uçun bepul vositalar va mutaxassislar · Бесплатные инструменты для бизнеса · thehisobchi.uz' });
-  await sbApi(env, 'setMyCommands', { commands: [{ command: 'start', description: 'Menyu' }, { command: 'muddatlar', description: 'Soliq muddatlari' }] });
-  await sbApi(env, 'setMyCommands', { commands: [{ command: 'start', description: 'Меню' }, { command: 'muddatlar', description: 'Налоговые сроки' }], language_code: 'ru' });
+  await sbApi(env, 'setMyCommands', { commands: [{ command: 'start', description: 'Menyu' }, { command: 'muddatlar', description: 'Soliq muddatlari' }, { command: 'til', description: 'Tilni almaştiriş' }] });
+  await sbApi(env, 'setMyCommands', { commands: [{ command: 'start', description: 'Меню' }, { command: 'muddatlar', description: 'Налоговые сроки' }, { command: 'til', description: 'Сменить язык' }], language_code: 'ru' });
   if (w.ok) await db.prepare("INSERT INTO sozlama (k, v) VALUES ('saytbot_sozlama', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(kerak).run();
   return { webhook: !!w.ok };
 }
