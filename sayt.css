@@ -872,6 +872,9 @@ html[data-tema="tun"] .tema .tm-oy { display: none; } html[data-tema="tun"] .tem
 .bs5-pt { display: inline-flex; align-items: center; gap: 8px; flex: none; padding: 12px 18px; border-radius: 999px; background: #F3EFD9; color: #2F3016; font-size: 15px; font-weight: 600; white-space: nowrap; }
 .bs5-pt svg { width: 16px; height: 16px; transition: transform .2s; } .bs5-p:hover .bs5-pt svg { transform: translateX(3px); }
 @media (max-width: 700px) { .bs5-p { flex-wrap: wrap; gap: 16px; padding: 18px; } .bs5-pb svg { width: 52px; height: 52px; } .bs5-pt { width: 100%; justify-content: center; } }
+.ox-iz { display: block; margin-top: 6px; font-size: 12.5px; line-height: 1.35; opacity: .65; }
+.kk-imt { flex-basis: 100%; margin: 0; font-size: 13px; line-height: 1.4; opacity: .7; }
+@media (max-width: 480px) { .kl-g { max-width: 100%; } .kl-seg { display: flex; } .kl-seg button { flex: 1 1 auto; padding: 7px 9px; font-size: 13px; white-space: normal; line-height: 1.2; } }
 /* TUN:BOSH — avtomatik, qo'lda o'zgartirmang (tun_yasa.py) */
 html[data-tema="tun"] header.bosh { background: #5C5E28; }
 html[data-tema="tun"] .qidir input { background: #222419; }
