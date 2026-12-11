@@ -15,6 +15,9 @@ export async function sbSir(env) {
 }
 
 const rusmi = (u) => /^(ru|be|uk|kk)/i.test(String((u && u.language_code) || ''));
+async function tilJadval(db) { await db.prepare('CREATE TABLE IF NOT EXISTS saytbot_til (chat_id TEXT PRIMARY KEY, til TEXT NOT NULL)').run(); }
+// foydalanuvchi tanlagan til (yo'q bo'lsa Telegram tilidan)
+async function tilOl(db, chat, from) { await tilJadval(db); const r = await db.prepare('SELECT til FROM saytbot_til WHERE chat_id = ?').bind(String(chat)).first().catch(() => null); return r ? r.til === 'ru' : rusmi(from); }
 const som = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 
 function sahifa(sayt, ru, yol = '') { return `${sayt}/${ru ? 'ru/' : ''}${yol}`; }
@@ -27,6 +30,7 @@ export function sbMenyu(sayt, ru) {
     [w('📄 Образцы документов', 'hujjat-namunalari.html'), w('🗓 Произв. календарь', 'ish-vaqti-kalendari.html')],
     [w('🧾 Найти специалиста', 'ariza.html')],
     [{ text: '💬 Задать вопрос', url: 'https://t.me/TheHisobchiAloqaBot' }],
+    [{ text: '🇺🇿 O‘zbekcha', callback_data: 'sb:til:uz' }],
   ] : [
     [w('🌐 THE HISOBCHI’ni oçiş', '')],
     [w('📅 Soliq kalendari', 'kalendar.html'), w('💰 Oylik', 'oylik-kalkulyator.html')],
@@ -34,6 +38,7 @@ export function sbMenyu(sayt, ru) {
     [w('📄 Hujjat namunalari', 'hujjat-namunalari.html'), w('🗓 Iş vaqti kalendari', 'ish-vaqti-kalendari.html')],
     [w('🧾 Mutaxassis topiş', 'ariza.html')],
     [{ text: '💬 Savol beriş', url: 'https://t.me/TheHisobchiAloqaBot' }],
+    [{ text: '🇷🇺 Русский', callback_data: 'sb:til:ru' }],
   ] };
 }
 export const SB_SALOM = {
@@ -64,8 +69,19 @@ export async function sbMuddat(db, ru) {
 
 // Webhook'dan kelgan yangilanish
 export async function sbKeldi(env, db, sayt, u) {
+  const q = u && u.callback_query;
+  if (q) {
+    const mm = /^sb:til:(uz|ru)$/.exec(String(q.data || '')), chat = q.message && q.message.chat;
+    await sbApi(env, 'answerCallbackQuery', { callback_query_id: q.id });
+    if (!mm || !chat || chat.type !== 'private') return;
+    await tilJadval(db);
+    await db.prepare('INSERT INTO saytbot_til (chat_id, til) VALUES (?, ?) ON CONFLICT(chat_id) DO UPDATE SET til = excluded.til').bind(String(chat.id), mm[1]).run();
+    const ru2 = mm[1] === 'ru';
+    await sbApi(env, 'editMessageText', { chat_id: chat.id, message_id: q.message.message_id, text: ru2 ? SB_SALOM.ru : SB_SALOM.uz, disable_web_page_preview: true, reply_markup: sbMenyu(sayt, ru2) });
+    return;
+  }
   const m = u && u.message; if (!m || !m.chat || m.chat.type !== 'private' || !m.from || m.from.is_bot) return;
-  const ru = rusmi(m.from), t = String(m.text || '').trim();
+  const ru = await tilOl(db, m.chat.id, m.from), t = String(m.text || '').trim();
   const yoz = (text, kb) => sbApi(env, 'sendMessage', { chat_id: m.chat.id, text, disable_web_page_preview: true, ...(kb ? { reply_markup: kb } : {}) });
   if (/^\/start\b/.test(t) || /^\/menu\b/.test(t)) return yoz(ru ? SB_SALOM.ru : SB_SALOM.uz, sbMenyu(sayt, ru));
   if (/^\/muddatlar\b/.test(t)) return yoz(await sbMuddat(db, ru), { inline_keyboard: [[{ text: ru ? '📅 Налоговый календарь' : '📅 Soliq kalendari', web_app: { url: sahifa(sayt, ru, 'kalendar.html') } }]] });
@@ -78,9 +94,9 @@ export async function sbKeldi(env, db, sayt, u) {
 export async function sbSozla(env, db, ozi, sayt) {
   await db.prepare('CREATE TABLE IF NOT EXISTS sozlama (k TEXT PRIMARY KEY, v TEXT)').run();
   ozi = String(env.WEBHOOK_ORIGIN || ozi).replace(/\/+$/, '');
-  const kerak = `${ozi}/saytbot/webhook|v1`, v = await db.prepare("SELECT v FROM sozlama WHERE k = 'saytbot_sozlama'").first();
+  const kerak = `${ozi}/saytbot/webhook|v2`, v = await db.prepare("SELECT v FROM sozlama WHERE k = 'saytbot_sozlama'").first();
   if (v && v.v === kerak) return { tayyor: true };
-  const w = await sbApi(env, 'setWebhook', { url: `${ozi}/saytbot/webhook`, secret_token: await sbSir(env), allowed_updates: ['message'], drop_pending_updates: false });
+  const w = await sbApi(env, 'setWebhook', { url: `${ozi}/saytbot/webhook`, secret_token: await sbSir(env), allowed_updates: ['message', 'callback_query'], drop_pending_updates: false });
   await sbApi(env, 'setChatMenuButton', { menu_button: { type: 'web_app', text: 'THE HISOBCHI', web_app: { url: sayt + '/' } } });
   await sbApi(env, 'setMyCommands', { commands: [{ command: 'start', description: 'Menyu' }, { command: 'muddatlar', description: 'Soliq muddatlari' }] });
   await sbApi(env, 'setMyCommands', { commands: [{ command: 'start', description: 'Меню' }, { command: 'muddatlar', description: 'Налоговые сроки' }], language_code: 'ru' });

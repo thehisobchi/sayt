@@ -33,5 +33,10 @@ const n0 = chaq.length; let j = await (await worker.fetch(new Request(ORG + '/sa
 tek('Tekshir: webhook, menyu tugmasi, buyruqlar o‘rnatildi', j.ok && chaq.slice(n0).some((c) => c.u.endsWith('/setWebhook') && c.b.url === ORG + '/saytbot/webhook') && chaq.slice(n0).some((c) => c.u.endsWith('/setChatMenuButton')));
 const n1 = chaq.length; await (await worker.fetch(new Request(ORG + '/saytbot/tekshir'), env)).json();
 tek('Ikkinchi marta qayta o‘rnatilmaydi', !chaq.slice(n1).some((c) => c.u.endsWith('/setWebhook')));
+chaq.length = 0;
+await hook({ callback_query: { id: 'c1', data: 'sb:til:uz', from: { id: 42 }, message: { message_id: 9, chat: { id: 42, type: 'private' } } } });
+tek('Til tugmasi — xabar o‘zbekchaga almashadi', chaq.some((c) => c.u.endsWith('/editMessageText') && c.b.text.startsWith('Assalomu')));
+await hook(msg('/start', 'ru'));
+tek('Tanlangan til saqlanadi (Telegram ruscha bo‘lsa ham)', oxirgi().b.text.startsWith('Assalomu'));
 let y = 0; for (const [n, v] of ok) { console.log((v ? '✓ ' : '✗ ') + n); if (v) y++; }
 console.log(`${y}/${ok.length}`); if (y !== ok.length) process.exit(1);
