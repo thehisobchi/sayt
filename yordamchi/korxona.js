@@ -101,15 +101,16 @@ export async function korxonaYol(req, url, env, javob, f = fetch) {
   if (!(await chegaraOsh(db, await shaxsKaliti(req), KUNLIK_CHEGARA, hz))) return k ? javob({ korxona: JSON.parse(k.malumot), yangilangan: Number(k.vaqt), eski: true }) : javob({ xato: 'chegara' }, 429);
   if (!(await chegaraOsh(db, 'umumiy', UMUMIY_CHEGARA, hz))) return k ? javob({ korxona: JSON.parse(k.malumot), yangilangan: Number(k.vaqt), eski: true }) : javob({ xato: 'band' }, 503);
 
-  let r, j = null;
+  let r, j = null, xatoMatn = '';
   try {
     r = await f(SOLIQ_API + stir + '?type=full', { headers: { 'X-API-KEY': env.SOLIQ_KEY, Accept: 'application/json' }, signal: AbortSignal.timeout(15000) });
     const t = await r.text(); try { j = JSON.parse(t); } catch (e) { j = null; }
-  } catch (e) { r = null; }
+  } catch (e) { r = null; xatoMatn = String((e && (e.name + ': ' + e.message)) || e).slice(0, 160); }
   if (!r || !r.ok) {
     if (r && (r.status === 404 || r.status === 400)) return javob({ xato: 'topilmadi' }, 404);
-    console.error('korxona soliq', r && r.status);
-    return k ? javob({ korxona: JSON.parse(k.malumot), yangilangan: Number(k.vaqt), eski: true }) : javob({ xato: 'manba' }, 502);
+    const kod = r ? r.status : 0;
+    console.error('korxona soliq: ' + (r ? 'HTTP ' + kod : 'ulanmadi ' + xatoMatn));
+    return k ? javob({ korxona: JSON.parse(k.malumot), yangilangan: Number(k.vaqt), eski: true }) : javob({ xato: 'manba', kod }, 502);
   }
   const o = ochiqQism(j);
   if (!o) return javob({ xato: 'topilmadi' }, 404);
