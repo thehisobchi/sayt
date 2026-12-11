@@ -68,6 +68,10 @@ try:
 except Exception as e: x('qidiruv.js o\'qilmadi: %s' % e)
 if 'class="bs-hollar"' not in h or 'href="ariza.html' not in h: x('bosh sahifada mijoz holatlari yoki ariza tugmasi yo\'q')   # yangi bosh sahifa (2026-12-11)
 if 'id="muddat"' not in h or 'bosh-muddat.js' not in h or 'kabinet-sozlama.js' not in h or 'class="muhr"' not in h: x('bosh sahifada soliq muddatlari varag\'i (yoki uning skripti) yo\'q')   # muddatlar varag'i (2026-12-11)
+_nm = open('hujjat-namunalari.html', encoding='utf-8').read() if os.path.exists('hujjat-namunalari.html') else ''
+if _nm and ('id="hn2-izla"' not in _nm or 'namuna-izla.js' not in _nm): x('hujjat namunalari: qidiruv maydoni yoki skripti yo\'q')   # ixcham ro'yxat (2026-12-11)
+if '.hn2-r li[hidden]' not in open('sayt.css', encoding='utf-8').read(): x('sayt.css: qidiruvda yashirilgan namunalar ko\'rinib qoladi (li[hidden] qoidasi yo\'q)')
+if 'class="ff fk fk3' not in h: x('bosh sahifada yangi pastki qism (fk3) yo\'q')
 h = hamma
 # 4) taqiqlangan yozuvlar
 for s in ('Click va Payme', 'Payme', 'Hamkor bank', 'банк-партн', 'Collabora', 'lorem', 'TODO'):
