@@ -26,12 +26,14 @@
   var es = {}; try { es = JSON.parse(localStorage.getItem('th-kalendar') || '{}') || {}; } catch (x) {}
   var bugun = new Date(Date.now() + 5 * 3600e3), Y = bugun.getUTCFullYear(), M = bugun.getUTCMonth() + 1;
   function oyS(y, m) { return y + '-' + (m < 10 ? '0' : '') + m; }
-  function sor(oy) {
-    var u = new URLSearchParams({ rejim: es.rejim || '', xodim: es.xodim != null ? es.xodim : 1, mulk: es.mulk != null ? es.mulk : 0, oy: oy });
+  function sor(oy, rj) {
+    var u = new URLSearchParams({ rejim: rj, xodim: es.xodim != null ? es.xodim : 1, mulk: es.mulk != null ? es.mulk : 0, oy: oy });
     return window.thSor('/kalendar?' + u.toString(), { method: 'GET' }).then(function (r) { if (!r.ok) throw r.status; return r.json(); });
   }
   var keyin = M === 12 ? oyS(Y + 1, 1) : oyS(Y, M + 1);
-  Promise.all([sor(oyS(Y, M)), sor(keyin)]).then(function (j) {
+  var RJ = es.rejim === 'qqs' || es.rejim === 'aylanma' ? [es.rejim] : ['qqs', 'aylanma'], so = [];
+  RJ.forEach(function (rj) { so.push(sor(oyS(Y, M), rj)); so.push(sor(keyin, rj)); });
+  Promise.all(so).then(function (j) {
     var b = j[0].bugun || bugun.toISOString().slice(0, 10), tB = kun(b), kor = {}, hammasi = [];
     j.forEach(function (x) { (x.muddatlar || []).forEach(function (m) { var k = m.sana + m.uz; if (!kor[k] && m.sana >= b) { kor[k] = 1; hammasi.push(m); } }); });
     hammasi.sort(function (a, c) { return a.sana < c.sana ? -1 : a.sana > c.sana ? 1 : 0; });
