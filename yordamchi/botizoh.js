@@ -1,7 +1,7 @@
 // THE HISOBCHI botlarining izohlari (2026-12-12, Bratan tasdiqlagan): tilga qarab — o'zbekcha asosiy (language_code yo'q),
 // ruscha — Telegram'i rus tilida bo'lganlarga (language_code: 'ru'). Ikki tilni bir matnga aralashtirmaymiz.
 // Bir marta o'rnatiladi (sozlama jadvalida 'bot_izoh' = IZOH_V). Matn o'zgarsa — IZOH_V ni oshiring.
-export const IZOH_V = 'v2';
+export const IZOH_V = 'v3';
 
 export const IZOHLAR = {
   ALOQA_TOKEN: {
@@ -11,9 +11,9 @@ export const IZOHLAR = {
       'THE HISOBCHI — бухгалтерские, налоговые и юридические услуги. Напишите вопрос — ответим. thehisobchi.uz'],
   },
   SAYT_BOT_TOKEN: {
-    uz: ['THE HISOBCHI — biznes uçun bepul vositalar va mutaxassislar: soliq kalendari, oylik, kasallik varaqasi, ta’til puli, aliment, penya, soliq rejimi, iş vaqti kalendari, hujjat namunalari va THOffice. Hammasi Telegram’ning özida.\n\nthehisobchi.uz',
+    uz: ['THE HISOBCHI — biznes uçun bepul vositalar va mutaxassislar: soliq kalendari, oylik, kasallik varaqasi, ta’til puli, aliment, penya, QQS, soliq rejimi, iş vaqti kalendari, hujjat namunalari va THOffice. Hammasi Telegram’ning özida.\n\nthehisobchi.uz',
       'Biznes uçun bepul vositalar va mutaxassislar — Telegram’ning özida. thehisobchi.uz'],
-    ru: ['THE HISOBCHI — бесплатные инструменты и специалисты для бизнеса: налоговый календарь, зарплата, больничный, отпускные, алименты, пеня, налоговый режим, производственный календарь, образцы документов и THOffice. Всё прямо в Telegram.\n\nthehisobchi.uz',
+    ru: ['THE HISOBCHI — бесплатные инструменты и специалисты для бизнеса: налоговый календарь, зарплата, больничный, отпускные, алименты, пеня, НДС, налоговый режим, производственный календарь, образцы документов и THOffice. Всё прямо в Telegram.\n\nthehisobchi.uz',
       'Бесплатные инструменты и специалисты для бизнеса — прямо в Telegram. thehisobchi.uz'],
   },
   BOT_TOKEN: {

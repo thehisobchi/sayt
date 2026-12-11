@@ -146,7 +146,7 @@
    "kun": "2026-12-12",
    "soat": "12:00",
    "til": "ru",
-   "matn": "<b>THE HISOBCHI — бесплатные инструменты и специалисты для бизнеса</b>\n\nНа сайте thehisobchi.uz бесплатно:\n• <b>Налоговый календарь</b> — сроки вашей компании и напоминания в Telegram\n• <b>Калькулятор зарплаты</b> — НДФЛ и сумма на руки\n• <b>Больничный</b> — пособие по новым правилам\n• <b>Отпускные</b> — отпуск и компенсация при увольнении\n• <b>Алименты</b> — расчёт по Семейному кодексу\n• <b>Калькулятор пени</b> — за просроченный налог\n• <b>Калькулятор налогового режима</b> — налог с оборота или НДС: что дешевле\n• <b>Производственный календарь 2027</b> — рабочие дни и нормы часов\n• <b>Образцы документов</b> — приказ, доверенность, акт (Word)\n• <b>НСФО 2027</b> — касается ли вашей компании, три вопроса\n• <b>THOffice</b> — бесплатная программа для Word, Excel и PDF\n\nВсё это есть и прямо в Telegram: @TheHisobchiBot\n\n<b>Нужен бухгалтер, юрист или помощь с открытием компании?</b> Опишите задачу — подходящие специалисты свяжутся сами.",
+   "matn": "<b>THE HISOBCHI — бесплатные инструменты и специалисты для бизнеса</b>\n\nНа сайте thehisobchi.uz бесплатно:\n• <b>Налоговый календарь</b> — сроки и напоминания в Telegram\n• <b>Калькулятор зарплаты</b> — НДФЛ и сумма на руки\n• <b>Больничный</b> — пособие по новым правилам\n• <b>Отпускные</b> — отпуск и компенсация при увольнении\n• <b>Алименты</b> — расчёт по Семейному кодексу\n• <b>Калькулятор пени</b> — за просроченный налог\n• <b>Калькулятор НДС</b> — выделить и начислить НДС\n• <b>Налоговый режим</b> — налог с оборота или НДС: что дешевле\n• <b>Производственный календарь 2027</b> — рабочие дни и нормы часов\n• <b>Образцы документов</b> — приказ, доверенность, акт (Word)\n• <b>НСФО 2027</b> — касается ли вашей компании, три вопроса\n• <b>THOffice</b> — бесплатная программа для Word, Excel и PDF\n\nВсё это есть и прямо в Telegram: @TheHisobchiBot\n\n<b>Нужен бухгалтер, юрист или помощь с открытием компании?</b> Опишите задачу — подходящие специалисты свяжутся сами.",
    "tugmalar": [
     [
      {
@@ -171,14 +171,14 @@
      }
     ]
    ],
-   "rasm": "https://thehisobchi.uz/kontent/rasm/boshlang-ru.jpg?v=4e944557"
+   "rasm": "https://thehisobchi.uz/kontent/rasm/boshlang-ru.jpg?v=80e141ef"
   },
   {
    "id": "mahkam-boshlang-uz",
    "kun": "2026-12-12",
    "soat": "12:01",
    "til": "uz",
-   "matn": "<b>THE HISOBCHI — biznes uçun bepul vositalar va mutaxassislar</b>\n\nthehisobchi.uz saytida bepul:\n• <b>Soliq kalendari</b> — korxonangizga tegişli muddatlar va Telegram’da eslatma\n• <b>Oylik kalkulyatori</b> — JShDS va qölga tegadigan summa\n• <b>Kasallik varaqasi</b> — yangi tartib böyiça nafaqa\n• <b>Ta’til puli</b> — ta’til va işdan böşaganda kompensatsiya\n• <b>Aliment</b> — Oila kodeksi böyiça hisob\n• <b>Penya kalkulyatori</b> — keçikkan soliq uçun\n• <b>Soliq rejimi kalkulyatori</b> — aylanma soliq yoki QQS: qaysi biri arzon\n• <b>Iş vaqti kalendari 2027</b> — iş kunlari va soat normasi\n• <b>Hujjat namunalari</b> — buyruq, işonçnoma, dalolatnoma (Word)\n• <b>MHMS 2027</b> — korxonangizga tegişlimi, uç savolda aniqlang\n• <b>THOffice</b> — Word, Excel va PDF uçun bepul dastur\n\nHammasi Telegram’ning özida ham bor: @TheHisobchiBot\n\n<b>Buxgalter, yurist yoki korxona oçişda yordam kerakmi?</b> Vazifangizni yozing — mos mutaxassislar özlari boğlanadi.",
+   "matn": "<b>THE HISOBCHI — biznes uçun bepul vositalar va mutaxassislar</b>\n\nthehisobchi.uz saytida bepul:\n• <b>Soliq kalendari</b> — muddatlar va Telegram’da eslatma\n• <b>Oylik kalkulyatori</b> — JShDS va qölga tegadigan summa\n• <b>Kasallik varaqasi</b> — yangi tartib böyiça nafaqa\n• <b>Ta’til puli</b> — ta’til va işdan böşaganda kompensatsiya\n• <b>Aliment</b> — Oila kodeksi böyiça hisob\n• <b>Penya kalkulyatori</b> — keçikkan soliq uçun\n• <b>QQS kalkulyatori</b> — QQSni ajratiş va qöşiş\n• <b>Soliq rejimi</b> — aylanma soliq yoki QQS: qaysi biri arzon\n• <b>Iş vaqti kalendari 2027</b> — iş kunlari va soat normasi\n• <b>Hujjat namunalari</b> — buyruq, işonçnoma, dalolatnoma (Word)\n• <b>MHMS 2027</b> — korxonangizga tegişlimi, uç savolda aniqlang\n• <b>THOffice</b> — Word, Excel va PDF uçun bepul dastur\n\nHammasi Telegram’ning özida ham bor: @TheHisobchiBot\n\n<b>Buxgalter, yurist yoki korxona oçişda yordam kerakmi?</b> Vazifangizni yozing — mos mutaxassislar özlari boğlanadi.",
    "tugmalar": [
     [
      {
@@ -203,7 +203,7 @@
      }
     ]
    ],
-   "rasm": "https://thehisobchi.uz/kontent/rasm/boshlang-uz.jpg?v=2cdaa023"
+   "rasm": "https://thehisobchi.uz/kontent/rasm/boshlang-uz.jpg?v=3e2e7456"
   }
  ]
 }
