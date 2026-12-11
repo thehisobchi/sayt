@@ -1,5 +1,6 @@
 /* THE HISOBCHI sayti: soliq penyasi kalkulyatori (penya-kalkulyator.html).
    Soliq kodeksi 110-modda: kechiktirilgan har bir kun uchun to'lanmagan summaning Markaziy bank asosiy stavkasining 1/300 qismi miqdorida.
+   Stavka sahifa ochilganda api.thehisobchi.uz/malumot dan yangilanadi (taqvim.js); quyidagi STAVKA — zaxira.
    Kunlar: muddatdan keyingi kundan to'lov kunigacha (to'lov kuni bilan, buxgalter.uz namunasidagidek: 16.04–15.05 = 30 kun). Hammasi brauzerda hisoblanadi. sayt.js dan OLDIN ulanadi. */
 (function () {
   'use strict';
@@ -59,6 +60,11 @@
     nat.appendChild(el('p', 'ox-yil', 'Har bir qöşimça kun penyani ' + som(kunlik) + ' sömga oşiradi.', 'Каждый дополнительный день увеличивает пеню на ' + som(kunlik) + ' сум.'));
   }
   hisobla();
+  // jonli stavka (taqvim.js → api /malumot): foydalanuvchi o'zi o'zgartirmagan bo'lsa yangilanadi
+  var qolda = false; iS.addEventListener('input', function () { qolda = true; });
+  function jonli(m) { if (m && m.stavka > 0 && !qolda) { iS.value = String(m.stavka).replace('.', ','); hisobla(); } }
+  if (window.TH_MALUMOT) jonli(window.TH_MALUMOT);
+  document.addEventListener('th-malumot', function (e) { jonli(e.detail); });
 
   var past = el('div', 'kl-past');
   var b1 = el('div', 'kl-taklif');

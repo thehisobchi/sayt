@@ -1,7 +1,9 @@
 /* THE HISOBCHI sayti: umumiy taqvim ma'lumotlari (kalkulyatorlar uchun).
    Ishlanmaydigan bayram kunlari — Mehnat kodeksi 207-modda; hayit sanalari har yili farmon bilan aniqlanadi.
    Mehnatga haq to'lashning eng kam miqdori (MHTEKM) — kuchga kirgan sanasi bo'yicha, yangisi tepada.
-   Yangi yil farmoni chiqqanda faqat shu fayl yangilanadi. sayt.js dan va kalkulyatorlardan OLDIN ulanadi. */
+   Yangi yil farmoni chiqqanda faqat shu fayl yangilanadi. sayt.js dan va kalkulyatorlardan OLDIN ulanadi.
+   Jonli ma'lumot: o'zgaruvchan raqamlar (Markaziy bank stavkasi, MHTEKM, o'rtacha ish haqi) api.thehisobchi.uz/malumot dan
+   olinadi va kelganda 'th-malumot' hodisasi chiqadi; kalkulyatorlar qayta hisoblaydi. Ulanmasa shu fayldagi qiymatlar qoladi. */
 window.TH_TAQVIM = {
   bayram: {
     '2026-01-01': 1, '2026-03-08': 1, '2026-03-20': 1, '2026-03-21': 1, '2026-05-09': 1, '2026-05-27': 1, '2026-09-01': 1, '2026-10-01': 1, '2026-12-08': 1,
@@ -19,3 +21,15 @@ window.TH_TAQVIM = {
     2027: { rasmiy: 0, e5: ['2027-03-22', '2027-05-10'], e6: ['2027-03-22', '2027-05-10'], w5: [], w6: [] }
   }
 };
+(function () {
+  'use strict';
+  var T = window.TH_TAQVIM;
+  try {
+    fetch('https://api.thehisobchi.uz/malumot').then(function (r) { return r.ok ? r.json() : null; }).then(function (m) {
+      if (!m || !m.ok) return;
+      if (m.mhtekm && m.mhtekm.length) { T.mhtekm.length = 0; m.mhtekm.forEach(function (x) { T.mhtekm.push(x); }); }
+      window.TH_MALUMOT = m;
+      document.dispatchEvent(new CustomEvent('th-malumot', { detail: m }));
+    }).catch(function () {});
+  } catch (e) {}
+})();

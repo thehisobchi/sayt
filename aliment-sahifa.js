@@ -91,6 +91,17 @@
     nat.appendChild(el('p', 'ox-yil', 'Eng kam miqdor: har bir bolaga eng kam iş haqining (' + som(e) + ' söm) 26,5 foizi — ' + som(minB) + ' söm.', 'Минимум: 26,5% МРОТ (' + som(e) + ' сум) на каждого ребёнка — ' + som(minB) + ' сум.'));
   }
   korsat();
+  var qolda = false; iA.addEventListener('input', function () { qolda = true; });
+  function jonli(m) {
+    if (m && m.ortacha > 0 && !qolda) {
+      iA.value = som(m.ortacha);
+      var iz = fN.querySelector('.ox-iz'), d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(m.ortacha_sana || '');
+      if (iz && d) { var u = d[3] + '.' + d[2] + '.' + d[1] + ' holati, rasmiy statistika', r = 'На ' + d[3] + '.' + d[2] + '.' + d[1] + ', официальная статистика'; iz.setAttribute('data-uz', u); iz.setAttribute('data-ru', r); iz.textContent = til() === 'ru' ? r : u; }
+    }
+    hisobla();
+  }
+  if (window.TH_MALUMOT) jonli(window.TH_MALUMOT);
+  document.addEventListener('th-malumot', function (e) { jonli(e.detail); });
 
   var past = el('div', 'kl-past');
   var b1 = el('div', 'kl-taklif');

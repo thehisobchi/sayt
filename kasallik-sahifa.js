@@ -112,6 +112,7 @@
     }
   }
   hisobla();
+  document.addEventListener('th-malumot', hisobla);   // MHTEKM yangilansa chegara qayta hisoblanadi
 
   var past = el('div', 'kl-past');
   var b1 = el('div', 'kl-taklif');

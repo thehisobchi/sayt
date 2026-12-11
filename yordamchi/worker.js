@@ -7,6 +7,7 @@ import { kalYol, kalBot, kalTugma, kalEslat, kalAdmin } from './kalendar.js';
 import { korxonaYol } from './korxona.js';
 import { ktSinxron, ktChiqar, ktTugma, ktHolat } from './kontent.js';
 import { saytKuzat, nazoratKuzat } from './kuzatuv.js';
+import { malOl, cbKuzat, malTugma } from './malumot.js';
 const enc = new TextEncoder();
 const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
 async function hmac(keyBytes, msg) {
@@ -353,6 +354,7 @@ export default {
         const ega = await egaChatOl(db, env);
         return javob(await ktSinxron(db, await xizmatBot(db, env), ega, sayt), 200, { 'cache-control': 'no-store' });
       }
+      if (yol === '/malumot' && req.method === 'GET') return javob({ ok: true, ...(await malOl(db)) }, 200, { 'cache-control': 'public, max-age=600' });
       if (yol === '/kontent/holat' && req.method === 'GET') return javob({ ok: true, postlar: await ktHolat(db) }, 200, { 'cache-control': 'no-store' });
 
       // ---- ochiq: bitta yo'nalishdagi tasdiqlangan hamkorlar (saytdagi katalog shu yerdan o'qiydi)
@@ -388,7 +390,8 @@ export default {
         if (!env.BOSHQARUV_TOKEN || !teng(req.headers.get('x-telegram-bot-api-secret-token') || '', await bSir(env))) return new Response('', { status: 403 });
         try {
           const bot = await xizmatBot(db, env);
-          if (tana.callback_query && /^kt:/.test(String(tana.callback_query.data || ''))) await ktTugma(db, { ...bot, nom: 'boshqaruv', api: (u, t) => bApi(env, u, t) }, await egaChatOl(db, env), tana.callback_query);
+          if (tana.callback_query && /^ml:/.test(String(tana.callback_query.data || ''))) await malTugma(db, (u, t) => bApi(env, u, t), await egaChatOl(db, env), tana.callback_query);
+          else if (tana.callback_query && /^kt:/.test(String(tana.callback_query.data || ''))) await ktTugma(db, { ...bot, nom: 'boshqaruv', api: (u, t) => bApi(env, u, t) }, await egaChatOl(db, env), tana.callback_query);
           else if (tana.callback_query) await bApi(env, 'answerCallbackQuery', { callback_query_id: tana.callback_query.id });
           else await bKeldi(env, db, tana.message);
         } catch (e) { console.log('boshqaruv xato', e && e.message); }
@@ -616,6 +619,7 @@ export default {
       return;
     }
     ctx.waitUntil(nazoratKuzat(env.DB, (t) => egagaYoz(env.DB, env, t)).catch((e) => console.error('nazorat kuzatuv', e)));
+    ctx.waitUntil((async () => { if (await bUlangan(env.DB, env)) await cbKuzat(env.DB, (u, t) => bApi(env, u, t), await egaChatOl(env.DB, env)); })().catch((e) => console.error('cb kuzatuv', e)));
     ctx.waitUntil(kunlikHisobot(env).catch((e) => console.error('hisobot', e))); ctx.waitUntil(muddatlar(env).catch((e) => console.error('muddatlar', e))); ctx.waitUntil((env.ALOQA_TOKEN ? kalEslat(env, env.DB, (u, t) => aloqaApi(env, u, t)) : Promise.resolve()).catch((e) => console.error('kalendar', e)));
   },
 };

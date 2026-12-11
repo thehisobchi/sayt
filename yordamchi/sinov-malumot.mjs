@@ -1,0 +1,32 @@
+// Jonli ma'lumot sinovi: /malumot, cbu.uz stavkasini o'qish, egaga taklif, tasdiq/rad, begona tugma
+import { DatabaseSync } from 'node:sqlite';
+import { malOl, cbAjrat, cbKuzat, malTugma, MAL_STANDART } from './malumot.js';
+const sql = new DatabaseSync(':memory:');
+const st = (q) => { let a = []; const o = { bind: (...x) => { a = x; return o; }, first: async () => sql.prepare(q).get(...a) ?? null, all: async () => ({ results: sql.prepare(q).all(...a) }), run: async () => { const r = sql.prepare(q).run(...a); return { meta: { changes: Number(r.changes) } }; } }; return o; };
+const DB = { prepare: st };
+let sahifa = '<div class="x"><span>Asosiy stavka</span> <b>14%</b> <small>04.11.2026 dan</small></div>';
+globalThis.fetch = async () => new Response(sahifa);
+const chaq = []; const api = async (u, t) => { chaq.push({ u, t }); return { ok: true }; };
+const ok = []; const tek = (n, v) => ok.push([n, !!v]);
+tek('cbu.uz matnidan stavka va sana o‘qiladi', JSON.stringify(cbAjrat(sahifa)) === JSON.stringify({ stavka: 14, sana: '2026-11-04' }));
+tek('Kasr stavka (13,5%) o‘qiladi', cbAjrat('Asosiy stavka 13,5 % 18.12.2026 dan').stavka === 13.5);
+tek('Bema’ni qiymat rad etiladi', cbAjrat('Asosiy stavka 99% 01.01.2027 dan') === null);
+tek('Standart qiymatlar', (await malOl(DB)).stavka === MAL_STANDART.stavka);
+let r = await cbKuzat(DB, api, '500');
+tek('Stavka o‘zgarmagan — xabar yo‘q', r.teng === 14 && !chaq.length);
+sahifa = 'Asosiy stavka 13,5% 18.12.2026 dan';
+r = await cbKuzat(DB, api, '500');
+tek('O‘zgardi — egaga tugmali taklif', chaq.length === 1 && chaq[0].t.reply_markup.inline_keyboard[0][0].callback_data === 'ml:st:13.5:2026-12-18');
+await cbKuzat(DB, api, '500');
+tek('Ertasi kuni takror yozilmaydi', chaq.length === 1);
+tek('Tasdiqlanmaguncha saytdagi qiymat o‘zgarmaydi', (await malOl(DB)).stavka === 14);
+const cq = (d, from = '500') => ({ id: 'q', data: d, from: { id: from }, message: { chat: { id: 500 }, message_id: 7, text: 'x' } });
+await malTugma(DB, api, '500', cq('ml:st:13.5:2026-12-18', '666'));
+tek('Begona odam tugmasi ishlamaydi', (await malOl(DB)).stavka === 14);
+await malTugma(DB, api, '500', cq('ml:st:13.5:2026-12-18'));
+const m = await malOl(DB);
+tek('Ega tasdiqladi — stavka 13,5%, sana saqlandi', m.stavka === 13.5 && m.stavka_sana === '2026-12-18' && m.mhtekm.length === 2);
+r = await cbKuzat(DB, api, '500');
+tek('Endi saytdagi bilan teng — jim', r.teng === 13.5);
+let y = 0; for (const [n, v] of ok) { console.log((v ? '✓ ' : '✗ ') + n); if (v) y++; }
+console.log(`${y}/${ok.length}`); if (y !== ok.length) process.exit(1);
