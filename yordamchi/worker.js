@@ -9,6 +9,7 @@ import { ktSinxron, ktChiqar, ktTugma, ktHolat } from './kontent.js';
 import { saytKuzat, nazoratKuzat } from './kuzatuv.js';
 import { malOl, cbKuzat, malTugma } from './malumot.js';
 import { sbKeldi, sbSozla, sbSir, sbApi } from './saytbot.js';
+import { izohSozla } from './botizoh.js';
 const enc = new TextEncoder();
 const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
 async function hmac(keyBytes, msg) {
@@ -404,6 +405,7 @@ export default {
         try { await sbKeldi(env, db, sayt, tana); } catch (e) { console.log('saytbot xato', e && e.message); }
         return new Response('ok');
       }
+      if (yol === '/botizoh/holat' && req.method === 'GET') return javob(await izohSozla(env, db), 200, { 'cache-control': 'no-store' });
       if (yol === '/saytbot/tekshir' && req.method === 'GET') {
         if (!env.SAYT_BOT_TOKEN || String(env.SAYT_BOT_TOKEN).length < 30) return javob({ ok: false, xato: 'SAYT_BOT_TOKEN kiritilmagan' }, 503, { 'cache-control': 'no-store' });
         const s2 = await sbSozla(env, db, url.origin, sayt), j = await sbApi(env, 'getWebhookInfo', {}), me = await sbApi(env, 'getMe', {}); const r = j.result || {};
@@ -625,6 +627,7 @@ export default {
   async scheduled(ev, env, ctx) {
     if (ev.cron === '0 * * * *') {   // soatlik: sayt kuzatuvi + kontent zavodi (reja → egaga ko'rinish, vaqti kelgan postlarni kanalga)
       if (env.SAYT_BOT_TOKEN) ctx.waitUntil(sbSozla(env, env.DB, env.WEBHOOK_ORIGIN || 'https://api.thehisobchi.uz', env.SAYT || 'https://thehisobchi.uz').catch((e) => console.error('saytbot sozla', e)));
+      ctx.waitUntil(izohSozla(env, env.DB).catch((e) => console.error('bot izoh', e)));
       ctx.waitUntil(saytKuzat(env.DB, env.SAYT || 'https://thehisobchi.uz', (t) => egagaYoz(env.DB, env, t)).catch((e) => console.error('kuzatuv', e)));
       if (!env.ALOQA_TOKEN && !env.BOSHQARUV_TOKEN) return;
       ctx.waitUntil((async () => { const db = env.DB, ega = await egaChatOl(db, env), bot = await xizmatBot(db, env);
