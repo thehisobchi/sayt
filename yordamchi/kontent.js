@@ -34,7 +34,16 @@ async function yubor(api, chat, r, qosh = {}) {
   if (r.rasm) return api('sendPhoto', { ...t, photo: r.rasm, caption: r.matn });
   return api('sendMessage', { ...t, text: r.matn, disable_web_page_preview: true });
 }
-function tugmalar(p) { return p.havola ? { inline_keyboard: [[{ text: p.tugma || 'thehisobchi.uz', url: p.havola }]] } : undefined; }
+// Bir nechta tugma (masalan, mahkamlanadigan post): rejada tugmalar: [[{matn, havola}, ...], ...] — bazada tugma ustunida JSON
+function qatorlar(p) { if (String(p.tugma || '').startsWith('[')) { try { return JSON.parse(p.tugma); } catch (e) { return null; } } return null; }
+function tugmalar(p) {
+  const q = qatorlar(p); if (q) return { inline_keyboard: q.map((r) => r.map((t) => ({ text: t.matn, url: t.havola }))) };
+  return p.havola ? { inline_keyboard: [[{ text: p.tugma || 'thehisobchi.uz', url: p.havola }]] } : undefined;
+}
+export function tugmalarTekshir(t) {
+  if (!Array.isArray(t) || !t.length || t.length > 6) return false;
+  return t.every((r) => Array.isArray(r) && r.length >= 1 && r.length <= 2 && r.every((b) => b && typeof b.matn === 'string' && b.matn.length >= 2 && b.matn.length <= 40 && /^https:\/\/(thehisobchi\.uz|t\.me)\//.test(String(b.havola || ''))));
+}
 
 // rejani tekshirish: noto'g'ri yozuv o'tkazib yuboriladi (post buzilib chiqmasin)
 export function ktTekshir(p) {
@@ -48,6 +57,7 @@ export function ktTekshir(p) {
   if (/<(?!\/?(b|i|u|s|a|code|blockquote)\b)[^>]*>/i.test(m)) return 'teg';
   if (p.havola && !/^https:\/\/(thehisobchi\.uz|t\.me)\//.test(p.havola)) return 'havola';
   if (p.tugma && String(p.tugma).length > 40) return 'tugma';
+  if (p.tugmalar != null && !tugmalarTekshir(p.tugmalar)) return 'tugmalar';
   if (p.rasm && !/^https:\/\/thehisobchi\.uz\/kontent\/rasm\/[a-z0-9-]+\.jpg(\?v=[a-z0-9]+)?$/.test(p.rasm)) return 'rasm';
   if (p.rasm && m.replace(/<[^>]+>/g, '').length > 900) return 'izoh';
   return '';
@@ -55,7 +65,7 @@ export function ktTekshir(p) {
 
 async function korsat(db, bot, ega, r) {
   if (bot.korsatma) return false;   // Boshqaruv boti ulanmaguncha ko'rinish hech qayerga yuborilmaydi (mijozlar botiga aralashmasin)
-  const bosh = `📝 <b>Kanal posti</b> — ${esc(sarlavha(r))}\n━━━━━━━━━━━━\n`, oxir = r.havola ? `\n\n🔘 Tugma: «${esc(r.tugma || 'thehisobchi.uz')}»` : '';
+  const bosh = `📝 <b>Kanal posti</b> — ${esc(sarlavha(r))}\n━━━━━━━━━━━━\n`, q = qatorlar(r), oxir = q ? `\n\n🔘 Tugmalar: ${q.flat().map((t) => '«' + esc(t.matn) + '»').join(', ')}` : r.havola ? `\n\n🔘 Tugma: «${esc(r.tugma || 'thehisobchi.uz')}»` : '';
   const j = await yubor(bot.api, ega, { ...r, matn: bosh + r.matn + oxir },
     { reply_markup: { inline_keyboard: [[{ text: '✅ Chiqarish', callback_data: `kt:ok:${r.id}` }, { text: '❌ Chiqarmaslik', callback_data: `kt:no:${r.id}` }]] } });
   if (j.ok) await db.prepare('UPDATE kontent SET korinish = ?, korinish_bot = ? WHERE id = ?').bind(j.result.message_id, bot.nom, r.id).run();
@@ -77,8 +87,9 @@ export async function ktSinxron(db, bot, ega, sayt, olish = fetch) {
   if (!d || !Array.isArray(d.postlar)) return { ok: false, xato: 'reja format' };
   let yangi = 0, ozgar = 0, xato = 0;
   const hozir = Math.floor(Date.now() / 1000);
-  for (const p of d.postlar) {
-    if (ktTekshir(p)) { xato++; continue; }
+  for (const p0 of d.postlar) {
+    if (ktTekshir(p0)) { xato++; continue; }
+    const p = p0.tugmalar ? { ...p0, tugma: JSON.stringify(p0.tugmalar), havola: null } : p0;
     if (ktVaqt(p.kun, p.soat) < hozir - 3600) continue;   // o'tib ketgan post yangidan qo'shilmaydi
     const xesh = await xeshOl([p.kun, p.soat, p.til, p.matn, p.havola || '', p.tugma || '', p.rasm || ''].join('|'));
     const bor = await db.prepare('SELECT * FROM kontent WHERE kalit = ?').bind(p.id).first();
