@@ -589,3 +589,5 @@ main .bs-b + .bs-b:not(.bs-oq) { border-top: 0; }
 .bs-aloqa { display: flex; flex-wrap: wrap; gap: 12px; } .bs-aloqa a { display: inline-flex; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 14px; background: #fff; border: 1px solid var(--ch); text-decoration: none; } .bs-aloqa svg { width: 20px; height: 20px; color: var(--z); }
 @media (max-width: 900px) { .bs-ishlar { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .bs-bosh { padding-bottom: 44px; } .bs-hero { padding-top: 14px; } .bs-hz { font-size: 16px; } .bs-tug a { width: 100%; justify-content: center; } .bs-b { padding: 40px 0; } .bs-hollar, .bs-vlar, .bs-qad, .bs-ishlar { grid-template-columns: 1fr; } .bs-ishlar, .bs-qad { gap: 20px; } .bs-hol { padding: 16px 18px; } }
+.rekv { border-collapse: collapse; margin: 6px 0 20px; width: 100%; max-width: 640px; } .rekv th, .rekv td { text-align: left; padding: 10px 14px 10px 0; border-bottom: 1px solid var(--ch); vertical-align: top; } .rekv th { font-weight: 500; width: 38%; opacity: .7; }
+@media (min-width: 641px) and (max-width: 860px) { .bs-hollar { grid-template-columns: 1fr; } }
