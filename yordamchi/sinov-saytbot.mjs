@@ -1,0 +1,37 @@
+// @TheHisobchiBot sinovi: maxfiy imzo, /start menyusi (uz/ru), oylik hisobi, /muddatlar, sozlash bir marta
+import { DatabaseSync } from 'node:sqlite';
+import { readFileSync } from 'node:fs';
+import worker from './worker.js';
+import { sbSir, sbOylik } from './saytbot.js';
+const sql = new DatabaseSync(':memory:'); sql.exec(readFileSync('./sxema.sql', 'utf8'));
+const st = (q) => { let a = []; const o = { bind: (...x) => { a = x; return o; }, first: async () => sql.prepare(q).get(...a) ?? null, all: async () => ({ results: sql.prepare(q).all(...a) }), run: async () => { const r = sql.prepare(q).run(...a); return { meta: { changes: Number(r.changes) } }; } }; return o; };
+const DB = { prepare: st, batch: async (l) => { for (const p of l) await p.run(); } };
+const env = { DB, SAYT_BOT_TOKEN: '888888:SAYT-BOT-KALITI-uzunroq-qilingan-kalit-04', SAYT: 'https://thehisobchi.uz', WEBHOOK_ORIGIN: 'https://kabinet.thehisobchi.workers.dev' };
+const chaq = []; globalThis.fetch = async (u, o) => { let b = null; try { b = JSON.parse(o.body); } catch (e) {} chaq.push({ u: String(u), b }); return new Response(JSON.stringify({ ok: true, result: { username: 'TheHisobchiBot', url: 'x' } })); };
+const ORG = 'https://kabinet.thehisobchi.workers.dev', sir = await sbSir(env);
+const hook = (u, s = sir) => worker.fetch(new Request(ORG + '/saytbot/webhook', { method: 'POST', headers: { 'content-type': 'application/json', 'x-telegram-bot-api-secret-token': s }, body: JSON.stringify(u) }), env);
+const msg = (text, lang = 'uz') => ({ message: { chat: { id: 42, type: 'private' }, from: { id: 42, language_code: lang }, text } });
+const oxirgi = () => chaq.filter((c) => c.u.endsWith('/sendMessage')).pop();
+const ok = []; const tek = (n, v) => ok.push([n, !!v]);
+let r = await hook(msg('/start'), 'notogri');
+tek('Noto‘g‘ri imzo — 403', r.status === 403 && !chaq.length);
+await hook(msg('/start'));
+let x = oxirgi(); tek('/start — o‘zbekcha salom va Mini App tugmalari', x && x.b.text.startsWith('Assalomu') && x.b.reply_markup.inline_keyboard[0][0].web_app.url === 'https://thehisobchi.uz/');
+await hook(msg('/start', 'ru'));
+x = oxirgi(); tek('/start (ru) — ruscha va /ru/ sahifalar', x.b.text.startsWith('Здравствуйте') && x.b.reply_markup.inline_keyboard[1][0].web_app.url === 'https://thehisobchi.uz/ru/kalendar.html');
+await hook(msg('5 000 000'));
+x = oxirgi(); tek('Raqam — oylik hisobi (4 400 000 qo‘lga)', x.b.text.includes('4 400 000'));
+tek('Kichik raqam yoki matn hisob emas', sbOylik('123', false) === null && sbOylik('salom', false) === null);
+tek('"5.000.000 so‘m" ham tushuniladi', (sbOylik('5.000.000 so‘m', false) || '').includes('4 400 000'));
+await hook(msg('/muddatlar'));
+x = oxirgi(); tek('/muddatlar — javob keldi', x && /muddat/i.test(x.b.text));
+await hook(msg('salom'));
+x = oxirgi(); tek('Boshqa matn — menyu bilan yo‘l-yo‘riq', x.b.reply_markup && x.b.text.includes('@TheHisobchiAloqaBot'));
+await hook({ message: { chat: { id: -100, type: 'group' }, from: { id: 1 }, text: '/start' } });
+tek('Guruhdagi xabarga javob yo‘q', oxirgi().b.chat_id === 42);
+const n0 = chaq.length; let j = await (await worker.fetch(new Request(ORG + '/saytbot/tekshir'), env)).json();
+tek('Tekshir: webhook, menyu tugmasi, buyruqlar o‘rnatildi', j.ok && chaq.slice(n0).some((c) => c.u.endsWith('/setWebhook') && c.b.url === ORG + '/saytbot/webhook') && chaq.slice(n0).some((c) => c.u.endsWith('/setChatMenuButton')));
+const n1 = chaq.length; await (await worker.fetch(new Request(ORG + '/saytbot/tekshir'), env)).json();
+tek('Ikkinchi marta qayta o‘rnatilmaydi', !chaq.slice(n1).some((c) => c.u.endsWith('/setWebhook')));
+let y = 0; for (const [n, v] of ok) { console.log((v ? '✓ ' : '✗ ') + n); if (v) y++; }
+console.log(`${y}/${ok.length}`); if (y !== ok.length) process.exit(1);

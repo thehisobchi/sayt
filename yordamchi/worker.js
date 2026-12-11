@@ -1,5 +1,5 @@
 // THE HISOBCHI — kabinet yordamchisi (Cloudflare Worker + D1).
-// Maxfiy: BOT_TOKEN (@thehisobchi_kabinet_bot — hamkorlar), ALOQA_TOKEN (@TheHisobchiAloqaBot — mijozlar), BOSHQARUV_TOKEN (Boshqaruv boti — faqat ega). Ochiq sozlamalar: GOOGLE_CLIENT_ID, ADMIN_EMAIL, SAYT (https://thehisobchi.uz).
+// Maxfiy: BOT_TOKEN (@thehisobchi_kabinet_bot — hamkorlar), ALOQA_TOKEN (@TheHisobchiAloqaBot — mijozlar), BOSHQARUV_TOKEN (Boshqaruv boti — faqat ega), SAYT_BOT_TOKEN (@TheHisobchiBot — saytning Telegram nusxasi). Ochiq sozlamalar: GOOGLE_CLIENT_ID, ADMIN_EMAIL, SAYT (https://thehisobchi.uz).
 // Parol saqlanmaydi: kirish faqat Google yoki Telegram orqali. Sessiya — imzolangan qisqa belgi (30 kun).
 import { opYol, mijozYozdi, opYozdi, xabarMazmuni, bahoQoy, opJadval } from './operator.js';
 import { arizaYol, arizaBot, arizaTugma, arizaTozalash } from './ariza.js';
@@ -8,6 +8,7 @@ import { korxonaYol } from './korxona.js';
 import { ktSinxron, ktChiqar, ktTugma, ktHolat } from './kontent.js';
 import { saytKuzat, nazoratKuzat } from './kuzatuv.js';
 import { malOl, cbKuzat, malTugma } from './malumot.js';
+import { sbKeldi, sbSozla, sbSir, sbApi } from './saytbot.js';
 const enc = new TextEncoder();
 const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
 async function hmac(keyBytes, msg) {
@@ -397,6 +398,17 @@ export default {
         } catch (e) { console.log('boshqaruv xato', e && e.message); }
         return new Response('ok');
       }
+      // ---- @TheHisobchiBot: saytning Telegram nusxasi (kalit SAYT_BOT_TOKEN)
+      if (yol === '/saytbot/webhook' && req.method === 'POST') {
+        if (!env.SAYT_BOT_TOKEN || !teng(req.headers.get('x-telegram-bot-api-secret-token') || '', await sbSir(env))) return new Response('', { status: 403 });
+        try { await sbKeldi(env, db, sayt, tana); } catch (e) { console.log('saytbot xato', e && e.message); }
+        return new Response('ok');
+      }
+      if (yol === '/saytbot/tekshir' && req.method === 'GET') {
+        if (!env.SAYT_BOT_TOKEN || String(env.SAYT_BOT_TOKEN).length < 30) return javob({ ok: false, xato: 'SAYT_BOT_TOKEN kiritilmagan' }, 503, { 'cache-control': 'no-store' });
+        const s2 = await sbSozla(env, db, url.origin, sayt), j = await sbApi(env, 'getWebhookInfo', {}), me = await sbApi(env, 'getMe', {}); const r = j.result || {};
+        return javob({ ok: !!j.ok, bot: (me.result || {}).username || '', url: r.url || '', kutilayotgan: r.pending_update_count || 0, oxirgi_xato: r.last_error_message || '', sozlama: s2 }, 200, { 'cache-control': 'no-store' });
+      }
       if (yol === '/boshqaruv/tekshir' && req.method === 'GET') {
         if (!env.BOSHQARUV_TOKEN || String(env.BOSHQARUV_TOKEN).length < 30) return javob({ ok: false, xato: 'BOSHQARUV_TOKEN kiritilmagan' }, 503, { 'cache-control': 'no-store' });
         await bWebhook(env, db, url.origin);
@@ -612,6 +624,7 @@ export default {
   },
   async scheduled(ev, env, ctx) {
     if (ev.cron === '0 * * * *') {   // soatlik: sayt kuzatuvi + kontent zavodi (reja → egaga ko'rinish, vaqti kelgan postlarni kanalga)
+      if (env.SAYT_BOT_TOKEN) ctx.waitUntil(sbSozla(env, env.DB, env.WEBHOOK_ORIGIN || 'https://api.thehisobchi.uz', env.SAYT || 'https://thehisobchi.uz').catch((e) => console.error('saytbot sozla', e)));
       ctx.waitUntil(saytKuzat(env.DB, env.SAYT || 'https://thehisobchi.uz', (t) => egagaYoz(env.DB, env, t)).catch((e) => console.error('kuzatuv', e)));
       if (!env.ALOQA_TOKEN && !env.BOSHQARUV_TOKEN) return;
       ctx.waitUntil((async () => { const db = env.DB, ega = await egaChatOl(db, env), bot = await xizmatBot(db, env);

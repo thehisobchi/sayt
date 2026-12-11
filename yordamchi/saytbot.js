@@ -1,0 +1,89 @@
+// THE HISOBCHI — @TheHisobchiBot: saytning Telegram'dagi nusxasi (Bratan qarori, 2026-12-12).
+// Asosiysi — Telegram ichida ochiladigan sayt (Mini App): saytdagi hamma imkoniyat botda ham bor, yangi vosita qo'shilsa
+// botda o'zi paydo bo'ladi. Bot o'zi tezkor ishlarni qiladi: /start menyusi, raqam yozilsa oylik hisobi, /muddatlar.
+// Kalit: Cloudflare'dagi SAYT_BOT_TOKEN siri. Mijozning shaxsiy ma'lumoti saqlanmaydi.
+import { oyRoyxat, bugunTosh } from './kalendar.js';
+
+export async function sbApi(env, usul, tana) {
+  const r = await fetch(`https://api.telegram.org/bot${env.SAYT_BOT_TOKEN}/${usul}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(tana) });
+  return r.json().catch(() => ({}));
+}
+const enc = new TextEncoder();
+export async function sbSir(env) {
+  const k = await crypto.subtle.importKey('raw', enc.encode(env.SAYT_BOT_TOKEN), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return [...new Uint8Array(await crypto.subtle.sign('HMAC', k, enc.encode('th-saytbot-v1')))].map((x) => x.toString(16).padStart(2, '0')).join('').slice(0, 48);
+}
+
+const rusmi = (u) => /^(ru|be|uk|kk)/i.test(String((u && u.language_code) || ''));
+const som = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+
+function sahifa(sayt, ru, yol = '') { return `${sayt}/${ru ? 'ru/' : ''}${yol}`; }
+export function sbMenyu(sayt, ru) {
+  const w = (t, y) => ({ text: t, web_app: { url: sahifa(sayt, ru, y) } });
+  return { inline_keyboard: ru ? [
+    [w('🌐 Открыть THE HISOBCHI', '')],
+    [w('📅 Налоговый календарь', 'kalendar.html'), w('💰 Зарплата', 'oylik-kalkulyator.html')],
+    [w('🤒 Больничный', 'kasallik-kalkulyator.html'), w('🏖 Отпускные', 'tatil-kalkulyator.html')],
+    [w('📄 Образцы документов', 'hujjat-namunalari.html'), w('🗓 Произв. календарь', 'ish-vaqti-kalendari.html')],
+    [w('🧾 Найти специалиста', 'ariza.html')],
+    [{ text: '💬 Задать вопрос', url: 'https://t.me/TheHisobchiAloqaBot' }],
+  ] : [
+    [w('🌐 THE HISOBCHI’ni oçiş', '')],
+    [w('📅 Soliq kalendari', 'kalendar.html'), w('💰 Oylik', 'oylik-kalkulyator.html')],
+    [w('🤒 Kasallik varaqasi', 'kasallik-kalkulyator.html'), w('🏖 Ta’til puli', 'tatil-kalkulyator.html')],
+    [w('📄 Hujjat namunalari', 'hujjat-namunalari.html'), w('🗓 Iş vaqti kalendari', 'ish-vaqti-kalendari.html')],
+    [w('🧾 Mutaxassis topiş', 'ariza.html')],
+    [{ text: '💬 Savol beriş', url: 'https://t.me/TheHisobchiAloqaBot' }],
+  ] };
+}
+export const SB_SALOM = {
+  uz: 'Assalomu alaykum! Bu — THE HISOBCHI: biznes uçun bepul vositalar va mutaxassislar.\n\nPastdagi tugmalar Telegram’ning özida oçiladi. Tezkor hisob: oylik summasini yozing (masalan, 5000000) — qölga qança tegişini darhol aytaman.\n/muddatlar — şu oydagi soliq muddatlari.',
+  ru: 'Здравствуйте! Это THE HISOBCHI: бесплатные инструменты и специалисты для бизнеса.\n\nКнопки ниже открываются прямо в Telegram. Быстрый расчёт: напишите сумму зарплаты (например, 5000000) — сразу скажу, сколько на руки.\n/muddatlar — налоговые сроки этого месяца.',
+};
+
+export function sbOylik(matn, ru) {
+  const t = String(matn || '').replace(/[\s.,'’`_]/g, '').replace(/(so[‘']?m|сум|sum|сўм)$/i, '');
+  if (!/^\d{5,10}$/.test(t)) return null;
+  const v = Number(t); if (v < 100000) return null;
+  const j = v * 0.12, inps = v * 0.001, soc = v * 0.12;
+  return ru
+    ? `💰 Зарплата ${som(v)} сум:\n• НДФЛ 12% — ${som(j)} сум (в т.ч. ИНПС 0,1% — ${som(inps)})\n• На руки — ${som(v - j)} сум\n• Соцналог работодателя 12% — ${som(soc)} сум\n\nПодробнее и обратный расчёт — в калькуляторе.`
+    : `💰 Oylik ${som(v)} söm:\n• JShDS 12% — ${som(j)} söm (şundan INPS 0,1% — ${som(inps)})\n• Qölga tegadi — ${som(v - j)} söm\n• Iş beruvçining ijtimoiy soliği 12% — ${som(soc)} söm\n\nBatafsil va teskari hisob — kalkulyatorda.`;
+}
+
+const OY_UZ = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
+const OY_RU = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+export async function sbMuddat(db, ru) {
+  const [y, m] = bugunTosh().split('-').map(Number), bugun = bugunTosh();
+  const r = (await oyRoyxat(db, y, m, { rejim: 'qqs', xodim: 1, mulk: 1 })).filter((x) => x.sana >= bugun).slice(0, 8);
+  if (!r.length) return ru ? 'В этом месяце больше сроков нет.' : 'Bu oyda boşqa muddat qolmadi.';
+  const q = r.map((x) => { const d = Number(x.sana.slice(8)); return `• ${ru ? d + ' ' + OY_RU[m - 1] : d + '-' + OY_UZ[m - 1]} — ${ru ? x.ru : x.uz}`; }).join('\n');
+  return (ru ? '📅 Ближайшие сроки (общий список):\n' : '📅 Yaqin muddatlar (umumiy röyxat):\n') + q +
+    (ru ? '\n\nТолько ваши сроки с напоминаниями — в налоговом календаре.' : '\n\nFaqat sizga tegişli muddatlar va eslatma — soliq kalendarida.');
+}
+
+// Webhook'dan kelgan yangilanish
+export async function sbKeldi(env, db, sayt, u) {
+  const m = u && u.message; if (!m || !m.chat || m.chat.type !== 'private' || !m.from || m.from.is_bot) return;
+  const ru = rusmi(m.from), t = String(m.text || '').trim();
+  const yoz = (text, kb) => sbApi(env, 'sendMessage', { chat_id: m.chat.id, text, disable_web_page_preview: true, ...(kb ? { reply_markup: kb } : {}) });
+  if (/^\/start\b/.test(t) || /^\/menu\b/.test(t)) return yoz(ru ? SB_SALOM.ru : SB_SALOM.uz, sbMenyu(sayt, ru));
+  if (/^\/muddatlar\b/.test(t)) return yoz(await sbMuddat(db, ru), { inline_keyboard: [[{ text: ru ? '📅 Налоговый календарь' : '📅 Soliq kalendari', web_app: { url: sahifa(sayt, ru, 'kalendar.html') } }]] });
+  const o = sbOylik(t, ru);
+  if (o) return yoz(o, { inline_keyboard: [[{ text: ru ? '💰 Открыть калькулятор' : '💰 Kalkulyatorni oçiş', web_app: { url: sahifa(sayt, ru, 'oylik-kalkulyator.html') } }]] });
+  return yoz(ru ? 'Выберите нужное ниже. Вопрос специалисту — в @TheHisobchiAloqaBot.' : 'Keraklisini pastdan tanlang. Mutaxassisga savol — @TheHisobchiAloqaBot’da.', sbMenyu(sayt, ru));
+}
+
+// Webhook, menyu tugmasi va buyruqlarni o'rnatadi (bir marta; holat sozlama jadvalida)
+export async function sbSozla(env, db, ozi, sayt) {
+  await db.prepare('CREATE TABLE IF NOT EXISTS sozlama (k TEXT PRIMARY KEY, v TEXT)').run();
+  ozi = String(env.WEBHOOK_ORIGIN || ozi).replace(/\/+$/, '');
+  const kerak = `${ozi}/saytbot/webhook|v1`, v = await db.prepare("SELECT v FROM sozlama WHERE k = 'saytbot_sozlama'").first();
+  if (v && v.v === kerak) return { tayyor: true };
+  const w = await sbApi(env, 'setWebhook', { url: `${ozi}/saytbot/webhook`, secret_token: await sbSir(env), allowed_updates: ['message'], drop_pending_updates: false });
+  await sbApi(env, 'setChatMenuButton', { menu_button: { type: 'web_app', text: 'THE HISOBCHI', web_app: { url: sayt + '/' } } });
+  await sbApi(env, 'setMyCommands', { commands: [{ command: 'start', description: 'Menyu' }, { command: 'muddatlar', description: 'Soliq muddatlari' }] });
+  await sbApi(env, 'setMyCommands', { commands: [{ command: 'start', description: 'Меню' }, { command: 'muddatlar', description: 'Налоговые сроки' }], language_code: 'ru' });
+  if (w.ok) await db.prepare("INSERT INTO sozlama (k, v) VALUES ('saytbot_sozlama', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(kerak).run();
+  return { webhook: !!w.ok };
+}

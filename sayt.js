@@ -231,3 +231,13 @@
     if (mq.addEventListener) mq.addEventListener('change', ozgar); else if (mq.addListener) mq.addListener(ozgar);
   } catch (e) {}
 })();
+/* Telegram ichida (@TheHisobchiBot Mini App) ochilganda: Telegram'ga sahifa tayyorligini bildirish va to'liq ekranga yoyish */
+(function () {
+  'use strict';
+  var tg = /tgWebApp/.test(location.hash) || !!window.TelegramWebviewProxy || /Telegram/i.test(navigator.userAgent);
+  if (!tg) return;
+  document.documentElement.classList.add('telegram');
+  var s = document.createElement('script'); s.src = 'https://telegram.org/js/telegram-web-app.js'; s.async = true;
+  s.onload = function () { try { var w = window.Telegram && window.Telegram.WebApp; if (!w || !w.initData && !/tgWebApp/.test(location.hash)) return; w.ready(); w.expand(); w.setHeaderColor && w.setHeaderColor('#696A30'); } catch (e) {} };
+  document.head.appendChild(s);
+})();
