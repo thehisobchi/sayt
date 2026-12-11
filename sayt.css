@@ -642,3 +642,12 @@ main .bs-b + .bs-b:not(.bs-oq) { border-top: 0; }
 .px-forma .ox-may { margin-top: 14px; } .px-forma .ox-iw { max-width: none; }
 .px-sana, .px-st { font-size: 20px; padding-right: 20px; } .px-st { padding-right: 50px; }
 @media (max-width: 640px) { .px-forma { grid-template-columns: 1fr; } }
+/* Hujjat namunalari (2026-12-11) */
+.hn-r { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 28px; }
+.hn-k { display: flex; gap: 16px; align-items: flex-start; padding: 20px 22px; border-radius: 18px; background: #fff; border: 1px solid var(--ch); }
+.hn-ik { flex: 0 0 48px; height: 48px; border-radius: 14px; background: var(--f); color: var(--z); display: grid; place-items: center; } .hn-ik svg { width: 24px; height: 24px; }
+.hn-m { flex: 1; min-width: 0; } .hn-m h3 { margin: 2px 0 6px; font-size: 17px; font-weight: 600; } .hn-m p { margin: 0 0 14px; font-size: 14.5px; opacity: .72; }
+.hn-t { display: flex; flex-wrap: wrap; gap: 8px; }
+.hn-y { display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--ch); text-decoration: none; font-size: 14px; font-weight: 500; color: var(--m); transition: border-color .15s, background .15s; }
+.hn-y:hover { border-color: var(--z); background: var(--f); } .hn-y:first-child { background: var(--z); color: var(--s); border-color: var(--z); } .hn-y svg { width: 16px; height: 16px; }
+@media (max-width: 760px) { .hn-r { grid-template-columns: 1fr; } }
