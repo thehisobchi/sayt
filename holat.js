@@ -12,6 +12,7 @@ window.TH_HOLAT = {
     "THDocs": "",
     "THSheets": "",
     "THSlides": "",
-    "THLotin": ""
+    "THLotin": "",
+    "THPDF": ""
   }
 };

@@ -501,3 +501,14 @@ footer.ff.fk { padding: 0; font-size: 14px; }
 .kl-taklif.kl-oq .tugma { background: var(--z); color: var(--s); }
 .kl-izoh { margin: 22px 0 8px; font-size: 13px; opacity: .65; max-width: 760px; }
 @media (max-width: 700px) { .kl-past { grid-template-columns: 1fr; } .kl-tanlov { padding: 14px; } .kl-seg button { padding: 7px 12px; font-size: 14px; } .kl-s { flex-basis: 54px; } }
+/* bosh sahifa: soliq kalendari bloki */
+.kal-b { display: flex; align-items: center; gap: 18px; margin-top: 28px; padding: 20px 24px; border-radius: 18px; background: var(--z); color: #F3EFD9; text-decoration: none; transition: transform .15s ease, box-shadow .15s ease; }
+.kal-b:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(60, 60, 20, .18); }
+.kal-b:focus-visible { outline: 3px solid #C9A227; outline-offset: 3px; }
+.kal-ik { flex: 0 0 52px; width: 52px; height: 52px; border-radius: 14px; background: rgba(243, 239, 217, .14); display: inline-flex; align-items: center; justify-content: center; }
+.kal-ik svg { width: 28px; height: 28px; }
+.kal-mt { flex: 1; min-width: 0; }
+.kal-mt b { display: block; font-size: 19px; margin-bottom: 2px; }
+.kal-mt span { font-size: 15px; opacity: .85; }
+.kal-o { flex: 0 0 auto; background: #F3EFD9; color: var(--z); border-radius: 999px; padding: 11px 22px; font-size: 15px; white-space: nowrap; }
+@media (max-width: 640px) { .kal-b { flex-wrap: wrap; } .kal-o { width: 100%; text-align: center; } }
