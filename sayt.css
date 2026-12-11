@@ -773,3 +773,8 @@ footer.bosh-f.fk3 .hamkor-k { display: inline; }
 .hn2-iz input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; cursor: pointer; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232F3016' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E") center / 14px no-repeat; opacity: .55; }
 .hn2-iz input::-webkit-search-cancel-button:hover { opacity: 1; }
 .hn2-r li[hidden], .hn2 section.hn2-g[hidden] { display: none; }
+.md-r .kun small { display: block; font-size: 11.5px; font-weight: 500; line-height: 1; margin-top: 6px; opacity: .75; letter-spacing: .01em; }
+.varaq::before { left: 74px; } .vb, .vp, .md-xato { padding-left: 94px; }
+.md-r li { grid-template-columns: 74px 1fr auto; } .md-r .kun { padding-right: 12px; }
+@media (max-width: 900px) { .varaq::before { left: 58px; } .vb, .vp, .md-xato { padding-left: 74px; } .md-r li { grid-template-columns: 58px 1fr; } .md-r .kun { padding-right: 10px; } }
+@media (max-width: 900px) { .vb { padding-right: 84px; } .muhr { width: 104px; height: 104px; right: -10px; top: -52px; } }

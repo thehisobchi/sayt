@@ -46,7 +46,7 @@
     R.textContent = '';
     uch.forEach(function (m) {
       var li = e('li'), d = e('span', 'kun'), mt = e('div', 'md-m'), bb = e('b'), sm = e('small'), q = e('span', 'qol');
-      d.textContent = +m.sana.slice(8, 10);
+      d.textContent = +m.sana.slice(8, 10); var oyk = e('small'), mi = +m.sana.slice(5, 7) - 1; yoz(oyk, OY_UZ[mi], OY_RU[mi]); d.appendChild(oyk);
       var uz = yangi(m.uz).split(' — '), r = String(m.ru).split(' — ');
       var asosUz = uz[0].replace(/ hisoboti va töl[oö]vi/, '').replace(/ va badallari/, ''), asosRu = r[0].replace(/: отчёт и уплата/, '').replace(/ и взносы/, '');
       var dUz = (uz[1] || '').replace(/^\d{4}-yil /, ''), dRu = (r[1] || '').replace(/ \d{4} г\.$/, '');
