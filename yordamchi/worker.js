@@ -3,6 +3,7 @@
 // Parol saqlanmaydi: kirish faqat Google yoki Telegram orqali. Sessiya — imzolangan qisqa belgi (30 kun).
 import { opYol, mijozYozdi, opYozdi, xabarMazmuni, bahoQoy, opJadval } from './operator.js';
 import { arizaYol, arizaBot, arizaTugma, arizaTozalash } from './ariza.js';
+import { kalYol, kalBot, kalTugma, kalEslat, kalAdmin } from './kalendar.js';
 const enc = new TextEncoder();
 const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
 async function hmac(keyBytes, msg) {
@@ -296,6 +297,8 @@ export default {
       const tana = req.method === 'POST' ? await req.json().catch(() => ({})) : {};
       const kim = async () => { const b = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, ''); const id = await sessOqi(env, b); if (!id) return null; const h = await db.prepare('SELECT * FROM hamkor WHERE id = ?').bind(id).first(); if (h && h.chiq && sessVaqt(b) < h.chiq) return null; if (h) { const hz = Math.floor(Date.now() / 1000); if (!h.kirgan || hz - h.kirgan > 3600) { await db.prepare("UPDATE hamkor SET kirgan = ?, ogoh = NULLIF(REPLACE(REPLACE(REPLACE(COALESCE(ogoh, ''), 'k30', ''), 'k7', ''), ',,', ','), ',') WHERE id = ?").bind(hz, h.id).run(); h.kirgan = hz; } } return h; };
       const admin = (h) => !!h && (!!h.egasi || (!!h.email && h.email === String(env.ADMIN_EMAIL || '').toLowerCase()));
+      // ---- ochiq: soliq kalendari (sayt sahifasi o'qiydi)
+      { const kj = await kalYol(req, url, db, javob); if (kj) return kj; }
 
       // ---- ochiq: bitta yo'nalishdagi tasdiqlangan hamkorlar (saytdagi katalog shu yerdan o'qiydi)
       if (yol === '/royxat' && req.method === 'GET') {
@@ -329,7 +332,10 @@ export default {
       if (yol === '/aloqa/webhook' && req.method === 'POST') {
         if (!env.ALOQA_TOKEN || !teng(req.headers.get('x-telegram-bot-api-secret-token') || '', await aloqaSir(env))) return new Response('', { status: 403 });
         try {
-          if (tana.callback_query) {
+          const kApi = (usul, t) => aloqaApi(env, usul, t);
+          if (tana.callback_query && await kalTugma(db, kApi, sayt, tana.callback_query)) { /* kalendar */ }
+          else if (tana.message && tana.message.chat && tana.message.chat.type === 'private' && await kalBot(db, kApi, sayt, tana.message)) { /* kalendar */ }
+          else if (tana.callback_query) {
             const c = tana.callback_query, d = /^baho:(\d+):([1-5])$/.exec(String(c.data || ''));
             const ok = d ? await bahoQoy(db, d[1], d[2]) : false;
             await aloqaApi(env, 'answerCallbackQuery', { callback_query_id: c.id, text: ok ? 'Rahmat! / Спасибо!' : '' });
@@ -456,6 +462,7 @@ export default {
         return javob({ belgi: await sessYasa(env, h.id), men: koz({ ...h, tg_user: t.user || h.tg_user }, env) });
       }
       // ---- mijoz arizalari va hamkor hamyoni (ariza.js)
+      if (yol.startsWith('/admin/kalendar')) { const m0 = await kim(); return await kalAdmin(req, url, db, javob, admin(m0), tana); }
       if (/^\/(ariza|hamyon|admin\/ariza|admin\/hamyon)/.test(yol)) {
         const ar = await arizaYol({ yol, req, url, tana, db, javob, men: await kim(), admin, XIZMAT, sayt, tasodif, chegara: (nom, n, oyna) => chegara(db, env, req, nom, n, oyna),
           botNomi: String(env.BOT_USERNAME || 'thehisobchi_kabinet_bot'), egagaYoz: (t) => egagaYoz(db, env, t),
@@ -526,5 +533,5 @@ export default {
       return javob({ xato: 'topilmadi' }, 404);
     } catch (e) { console.error('kabinet xato', yol, e && e.stack || e); return javob({ xato: 'ichki' }, 500); }
   },
-  async scheduled(ev, env, ctx) { ctx.waitUntil(kunlikHisobot(env).catch((e) => console.error('hisobot', e))); ctx.waitUntil(muddatlar(env).catch((e) => console.error('muddatlar', e))); },
+  async scheduled(ev, env, ctx) { ctx.waitUntil(kunlikHisobot(env).catch((e) => console.error('hisobot', e))); ctx.waitUntil(muddatlar(env).catch((e) => console.error('muddatlar', e))); ctx.waitUntil((env.ALOQA_TOKEN ? kalEslat(env, env.DB, (u, t) => aloqaApi(env, u, t)) : Promise.resolve()).catch((e) => console.error('kalendar', e))); },
 };

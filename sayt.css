@@ -463,3 +463,41 @@ footer.ff.fk { padding: 0; font-size: 14px; }
 #ariza button.tugma:disabled, #kab-ariza button.tugma:disabled, #bosh-ariza button.tugma:disabled { opacity: .55; cursor: default; }
 #ariza .kich-izoh, #kab-ariza .kich-izoh, #bosh-ariza .kich-izoh { font-size: 13.5px; color: #7b7c63; margin: 10px 0 0; }
 .ar-tel { padding: 6px 14px; border-radius: 999px; background: #E6EBD3; color: var(--m); font-weight: 500; text-decoration: none; white-space: nowrap; }
+/* ---- soliq kalendari (kalendar.html) */
+.kl-sar { font-size: clamp(28px, 4vw, 40px); font-weight: 600; margin: 18px 0 6px; }
+.kl-tav { margin: 0 0 22px; opacity: .78; max-width: 640px; }
+.kl-tanlov { display: flex; flex-wrap: wrap; gap: 14px 22px; padding: 18px 20px; border-radius: 18px; background: #fff; border: 1px solid var(--ch); }
+.kl-g { display: flex; flex-direction: column; gap: 7px; }
+.kl-gs { font-size: 13px; opacity: .7; }
+.kl-seg { display: inline-flex; gap: 3px; padding: 3px; border-radius: 999px; background: var(--f); border: 1px solid var(--ch); }
+.kl-seg button { font: inherit; font-size: 15px; color: var(--m); background: transparent; border: 0; padding: 8px 16px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+.kl-seg button[aria-checked="true"] { background: var(--z); color: var(--s); }
+.kl-seg button:focus-visible, .kl-ok:focus-visible { outline: 2px solid var(--z); outline-offset: 2px; }
+.kl-oy { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 26px 0 12px; }
+.kl-oy h2 { margin: 0; font-size: 24px; font-weight: 600; }
+.kl-ok { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--ch); background: #fff; color: var(--m); font: 500 22px/1 Jost, sans-serif; cursor: pointer; }
+.kl-ok:disabled { opacity: .35; cursor: default; }
+.kl-r { display: flex; flex-direction: column; gap: 10px; }
+.kl-bos { margin: 6px 0; padding: 18px 20px; border-radius: 16px; background: #fff; border: 1px dashed var(--ch); opacity: .85; }
+.kl-k { display: flex; gap: 16px; align-items: flex-start; padding: 16px 18px; border-radius: 16px; background: #fff; border: 1px solid var(--ch); }
+.kl-k.shosh { border-color: #C9A227; box-shadow: inset 4px 0 0 #C9A227; }
+.kl-k.otdi { opacity: .55; }
+.kl-s { flex: 0 0 64px; display: flex; flex-direction: column; align-items: center; padding: 6px 0; border-radius: 12px; background: var(--f); }
+.kl-s b { font-size: 26px; font-weight: 600; line-height: 1.1; color: var(--z); }
+.kl-s span { font-size: 11px; opacity: .7; text-align: center; }
+.kl-m { flex: 1; min-width: 0; }
+.kl-n { margin: 2px 0 8px; font-size: 16px; line-height: 1.4; }
+.kl-t { display: flex; flex-wrap: wrap; gap: 6px; }
+.kl-b, .kl-i { font-size: 12.5px; padding: 3px 10px; border-radius: 999px; background: var(--f); border: 1px solid var(--ch); }
+.kl-b.shosh { background: #F6E7B0; border-color: #E2C766; font-weight: 500; }
+.kl-i.ogoh { background: #FBE9E2; border-color: #EDC3B4; }
+.kl-past { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 28px; }
+.kl-taklif { padding: 22px; border-radius: 18px; background: var(--z); color: var(--s); }
+.kl-taklif.kl-oq { background: #fff; color: var(--m); border: 1px solid var(--ch); }
+.kl-taklif h3 { margin: 0 0 6px; font-size: 20px; font-weight: 600; }
+.kl-taklif p { margin: 0 0 16px; opacity: .85; }
+.kl-taklif .tugma { margin: 0; }
+.kl-taklif .tugma.asosiy { background: var(--s); color: var(--m); }
+.kl-taklif.kl-oq .tugma { background: var(--z); color: var(--s); }
+.kl-izoh { margin: 22px 0 8px; font-size: 13px; opacity: .65; max-width: 760px; }
+@media (max-width: 700px) { .kl-past { grid-template-columns: 1fr; } .kl-tanlov { padding: 14px; } .kl-seg button { padding: 7px 12px; font-size: 14px; } .kl-s { flex-basis: 54px; } }
