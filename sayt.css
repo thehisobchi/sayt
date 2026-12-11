@@ -906,6 +906,8 @@ html[data-tema="tun"] .tema .tm-oy { display: none; } html[data-tema="tun"] .tem
 .iv-k.iv-qisqa { background: #fff; border: 1px solid var(--ch); }
 @media (max-width: 900px) { .iv-tor { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 600px) { .iv-tor { grid-template-columns: 1fr; } .iv-jami { gap: 8px; } .iv-j { padding: 12px; } .iv-j b { font-size: 21px; } .iv-j span { font-size: 12px; line-height: 1.3; display: block; } }
+/* Telegram ichida (Mini App) ilova o'rnatib bo'lmaydi — o'rnatish tugmasi ko'rsatilmaydi */
+html.telegram .ornat { display: none !important; }
 /* TUN:BOSH — avtomatik, qo'lda o'zgartirmang (tun_yasa.py) */
 html[data-tema="tun"] header.bosh { background: #5C5E28; }
 html[data-tema="tun"] .qidir input { background: #222419; }
