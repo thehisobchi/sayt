@@ -67,12 +67,13 @@ try:
         if f not in H or ('id="%s"' % a) not in H[f]: x('qidiruv havolasi noto\'g\'ri: ' + q['s'])
 except Exception as e: x('qidiruv.js o\'qilmadi: %s' % e)
 if 'class="bs3-r"' not in h or 'class="bs5-r"' not in h or 'href="ariza.html' not in h or 'href="hamkorlar.html?y=' not in h: x('bosh sahifada mijoz holatlari yoki ariza tugmasi yo\'q')   # yangi bosh sahifa (2026-12-11)
-if 'id="muddat"' not in h or 'bosh-muddat.js' not in h or 'kabinet-sozlama.js' not in h or 'class="muhr"' not in h: x('bosh sahifada soliq muddatlari varag\'i (yoki uning skripti) yo\'q')   # muddatlar varag'i (2026-12-11)
+if 'id="muddat"' not in h or 'bosh-muddat.js' not in h or 'kabinet-sozlama.js' not in h: x('bosh sahifada soliq muddatlari varag\'i (yoki uning skripti) yo\'q')   # muddatlar varag'i (2026-12-11)
 _nm = open('hujjat-namunalari.html', encoding='utf-8').read() if os.path.exists('hujjat-namunalari.html') else ''
 if _nm and ('id="hn2-izla"' not in _nm or 'namuna-izla.js' not in _nm): x('hujjat namunalari: qidiruv maydoni yoki skripti yo\'q')   # ixcham ro'yxat (2026-12-11)
 if '.hn2-r li[hidden]' not in open('sayt.css', encoding='utf-8').read(): x('sayt.css: qidiruvda yashirilgan namunalar ko\'rinib qoladi (li[hidden] qoidasi yo\'q)')
 if 'class="ff fk fk3' not in h: x('bosh sahifada yangi pastki qism (fk3) yo\'q')
 _css = open('sayt.css', encoding='utf-8').read()
+if 'class="muhr"' in h or '.muhr' in _css: x('bosh sahifada muhr qaytib qolgan — u 2026-12-11 egasining qarori bilan olib tashlangan')
 if 'Jost' in _css or _css.count("font-family: 'Commissioner'") < 4: x('sayt.css: shrift Commissioner emas yoki uning to\'rt qismi (lotin, lotin-kengaytma, kirill, kirill-kengaytma) to\'liq ulanmagan — o\'zbek kirill harflari (қ ғ ҳ) boshqa shriftda chiqib qoladi')   # 2026-12-11
 for _sf in ('latin', 'latin-ext', 'cyrillic', 'cyrillic-ext'):
     if not os.path.exists(f'shrift/commissioner-{_sf}.woff2'): x(f'shrift/commissioner-{_sf}.woff2 yo\'q')

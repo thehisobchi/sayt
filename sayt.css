@@ -673,8 +673,8 @@ main .bs-b + .bs-b:not(.bs-oq) { border-top: 0; }
 .mq-q li { counter-increment: q; position: relative; padding: 13px 16px 13px 54px; border-radius: 14px; background: var(--f); border: 1px solid var(--ch); line-height: 1.5; }
 .mq-q li::before { content: counter(q); position: absolute; left: 16px; top: 12px; width: 26px; height: 26px; border-radius: 50%; background: var(--z); color: var(--s); font-size: 14px; font-weight: 600; display: grid; place-items: center; }
 .mq .kl-izoh a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
-/* ---- Bosh sahifa tepasi: qog'oz, muddatlar varag'i va muhr (2026-12-11) */
-.bs2 { --muhr: #34479A; --qogoz: #F7F6F0; --varaq: #FFFEF9; --chz: #E6E2D0; background: var(--qogoz); color: var(--m); padding-bottom: 92px; border-bottom: 1px solid var(--chz); }
+/* ---- Bosh sahifa tepasi: qog'oz va muddatlar varag'i (2026-12-11; muhr 2026-12-11 olib tashlandi) */
+.bs2 { --fokus: #34479A; --qogoz: #F7F6F0; --varaq: #FFFEF9; --chz: #E6E2D0; background: var(--qogoz); color: var(--m); padding-bottom: 92px; border-bottom: 1px solid var(--chz); }
 .bs2 .ust { display: flex; justify-content: space-between; align-items: center; height: 84px; }
 .bs2 .logo-k { height: 46px; width: auto; } .bs2 .logo-k [fill] { fill: var(--z); }
 .bs2 .til a, .bs2 .til-uz summary { color: var(--m); }
@@ -688,7 +688,7 @@ main .bs-b + .bs-b:not(.bs-oq) { border-top: 0; }
 .bs2-t1, .bs2-t2 { font-size: 17px; font-weight: 500; padding: 16px 26px; border-radius: 12px; text-decoration: none; transition: background .15s, box-shadow .15s; }
 .bs2-t1 { background: var(--z); color: var(--varaq); } .bs2-t1:hover { background: var(--zt); }
 .bs2-t2 { color: var(--m); box-shadow: inset 0 0 0 1.5px var(--m); } .bs2-t2:hover { background: #fff; }
-.bs2-t1:focus-visible, .bs2-t2:focus-visible { outline: 3px solid var(--muhr); outline-offset: 3px; }
+.bs2-t1:focus-visible, .bs2-t2:focus-visible { outline: 3px solid var(--fokus); outline-offset: 3px; }
 .bs2-iz { margin: 20px 0 0; font-size: 14px; opacity: .6; }
 .varaq-o { position: relative; }
 .varaq-o::before { content: ''; position: absolute; inset: 10px -6px -10px 8px; background: #F1EEE2; border-radius: 6px; transform: rotate(2.2deg); box-shadow: 0 1px 0 #DDD8C3; }
@@ -710,11 +710,6 @@ main .bs-b + .bs-b:not(.bs-oq) { border-top: 0; }
 .varaq[data-hol="xato"] .md-r { display: none; } .varaq[data-hol="xato"] .md-xato { display: block; }
 .vp { padding: 16px 0 0 82px; margin: 0; font-size: 15px; line-height: 1.5; border-top: 1px solid var(--chz); }
 .vp a { color: var(--z); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
-.muhr { position: absolute; right: -40px; top: -56px; width: 152px; height: 152px; color: var(--muhr); opacity: .9; mix-blend-mode: multiply; transform: rotate(-14deg); pointer-events: none; }
-@media (prefers-reduced-motion: no-preference) {
-  .muhr { animation: muhr-bos .55s cubic-bezier(.2,.9,.3,1.25) .6s both; }
-  @keyframes muhr-bos { 0% { opacity: 0; transform: rotate(-22deg) scale(1.7); } 70% { opacity: .95; transform: rotate(-13deg) scale(.95); } 100% { opacity: .9; transform: rotate(-14deg) scale(1); } }
-}
 @media (max-width: 900px) {
   .bs2 { padding-bottom: 72px; } .bs2 .ust { height: 72px; } .bs2 .logo-k { height: 40px; }
   .bs2-g { grid-template-columns: 1fr; gap: 56px; padding-top: 16px; }
@@ -722,7 +717,6 @@ main .bs-b + .bs-b:not(.bs-oq) { border-top: 0; }
   .varaq { transform: none; padding: 26px 18px 20px 0; } .varaq-o::before { transform: rotate(1.6deg); inset: 8px -4px -8px 6px; }
   .varaq::before { left: 46px; } .vb, .vp, .md-xato { padding-left: 62px; }
   .md-r li { grid-template-columns: 46px 1fr; gap: 16px; } .md-r .qol { grid-column: 2; justify-self: start; } .md-r .kun { font-size: 32px; }
-  .muhr { width: 112px; height: 112px; right: -8px; top: -48px; }
 }
 /* ---- Pastki qism v4 (2026-12-11): tartibli ustunlar — brend, foydali, kompaniya, bog'lanish */
 footer.ff.fk3 { padding: 56px 0 0; font-size: 15px; background: #2F3016; color: #F3EFD9; }
@@ -781,7 +775,6 @@ footer.bosh-f.fk3 .hamkor-k { display: inline; }
 .varaq::before { left: 74px; } .vb, .vp, .md-xato { padding-left: 94px; }
 .md-r li { grid-template-columns: 74px 1fr auto; } .md-r .kun { padding-right: 12px; }
 @media (max-width: 900px) { .varaq::before { left: 58px; } .vb, .vp, .md-xato { padding-left: 74px; } .md-r li { grid-template-columns: 58px 1fr; } .md-r .kun { padding-right: 10px; } }
-@media (max-width: 900px) { .vb { padding-right: 84px; } .muhr { width: 104px; height: 104px; right: -10px; top: -52px; } }
 .bs2 h1 { font-weight: 450; letter-spacing: -.032em; max-width: 8.2em; text-wrap: balance; }
 /* ---- "Sizga nima kerak?" v2 (2026-12-11): vaziyatlar mundarijasi — chapda sarlavha, o'ngda qatorlar */
 .bs3 { padding: 88px 0; background: #fff; border-bottom: 1px solid var(--ch); }
@@ -1055,9 +1048,8 @@ html[data-tema="tun"] .bs4-q .bs4-z { border-bottom: 1px dashed #3A3C2B; }
 }
 html[data-tema="tun"] { color-scheme: dark; --f: #17180E; --m: #ECE8D4; --ch: #3A3C2B; --z: #C3C67F; --zt: #D3D691; }
 html[data-tema="tun"] body { background: #17180E; color: #ECE8D4; }
-html[data-tema="tun"] .bs2 { --qogoz: #17180E; --varaq: #222419; --chz: #3A3C2B; --muhr: #9AAAF4; }
+html[data-tema="tun"] .bs2 { --qogoz: #17180E; --varaq: #222419; --chz: #3A3C2B; --fokus: #9AAAF4; }
 html[data-tema="tun"] .bs2 h1, html[data-tema="tun"] .bs3-m b, html[data-tema="tun"] .bs3-b h2, html[data-tema="tun"] .bs4-s h2, html[data-tema="tun"] .bs6 h2, html[data-tema="tun"] .bs4-q b, html[data-tema="tun"] .bs4-i b { color: #ECE8D4; }
-html[data-tema="tun"] .muhr { mix-blend-mode: normal; opacity: .85; }
 html[data-tema="tun"] .varaq-o::before { background: #2A2C1F; box-shadow: none; }
 html[data-tema="tun"] .varaq { box-shadow: 0 1px 0 #000, 0 30px 60px -30px rgba(0,0,0,.7); }
 html[data-tema="tun"] .varaq::before { background: #5A3F38; }
