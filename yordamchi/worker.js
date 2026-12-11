@@ -4,6 +4,7 @@
 import { opYol, mijozYozdi, opYozdi, xabarMazmuni, bahoQoy, opJadval } from './operator.js';
 import { arizaYol, arizaBot, arizaTugma, arizaTozalash } from './ariza.js';
 import { kalYol, kalBot, kalTugma, kalEslat, kalAdmin } from './kalendar.js';
+import { korxonaYol } from './korxona.js';
 const enc = new TextEncoder();
 const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
 async function hmac(keyBytes, msg) {
@@ -299,6 +300,8 @@ export default {
       const admin = (h) => !!h && (!!h.egasi || (!!h.email && h.email === String(env.ADMIN_EMAIL || '').toLowerCase()));
       // ---- ochiq: soliq kalendari (sayt sahifasi o'qiydi)
       { const kj = await kalYol(req, url, db, javob); if (kj) return kj; }
+      // ---- ochiq: korxona qidiruv (Soliq qo'mitasi 708-xizmati, kalit SOLIQ_KEY sirida)
+      { const kq = await korxonaYol(req, url, env, javob); if (kq) return kq; }
 
       // ---- ochiq: bitta yo'nalishdagi tasdiqlangan hamkorlar (saytdagi katalog shu yerdan o'qiydi)
       if (yol === '/royxat' && req.method === 'GET') {
