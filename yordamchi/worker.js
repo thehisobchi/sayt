@@ -5,6 +5,7 @@ import { opYol, mijozYozdi, opYozdi, xabarMazmuni, bahoQoy, opJadval } from './o
 import { arizaYol, arizaBot, arizaTugma, arizaTozalash } from './ariza.js';
 import { kalYol, kalBot, kalTugma, kalEslat, kalAdmin } from './kalendar.js';
 import { korxonaYol } from './korxona.js';
+import { ktSinxron, ktChiqar, ktTugma, ktHolat } from './kontent.js';
 const enc = new TextEncoder();
 const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
 async function hmac(keyBytes, msg) {
@@ -302,6 +303,14 @@ export default {
       { const kj = await kalYol(req, url, db, javob); if (kj) return kj; }
       // ---- ochiq: korxona qidiruv (Soliq qo'mitasi 708-xizmati, kalit SOLIQ_KEY sirida)
       { const kq = await korxonaYol(req, url, env, javob); if (kq) return kq; }
+      // ---- kontent zavodi: rejani darhol o'qish (faqat yangi postlar egaga ko'rsatiladi) va holat ro'yxati
+      if (yol === '/kontent/yangila' && req.method === 'GET') {
+        if (!env.ALOQA_TOKEN) return javob({ ok: false, xato: 'ALOQA_TOKEN' }, 503);
+        if (!(await chegara(db, env, req, 'kt', 20, 3600))) return javob({ xato: 'kop' }, 429);
+        const ega = await egaChatOl(db, env);
+        return javob(await ktSinxron(db, (u, t) => aloqaApi(env, u, t), ega, sayt), 200, { 'cache-control': 'no-store' });
+      }
+      if (yol === '/kontent/holat' && req.method === 'GET') return javob({ ok: true, postlar: await ktHolat(db) }, 200, { 'cache-control': 'no-store' });
 
       // ---- ochiq: bitta yo'nalishdagi tasdiqlangan hamkorlar (saytdagi katalog shu yerdan o'qiydi)
       if (yol === '/royxat' && req.method === 'GET') {
@@ -336,7 +345,8 @@ export default {
         if (!env.ALOQA_TOKEN || !teng(req.headers.get('x-telegram-bot-api-secret-token') || '', await aloqaSir(env))) return new Response('', { status: 403 });
         try {
           const kApi = (usul, t) => aloqaApi(env, usul, t);
-          if (tana.callback_query && await kalTugma(db, kApi, sayt, tana.callback_query)) { /* kalendar */ }
+          if (tana.callback_query && /^kt:/.test(String(tana.callback_query.data || '')) && await ktTugma(db, kApi, await egaChatOl(db, env), tana.callback_query)) { /* kontent */ }
+          else if (tana.callback_query && await kalTugma(db, kApi, sayt, tana.callback_query)) { /* kalendar */ }
           else if (tana.message && tana.message.chat && tana.message.chat.type === 'private' && await kalBot(db, kApi, sayt, tana.message)) { /* kalendar */ }
           else if (tana.callback_query) {
             const c = tana.callback_query, d = /^baho:(\d+):([1-5])$/.exec(String(c.data || ''));
@@ -536,5 +546,13 @@ export default {
       return javob({ xato: 'topilmadi' }, 404);
     } catch (e) { console.error('kabinet xato', yol, e && e.stack || e); return javob({ xato: 'ichki' }, 500); }
   },
-  async scheduled(ev, env, ctx) { ctx.waitUntil(kunlikHisobot(env).catch((e) => console.error('hisobot', e))); ctx.waitUntil(muddatlar(env).catch((e) => console.error('muddatlar', e))); ctx.waitUntil((env.ALOQA_TOKEN ? kalEslat(env, env.DB, (u, t) => aloqaApi(env, u, t)) : Promise.resolve()).catch((e) => console.error('kalendar', e))); },
+  async scheduled(ev, env, ctx) {
+    if (ev.cron === '0 * * * *') {   // soatlik: kontent zavodi (reja → egaga ko'rinish, vaqti kelgan postlarni kanalga)
+      if (!env.ALOQA_TOKEN) return;
+      const api = (u, t) => aloqaApi(env, u, t);
+      ctx.waitUntil((async () => { const ega = await egaChatOl(env.DB, env); await ktSinxron(env.DB, api, ega, env.SAYT || 'https://thehisobchi.uz').catch((e) => console.error('kt sinxron', e)); await ktChiqar(env.DB, api, ega); })().catch((e) => console.error('kontent', e)));
+      return;
+    }
+    ctx.waitUntil(kunlikHisobot(env).catch((e) => console.error('hisobot', e))); ctx.waitUntil(muddatlar(env).catch((e) => console.error('muddatlar', e))); ctx.waitUntil((env.ALOQA_TOKEN ? kalEslat(env, env.DB, (u, t) => aloqaApi(env, u, t)) : Promise.resolve()).catch((e) => console.error('kalendar', e)));
+  },
 };
