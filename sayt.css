@@ -598,3 +598,20 @@ main .bs-b + .bs-b:not(.bs-oq) { border-top: 0; }
 .til a:hover { opacity: 1; } .til a:focus-visible { outline: 2px solid var(--s); outline-offset: 2px; }
 @media (max-width: 900px) { .til a { padding: 6px 6px; font-size: 13px; } .til .tu { display: none; } .til .tq { display: inline; } }
 .alifbo { font: inherit; font-size: 13px; color: inherit; background: transparent; border: 1px solid rgba(243,239,217,.35); border-radius: 999px; padding: 4px 12px; cursor: pointer; opacity: .8; } .alifbo:hover { opacity: 1; }
+/* Til menyusi v2 (2026-12-11): o'zbekcha uch yozuv — bitta ochiladigan ro'yxat, yonida Русский */
+.til { position: relative; }
+.til-uz { position: relative; } .til-uz summary { list-style: none; cursor: pointer; font-size: 14px; color: var(--s); padding: 6px 22px 6px 8px; border-radius: 6px; opacity: .62; font-weight: 500; letter-spacing: .03em; position: relative; white-space: nowrap; }
+.til-uz summary::-webkit-details-marker { display: none; }
+.til-uz summary::after { content: ''; position: absolute; right: 7px; top: 50%; width: 6px; height: 6px; border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: translateY(-70%) rotate(45deg); transition: transform .15s; }
+.til-uz[open] summary::after { transform: translateY(-25%) rotate(-135deg); }
+.til-uz summary:hover, .til-uz[open] summary { opacity: 1; }
+.til-uz summary[aria-current="true"] { opacity: 1; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+.til-uz summary:focus-visible { outline: 2px solid var(--s); outline-offset: 2px; }
+.til-m { position: absolute; right: 0; top: calc(100% + 8px); z-index: 60; min-width: 210px; background: #fff; color: var(--m); border: 1px solid var(--ch); border-radius: 14px; box-shadow: 0 12px 32px rgba(47,48,22,.16); padding: 6px; display: flex; flex-direction: column; }
+.til .til-m a { color: var(--m); opacity: 1; display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 10px 12px; border-radius: 10px; text-decoration: none; font-size: 15px; letter-spacing: 0; }
+.til .til-m a + a::before { display: none; }
+.til .til-m a b { font-weight: 500; } .til .til-m a small { font-size: 12.5px; opacity: .55; }
+.til .til-m a:hover { background: var(--f); }
+.til .til-m a[aria-current="true"] { background: var(--f); text-decoration: none; } .til .til-m a[aria-current="true"] b::after { content: ' ✓'; color: var(--z); }
+.til-uz + .til-ru::before { content: ''; position: absolute; left: -1px; top: 28%; height: 44%; width: 1px; background: rgba(243,239,217,.45); }
+@media (max-width: 900px) { .til-uz summary { font-size: 13px; padding: 6px 20px 6px 6px; } .til-uz summary .tu { display: none; } .til-uz summary .tq { display: inline; } .til .til-m .tu, .til .til-m .tq { display: inline; } }

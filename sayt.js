@@ -4,11 +4,10 @@
   var TG = 'https://t.me/TheHisobchiAloqaBot?start=sayt';
   function ol() { try { return localStorage.getItem('til'); } catch (e) { return null; } }
   function yoz(v) { try { localStorage.setItem('til', v); } catch (e) {} }
-  // Til sahifa manzilidan: / — rasmiy lotin, /oz/ — kirill, /ru/ — rus (2026-12-11). «Yangi alifbo» — faqat ko'rinish (lotin sahifada).
-  var HT = document.documentElement, SAHIFA_TIL = HT.getAttribute('data-til') || 'uz';
+  // Til sahifa manzilidan (2026-12-11): / — yangi lotin (asosiy), /lotin/ — rasmiy lotin, /oz/ — kirill, /ru/ — rus
+  var HT = document.documentElement, SAHIFA_TIL = HT.getAttribute('data-til') || 'yn', PAPKA = { yn: '', uz: 'lotin', oz: 'oz', ru: 'ru' };
   var YAKKA = !!document.querySelector('.til a[href^="?"]');   // faqat ildizda bo'lgan sahifa (kabinet): til joyida almashadi
-  var til = SAHIFA_TIL === 'ru' ? 'ru' : 'uz', yozuv = SAHIFA_TIL === 'oz' ? 'oz' : 'uz';
-  function alifbo() { try { return localStorage.getItem('alifbo') === 'yangi'; } catch (e) { return false; } }
+  var til = SAHIFA_TIL === 'ru' ? 'ru' : 'uz', yozuv = SAHIFA_TIL === 'ru' ? 'yn' : SAHIFA_TIL;
   var HIMOYA = /https?:\/\/\S+|[\w.+-]+@[\w-]+\.[\w.]+|@\w+|\bTHE HISOBCHI\b|\bthehisobchi(?:\.uz)?\b|\bITECHNOLOGY\b|\bTH[A-Z][A-Za-z]*\b|\bE-IMZO\b|\bUzQR\b|\bIFRS\b|\b(?:Office|Word|Excel|PowerPoint|PDF|Windows|Telegram|Google|Instagram|YouTube|Android|iOS|OLX|QR|API|Jost|Payme|Click|Uzum|Didox|BHMS)\b/g;
   function parcha(s, f) { var o = '', i = 0, m; HIMOYA.lastIndex = 0; while ((m = HIMOYA.exec(s))) { o += f(s.slice(i, m.index)) + m[0]; i = m.index + m[0].length; } return o + f(s.slice(i)); }
   var QOLSIN = { MChJ: 1, JShDS: 1, JShShIR: 1, YaTT: 1, JShSh: 1 };
@@ -37,7 +36,7 @@
   function thLat(s) { return parcha(String(s), lat1); }
   function thKir(s) { return parcha(thLat(s), kir1); }
   window.thLat = thLat; window.thKir = thKir;
-  function uzMatn(s) { return yozuv === 'oz' ? thKir(s) : (alifbo() ? s : thLat(s)); }
+  function uzMatn(s) { return yozuv === 'oz' ? thKir(s) : (yozuv === 'uz' ? thLat(s) : s); }
   function bitta(el) {
     if (til === 'ru') { if (el.hasAttribute('data-ru')) el.textContent = el.getAttribute('data-ru'); return; }
     el.textContent = uzMatn(el.getAttribute('data-uz'));
@@ -51,8 +50,10 @@
     HT.lang = til === 'ru' ? 'ru' : (yozuv === 'oz' ? 'uz-Cyrl' : 'uz');
     if (YAKKA) { var tt = b.getAttribute('data-t-' + til); if (tt) document.title = til === 'ru' ? tt : uzMatn(tt); }
     hammasi(document);
-    var ta = document.querySelectorAll('.til a'); for (var j = 0; j < ta.length; j++) { var k = ta[j].getAttribute('data-til'); if (k === (til === 'ru' ? 'ru' : yozuv)) ta[j].setAttribute('aria-current', 'true'); else ta[j].removeAttribute('aria-current'); }
-    var ab = document.querySelector('.alifbo'); if (ab) { ab.hidden = !(til === 'uz' && yozuv === 'uz'); ab.textContent = alifbo() ? 'Rasmiy lotin' : 'Yangi alifbo'; ab.setAttribute('aria-pressed', alifbo() ? 'true' : 'false'); }
+    var joriy = til === 'ru' ? 'ru' : yozuv;
+    var ta = document.querySelectorAll('.til a'); for (var j = 0; j < ta.length; j++) { var k = ta[j].getAttribute('data-til'); if (k === joriy) ta[j].setAttribute('aria-current', 'true'); else ta[j].removeAttribute('aria-current'); }
+    if (YAKKA) { var sm = document.querySelector('.til-uz summary'), NM = { yn: ['Özbekça', 'ÖZ'], uz: ['O‘zbekcha', 'UZ'], oz: ['Ўзбекча', 'ЎЗ'] };
+      if (sm) { var v = NM[til === 'ru' ? 'yn' : yozuv]; sm.querySelector('.tu').textContent = v[0]; sm.querySelector('.tq').textContent = v[1]; if (til === 'ru') sm.removeAttribute('aria-current'); else sm.setAttribute('aria-current', 'true'); } }
     if (typeof chiz === 'function') chiz();
   }
   // Boshqa skriptlar keyin chizgan matnlar ham sahifa yozuviga o'giriladi
@@ -122,16 +123,16 @@
 
   // Saqlangan til: lotin sahifaga kelganda boshqa tilni tanlagan bo'lsa, o'sha versiyaga o'tadi (qidiruv robotlari uchun emas)
   var pref = ol();
-  if (YAKKA) { var sq = (location.search.match(/[?&]til=(uz|oz|ru)/) || [])[1]; var tq = sq || pref || 'uz'; til = tq === 'ru' ? 'ru' : 'uz'; yozuv = tq === 'oz' ? 'oz' : 'uz'; }
-  else if (SAHIFA_TIL === 'uz' && (pref === 'oz' || pref === 'ru') && !/bot|crawl|spider/i.test(navigator.userAgent) && !/[?&]til=uz/.test(location.search)) { location.replace('/' + pref + location.pathname.replace(/^\/(oz|ru)\//, '/') + location.search + location.hash); return; }
+  if (YAKKA) { var sq = (location.search.match(/[?&]til=(yn|uz|oz|ru)/) || [])[1]; var tq = sq || pref || 'yn'; til = tq === 'ru' ? 'ru' : 'uz'; yozuv = tq === 'ru' ? 'yn' : tq; }
+  else if (SAHIFA_TIL === 'yn' && PAPKA[pref] && !/bot|crawl|spider/i.test(navigator.userAgent)) { location.replace('/' + PAPKA[pref] + location.pathname.replace(/^\/(lotin|oz|ru)\//, '/') + location.search + location.hash); return; }
   qoy();
   var ta = document.querySelectorAll('.til a');
   for (var i = 0; i < ta.length; i++) ta[i].addEventListener('click', function (e) {
     var x = this.getAttribute('data-til'); yoz(x);
-    if (YAKKA) { e.preventDefault(); til = x === 'ru' ? 'ru' : 'uz'; yozuv = x === 'oz' ? 'oz' : 'uz'; qoy(); }
+    if (YAKKA) { e.preventDefault(); til = x === 'ru' ? 'ru' : 'uz'; yozuv = x === 'ru' ? 'yn' : x; var d = document.querySelector('.til-uz'); if (d) d.removeAttribute('open'); qoy(); }
   });
-  var ab = document.querySelector('.alifbo');
-  if (ab) ab.addEventListener('click', function () { try { localStorage.setItem('alifbo', alifbo() ? 'rasmiy' : 'yangi'); } catch (e) {} qoy(); });
+  // ochiladigan ro'yxat: tashqariga bosilsa yopiladi
+  document.addEventListener('click', function (e) { var d = document.querySelector('.til-uz[open]'); if (d && !d.contains(e.target)) d.removeAttribute('open'); });
 })();
 
 /* Kirish tugmasi: kirgan foydalanuvchiga «Kabinet» deb ko'rsatiladi */
