@@ -615,3 +615,23 @@ main .bs-b + .bs-b:not(.bs-oq) { border-top: 0; }
 .til .til-m a[aria-current="true"] { background: var(--f); text-decoration: none; } .til .til-m a[aria-current="true"] b::after { content: ' ✓'; color: var(--z); }
 .til-uz + .til-ru::before { content: ''; position: absolute; left: -1px; top: 28%; height: 44%; width: 1px; background: rgba(243,239,217,.45); }
 @media (max-width: 900px) { .til-uz summary { font-size: 13px; padding: 6px 20px 6px 6px; } .til-uz summary .tu { display: none; } .til-uz summary .tq { display: inline; } .til .til-m .tu, .til .til-m .tq { display: inline; } }
+/* Oylik kalkulyatori (2026-12-11) */
+.bs-vlar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 900px) { .bs-vlar { grid-template-columns: 1fr; } }
+.ox-may { display: flex; flex-direction: column; gap: 8px; margin: 18px 0 0; }
+.ox-iw { position: relative; max-width: 460px; }
+.ox-kirit { width: 100%; box-sizing: border-box; font: 600 26px/1.2 Jost, sans-serif; color: var(--m); padding: 16px 70px 16px 20px; border-radius: 16px; border: 1px solid var(--ch); background: #fff; outline: none; transition: border-color .15s, box-shadow .15s; }
+.ox-kirit:focus { border-color: var(--z); box-shadow: 0 0 0 3px rgba(105,106,48,.15); }
+.ox-som { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); opacity: .55; font-size: 17px; }
+.ox-nat { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 22px; }
+.ox-nat > .kl-bos, .ox-yil { grid-column: 1 / -1; }
+.ox-blok { background: #fff; border: 1px solid var(--ch); border-radius: 18px; padding: 20px 22px; }
+.ox-blok h3 { margin: 0 0 10px; font-size: 15px; font-weight: 500; opacity: .6; text-transform: uppercase; letter-spacing: .06em; }
+.ox-q { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 11px 0; border-top: 1px solid var(--ch); }
+.ox-q:first-of-type { border-top: 0; }
+.ox-qm { display: flex; flex-direction: column; gap: 2px; } .ox-qm small { font-size: 13px; opacity: .6; line-height: 1.4; }
+.ox-q b { font-weight: 600; font-size: 17px; white-space: nowrap; font-variant-numeric: tabular-nums; } .ox-q b span { font-weight: 400; opacity: .6; font-size: 14px; }
+.ox-asosiy b { font-size: 22px; color: var(--z); } .ox-asosiy .ox-qm > span { font-weight: 600; }
+.ox-yil { margin: 4px 0 0; opacity: .75; }
+.ox-sar { margin-top: 44px; }
+@media (max-width: 640px) { .ox-nat { grid-template-columns: 1fr; } .ox-kirit { font-size: 22px; } }
