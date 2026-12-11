@@ -76,6 +76,9 @@ _css = open('sayt.css', encoding='utf-8').read()
 if 'Jost' in _css or _css.count("font-family: 'Commissioner'") < 4: x('sayt.css: shrift Commissioner emas yoki uning to\'rt qismi (lotin, lotin-kengaytma, kirill, kirill-kengaytma) to\'liq ulanmagan — o\'zbek kirill harflari (қ ғ ҳ) boshqa shriftda chiqib qoladi')   # 2026-12-11
 for _sf in ('latin', 'latin-ext', 'cyrillic', 'cyrillic-ext'):
     if not os.path.exists(f'shrift/commissioner-{_sf}.woff2'): x(f'shrift/commissioner-{_sf}.woff2 yo\'q')
+if '/* TUN:BOSH' not in _css or '/* TUN:OXIR */' not in _css: x('sayt.css: tungi rejim bloki yo\'q — tun_yasa.py ni ishga tushiring')   # 2026-12-11
+elif _css.index('/* TUN:OXIR */') < len(_css.rstrip()) - len('/* TUN:OXIR */') - 2: x('sayt.css: tungi rejim bloki eng oxirida emas — sayt.css o\'zgargach tun_yasa.py qayta ishga tushirilmagan')
+if 'class="tema"' not in h or "localStorage.getItem('th-tema')" not in h: x('bosh sahifada kun/tun rejim tugmasi yoki boshlang\'ich skripti yo\'q')
 h = hamma
 # 4) taqiqlangan yozuvlar
 for s in ('Click va Payme', 'Payme', 'Hamkor bank', 'банк-партн', 'Collabora', 'lorem', 'TODO'):

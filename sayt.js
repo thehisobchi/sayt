@@ -218,3 +218,16 @@
   yoz(a.querySelector('span'), tz ? tz + ' versiyasi tez orada' : 'Bu tizim uçun versiya tez orada', tz ? 'Версия для ' + tz + ' скоро' : 'Версия для этой системы скоро');
   yoz(iz, 'Hozircha THE HISOBCHI Office Windows 10 va 11 uçun. Uni Windows kompyuterda şu sahifani oçib yuklab oling.', 'Пока THE HISOBCHI Office доступен для Windows 10 и 11. Откройте эту страницу на компьютере с Windows и скачайте.');
 })();
+/* Kunduzgi / tungi rejim (2026-12-11): tanlov shu brauzerda eslab qolinadi; tanlanmagan bo'lsa — qurilma sozlamasiga ergashadi */
+(function () {
+  var H = document.documentElement;
+  function qoy(t, saqla) { H.setAttribute('data-tema', t); if (saqla) { try { localStorage.setItem('th-tema', t); } catch (e) {} } }
+  [].forEach.call(document.querySelectorAll('.tema'), function (b) {
+    b.addEventListener('click', function () { qoy(H.getAttribute('data-tema') === 'tun' ? 'kun' : 'tun', true); });
+  });
+  try {
+    var mq = matchMedia('(prefers-color-scheme: dark)');
+    var ozgar = function (e) { var s = null; try { s = localStorage.getItem('th-tema'); } catch (x) {} if (s !== 'kun' && s !== 'tun') qoy(e.matches ? 'tun' : 'kun', false); };
+    if (mq.addEventListener) mq.addEventListener('change', ozgar); else if (mq.addListener) mq.addListener(ozgar);
+  } catch (e) {}
+})();
