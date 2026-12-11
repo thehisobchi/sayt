@@ -216,7 +216,7 @@
   a.removeAttribute('href'); a.classList.add('ochmas'); a.setAttribute('aria-disabled', 'true');
   var o = a.querySelector('[aria-hidden]'); if (o) o.remove();
   yoz(a.querySelector('span'), tz ? tz + ' versiyasi tez orada' : 'Bu tizim uçun versiya tez orada', tz ? 'Версия для ' + tz + ' скоро' : 'Версия для этой системы скоро');
-  yoz(iz, 'Hozircha THE HISOBCHI Office Windows 10 va 11 uçun. Uni Windows kompyuterda şu sahifani oçib yuklab oling.', 'Пока THE HISOBCHI Office доступен для Windows 10 и 11. Откройте эту страницу на компьютере с Windows и скачайте.');
+  yoz(iz, 'Hozircha THOffice Windows 10 va 11 uçun. Uni Windows kompyuterda şu sahifani oçib yuklab oling.', 'Пока THOffice доступен для Windows 10 и 11. Откройте эту страницу на компьютере с Windows и скачайте.');
 })();
 /* Kunduzgi / tungi rejim (2026-12-11): tanlov shu brauzerda eslab qolinadi; tanlanmagan bo'lsa — qurilma sozlamasiga ergashadi */
 (function () {
