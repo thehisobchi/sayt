@@ -66,7 +66,7 @@ try:
         f, _, a = q['s'].partition('#')
         if f not in H or ('id="%s"' % a) not in H[f]: x('qidiruv havolasi noto\'g\'ri: ' + q['s'])
 except Exception as e: x('qidiruv.js o\'qilmadi: %s' % e)
-if 'class="bs3-r"' not in h or 'href="ariza.html' not in h or 'href="hamkorlar.html?y=' not in h: x('bosh sahifada mijoz holatlari yoki ariza tugmasi yo\'q')   # yangi bosh sahifa (2026-12-11)
+if 'class="bs3-r"' not in h or 'class="bs5-r"' not in h or 'href="ariza.html' not in h or 'href="hamkorlar.html?y=' not in h: x('bosh sahifada mijoz holatlari yoki ariza tugmasi yo\'q')   # yangi bosh sahifa (2026-12-11)
 if 'id="muddat"' not in h or 'bosh-muddat.js' not in h or 'kabinet-sozlama.js' not in h or 'class="muhr"' not in h: x('bosh sahifada soliq muddatlari varag\'i (yoki uning skripti) yo\'q')   # muddatlar varag'i (2026-12-11)
 _nm = open('hujjat-namunalari.html', encoding='utf-8').read() if os.path.exists('hujjat-namunalari.html') else ''
 if _nm and ('id="hn2-izla"' not in _nm or 'namuna-izla.js' not in _nm): x('hujjat namunalari: qidiruv maydoni yoki skripti yo\'q')   # ixcham ro'yxat (2026-12-11)

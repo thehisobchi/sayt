@@ -805,3 +805,54 @@ footer.bosh-f.fk3 .hamkor-k { display: inline; }
   .bs3 { padding: 64px 0; } .bs3-g { grid-template-columns: 1fr; gap: 28px; } .bs3-b { position: static; }
   .bs3-q { grid-template-columns: 40px 1fr 32px; gap: 14px; padding: 18px 2px; } .bs3-ik { width: 40px; height: 40px; } .bs3-m b { font-size: 18px; } .bs3-m small { font-size: 14px; } .bs3-o { width: 32px; height: 32px; }
 }
+/* ---- Bosh sahifa pastki bo'limlari v2 (2026-12-11) */
+.bs4 { padding: 88px 0 72px; background: var(--f); }
+.bs4-s h2, .bs5-b h2, .bs6 h2 { margin: 0 0 32px; font-size: clamp(30px, 3.6vw, 44px); font-weight: 450; letter-spacing: -.028em; line-height: 1.05; color: #2B2C14; }
+.bs4-q { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr) 1.15fr; gap: 0; border-top: 1px solid var(--ch); }
+.bs4-q li { padding: 26px 28px 8px 0; position: relative; }
+.bs4-q li + li { padding-left: 28px; border-left: 1px solid var(--ch); }
+.bs4-n { display: block; font-size: 44px; font-weight: 300; line-height: 1; color: var(--z); margin-bottom: 18px; font-variant-numeric: tabular-nums; }
+.bs4-q b { display: block; font-size: 19px; font-weight: 500; letter-spacing: -.01em; margin-bottom: 8px; color: #2B2C14; }
+.bs4-q span:not(.bs4-n) { display: block; font-size: 15px; line-height: 1.5; opacity: .72; }
+.bs4-q .bs4-z { margin: 18px 0 0 28px; padding: 24px 24px 22px; border-radius: 14px; background: #fff; border: 1px dashed #D3CEB4; align-self: start; }
+.bs4-q .bs4-z a { display: inline-block; margin-top: 14px; color: var(--z); font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
+.bs4-i { list-style: none; margin: 56px 0 0; padding: 26px 0 0; border-top: 1px solid var(--ch); display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
+.bs4-i b { display: block; font-size: 15.5px; font-weight: 500; margin-bottom: 6px; color: #2B2C14; }
+.bs4-i span { display: block; font-size: 14px; line-height: 1.5; opacity: .66; }
+.bs5 { padding: 88px 0; background: #2F3016; color: #F3EFD9; }
+.bs5-b { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 36px; }
+.bs5-b h2 { margin: 0; color: #F7F3DF; }
+.bs5-b p { margin: 0; max-width: 34ch; opacity: .7; font-size: 16px; line-height: 1.5; }
+.bs5-r { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.bs5-k { display: flex; flex-direction: column; min-height: 248px; padding: 24px 22px 20px; border-radius: 16px; background: #FFFEF9; color: #2B2C14; text-decoration: none; box-shadow: 0 1px 0 #D9D4BE; transition: transform .2s, box-shadow .2s; }
+.bs5-k:hover { transform: translateY(-3px); box-shadow: 0 1px 0 #D9D4BE, 0 18px 40px -18px rgba(0,0,0,.5); }
+.bs5-k:focus-visible { outline: 3px solid #E8E2C4; outline-offset: 3px; }
+.bs5-n { font-size: 15px; font-weight: 500; opacity: .7; }
+.bs5-x { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin: auto 0 6px; padding-top: 22px; }
+.bs5-son { font-size: 40px; font-weight: 400; letter-spacing: -.03em; line-height: 1; color: var(--z); font-variant-numeric: tabular-nums; }
+.bs5-b2 { font-size: 14px; font-weight: 500; color: var(--z); }
+.bs5-i { display: block; font-size: 13.5px; opacity: .62; line-height: 1.4; min-height: 2.8em; }
+.bs5-o { display: flex; align-items: center; gap: 6px; margin-top: 16px; padding-top: 14px; border-top: 1px solid #ECE8D8; font-size: 14.5px; font-weight: 500; color: var(--z); }
+.bs5-o svg { width: 16px; height: 16px; transition: transform .2s; } .bs5-k:hover .bs5-o svg { transform: translateX(3px); }
+.bs6 { padding: 72px 0; background: #fff; border-bottom: 1px solid var(--ch); }
+.bs6-g { display: flex; align-items: center; justify-content: space-between; gap: 32px; }
+.bs6 h2 { margin: 0 0 10px; font-size: clamp(24px, 2.6vw, 32px); }
+.bs6 p { margin: 0; max-width: 56ch; font-size: 16px; line-height: 1.55; opacity: .72; }
+.bs6-t { flex: none; padding: 15px 24px; border-radius: 12px; font-weight: 500; text-decoration: none; color: var(--m); box-shadow: inset 0 0 0 1.5px var(--m); white-space: nowrap; }
+.bs6-t:hover { background: var(--f); }
+.bs7 { padding: 88px 0; background: var(--f); }
+.bs7 .bs3-b p { max-width: 26ch; }
+.bs7-r { border-top: 1px solid var(--ch); }
+.bs7-r .bs-s { max-width: none; }
+@media (max-width: 1000px) { .bs4-q { grid-template-columns: 1fr 1fr 1fr; } .bs4-q .bs4-z { grid-column: 1 / -1; margin: 24px 0 0; } .bs5-r { grid-template-columns: 1fr 1fr; } .bs4-i { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 700px) {
+  .bs4, .bs5, .bs7 { padding: 64px 0; } .bs6 { padding: 56px 0; }
+  .bs4-q { grid-template-columns: 1fr; } .bs4-q li, .bs4-q li + li { padding: 20px 0 14px; border-left: 0; border-bottom: 1px solid var(--ch); }
+  .bs4-q li { display: grid; grid-template-columns: 52px 1fr; column-gap: 8px; } .bs4-n { grid-row: span 2; font-size: 34px; margin: 0; }
+  .bs4-q .bs4-z { display: block; border-bottom: 1px dashed #D3CEB4; padding: 20px; }
+  .bs4-i { grid-template-columns: 1fr; gap: 18px; margin-top: 36px; }
+  .bs5-b { display: block; } .bs5-b p { margin-top: 12px; } .bs5-r { grid-template-columns: 1fr 1fr; gap: 10px; } .bs5-k { min-height: 210px; padding: 18px 16px 16px; } .bs5-son { font-size: 32px; }
+  .bs6-g { flex-direction: column; align-items: flex-start; }
+}
+.bs5-x { flex-direction: column; align-items: flex-start; gap: 6px; }
+.bs5-son { white-space: nowrap; } @media (max-width: 700px) { .bs5-son { font-size: 27px; } .bs5-o { font-size: 13.5px; } }

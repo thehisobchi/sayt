@@ -58,6 +58,12 @@
       if (n <= 5) q.classList.add('yaqin');
       mt.appendChild(bb); mt.appendChild(sm); li.appendChild(d); li.appendChild(mt); li.appendChild(q); R.appendChild(li);
     });
+    var K5 = document.getElementById('v5k'), m0 = uch[0];
+    if (K5 && m0) {
+      var a0 = yangi(m0.uz).split(' — ')[0].replace(/ hisoboti va töl[oö]vi/, '').replace(/ va badallari/, ''), r0 = String(m0.ru).split(' — ')[0].replace(/: отчёт и уплата/, '').replace(/ и взносы/, ''), mi0 = +m0.sana.slice(5, 7) - 1;
+      var sn = K5.querySelector('.bs5-son'), b2 = K5.querySelector('.bs5-b2'), i5 = K5.querySelector('.bs5-i');
+      if (sn) sn.textContent = +m0.sana.slice(8, 10); if (b2) yoz(b2, OY_UZ[mi0], OY_RU[mi0]); if (i5) yoz(i5, a0, r0);
+    }
     V.setAttribute('data-hol', 'tayyor');
   }).catch(function () { V.setAttribute('data-hol', 'xato'); });
 })();
