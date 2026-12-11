@@ -783,3 +783,25 @@ footer.bosh-f.fk3 .hamkor-k { display: inline; }
 @media (max-width: 900px) { .varaq::before { left: 58px; } .vb, .vp, .md-xato { padding-left: 74px; } .md-r li { grid-template-columns: 58px 1fr; } .md-r .kun { padding-right: 10px; } }
 @media (max-width: 900px) { .vb { padding-right: 84px; } .muhr { width: 104px; height: 104px; right: -10px; top: -52px; } }
 .bs2 h1 { font-weight: 450; letter-spacing: -.032em; max-width: 8.2em; text-wrap: balance; }
+/* ---- "Sizga nima kerak?" v2 (2026-12-11): vaziyatlar mundarijasi — chapda sarlavha, o'ngda qatorlar */
+.bs3 { padding: 88px 0; background: #fff; border-bottom: 1px solid var(--ch); }
+.bs3-g { display: grid; grid-template-columns: .8fr 1.2fr; gap: 64px; align-items: start; }
+.bs3-b { position: sticky; top: 32px; }
+.bs3-b h2 { margin: 0 0 14px; font-size: clamp(30px, 3.6vw, 44px); font-weight: 450; letter-spacing: -.028em; line-height: 1.05; color: #2B2C14; }
+.bs3-b p { margin: 0 0 24px; font-size: 17px; line-height: 1.55; opacity: .75; max-width: 30ch; }
+.bs3-h { color: var(--z); font-weight: 500; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
+.bs3-r { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ch); }
+.bs3-q { display: grid; grid-template-columns: 48px 1fr 40px; gap: 20px; align-items: center; padding: 22px 8px; border-bottom: 1px solid var(--ch); text-decoration: none; color: var(--m); transition: background .18s; }
+.bs3-ik { width: 48px; height: 48px; border-radius: 12px; background: var(--f); color: var(--z); display: grid; place-items: center; transition: background .18s, color .18s; }
+.bs3-ik svg { width: 22px; height: 22px; }
+.bs3-m b { display: block; font-size: 21px; font-weight: 500; letter-spacing: -.012em; line-height: 1.25; color: #2B2C14; }
+.bs3-m small { display: block; margin-top: 4px; font-size: 15px; opacity: .65; line-height: 1.45; }
+.bs3-o { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--z); box-shadow: inset 0 0 0 1px var(--ch); transition: background .18s, color .18s, box-shadow .18s; }
+.bs3-o svg { width: 18px; height: 18px; }
+.bs3-q:hover { background: #FBFAF4; } .bs3-q:hover .bs3-ik { background: var(--z); color: #FFFEF9; }
+.bs3-q:hover .bs3-o { background: var(--z); color: #FFFEF9; box-shadow: none; }
+.bs3-q:focus-visible { outline: 2px solid var(--z); outline-offset: -2px; border-radius: 6px; }
+@media (max-width: 900px) {
+  .bs3 { padding: 64px 0; } .bs3-g { grid-template-columns: 1fr; gap: 28px; } .bs3-b { position: static; }
+  .bs3-q { grid-template-columns: 40px 1fr 32px; gap: 14px; padding: 18px 2px; } .bs3-ik { width: 40px; height: 40px; } .bs3-m b { font-size: 18px; } .bs3-m small { font-size: 14px; } .bs3-o { width: 32px; height: 32px; }
+}
