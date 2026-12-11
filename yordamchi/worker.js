@@ -1,5 +1,5 @@
 // THE HISOBCHI — kabinet yordamchisi (Cloudflare Worker + D1).
-// Maxfiy: BOT_TOKEN (Telegram bot kaliti). Ochiq sozlamalar: GOOGLE_CLIENT_ID, ADMIN_EMAIL, SAYT (https://thehisobchi.uz).
+// Maxfiy: BOT_TOKEN (@thehisobchi_kabinet_bot — hamkorlar), ALOQA_TOKEN (@TheHisobchiAloqaBot — mijozlar), BOSHQARUV_TOKEN (Boshqaruv boti — faqat ega). Ochiq sozlamalar: GOOGLE_CLIENT_ID, ADMIN_EMAIL, SAYT (https://thehisobchi.uz).
 // Parol saqlanmaydi: kirish faqat Google yoki Telegram orqali. Sessiya — imzolangan qisqa belgi (30 kun).
 import { opYol, mijozYozdi, opYozdi, xabarMazmuni, bahoQoy, opJadval } from './operator.js';
 import { arizaYol, arizaBot, arizaTugma, arizaTozalash } from './ariza.js';
@@ -66,6 +66,48 @@ async function tgWebhookOrnat(env, db, ozi) {
   if (v && v.v === kerak) return;
   const j = await tgApi(env, 'setWebhook', { url: `${ozi}/tg/webhook`, secret_token: await tgSir(env), allowed_updates: ['message', 'callback_query'], drop_pending_updates: true });
   if (j.ok) await db.prepare("INSERT INTO sozlama (k, v) VALUES ('webhook', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(kerak).run();
+}
+
+// ===== Boshqaruv boti — FAQAT sayt egasi uchun (12.12.2026): kanal postlari tasdig'i, kunlik hisobotlar, ogohlantirishlar.
+// Kalit: Cloudflare'dagi BOSHQARUV_TOKEN siri. Ega botni /start qilmaguncha xabarlar eski yo'l bilan ketadi (hech narsa yo'qolmaydi).
+// Botlar vazifasi: @TheHisobchiAloqaBot — faqat mijozlar; @thehisobchi_kabinet_bot — faqat hamkorlar (kirish, ariza xabarlari); Boshqaruv — faqat ega.
+// @TheHisobchiBot — saytning Telegramdagi nusxasi uchun saqlangan (hali ulanmagan).
+async function bApi(env, usul, tana) {
+  if (!env.BOSHQARUV_TOKEN) return { ok: false, description: 'BOSHQARUV_TOKEN yo‘q' };
+  const r = await fetch(`https://api.telegram.org/bot${env.BOSHQARUV_TOKEN}/${usul}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(tana) });
+  return r.json().catch(() => ({ ok: false }));
+}
+async function bSir(env) { return hex(await hmac(enc.encode(env.BOSHQARUV_TOKEN), 'th-boshqaruv-v1')).slice(0, 48); }
+async function bJadval(db) { await db.prepare('CREATE TABLE IF NOT EXISTS sozlama (k TEXT PRIMARY KEY, v TEXT)').run(); }
+async function bUlangan(db, env) {
+  if (!env.BOSHQARUV_TOKEN) return false;
+  await bJadval(db);
+  const v = await db.prepare("SELECT v FROM sozlama WHERE k = 'boshqaruv_ega'").first().catch(() => null);
+  return !!(v && v.v && String(v.v) === String(await egaChatOl(db, env)));
+}
+// kanalga post chiqaradigan va egaga ko'rinish yuboradigan bot: Boshqaruv (ulangan bo'lsa)
+async function xizmatBot(db, env) {
+  const a = (u, t) => aloqaApi(env, u, t), b = (u, t) => bApi(env, u, t);
+  // ulanmagan bo'lsa: ko'rinishlar yuborilmaydi (korsatma), allaqachon tasdiqlangan postlar Aloqa boti orqali kanalga chiqadi
+  return (await bUlangan(db, env)) ? { nom: 'boshqaruv', api: b, kanalApi: b, apilar: { boshqaruv: b, aloqa: a } } : { nom: 'aloqa', korsatma: true, api: a, kanalApi: a, apilar: { aloqa: a, boshqaruv: b } };
+}
+async function bWebhook(env, db, ozi) {
+  await bJadval(db);
+  ozi = String(env.WEBHOOK_ORIGIN || ozi).replace(/\/+$/, '');
+  const kerak = `${ozi}/boshqaruv/webhook|v1`, v = await db.prepare("SELECT v FROM sozlama WHERE k = 'boshqaruv_webhook'").first();
+  if (v && v.v === kerak) return;
+  const j = await bApi(env, 'setWebhook', { url: `${ozi}/boshqaruv/webhook`, secret_token: await bSir(env), allowed_updates: ['message', 'callback_query'], drop_pending_updates: false });
+  if (j.ok) await db.prepare("INSERT INTO sozlama (k, v) VALUES ('boshqaruv_webhook', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(kerak).run();
+}
+const B_ULANDI = '✅ Ulandingiz. Bu bot faqat siz uçun: kanal postlarini tasdiqlaş, kunlik hisobotlar va ogohlantirişlar şu yerga keladi.\nMijozlar murojaati — operator panelida, hamkorlar xabarlari — @thehisobchi_kabinet_bot’da.';
+const B_BEGONA = 'Bu bot faqat THE HISOBCHI ma’muriyati uçun.\nSavolingiz bo‘lsa: @TheHisobchiAloqaBot\n\nЭтот бот только для администрации THE HISOBCHI.\nПо вопросам: @TheHisobchiAloqaBot';
+async function bKeldi(env, db, m) {
+  if (!m || !m.chat || m.chat.type !== 'private' || !m.from || m.from.is_bot) return;
+  const ega = String((await egaChatOl(db, env)) || '');
+  if (!ega || String(m.from.id) !== ega) { await bApi(env, 'sendMessage', { chat_id: m.chat.id, text: B_BEGONA }); return; }
+  await bJadval(db);
+  await db.prepare("INSERT INTO sozlama (k, v) VALUES ('boshqaruv_ega', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(ega).run();
+  await bApi(env, 'sendMessage', { chat_id: m.chat.id, text: B_ULANDI });
 }
 
 // ===== @TheHisobchiAloqaBot — mijozlar murojaati (07.12.2026). Kalit: Cloudflare'dagi ALOQA_TOKEN siri.
@@ -216,7 +258,7 @@ export async function nazorat(env, m, nomBand, egasi) {
 }
 // ---- sayt egasiga Telegram xabari: ADMIN_CHAT berilmagan bo'lsa — egasining kabinetiga ulangan Telegram (bot bilan shaxsiy chat)
 async function egaChatOl(db, env) { return env.ADMIN_CHAT || ((await db.prepare('SELECT tg_id FROM hamkor WHERE egasi = 1 AND tg_id IS NOT NULL ORDER BY id LIMIT 1').first()) || {}).tg_id || null; }
-async function egagaYoz(db, env, text) { const c = await egaChatOl(db, env); if (!c || !env.BOT_TOKEN) return; await fetch('https://api.telegram.org/bot' + env.BOT_TOKEN + '/sendMessage', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: c, text, disable_web_page_preview: true }) }).catch(() => {}); }
+async function egagaYoz(db, env, text) { const c = await egaChatOl(db, env); if (!c) return; if (await bUlangan(db, env)) { const j = await bApi(env, 'sendMessage', { chat_id: c, text, disable_web_page_preview: true }); if (j.ok) return; } if (!env.BOT_TOKEN) return; await fetch('https://api.telegram.org/bot' + env.BOT_TOKEN + '/sendMessage', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: c, text, disable_web_page_preview: true }) }).catch(() => {}); }
 async function sha(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('').slice(0, 32); }
 export const SHIKOYAT_TUR = { firib: 'Firibgarlik', notogri: 'Noto‘g‘ri ma’lumot', javobsiz: 'Javob bermaydi', boshqa: 'Boshqa' };
 export const SHIKOYAT_CHEGARA = 3;   // 30 kun ichida shuncha turli odam shikoyat qilsa — karta yashiriladi
@@ -305,10 +347,10 @@ export default {
       { const kq = await korxonaYol(req, url, env, javob); if (kq) return kq; }
       // ---- kontent zavodi: rejani darhol o'qish (faqat yangi postlar egaga ko'rsatiladi) va holat ro'yxati
       if (yol === '/kontent/yangila' && req.method === 'GET') {
-        if (!env.ALOQA_TOKEN) return javob({ ok: false, xato: 'ALOQA_TOKEN' }, 503);
+        if (!env.ALOQA_TOKEN && !env.BOSHQARUV_TOKEN) return javob({ ok: false, xato: 'bot kaliti yo‘q' }, 503);
         if (!(await chegara(db, env, req, 'kt', 20, 3600))) return javob({ xato: 'kop' }, 429);
         const ega = await egaChatOl(db, env);
-        return javob(await ktSinxron(db, (u, t) => aloqaApi(env, u, t), ega, sayt), 200, { 'cache-control': 'no-store' });
+        return javob(await ktSinxron(db, await xizmatBot(db, env), ega, sayt), 200, { 'cache-control': 'no-store' });
       }
       if (yol === '/kontent/holat' && req.method === 'GET') return javob({ ok: true, postlar: await ktHolat(db) }, 200, { 'cache-control': 'no-store' });
 
@@ -340,12 +382,29 @@ export default {
         const h = await db.prepare("SELECT telefon FROM hamkor WHERE id = ? AND holat = 'tasdiq' AND tg_id IS NOT NULL AND (egasi = 1 OR yangilash > ?)").bind(Number(url.searchParams.get('id') || 0), Math.floor(Date.now() / 1000) - ELON_MUDDAT).first();
         return javob({ telefon: (h && h.telefon) || '' }, h && h.telefon ? 200 : 404, { 'cache-control': 'no-store' });
       }
+      // ---- Boshqaruv boti (faqat ega)
+      if (yol === '/boshqaruv/webhook' && req.method === 'POST') {
+        if (!env.BOSHQARUV_TOKEN || !teng(req.headers.get('x-telegram-bot-api-secret-token') || '', await bSir(env))) return new Response('', { status: 403 });
+        try {
+          const bot = await xizmatBot(db, env);
+          if (tana.callback_query && /^kt:/.test(String(tana.callback_query.data || ''))) await ktTugma(db, { ...bot, nom: 'boshqaruv', api: (u, t) => bApi(env, u, t) }, await egaChatOl(db, env), tana.callback_query);
+          else if (tana.callback_query) await bApi(env, 'answerCallbackQuery', { callback_query_id: tana.callback_query.id });
+          else await bKeldi(env, db, tana.message);
+        } catch (e) { console.log('boshqaruv xato', e && e.message); }
+        return new Response('ok');
+      }
+      if (yol === '/boshqaruv/tekshir' && req.method === 'GET') {
+        if (!env.BOSHQARUV_TOKEN || String(env.BOSHQARUV_TOKEN).length < 30) return javob({ ok: false, xato: 'BOSHQARUV_TOKEN kiritilmagan' }, 503, { 'cache-control': 'no-store' });
+        await bWebhook(env, db, url.origin);
+        const j = await bApi(env, 'getWebhookInfo', {}), me = await bApi(env, 'getMe', {}); const r = j.result || {};
+        return javob({ ok: !!j.ok, bot: (me.result || {}).username || '', url: r.url || '', kutilayotgan: r.pending_update_count || 0, oxirgi_xato: r.last_error_message || '', ega_ulangan: await bUlangan(db, env) }, 200, { 'cache-control': 'no-store' });
+      }
       // ---- @TheHisobchiAloqaBot: mijozlar murojaati (o'z kaliti ALOQA_TOKEN bilan)
       if (yol === '/aloqa/webhook' && req.method === 'POST') {
         if (!env.ALOQA_TOKEN || !teng(req.headers.get('x-telegram-bot-api-secret-token') || '', await aloqaSir(env))) return new Response('', { status: 403 });
         try {
           const kApi = (usul, t) => aloqaApi(env, usul, t);
-          if (tana.callback_query && /^kt:/.test(String(tana.callback_query.data || '')) && await ktTugma(db, kApi, await egaChatOl(db, env), tana.callback_query)) { /* kontent */ }
+          if (tana.callback_query && /^kt:/.test(String(tana.callback_query.data || '')) && await ktTugma(db, { ...(await xizmatBot(db, env)), nom: 'aloqa', api: kApi }, await egaChatOl(db, env), tana.callback_query)) { /* eski ko'rinishlar */ }
           else if (tana.callback_query && await kalTugma(db, kApi, sayt, tana.callback_query)) { /* kalendar */ }
           else if (tana.message && tana.message.chat && tana.message.chat.type === 'private' && await kalBot(db, kApi, sayt, tana.message)) { /* kalendar */ }
           else if (tana.callback_query) {
@@ -353,7 +412,8 @@ export default {
             const ok = d ? await bahoQoy(db, d[1], d[2]) : false;
             await aloqaApi(env, 'answerCallbackQuery', { callback_query_id: c.id, text: ok ? 'Rahmat! / Спасибо!' : '' });
             if (ok && c.message) await aloqaApi(env, 'editMessageText', { chat_id: c.message.chat.id, message_id: c.message.message_id, text: `Bahoyingiz: ${'⭐'.repeat(Number(d[2]))}\nRahmat! / Спасибо!` });
-          } else await aloqaKeldi(env, db, tana.message);
+          } else if (tana.message && await arizaBot({ db, tgApi: kApi, egagaYoz: (t) => egagaYoz(db, env, t), sayt, telTozala }, tana.message)) { /* mijoz arizasini tasdiqlash */ }
+          else await aloqaKeldi(env, db, tana.message);
         } catch (e) { console.log('aloqa xato', e && e.message); }
         return new Response('ok');
       }
@@ -478,7 +538,7 @@ export default {
       if (yol.startsWith('/admin/kalendar')) { const m0 = await kim(); return await kalAdmin(req, url, db, javob, admin(m0), tana); }
       if (/^\/(ariza|hamyon|admin\/ariza|admin\/hamyon)/.test(yol)) {
         const ar = await arizaYol({ yol, req, url, tana, db, javob, men: await kim(), admin, XIZMAT, sayt, tasodif, chegara: (nom, n, oyna) => chegara(db, env, req, nom, n, oyna),
-          botNomi: String(env.BOT_USERNAME || 'thehisobchi_kabinet_bot'), egagaYoz: (t) => egagaYoz(db, env, t),
+          botNomi: String(env.BOT_USERNAME || 'thehisobchi_kabinet_bot'), mijozBot: env.ALOQA_TOKEN ? String(env.ALOQA_USERNAME || 'TheHisobchiAloqaBot') : '', egagaYoz: (t) => egagaYoz(db, env, t),
           tgYoz: async (chat, text, rm) => { const j = await tgApi(env, 'sendMessage', { chat_id: chat, text, disable_web_page_preview: true, reply_markup: rm }); return !!j.ok; } });
         if (ar) return ar;
       }
@@ -548,9 +608,9 @@ export default {
   },
   async scheduled(ev, env, ctx) {
     if (ev.cron === '0 * * * *') {   // soatlik: kontent zavodi (reja → egaga ko'rinish, vaqti kelgan postlarni kanalga)
-      if (!env.ALOQA_TOKEN) return;
-      const api = (u, t) => aloqaApi(env, u, t);
-      ctx.waitUntil((async () => { const ega = await egaChatOl(env.DB, env); await ktSinxron(env.DB, api, ega, env.SAYT || 'https://thehisobchi.uz').catch((e) => console.error('kt sinxron', e)); await ktChiqar(env.DB, api, ega); })().catch((e) => console.error('kontent', e)));
+      if (!env.ALOQA_TOKEN && !env.BOSHQARUV_TOKEN) return;
+      ctx.waitUntil((async () => { const db = env.DB, ega = await egaChatOl(db, env), bot = await xizmatBot(db, env);
+        await ktSinxron(db, bot, ega, env.SAYT || 'https://thehisobchi.uz').catch((e) => console.error('kt sinxron', e)); await ktChiqar(db, bot, ega); })().catch((e) => console.error('kontent', e)));
       return;
     }
     ctx.waitUntil(kunlikHisobot(env).catch((e) => console.error('hisobot', e))); ctx.waitUntil(muddatlar(env).catch((e) => console.error('muddatlar', e))); ctx.waitUntil((env.ALOQA_TOKEN ? kalEslat(env, env.DB, (u, t) => aloqaApi(env, u, t)) : Promise.resolve()).catch((e) => console.error('kalendar', e)));

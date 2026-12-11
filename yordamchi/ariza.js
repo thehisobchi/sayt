@@ -109,6 +109,7 @@ export async function arizaTozalash(db, hz = soniya()) {
 // ---- HTTP yo'llari. ochiq = kirishsiz; men = kirgan hamkor (bo'lmasa null)
 export async function arizaYol(c) {
   const { yol, req, url, tana, db, javob, men, admin, XIZMAT, chegara, botNomi, tgYoz, egagaYoz, sayt } = c;
+  const mijozBot = c.mijozBot || botNomi;   // mijoz arizasi mijozlar boti (@TheHisobchiAloqaBot) orqali tasdiqlanadi
   if (!yol.startsWith('/ariza') && !yol.startsWith('/admin/ariza') && !yol.startsWith('/hamyon') && yol !== '/admin/hamyon') return null;
   await arizaJadval(db);
   const hz = soniya();
@@ -120,7 +121,7 @@ export async function arizaYol(c) {
     const kod = c.tasodif(18);
     await db.prepare('INSERT INTO ariza (kod, yonalish, korxona, hudud, onlayn, izoh, muddat, byudjet, ism, yaratildi) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
       .bind(kod, a.yonalish, a.korxona, a.hudud, a.onlayn, a.izoh, a.muddat, a.byudjet, a.ism, hz).run();
-    return javob({ kod, havola: `https://t.me/${botNomi}?start=a_${kod}`, muddat: ARIZA_KOD_MUDDAT });
+    return javob({ kod, havola: `https://t.me/${mijozBot}?start=a_${kod}`, muddat: ARIZA_KOD_MUDDAT });
   }
   if (yol === '/ariza/holat' && req.method === 'POST') {
     const a = await db.prepare('SELECT holat FROM ariza WHERE kod = ?').bind(String(tana.kod || '')).first();

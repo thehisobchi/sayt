@@ -15,7 +15,8 @@ export async function ktJadval(db) {
   await db.prepare(`CREATE TABLE IF NOT EXISTS kontent (
     id INTEGER PRIMARY KEY AUTOINCREMENT, kalit TEXT UNIQUE NOT NULL, kun TEXT NOT NULL, soat TEXT NOT NULL, til TEXT,
     matn TEXT NOT NULL, havola TEXT, tugma TEXT, xesh TEXT, holat TEXT NOT NULL DEFAULT 'kutmoqda',
-    korinish INTEGER, kanal_msg INTEGER, xato TEXT, eslatildi INTEGER NOT NULL DEFAULT 0, vaqt INTEGER)`).run();
+    korinish INTEGER, kanal_msg INTEGER, xato TEXT, eslatildi INTEGER NOT NULL DEFAULT 0, vaqt INTEGER, rasm TEXT, korinish_bot TEXT)`).run();
+  for (const u of ['rasm TEXT', 'korinish_bot TEXT']) { try { await db.prepare('ALTER TABLE kontent ADD COLUMN ' + u).run(); } catch (e) { /* bor */ } }
   tayyor = true;
 }
 
@@ -27,6 +28,12 @@ export function ktVaqt(kun, soat) {
 async function xeshOl(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].slice(0, 8).map((x) => x.toString(16).padStart(2, '0')).join(''); }
 const OY = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
 function sarlavha(p) { const [, m, d] = p.kun.split('-').map(Number); return `${d}-${OY[m - 1]}, ${p.soat} · ${p.til === 'ru' ? 'ruscha' : "o'zbekcha"}`; }
+// Rasmli post: sendPhoto (izoh = matn); rasmsiz: sendMessage
+async function yubor(api, chat, r, qosh = {}) {
+  const t = { chat_id: chat, parse_mode: 'HTML', ...qosh };
+  if (r.rasm) return api('sendPhoto', { ...t, photo: r.rasm, caption: r.matn });
+  return api('sendMessage', { ...t, text: r.matn, disable_web_page_preview: true });
+}
 function tugmalar(p) { return p.havola ? { inline_keyboard: [[{ text: p.tugma || 'thehisobchi.uz', url: p.havola }]] } : undefined; }
 
 // rejani tekshirish: noto'g'ri yozuv o'tkazib yuboriladi (post buzilib chiqmasin)
@@ -41,19 +48,28 @@ export function ktTekshir(p) {
   if (/<(?!\/?(b|i|u|s|a|code|blockquote)\b)[^>]*>/i.test(m)) return 'teg';
   if (p.havola && !/^https:\/\/(thehisobchi\.uz|t\.me)\//.test(p.havola)) return 'havola';
   if (p.tugma && String(p.tugma).length > 40) return 'tugma';
+  if (p.rasm && !/^https:\/\/thehisobchi\.uz\/kontent\/rasm\/[a-z0-9-]+\.jpg(\?v=[a-z0-9]+)?$/.test(p.rasm)) return 'rasm';
+  if (p.rasm && m.replace(/<[^>]+>/g, '').length > 900) return 'izoh';
   return '';
 }
 
-async function korsat(db, api, ega, r) {
-  const j = await api('sendMessage', { chat_id: ega, parse_mode: 'HTML', disable_web_page_preview: true,
-    text: `📝 <b>Kanal posti</b> — ${esc(sarlavha(r))}\n━━━━━━━━━━━━\n${r.matn}${r.havola ? `\n\n🔘 Tugma: «${esc(r.tugma || 'thehisobchi.uz')}»` : ''}`,
-    reply_markup: { inline_keyboard: [[{ text: '✅ Chiqarish', callback_data: `kt:ok:${r.id}` }, { text: '❌ Chiqarmaslik', callback_data: `kt:no:${r.id}` }]] } });
-  if (j.ok) await db.prepare('UPDATE kontent SET korinish = ? WHERE id = ?').bind(j.result.message_id, r.id).run();
+async function korsat(db, bot, ega, r) {
+  if (bot.korsatma) return false;   // Boshqaruv boti ulanmaguncha ko'rinish hech qayerga yuborilmaydi (mijozlar botiga aralashmasin)
+  const bosh = `📝 <b>Kanal posti</b> — ${esc(sarlavha(r))}\n━━━━━━━━━━━━\n`, oxir = r.havola ? `\n\n🔘 Tugma: «${esc(r.tugma || 'thehisobchi.uz')}»` : '';
+  const j = await yubor(bot.api, ega, { ...r, matn: bosh + r.matn + oxir },
+    { reply_markup: { inline_keyboard: [[{ text: '✅ Chiqarish', callback_data: `kt:ok:${r.id}` }, { text: '❌ Chiqarmaslik', callback_data: `kt:no:${r.id}` }]] } });
+  if (j.ok) await db.prepare('UPDATE kontent SET korinish = ?, korinish_bot = ? WHERE id = ?').bind(j.result.message_id, bot.nom, r.id).run();
   return !!j.ok;
+}
+// eski ko'rinishning tugmalarini olib, «yangilangan» deb belgilash (o'chirilmaydi)
+async function eskirt(bot, ega, r, izoh) {
+  if (!r.korinish || !ega) return;
+  const api = (bot.apilar || {})[r.korinish_bot || 'aloqa'] || bot.api;
+  await api('editMessageReplyMarkup', { chat_id: ega, message_id: r.korinish, reply_markup: { inline_keyboard: [[{ text: izoh, callback_data: 'kt:eski' }]] } });
 }
 
 // reja.json → jadval. Yangi yoki o'zgargan (hali chiqmagan) post egaga ko'rsatiladi.
-export async function ktSinxron(db, api, ega, sayt, olish = fetch) {
+export async function ktSinxron(db, bot, ega, sayt, olish = fetch) {
   await ktJadval(db);
   const r = await olish(`${sayt}${REJA}?v=${Date.now()}`, { cf: { cacheTtl: 0 } });
   if (!r.ok) return { ok: false, xato: 'reja ' + r.status };
@@ -64,35 +80,41 @@ export async function ktSinxron(db, api, ega, sayt, olish = fetch) {
   for (const p of d.postlar) {
     if (ktTekshir(p)) { xato++; continue; }
     if (ktVaqt(p.kun, p.soat) < hozir - 3600) continue;   // o'tib ketgan post yangidan qo'shilmaydi
-    const xesh = await xeshOl([p.kun, p.soat, p.til, p.matn, p.havola || '', p.tugma || ''].join('|'));
+    const xesh = await xeshOl([p.kun, p.soat, p.til, p.matn, p.havola || '', p.tugma || '', p.rasm || ''].join('|'));
     const bor = await db.prepare('SELECT * FROM kontent WHERE kalit = ?').bind(p.id).first();
     if (bor && (bor.xesh === xesh || ['chiqdi', 'rad'].includes(bor.holat))) continue;
     if (bor) {
-      await db.prepare("UPDATE kontent SET kun=?, soat=?, til=?, matn=?, havola=?, tugma=?, xesh=?, holat='kutmoqda', eslatildi=0 WHERE id=?")
-        .bind(p.kun, p.soat, p.til, p.matn, p.havola || null, p.tugma || null, xesh, bor.id).run();
-      if (bor.korinish && ega) await api('editMessageReplyMarkup', { chat_id: ega, message_id: bor.korinish, reply_markup: { inline_keyboard: [[{ text: '♻️ Yangilangan nusxasi pastda', callback_data: 'kt:eski' }]] } });
+      await db.prepare("UPDATE kontent SET kun=?, soat=?, til=?, matn=?, havola=?, tugma=?, rasm=?, xesh=?, holat='kutmoqda', eslatildi=0 WHERE id=?")
+        .bind(p.kun, p.soat, p.til, p.matn, p.havola || null, p.tugma || null, p.rasm || null, xesh, bor.id).run();
+      await eskirt(bot, ega, bor, bot.nom === (bor.korinish_bot || 'aloqa') ? '♻️ Yangilangan nusxasi pastda' : '♻️ Boshqaruv botiga ko‘chdi');
       ozgar++;
     } else {
-      await db.prepare('INSERT INTO kontent (kalit, kun, soat, til, matn, havola, tugma, xesh, vaqt) VALUES (?,?,?,?,?,?,?,?,?)')
-        .bind(p.id, p.kun, p.soat, p.til, p.matn, p.havola || null, p.tugma || null, xesh, hozir).run();
+      await db.prepare('INSERT INTO kontent (kalit, kun, soat, til, matn, havola, tugma, rasm, xesh, vaqt) VALUES (?,?,?,?,?,?,?,?,?,?)')
+        .bind(p.id, p.kun, p.soat, p.til, p.matn, p.havola || null, p.tugma || null, p.rasm || null, xesh, hozir).run();
       yangi++;
     }
     const q = await db.prepare('SELECT * FROM kontent WHERE kalit = ?').bind(p.id).first();
-    if (ega) await korsat(db, api, ega, q);
+    if (ega) await korsat(db, bot, ega, q);
   }
-  return { ok: true, yangi, ozgar, xato };
+  // xizmat boti almashgan bo'lsa (Aloqa → Boshqaruv): hali hal qilinmagan ko'rinishlar yangi botga ko'chadi
+  let kochdi = 0;
+  if (ega && !bot.korsatma) for (const r of ((await db.prepare("SELECT * FROM kontent WHERE holat = 'kutmoqda' AND (korinish IS NULL OR COALESCE(korinish_bot, 'aloqa') <> ?)").bind(bot.nom).all()).results || [])) {
+    if (ktVaqt(r.kun, r.soat) < hozir) continue;
+    await eskirt(bot, ega, r, '♻️ Boshqaruv botiga ko‘chdi'); if (await korsat(db, bot, ega, r)) kochdi++;
+  }
+  return { ok: true, yangi, ozgar, xato, kochdi };
 }
 
 async function chiqar(db, api, r) {
-  const j = await api('sendMessage', { chat_id: KANAL, text: r.matn, parse_mode: 'HTML', disable_web_page_preview: true, reply_markup: tugmalar(r) });
+  const j = await yubor(api, KANAL, r, { reply_markup: tugmalar(r) });
   if (j.ok) await db.prepare("UPDATE kontent SET holat='chiqdi', kanal_msg=?, xato=NULL WHERE id=?").bind(j.result.message_id, r.id).run();
   else await db.prepare("UPDATE kontent SET holat='xato', xato=? WHERE id=?").bind(String(j.description || 'xato').slice(0, 200), r.id).run();
   return j;
 }
 
 // soatlik: vaqti kelgan tasdiqlangan postlarni chiqarish; tasdiqlanmaganini egaga bir marta eslatish
-export async function ktChiqar(db, api, ega, hozir = Math.floor(Date.now() / 1000)) {
-  await ktJadval(db);
+export async function ktChiqar(db, bot, ega, hozir = Math.floor(Date.now() / 1000)) {
+  await ktJadval(db); const api = bot.api;
   const rs = (await db.prepare("SELECT * FROM kontent WHERE holat IN ('tasdiq','kutmoqda','xato') ORDER BY kun, soat").all()).results || [];
   let chiqdi = 0;
   for (const r of rs) {
@@ -100,10 +122,10 @@ export async function ktChiqar(db, api, ega, hozir = Math.floor(Date.now() / 100
     if (t > hozir) continue;
     if (hozir - t > 18 * 3600) { if (r.holat !== 'xato') await db.prepare("UPDATE kontent SET holat='otdi' WHERE id=?").bind(r.id).run(); continue; }
     if (r.holat === 'tasdiq') {
-      const j = await chiqar(db, api, r);
+      const j = await chiqar(db, bot.kanalApi || api, r);
       if (j.ok) chiqdi++;
       else if (ega) await api('sendMessage', { chat_id: ega, text: `⚠️ Kanal posti chiqmadi (${sarlavha(r)}): ${String(j.description || 'xato').slice(0, 150)}` });
-    } else if (r.holat === 'kutmoqda' && !r.eslatildi && ega) {
+    } else if (r.holat === 'kutmoqda' && !r.eslatildi && ega && !bot.korsatma) {
       await db.prepare('UPDATE kontent SET eslatildi=1 WHERE id=?').bind(r.id).run();
       await api('sendMessage', { chat_id: ega, text: `⏰ ${sarlavha(r)} posti vaqti keldi, lekin tasdiqlanmagan. «✅ Chiqarish»ni bossangiz, darhol kanalga chiqadi.`, reply_to_message_id: r.korinish || undefined, allow_sending_without_reply: true });
     }
@@ -112,7 +134,8 @@ export async function ktChiqar(db, api, ega, hozir = Math.floor(Date.now() / 100
 }
 
 // egadan kelgan tugma: kt:ok:ID / kt:no:ID. Boshqa odam bossa — hech narsa bo'lmaydi.
-export async function ktTugma(db, api, ega, c, hozir = Math.floor(Date.now() / 1000)) {
+export async function ktTugma(db, bot, ega, c, hozir = Math.floor(Date.now() / 1000)) {
+  const api = bot.api;
   const d = /^kt:(ok|no|eski):?(\d*)$/.exec(String((c && c.data) || ''));
   if (!d) return false;
   if (!ega || String(c.from && c.from.id) !== String(ega) || d[1] === 'eski') { await api('answerCallbackQuery', { callback_query_id: c.id }); return true; }
@@ -126,7 +149,7 @@ export async function ktTugma(db, api, ega, c, hozir = Math.floor(Date.now() / 1
     await db.prepare("UPDATE kontent SET holat='tasdiq' WHERE id=?").bind(r.id).run();
     izoh = '✅ Tasdiqlandi — ' + sarlavha(r);
     const t = ktVaqt(r.kun, r.soat);
-    if (t <= hozir && hozir - t <= 18 * 3600) { const j = await chiqar(db, api, { ...r, holat: 'tasdiq' }); izoh = j.ok ? '✅ Kanalga chiqdi' : '⚠️ Chiqmadi: ' + String(j.description || 'xato').slice(0, 120); }
+    if (t <= hozir && hozir - t <= 18 * 3600) { const j = await chiqar(db, bot.kanalApi || api, { ...r, holat: 'tasdiq' }); izoh = j.ok ? '✅ Kanalga chiqdi' : '⚠️ Chiqmadi: ' + String(j.description || 'xato').slice(0, 120); }
   }
   await api('answerCallbackQuery', { callback_query_id: c.id, text: izoh.slice(0, 190) });
   if (c.message) await api('editMessageReplyMarkup', { chat_id: c.message.chat.id, message_id: c.message.message_id, reply_markup: { inline_keyboard: [[{ text: izoh.slice(0, 60), callback_data: 'kt:eski' }]] } });
