@@ -6,6 +6,7 @@ import { arizaYol, arizaBot, arizaTugma, arizaTozalash } from './ariza.js';
 import { kalYol, kalBot, kalTugma, kalEslat, kalAdmin } from './kalendar.js';
 import { korxonaYol } from './korxona.js';
 import { ktSinxron, ktChiqar, ktTugma, ktHolat } from './kontent.js';
+import { saytKuzat, nazoratKuzat } from './kuzatuv.js';
 const enc = new TextEncoder();
 const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
 async function hmac(keyBytes, msg) {
@@ -607,12 +608,14 @@ export default {
     } catch (e) { console.error('kabinet xato', yol, e && e.stack || e); return javob({ xato: 'ichki' }, 500); }
   },
   async scheduled(ev, env, ctx) {
-    if (ev.cron === '0 * * * *') {   // soatlik: kontent zavodi (reja → egaga ko'rinish, vaqti kelgan postlarni kanalga)
+    if (ev.cron === '0 * * * *') {   // soatlik: sayt kuzatuvi + kontent zavodi (reja → egaga ko'rinish, vaqti kelgan postlarni kanalga)
+      ctx.waitUntil(saytKuzat(env.DB, env.SAYT || 'https://thehisobchi.uz', (t) => egagaYoz(env.DB, env, t)).catch((e) => console.error('kuzatuv', e)));
       if (!env.ALOQA_TOKEN && !env.BOSHQARUV_TOKEN) return;
       ctx.waitUntil((async () => { const db = env.DB, ega = await egaChatOl(db, env), bot = await xizmatBot(db, env);
         await ktSinxron(db, bot, ega, env.SAYT || 'https://thehisobchi.uz').catch((e) => console.error('kt sinxron', e)); await ktChiqar(db, bot, ega); })().catch((e) => console.error('kontent', e)));
       return;
     }
+    ctx.waitUntil(nazoratKuzat(env.DB, (t) => egagaYoz(env.DB, env, t)).catch((e) => console.error('nazorat kuzatuv', e)));
     ctx.waitUntil(kunlikHisobot(env).catch((e) => console.error('hisobot', e))); ctx.waitUntil(muddatlar(env).catch((e) => console.error('muddatlar', e))); ctx.waitUntil((env.ALOQA_TOKEN ? kalEslat(env, env.DB, (u, t) => aloqaApi(env, u, t)) : Promise.resolve()).catch((e) => console.error('kalendar', e)));
   },
 };

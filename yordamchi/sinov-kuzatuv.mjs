@@ -1,0 +1,34 @@
+// Mustaqil kuzatuv sinovi: sayt ishlamay qolsa 2-soatda bir marta ogohlantirish, tiklanganda xabar; GitHub nazorat xatosi bir marta
+import { DatabaseSync } from 'node:sqlite';
+import { saytKuzat, nazoratKuzat } from './kuzatuv.js';
+const sql = new DatabaseSync(':memory:');
+const st = (q) => { let a = []; const o = { bind: (...x) => { a = x; return o; }, first: async () => sql.prepare(q).get(...a) ?? null, all: async () => ({ results: sql.prepare(q).all(...a) }), run: async () => { const r = sql.prepare(q).run(...a); return { meta: { changes: Number(r.changes) } }; } }; return o; };
+const DB = { prepare: st };
+let ishlaydi = true, run = { id: 1, conclusion: 'success', html_url: 'https://github.com/x/1' };
+globalThis.fetch = async (u) => { u = String(u);
+  if (u.includes('api.github.com')) return new Response(JSON.stringify({ workflow_runs: [run] }));
+  return ishlaydi ? new Response('<title>THE HISOBCHI</title>') : new Response('xato', { status: 503 }); };
+const xab = []; const yoz = async (t) => xab.push(t);
+const ok = []; const tek = (n, v) => ok.push([n, !!v]);
+let r = await saytKuzat(DB, 'https://thehisobchi.uz', yoz);
+tek('Ishlayotgan sayt — xabar yo‘q', !r.xatolar.length && !xab.length);
+ishlaydi = false; r = await saytKuzat(DB, 'https://thehisobchi.uz', yoz);
+tek('1-xato — hali xabar yo‘q (tasodifiy uzilish)', r.xatolar.length === 5 && !xab.length);
+r = await saytKuzat(DB, 'https://thehisobchi.uz', yoz);
+tek('2-xato — bitta ogohlantirish', xab.length === 1 && xab[0].includes('muammo'));
+await saytKuzat(DB, 'https://thehisobchi.uz', yoz);
+tek('3-xato — takror yozilmaydi', xab.length === 1);
+ishlaydi = true; await saytKuzat(DB, 'https://thehisobchi.uz', yoz);
+tek('Tiklandi — bitta xabar', xab.length === 2 && xab[1].includes('tiklandi'));
+await saytKuzat(DB, 'https://thehisobchi.uz', yoz);
+tek('Tiklangandan keyin jim', xab.length === 2);
+await nazoratKuzat(DB, yoz);
+tek('GitHub muvaffaqiyat — xabar yo‘q', xab.length === 2);
+run = { id: 2, conclusion: 'failure', html_url: 'https://github.com/x/2' }; await nazoratKuzat(DB, yoz);
+tek('GitHub xato — havola bilan xabar', xab.length === 3 && xab[2].includes('https://github.com/x/2'));
+await nazoratKuzat(DB, yoz);
+tek('Shu xato takror yozilmaydi', xab.length === 3);
+run = { id: 3, conclusion: 'success', html_url: '' }; await nazoratKuzat(DB, yoz);
+tek('Keyingi muvaffaqiyat — jim', xab.length === 3);
+let y = 0; for (const [n, v] of ok) { console.log((v ? '✓ ' : '✗ ') + n); if (v) y++; }
+console.log(`${y}/${ok.length}`); if (y !== ok.length) process.exit(1);
