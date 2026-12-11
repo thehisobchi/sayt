@@ -8,11 +8,8 @@
 (function () {
   'use strict';
   var K = document.getElementById('kasallik'); if (!K) return;
-  // Mehnatga haq to'lashning eng kam miqdori (MHTEKM), sana bo'yicha
-  var MHTEKM = [['2026-09-01', 1360000], ['2025-08-01', 1271000]];
-  // Ishlanmaydigan bayram kunlari (Mehnat kodeksi 207-m.; hayit sanalari farmon bilan aniqlanadi)
-  var BAYRAM = { '2026-01-01': 1, '2026-03-08': 1, '2026-03-20': 1, '2026-03-21': 1, '2026-05-09': 1, '2026-05-27': 1, '2026-09-01': 1, '2026-10-01': 1, '2026-12-08': 1,
-    '2027-01-01': 1, '2027-03-08': 1, '2027-03-10': 1, '2027-03-21': 1, '2027-05-09': 1, '2027-05-17': 1, '2027-09-01': 1, '2027-10-01': 1, '2027-12-08': 1 };
+  var TQ = window.TH_TAQVIM || { bayram: {}, mhtekm: [['2026-09-01', 1360000]] };
+  var MHTEKM = TQ.mhtekm, BAYRAM = TQ.bayram;
   var BOSH_SANA = '2026-07-01';
 
   function til() { return document.documentElement.lang === 'ru' ? 'ru' : 'uz'; }
