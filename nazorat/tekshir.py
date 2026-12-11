@@ -74,6 +74,7 @@ if '.hn2-r li[hidden]' not in open('sayt.css', encoding='utf-8').read(): x('sayt
 if 'class="ff fk fk3' not in h: x('bosh sahifada yangi pastki qism (fk3) yo\'q')
 _css = open('sayt.css', encoding='utf-8').read()
 if 'class="muhr"' in h or '.muhr' in _css: x('bosh sahifada muhr qaytib qolgan — u 2026-12-11 egasining qarori bilan olib tashlangan')
+if 'class="bs5-p" href="office.html"' not in h: x('bosh sahifada «Bepul dasturlar» ostida Office plitkasi yo\'q')   # Office ko'rinadigan joyda (2026-12-11)
 if 'Jost' in _css or _css.count("font-family: 'Commissioner'") < 4: x('sayt.css: shrift Commissioner emas yoki uning to\'rt qismi (lotin, lotin-kengaytma, kirill, kirill-kengaytma) to\'liq ulanmagan — o\'zbek kirill harflari (қ ғ ҳ) boshqa shriftda chiqib qoladi')   # 2026-12-11
 for _sf in ('latin', 'latin-ext', 'cyrillic', 'cyrillic-ext'):
     if not os.path.exists(f'shrift/commissioner-{_sf}.woff2'): x(f'shrift/commissioner-{_sf}.woff2 yo\'q')

@@ -857,6 +857,21 @@ footer.bosh-f.fk3 .hamkor-k { display: inline; }
 .tema .tm-kun { display: none; }
 html[data-tema="tun"] .tema .tm-oy { display: none; } html[data-tema="tun"] .tema .tm-kun { display: block; }
 .bs2 .tema { border-color: rgba(47,48,22,.25); color: var(--m); } .bs2 .tema:hover { background: rgba(47,48,22,.06); }
+/* ---- Bepul dasturlar (2026-12-11): "Bepul vositalar" ostidagi keng plitkalar; ro'yxat yasa2.py dagi _DASTURLAR */
+.bs5-d { margin-top: 40px; padding-top: 30px; border-top: 1px solid rgba(243,239,217,.14); }
+.bs5-dh { margin: 0 0 16px; font-size: 15px; font-weight: 500; color: #F3EFD9; opacity: .7; }
+.bs5-dr { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 14px; }
+.bs5-p { display: flex; align-items: center; gap: 22px; padding: 22px 24px; border-radius: 16px; border: 1px solid rgba(243,239,217,.2); color: #F3EFD9; text-decoration: none; transition: background .2s, border-color .2s; }
+.bs5-p:hover { background: rgba(243,239,217,.05); border-color: rgba(243,239,217,.38); }
+.bs5-p:focus-visible { outline: 3px solid #E8E2C4; outline-offset: 3px; }
+.bs5-pb svg { display: block; width: 64px; height: 64px; }
+.bs5-pm { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+.bs5-pm b { font-size: 19px; font-weight: 600; letter-spacing: -.01em; }
+.bs5-pm span { font-size: 15px; line-height: 1.45; opacity: .8; }
+.bs5-pm small { font-size: 13px; opacity: .55; }
+.bs5-pt { display: inline-flex; align-items: center; gap: 8px; flex: none; padding: 12px 18px; border-radius: 999px; background: #F3EFD9; color: #2F3016; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.bs5-pt svg { width: 16px; height: 16px; transition: transform .2s; } .bs5-p:hover .bs5-pt svg { transform: translateX(3px); }
+@media (max-width: 700px) { .bs5-p { flex-wrap: wrap; gap: 16px; padding: 18px; } .bs5-pb svg { width: 52px; height: 52px; } .bs5-pt { width: 100%; justify-content: center; } }
 /* TUN:BOSH — avtomatik, qo'lda o'zgartirmang (tun_yasa.py) */
 html[data-tema="tun"] header.bosh { background: #5C5E28; }
 html[data-tema="tun"] .qidir input { background: #222419; }
@@ -1046,8 +1061,11 @@ html[data-tema="tun"] .bs6 { background: #222419; }
 @media (max-width: 700px) {
 html[data-tema="tun"] .bs4-q .bs4-z { border-bottom: 1px dashed #3A3C2B; }
 }
+html[data-tema="tun"] .bs5-p:focus-visible { outline: 3px solid #3A3C2B; }
+html[data-tema="tun"] .bs5-pt { background: #2A2C1F; color: #ECE8D4; }
 html[data-tema="tun"] { color-scheme: dark; --f: #17180E; --m: #ECE8D4; --ch: #3A3C2B; --z: #C3C67F; --zt: #D3D691; }
 html[data-tema="tun"] body { background: #17180E; color: #ECE8D4; }
+html[data-tema="tun"] .bs5-pt { background: #C3C67F; color: #17180E; }
 html[data-tema="tun"] .bs2 { --qogoz: #17180E; --varaq: #222419; --chz: #3A3C2B; --fokus: #9AAAF4; }
 html[data-tema="tun"] .bs2 h1, html[data-tema="tun"] .bs3-m b, html[data-tema="tun"] .bs3-b h2, html[data-tema="tun"] .bs4-s h2, html[data-tema="tun"] .bs6 h2, html[data-tema="tun"] .bs4-q b, html[data-tema="tun"] .bs4-i b { color: #ECE8D4; }
 html[data-tema="tun"] .varaq-o::before { background: #2A2C1F; box-shadow: none; }
