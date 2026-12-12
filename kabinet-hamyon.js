@@ -17,7 +17,7 @@
   function kun(ms) { var d = new Date(ms); return ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.' + d.getFullYear(); }
   // tasdiq belgisi — katalogdagi bilan bir xil rasm (harf emas: klaviaturadan yozib bo'lmaydi)
   var GAL = '<svg class="th-gal" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="thgal-k" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34D399"/><stop offset="1" stop-color="#059669"/></linearGradient></defs><path fill="url(#thgal-k)" d="M12.00 0.60 L14.48 2.73 L17.70 2.13 L18.79 5.21 L21.87 6.30 L21.27 9.52 L23.40 12.00 L21.27 14.48 L21.87 17.70 L18.79 18.79 L17.70 21.87 L14.48 21.27 L12.00 23.40 L9.52 21.27 L6.30 21.87 L5.21 18.79 L2.13 17.70 L2.73 14.48 L0.60 12.00 L2.73 9.52 L2.13 6.30 L5.21 5.21 L6.30 2.13 L9.52 2.73Z"/><path d="M7.5 12.4l3 3 6-6.6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  var TUR = { toldirish: ['Hamyon töldirildi', 'Пополнение'], bonus: ['THE HISOBCHI bonusi', 'Бонус THE HISOBCHI'], galochka: ['Tasdiq belgisi', 'Отметка «Проверено»'], tuzatish: ['Tuzatiş', 'Корректировка'], ochish: ['Ariza oçiş', 'Открытие заявки'], qaytarish: ['Qaytarildi', 'Возврат'] };
+  var TUR = { toldirish: ['Hamyon töldirildi', 'Пополнение'], bonus: ['THE HISOBCHI bonusi', 'Бонус THE HISOBCHI'], galochka: ['Tasdiq belgisi', 'Отметка «Проверено»'], tuzatish: ['Tuzatiş', 'Корректировка'], ochish: ['Ariza oçiş', 'Открытие заявки'], qaytarish: ['Qaytarildi', 'Возврат'], otkazma: ['Ötkazma', 'Перевод'] };
 
   function yukla() {
     var b = belgi(); oxirgi = b; if (!b) { D = null; chiz(); return; }
@@ -56,6 +56,35 @@
     q.appendChild(r);
     q.appendChild(el('p', 'hy-izoh', 'Istalgan summani istalgan paytda tashlaşingiz mumkin — masalan, bugun 10 000, ertaga 5 000 söm. Avval bonus işlatiladi. Tuşgan mablağ qaytarilmaydi.', 'Пополняйте на любую сумму в любое время — например, сегодня 10 000, завтра 5 000 сум. Сначала расходуется бонус. Поступившие средства не возвращаются.'));
   }
+  var otk = { xabar: null, nom: '', raqam: '' };
+  function otkazma(q) {
+    var w = el('details', 'hy-otk'); if (otk.ochiq) w.open = true; w.addEventListener('toggle', function () { otk.ochiq = w.open; });
+    var sm = el('summary', '', 'Boşqa hamkorga pul ötkaziş', 'Перевести другому партнёру'); w.appendChild(sm);
+    w.appendChild(el('p', 'hy-izoh', 'Sizning raqamingiz: ' + D.raqam + '. Hamkasbingiz sizga pul ötkazmoqçi bölsa, şu raqamni ayting.', 'Ваш номер: ' + D.raqam + '. Если коллега хочет перевести вам деньги, сообщите этот номер.'));
+    if (!D.telegram) { w.appendChild(el('p', 'xato', 'Ötkazma Telegram orqali tasdiqlanadi — avval kabinetingizga Telegram’ni ulang.', 'Перевод подтверждается в Telegram — сначала подключите Telegram к кабинету.')); q.appendChild(w); return; }
+    var f = el('div', 'hy-otk-f');
+    var r = document.createElement('input'); r.type = 'text'; r.placeholder = 'TH-0000'; r.maxLength = 10; r.autocomplete = 'off'; r.value = otk.raqam; r.setAttribute('aria-label', til() === 'ru' ? 'Номер партнёра' : 'Hamkor raqami');
+    var n = el('span', 'hy-otk-nom'); if (otk.nom) n.textContent = '→ ' + otk.nom;
+    var x = document.createElement('input'); x.type = 'text'; x.inputMode = 'numeric'; x.placeholder = til() === 'ru' ? 'Сумма, сум' : 'Summa, söm'; x.setAttribute('aria-label', x.placeholder);
+    var b = el('button', 'tugma asosiy', 'Ötkaziş', 'Перевести'); b.type = 'button';
+    var t = null;
+    r.addEventListener('input', function () { otk.raqam = r.value; otk.nom = ''; n.textContent = ''; clearTimeout(t); if (r.value.replace(/\D/g, '').length < 1) return;
+      t = setTimeout(function () { sor('/hamyon/qabul?raqam=' + encodeURIComponent(r.value)).then(function (j) { otk.nom = j.nom || ''; n.textContent = j.nom ? '→ ' + j.nom : (til() === 'ru' ? 'Партнёр не найден' : 'Hamkor topilmadi'); n.className = 'hy-otk-nom' + (j.nom ? '' : ' xato'); }); }, 400); });
+    x.addEventListener('input', function () { var v = x.value.replace(/\D/g, ''); x.value = v ? Number(v).toLocaleString('ru-RU').replace(/\u00a0/g, ' ') : ''; });
+    b.addEventListener('click', function () {
+      if (band || !otk.nom) return; var s = Number(x.value.replace(/\D/g, '')); if (!s) return; band = true; b.disabled = true;
+      sor('/hamyon/otkaz', { raqam: r.value, summa: s }).then(function (j) {
+        band = false; b.disabled = false;
+        otk.xabar = j.ok ? ['Telegram’dagi botga tasdiqlaş xabari yuborildi. «Tasdiqlaş»ni bosganingizdan keyin pul ötadi.', 'В Telegram-бот отправлен запрос подтверждения. Деньги переведутся после нажатия «Подтвердить».', 'ok']
+          : ({ yetmaydi: ['Asosiy balansda mablağ yetarli emas (bonus ötkazilmaydi).', 'Недостаточно средств на основном балансе (бонус не переводится).'], chegara: ['Kunlik chegara: ' + som(D.otkaz_kunlik) + ' söm. Bugun yana ' + som(D.otkaz_qoldi) + ' söm ötkazişingiz mumkin.', 'Дневной лимит: ' + som(D.otkaz_kunlik) + ' сум. Сегодня можно ещё ' + som(D.otkaz_qoldi) + ' сум.'], kam: ['Eng kam summa — 1 000 söm.', 'Минимальная сумма — 1 000 сум.'], topilmadi: ['Hamkor topilmadi.', 'Партнёр не найден.'] }[j.xato] || ['Xato. Qayta urinib köring.', 'Ошибка. Попробуйте ещё раз.']);
+        if (j.ok) { otk.raqam = ''; otk.nom = ''; } chiz();
+      }).catch(function () { band = false; b.disabled = false; });
+    });
+    var q1 = el('div', 'hy-otk-q'); q1.appendChild(r); q1.appendChild(n); f.appendChild(q1); f.appendChild(x); f.appendChild(b); w.appendChild(f);
+    if (otk.xabar) w.appendChild(el('p', otk.xabar[2] === 'ok' ? 'hy-otk-ok' : 'xato', otk.xabar[0], otk.xabar[1]));
+    w.appendChild(el('p', 'hy-izoh', 'Faqat asosiy balansdagi pul ötkaziladi, bonus ötkazilmaydi. Kuniga ' + som(D.otkaz_kunlik) + ' sömgaça. Ötkazma Telegram’da tasdiqlanadi va qaytarilmaydi.', 'Переводятся только средства основного баланса, бонус не переводится. До ' + som(D.otkaz_kunlik) + ' сум в день. Перевод подтверждается в Telegram и необратим.'));
+    q.appendChild(w);
+  }
   function tarix(q) {
     var s = el('div', 'hy-tsar'); s.appendChild(el('h3', '', 'Hamyon tarixi', 'История кошелька'));
     if (D.yillar.length > 1) {
@@ -81,7 +110,7 @@
     J.textContent = ''; if (!D || D.egasi) return;
     var q = el('div', 'qut hy'); q.id = 'hamyon';
     q.appendChild(el('h2', '', 'Hamyon va tasdiq belgisi', 'Кошелёк и отметка «Проверено»'));
-    balans(q); holat(q); tarix(q);
+    balans(q); otkazma(q); holat(q); tarix(q);
     q.appendChild(el('p', 'hy-izoh hy-oxir', 'Hamyonga tuşgan mablağ THE HISOBCHI xizmatlari uçun oldindan tölov hisoblanadi va faqat platforma içida — tasdiq belgisi va boşqa xizmatlarimiz uçun işlatiladi. Mablağ heç qanday şaklda qaytarilmaydi: naqd pulda ham, kartaga yoki hisob raqamiga ötkazma orqali ham. Boşqa hamkorga ötkazilmaydi. Şu sababli hamyonni kerakli summaga töldirişingizni tavsiya qilamiz.', 'Средства, поступившие на кошелёк, — предоплата за услуги THE HISOBCHI и используются только внутри платформы: для отметки «Проверено» и других наших услуг. Средства не возвращаются ни в какой форме — ни наличными, ни переводом на карту или банковский счёт — и не передаются другому партнёру. Поэтому рекомендуем пополнять кошелёк на нужную сумму.'));
     J.appendChild(q);
   }

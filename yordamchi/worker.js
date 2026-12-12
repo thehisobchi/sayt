@@ -3,7 +3,7 @@
 // Parol saqlanmaydi: kirish faqat Google yoki Telegram orqali. Sessiya — imzolangan qisqa belgi (30 kun).
 import { opYol, mijozYozdi, opYozdi, xabarMazmuni, bahoQoy, opJadval } from './operator.js';
 import { arizaYol, arizaBot, arizaTugma, arizaTozalash } from './ariza.js';
-import { galYol, galJadval, galFaol, galochkaCron, nomTozala } from './galochka.js';
+import { galYol, galJadval, galFaol, galochkaCron, nomTozala, GAL_YOLLAR, otkazTugma } from './galochka.js';
 import { kalYol, kalBot, kalTugma, kalEslat, kalAdmin } from './kalendar.js';
 import { korxonaYol } from './korxona.js';
 import { ktSinxron, ktChiqar, ktTugma, ktHolat, ktQosh } from './kontent.js';
@@ -485,6 +485,10 @@ export default {
         await tgJadval(db); const u = tana, hozir = Math.floor(Date.now() / 1000);
         const ac = { db, tgApi: (usul, t) => tgApi(env, usul, t), egagaYoz: (t) => egagaYoz(db, env, t), sayt, telTozala };
         // e'lonni faollashtirish (eslatmadagi tugma): faqat shu kabinetga bog'langan Telegram hisobi bosa oladi
+        if (u.callback_query && /^otk:(ok|no):\d+$/.test(String(u.callback_query.data || ''))) {   // hamkorlar o'rtasida o'tkazmani tasdiqlash
+          await otkazTugma(db, u.callback_query, (usul, t) => tgApi(env, usul, t), async (chat, text) => { try { await tgApi(env, 'sendMessage', { chat_id: chat, text }); } catch (e) {} });
+          return new Response('ok');
+        }
         if (u.callback_query && /^eln:\d+$/.test(String(u.callback_query.data || ''))) {
           const c = u.callback_query, id = Number(String(c.data).slice(4));
           const h = await db.prepare("SELECT id, nom, ogoh FROM hamkor WHERE id = ? AND tg_id = ? AND holat = 'tasdiq'").bind(id, String(c.from.id)).first();
@@ -599,7 +603,10 @@ export default {
       }
       // ---- mijoz arizalari va hamkor hamyoni (ariza.js)
       if (yol.startsWith('/admin/kalendar')) { const m0 = await kim(); return await kalAdmin(req, url, db, javob, admin(m0), tana); }
-      if (yol === '/hamyon' || yol === '/hamyon/avto') { const g = await galYol({ yol, req, url, tana, db, javob, men: await kim() }); if (g) return g; }
+      if (GAL_YOLLAR.includes(yol)) {   // tasdiq belgisi, hamyon, o'tkazmalar, bonuslar (galochka.js)
+        const tgYoz = async (chat, text, rm) => { try { await tgApi(env, 'sendMessage', { chat_id: chat, text, ...(rm ? { reply_markup: rm } : {}) }); return true; } catch (e) { return false; } };
+        const g = await galYol({ yol, req, url, tana, db, javob, men: await kim(), admin, tgYoz }); if (g) return g;
+      }
       if (/^\/(ariza|hamyon|admin\/ariza|admin\/hamyon)/.test(yol)) {
         const ar = await arizaYol({ yol, req, url, tana, db, javob, men: await kim(), admin, XIZMAT, sayt, tasodif, chegara: (nom, n, oyna) => chegara(db, env, req, nom, n, oyna),
           botNomi: String(env.BOT_USERNAME || 'thehisobchi_kabinet_bot'), mijozBot: env.ALOQA_TOKEN ? String(env.ALOQA_USERNAME || 'TheHisobchiAloqaBot') : '', egagaYoz: (t) => egagaYoz(db, env, t),

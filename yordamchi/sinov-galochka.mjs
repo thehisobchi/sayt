@@ -91,6 +91,60 @@ tek('7 kun va 3 kun oldin bittadan eslatma', n7.length === 1 && n3.length === 1 
 const m = await muddatlar(env, hz + 30 * 86400);
 tek('soatlik cron galochka natijasini qaytaradi', m.galochka && typeof m.galochka.tugadi === 'number');
 
+
+// 10) sayt egasi: belgi berish/olish, pul kiritish, bonus, tarix — oddiy hamkor qila olmaydi
+sql.prepare("UPDATE hamkor SET tek = 0, gal_gacha = NULL, balans = 0, bonus = 0 WHERE id IN (2, 4)").run();
+tek('oddiy hamkor admin yo\'llariga kira olmaydi', (await api('/admin/hamyonlar', A)).s === 403 && (await api('/admin/bonus', A, { hammasi: true, summa: 10000, sabab: 'Sinov' })).s === 403);
+const ro = (await api('/admin/hamyonlar', E)).j;
+tek('egasi ro\'yxatni ko\'radi (o\'zi kirmaydi)', ro.hamkorlar.length === 3 && !ro.hamkorlar.some((h) => h.nom === 'THE HISOBCHI') && ro.hamkorlar.find((h) => h.id === 3).raqam === 'TH-0003');
+yuborilgan.length = 0;
+await api('/admin/hamyon', E, { id: 4, summa: 60000, izoh: 'Kartaga o‘tkazma 13.12' });
+tek('pul kiritildi, hamkorga xabar ketdi, kim kiritgani yozildi', H(4).balans === 60000 && yuborilgan.some((x) => x.b && x.b.chat_id === '800' && /60 000/.test(x.b.text)) && sql.prepare("SELECT kim FROM hamyon WHERE hamkor_id = 4 ORDER BY id DESC").get().kim === 1);
+tek('hujjat tasdiqlanmagan — pul tushsa ham belgi yonmaydi', !H(4).gal_gacha);
+const gb = (await api('/admin/galochka', E, { id: 4, amal: 'ber' })).j;
+tek('belgi berildi va darhol yondi (pul yetarli)', gb.yondi && H(4).tek === 1 && H(4).gal_gacha > hz && H(4).balans === 60000 - GAL_NARX);
+tek('manfiy tuzatish balansdan oshmaydi', (await api('/admin/hamyon', E, { id: 4, summa: -999999 })).s === 400);
+await api('/admin/hamyon', E, { id: 4, summa: -1000, izoh: 'Xato kiritilgan' });
+tek('tuzatish yozuvi qo\'shildi (o\'chirilmadi)', H(4).balans === 60000 - GAL_NARX - 1000 && sql.prepare("SELECT COUNT(*) n FROM hamyon WHERE hamkor_id = 4").get().n === 3);
+await api('/admin/galochka', E, { id: 4, amal: 'ol', sabab: 'Hujjat muddati tugagan' });
+tek('belgi olib tashlandi', H(4).tek === 0 && !H(4).gal_gacha && !(await api('/royxat?y=buxgalteriya')).j.royxat.find((r) => r.id === 4).gal);
+const bn = (await api('/admin/bonus', E, { idlar: [2, 4], summa: 10000, sabab: 'Mustaqillik bayrami' })).j;
+tek('tanlanganlarga bonus: 2 ta, bonus balansga', bn.soni === 2 && H(2).bonus === 10000 && H(4).bonus === 10000 && H(2).balans === 0);
+const bh = (await api('/admin/bonus', E, { hammasi: true, summa: 5000, sabab: 'Yangi yil' })).j;
+tek('hammaga bonus (faqat tasdiqlangan hamkorlar, egasiga emas)', bh.soni === 3 && H(1).bonus === 0);
+tek('bonus xabari botga ketdi', yuborilgan.some((x) => x.b && /Mustaqillik bayrami/.test(x.b.text || '')));
+tek('jurnalda kim nima qilgani yozilgan', sql.prepare("SELECT COUNT(*) n FROM jurnal WHERE kim = 1").get().n >= 5);
+const tr = (await api('/admin/hamyon/tarix?id=4', E)).j;
+tek('egasi hamkor tarixini kim kiritgani bilan ko\'radi', tr.tarix.length >= 4 && tr.tarix.some((x) => x.kim_nom === 'THE HISOBCHI'));
+
+// 11) hamkorlar o'rtasida o'tkazma: faqat haqiqiy pul, Telegram tasdig'i bilan
+sql.prepare("UPDATE hamkor SET balans = 100000 WHERE id = 2").run();
+tek('qabul qiluvchi raqam bo\'yicha topiladi', (await api('/hamyon/qabul?raqam=TH-0004', A)).j.nom === 'Davron' && (await api('/hamyon/qabul?raqam=4', A)).j.nom === 'Davron');
+tek('o\'ziga o\'tkazib bo\'lmaydi', (await api('/hamyon/qabul?raqam=TH-0002', A)).s === 404);
+tek('balansdan ko\'p o\'tkazib bo\'lmaydi (bonus hisobga olinmaydi)', (await api('/hamyon/otkaz', A, { raqam: 'TH-0004', summa: 105000 })).j.xato === 'yetmaydi');
+tek('kunlik chegara 500 000', (await (async () => { sql.prepare("UPDATE hamkor SET balans = 900000 WHERE id = 2").run(); const r = (await api('/hamyon/otkaz', A, { raqam: 'TH-0004', summa: 600000 })).j.xato; sql.prepare("UPDATE hamkor SET balans = 100000 WHERE id = 2").run(); return r; })()) === 'chegara');
+yuborilgan.length = 0;
+const ot = (await api('/hamyon/otkaz', A, { raqam: 'TH-0004', summa: 20000 })).j;
+const tg = yuborilgan.find((x) => x.b && x.b.chat_id === '600' && x.b.reply_markup);
+tek('o\'tkazma kutilmoqda, jo\'natuvchiga tasdiqlash tugmasi ketdi, pul hali yechilmagan', ot.kutilmoqda && tg && H(2).balans === 100000);
+const okd = tg.b.reply_markup.inline_keyboard[0][0].callback_data;
+await hook({ update_id: 951, callback_query: { id: 'z1', from: { id: 800 }, data: okd, message: { message_id: 9, chat: { id: 800 } } } });
+tek('boshqa odam tasdiqlay olmaydi', H(2).balans === 100000 && H(4).balans === 60000 - GAL_NARX - 1000);
+await hook({ update_id: 952, callback_query: { id: 'z2', from: { id: 600 }, data: okd, message: { message_id: 9, chat: { id: 600 } } } });
+tek('tasdiqlangach pul o\'tdi: −20 000 / +20 000 (asosiy balansga)', H(2).balans === 80000 && H(4).balans === 60000 - GAL_NARX - 1000 + 20000 && H(4).bonus === 15000);
+tek('ikkala tarixda ko\'rinadi', /→ Davron \(TH-0004\)/.test(sql.prepare("SELECT izoh FROM hamyon WHERE hamkor_id = 2 ORDER BY id DESC").get().izoh) && /← Aziz/.test(sql.prepare("SELECT izoh FROM hamyon WHERE hamkor_id = 4 ORDER BY id DESC").get().izoh));
+tek('qabul qiluvchiga xabar ketdi', yuborilgan.some((x) => x.b && x.b.chat_id === '800' && /o'tkazildi/.test(x.b.text || '')));
+await hook({ update_id: 953, callback_query: { id: 'z3', from: { id: 600 }, data: okd, message: { message_id: 9, chat: { id: 600 } } } });
+tek('ikkinchi bosish ikki marta o\'tkazmaydi', H(2).balans === 80000);
+const ot2 = (await api('/hamyon/otkaz', A, { raqam: 'TH-0003', summa: 5000 })).j; const k2 = yuborilgan.filter((x) => x.b && x.b.chat_id === '600' && x.b.reply_markup).pop().b.reply_markup.inline_keyboard[1][0].callback_data;
+await hook({ update_id: 954, callback_query: { id: 'z4', from: { id: 600 }, data: k2, message: { message_id: 10, chat: { id: 600 } } } });
+tek('«Bekor qilish» — pul o\'tmaydi', H(2).balans === 80000 && sql.prepare("SELECT holat FROM otkazma ORDER BY id DESC").get().holat === 'bekor');
+sql.prepare("UPDATE otkazma SET holat = 'kutmoqda', vaqt = ? WHERE id = (SELECT MAX(id) FROM otkazma)").run(hz - 3600);
+const k3 = k2.replace('otk:no:', 'otk:ok:');
+await hook({ update_id: 955, callback_query: { id: 'z5', from: { id: 600 }, data: k3, message: { message_id: 10, chat: { id: 600 } } } });
+tek('15 daqiqadan keyin tasdiqlab bo\'lmaydi', H(2).balans === 80000 && sql.prepare("SELECT holat FROM otkazma ORDER BY id DESC").get().holat === 'eskirgan');
+tek('/hamyon raqam va kunlik qoldiqni ko\'rsatadi', (await api('/hamyon', A)).j.raqam === 'TH-0002' && (await api('/hamyon', A)).j.otkaz_qoldi === 480000);
+
 for (const [n, v] of ok) console.log(v ? 'OK  ' : 'XATO', n);
 console.log(ok.every((x) => x[1]) ? `HAMMASI O'TDI (${ok.length})` : 'XATO BOR');
 process.exit(ok.every((x) => x[1]) ? 0 : 1);
