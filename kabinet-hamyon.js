@@ -54,7 +54,7 @@
     var b = el('div', 'hy-b bonus'); b.appendChild(el('span', '', 'Bonus', 'Бонус')); b.appendChild(el('b', '', som(D.bonus) + ' söm', som(D.bonus) + ' сум')); r.appendChild(b);
     var t = el('a', 'tugma asosiy hy-tol', 'Hamyonni töldiriş', 'Пополнить кошелёк'); t.href = ALOQA + 'hamyon'; t.target = '_blank'; t.rel = 'noopener'; r.appendChild(t);
     q.appendChild(r);
-    q.appendChild(el('p', 'hy-izoh', 'Istalgan summani istalgan paytda tashlaşingiz mumkin — masalan, bugun 10 000, ertaga 5 000 söm. Avval bonus işlatiladi.', 'Пополняйте на любую сумму в любое время — например, сегодня 10 000, завтра 5 000 сум. Сначала расходуется бонус.'));
+    q.appendChild(el('p', 'hy-izoh', 'Istalgan summani istalgan paytda tashlaşingiz mumkin — masalan, bugun 10 000, ertaga 5 000 söm. Avval bonus işlatiladi. Tuşgan mablağ qaytarilmaydi.', 'Пополняйте на любую сумму в любое время — например, сегодня 10 000, завтра 5 000 сум. Сначала расходуется бонус. Поступившие средства не возвращаются.'));
   }
   function tarix(q) {
     var s = el('div', 'hy-tsar'); s.appendChild(el('h3', '', 'Hamyon tarixi', 'История кошелька'));
@@ -82,7 +82,7 @@
     var q = el('div', 'qut hy'); q.id = 'hamyon';
     q.appendChild(el('h2', '', 'Hamyon va tasdiq belgisi', 'Кошелёк и отметка «Проверено»'));
     balans(q); holat(q); tarix(q);
-    q.appendChild(el('p', 'hy-izoh hy-oxir', 'Hamyondagi mablağ THE HISOBCHI xizmatlari uçun oldindan tölov hisoblanadi va platformaning istalgan xizmatiga işlatilişi mumkin. Mablağ naqd pulga almaştirilmaydi.', 'Средства кошелька — предоплата за услуги THE HISOBCHI и могут использоваться на любые услуги платформы. Средства не обмениваются на наличные.'));
+    q.appendChild(el('p', 'hy-izoh hy-oxir', 'Hamyonga tuşgan mablağ THE HISOBCHI xizmatlari uçun oldindan tölov hisoblanadi va faqat platforma içida — tasdiq belgisi va boşqa xizmatlarimiz uçun işlatiladi. Mablağ heç qanday şaklda qaytarilmaydi: naqd pulda ham, kartaga yoki hisob raqamiga ötkazma orqali ham. Boşqa hamkorga ötkazilmaydi. Şu sababli hamyonni kerakli summaga töldirişingizni tavsiya qilamiz.', 'Средства, поступившие на кошелёк, — предоплата за услуги THE HISOBCHI и используются только внутри платформы: для отметки «Проверено» и других наших услуг. Средства не возвращаются ни в какой форме — ни наличными, ни переводом на карту или банковский счёт — и не передаются другому партнёру. Поэтому рекомендуем пополнять кошелёк на нужную сумму.'));
     J.appendChild(q);
   }
   // bo'lim kabinetning o'zida, holat xabarlaridan keyin («Hisobim»dan oldin) turadi — hamkor uni pastda qidirmasin.
