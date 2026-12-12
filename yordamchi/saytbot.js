@@ -2,6 +2,7 @@
 // Asosiysi — Telegram ichida ochiladigan sayt (Mini App): saytdagi hamma imkoniyat botda ham bor, yangi vosita qo'shilsa
 // botda o'zi paydo bo'ladi. Bot o'zi tezkor ishlarni qiladi: /start menyusi, raqam yozilsa oylik hisobi, /muddatlar.
 // Kalit: Cloudflare'dagi SAYT_BOT_TOKEN siri. Mijozning shaxsiy ma'lumoti saqlanmaydi.
+import { sbSavol } from './botsavol.js';
 import { oyRoyxat, bugunTosh } from './kalendar.js';
 
 export async function sbApi(env, usul, tana) {
@@ -51,8 +52,8 @@ export function sbMenyu(sayt, ru) {
   ] };
 }
 export const SB_SALOM = {
-  uz: 'Assalomu alaykum! Bu — THE HISOBCHI: biznes uçun bepul vositalar va mutaxassislar.\n\nPastdagi tugmalar Telegram’ning özida oçiladi. Tezkor hisob: oylik summasini yozing (masalan, 5000000) — qölga qança tegişini darhol aytaman.\n/muddatlar — şu oydagi soliq muddatlari.',
-  ru: 'Здравствуйте! Это THE HISOBCHI: бесплатные инструменты и специалисты для бизнеса.\n\nКнопки ниже открываются прямо в Telegram. Быстрый расчёт: напишите сумму зарплаты (например, 5000000) — сразу скажу, сколько на руки.\n/muddatlar — налоговые сроки этого месяца.',
+  uz: 'Assalomu alaykum! Bu — THE HISOBCHI: biznes uçun bepul vositalar va mutaxassislar.\n\nPastdagi tugmalar Telegram’ning özida oçiladi. Tezkor hisob: oylik summasini yozing (masalan, 5000000) — qölga qança tegişini darhol aytaman.\nSavol ham yozing — masalan, «QQS qaçon topşiriladi?» (şaxsiy ma’lumot yozmang).\n/muddatlar — şu oydagi soliq muddatlari.',
+  ru: 'Здравствуйте! Это THE HISOBCHI: бесплатные инструменты и специалисты для бизнеса.\n\nКнопки ниже открываются прямо в Telegram. Быстрый расчёт: напишите сумму зарплаты (например, 5000000) — сразу скажу, сколько на руки.\nМожно задать вопрос — например, «Когда сдавать НДС?» (не пишите личные данные).\n/muddatlar — налоговые сроки этого месяца.',
 };
 
 export function sbOylik(matn, ru) {
@@ -98,6 +99,10 @@ export async function sbKeldi(env, db, sayt, u) {
   if (/^\/muddatlar\b/.test(t)) return yoz(await sbMuddat(db, ru), { inline_keyboard: [[{ text: ru ? '📅 Налоговый календарь' : '📅 Soliq kalendari', web_app: { url: sahifa(sayt, ru, 'kalendar.html') } }]] });
   const o = sbOylik(t, ru);
   if (o) return yoz(o, { inline_keyboard: [[{ text: ru ? '💰 Открыть калькулятор' : '💰 Kalkulyatorni oçiş', web_app: { url: sahifa(sayt, ru, 'oylik-kalkulyator.html') } }]] });
+  if (t.length >= 4 && !t.startsWith('/') && /\p{L}{3}/u.test(t)) {   // erkin savol — sayt bilim bazasi + Gemini (botsavol.js)
+    const j = await sbSavol(env, db, sayt, m.chat.id, t, ru, yoz, (y) => sahifa(sayt, ru, y)).catch((e) => { console.log('savol', e && e.message); return false; });
+    if (j !== false) return j;
+  }
   return yoz(ru ? 'Выберите нужное ниже. Вопрос специалисту — в @TheHisobchiAloqaBot.' : 'Keraklisini pastdan tanlang. Mutaxassisga savol — @TheHisobchiAloqaBot’da.', sbMenyu(sayt, ru));
 }
 
