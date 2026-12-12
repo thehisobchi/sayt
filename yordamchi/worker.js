@@ -11,6 +11,7 @@ import { saytKuzat, nazoratKuzat } from './kuzatuv.js';
 import { malOl, cbKuzat, malTugma } from './malumot.js';
 import { sbKeldi, sbSozla, sbSir, sbApi } from './saytbot.js';
 import { izohSozla } from './botizoh.js';
+import { hbKeldi, hbSozla, hbSir, hbApi, hbTozala, hbUlashHavola, HB_USER } from './hamkorbot.js';
 const enc = new TextEncoder();
 const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
 async function hmac(keyBytes, msg) {
@@ -313,7 +314,7 @@ let ustunTayyor = false;
 async function ustunlar(db) {
   if (ustunTayyor) return;
   const r = await db.prepare('PRAGMA table_info(hamkor)').all(); const bor = new Set((r.results || []).map((c) => c.name));
-  for (const u of ['tavsif', 'telefon', 'chiq', 'izohlar', 'tarjima', 'sabab', 'narxlar', 'yangilash', 'kirgan', 'ogoh', 'toxtat_izoh']) if (!bor.has(u)) await db.prepare(`ALTER TABLE hamkor ADD COLUMN ${u} ${['chiq', 'yangilash', 'kirgan'].includes(u) ? 'INTEGER' : 'TEXT'}`).run();
+  for (const u of ['tavsif', 'telefon', 'chiq', 'izohlar', 'tarjima', 'sabab', 'narxlar', 'yangilash', 'kirgan', 'ogoh', 'toxtat_izoh', 'hb_chat']) if (!bor.has(u)) await db.prepare(`ALTER TABLE hamkor ADD COLUMN ${u} ${['chiq', 'yangilash', 'kirgan'].includes(u) ? 'INTEGER' : 'TEXT'}`).run();
   await db.prepare('CREATE TABLE IF NOT EXISTS sozlama (k TEXT PRIMARY KEY, v TEXT)').run();   // bepul arizalar soni yangi hamkorga shu yerdan beriladi
   // eski kabinetlar: e'lon muddati va oxirgi kirish hozirdan boshlanadi (birdan yashirinib qolmasin)
   await db.prepare("UPDATE hamkor SET yangilash = CAST(strftime('%s','now') AS INTEGER) WHERE yangilash IS NULL").run();
@@ -333,7 +334,7 @@ export async function chegara(db, env, req, nom, n, oyna) {
   return true;
 }
 const koz = (h, env) => ({   // kabinet egasiga ko'rsatiladigan ko'rinish
-  id: h.id, email: h.email || '', google: !!h.google_sub, telegram: !!h.tg_id, tg_user: h.tg_user || '',
+  id: h.id, email: h.email || '', google: !!h.google_sub, telegram: !!h.tg_id, tg_user: h.tg_user || '', hb: !!h.hb_chat,
   nom: h.nom || '', shahar: h.shahar || '', shahar_ru: h.shahar_ru || '', tur: h.tur || '', tur_ru: h.tur_ru || '', tavsif: h.tavsif || '', izohlar: izohOqi(h), narxlar: narxOqi(h), telefon: h.telefon || '', tarjima: tjOqi(h), sabab: h.sabab || '',
   muddat: h.yangilash ? (h.yangilash + ELON_MUDDAT) * 1000 : 0, operator: !!h.operator || !!h.egasi, xizmatlar: JSON.parse(h.xizmatlar || '[]'), holat: h.holat, egasi: !!h.egasi || (!!h.email && h.email === String(env.ADMIN_EMAIL || '').toLowerCase()),
 });
@@ -373,9 +374,9 @@ export default {
       // ---- ochiq: bitta yo'nalishdagi tasdiqlangan hamkorlar (saytdagi katalog shu yerdan o'qiydi)
       if (yol === '/royxat' && req.method === 'GET') {
         const y = url.searchParams.get('y') || ''; if (!XIZMAT.includes(y)) return javob({ royxat: [] });
-        const r = await db.prepare("SELECT id, nom, shahar, shahar_ru, tur, tur_ru, tavsif, izohlar, narxlar, tarjima, telefon, xizmatlar, tg_user, tek, yuqori, egasi FROM hamkor WHERE holat = 'tasdiq' AND tg_id IS NOT NULL AND xizmatlar LIKE ? AND (egasi = 1 OR yangilash > ?)").bind(`%"${y}"%`, Math.floor(Date.now() / 1000) - ELON_MUDDAT).all();
+        const r = await db.prepare("SELECT id, nom, shahar, shahar_ru, tur, tur_ru, tavsif, izohlar, narxlar, tarjima, telefon, xizmatlar, tg_user, hb_chat, tek, yuqori, egasi FROM hamkor WHERE holat = 'tasdiq' AND tg_id IS NOT NULL AND xizmatlar LIKE ? AND (egasi = 1 OR yangilash > ?)").bind(`%"${y}"%`, Math.floor(Date.now() / 1000) - ELON_MUDDAT).all();
         // telefon raqamining o'zi ro'yxatda berilmaydi (avtomatik yig'ib olinmasin) — «Raqamni ko'rsatish» bosilganda /tel dan olinadi
-        return javob({ royxat: r.results.map((h) => ({ id: h.id, nom: h.nom, shahar: h.shahar, shahar_ru: h.shahar_ru, tur: h.tur, tur_ru: h.tur_ru, tavsif: ikkiOqi(h, y).uz, tavsif_ru: ikkiOqi(h, y).ru, izoh: izohOqi(h)[y] ? ikkiOqi(h, y).uz : '', izoh_ru: izohOqi(h)[y] ? ikkiOqi(h, y).ru : '', narx: narxOqi(h)[y] || 0, xizmatlar: JSON.parse(h.xizmatlar || '[]'), tg: h.tg_user ? 'https://t.me/' + h.tg_user : '', tel: !!h.telefon, tek: !!h.tek, yuqori: !!h.yuqori, egasi: !!h.egasi })) }, 200, { 'cache-control': 'public, max-age=120' });
+        return javob({ royxat: r.results.map((h) => ({ id: h.id, nom: h.nom, shahar: h.shahar, shahar_ru: h.shahar_ru, tur: h.tur, tur_ru: h.tur_ru, tavsif: ikkiOqi(h, y).uz, tavsif_ru: ikkiOqi(h, y).ru, izoh: izohOqi(h)[y] ? ikkiOqi(h, y).uz : '', izoh_ru: izohOqi(h)[y] ? ikkiOqi(h, y).ru : '', narx: narxOqi(h)[y] || 0, xizmatlar: JSON.parse(h.xizmatlar || '[]'), tg: h.hb_chat ? `https://t.me/${HB_USER(env)}?start=h${h.id}` : (h.tg_user ? 'https://t.me/' + h.tg_user : ''), tel: !!h.telefon, tek: !!h.tek, yuqori: !!h.yuqori, egasi: !!h.egasi })) }, 200, { 'cache-control': 'public, max-age=120' });
       }
       // ---- ochiq: mijoz hamkor kartasi ustidan shikoyat qiladi (bir odam bir hamkorga 30 kunda bir marta; kuniga 10 tadan ko'p emas)
       if (yol === '/shikoyat' && req.method === 'POST') {
@@ -415,6 +416,17 @@ export default {
         if (!env.SAYT_BOT_TOKEN || !teng(req.headers.get('x-telegram-bot-api-secret-token') || '', await sbSir(env))) return new Response('', { status: 403 });
         try { await sbKeldi(env, db, sayt, tana); } catch (e) { console.log('saytbot xato', e && e.message); }
         return new Response('ok');
+      }
+      // ---- @TheHisobchiHamkorBot: mijoz ↔ hamkor yozişmasi (kalit HAMKOR_BOT_TOKEN)
+      if (yol === '/hamkorbot/webhook' && req.method === 'POST') {
+        if (!env.HAMKOR_BOT_TOKEN || !teng(req.headers.get('x-telegram-bot-api-secret-token') || '', await hbSir(env))) return new Response('', { status: 403 });
+        try { await ustunlar(db); await hbKeldi(env, db, sayt, tana, { muddat: ELON_MUDDAT, egagaYoz: (t) => egagaYoz(db, env, t) }); } catch (e) { console.log('hamkorbot xato', e && e.message); }
+        return new Response('ok');
+      }
+      if (yol === '/hamkorbot/tekshir' && req.method === 'GET') {
+        if (!env.HAMKOR_BOT_TOKEN || String(env.HAMKOR_BOT_TOKEN).length < 30) return javob({ ok: false, xato: 'HAMKOR_BOT_TOKEN kiritilmagan' }, 503, { 'cache-control': 'no-store' });
+        const s2 = await hbSozla(env, db, url.origin), j = await hbApi(env, 'getWebhookInfo', {}), me = await hbApi(env, 'getMe', {}); const r = j.result || {};
+        return javob({ ok: !!j.ok, bot: (me.result || {}).username || '', url: r.url || '', kutilayotgan: r.pending_update_count || 0, oxirgi_xato: r.last_error_message || '', sozlama: s2 }, 200, { 'cache-control': 'no-store' });
       }
       if (yol === '/botizoh/holat' && req.method === 'GET') return javob(await izohSozla(env, db), 200, { 'cache-control': 'no-store' });
       if (yol === '/saytbot/tekshir' && req.method === 'GET') {
@@ -613,6 +625,10 @@ export default {
         return javob({ men: koz({ ...men, ...m, telefon: men.telefon, izohlar: JSON.stringify(m.izohlar), narxlar: JSON.stringify(m.narxlar), tarjima: tj, sabab: n.sabab, xizmatlar: JSON.stringify(m.xizmatlar), holat, yangilash: Math.floor(Date.now() / 1000) }, env) });
       }
       if (yol === '/men/tel-ochir' && req.method === 'POST') { await db.prepare('UPDATE hamkor SET telefon = NULL WHERE id = ?').bind(men.id).run(); return javob({ men: koz({ ...men, telefon: '' }, env) }); }
+      if (yol === '/hb/ulash' && req.method === 'POST') {   // hamkorlar botini ulaş uçun bir martalik havola
+        if (!env.HAMKOR_BOT_TOKEN) return javob({ xato: 'bot' }, 503);
+        await ustunlar(db); return javob({ havola: await hbUlashHavola(env, db, men) }, 200, { 'cache-control': 'no-store' });
+      }
       if (yol === '/men/ochir' && req.method === 'POST') { await db.prepare('DELETE FROM hamkor WHERE id = ?').bind(men.id).run(); return javob({ ok: true }); }
       // ---- sayt egasi: arizalar va qaror
       if (!admin(men)) return javob({ xato: 'ruxsat-yoq' }, 403);
@@ -652,6 +668,7 @@ export default {
     if (ev.cron === '0 * * * *') {   // soatlik: sayt kuzatuvi + kontent zavodi (reja → egaga ko'rinish, vaqti kelgan postlarni kanalga)
       if (env.SAYT_BOT_TOKEN) ctx.waitUntil(sbSozla(env, env.DB, env.WEBHOOK_ORIGIN || 'https://api.thehisobchi.uz', env.SAYT || 'https://thehisobchi.uz').catch((e) => console.error('saytbot sozla', e)));
       ctx.waitUntil(izohSozla(env, env.DB).catch((e) => console.error('bot izoh', e)));
+      if (env.HAMKOR_BOT_TOKEN) ctx.waitUntil((async () => { await hbSozla(env, env.DB, env.WEBHOOK_ORIGIN || 'https://api.thehisobchi.uz'); await hbTozala(env.DB); })().catch((e) => console.error('hamkorbot', e)));
       ctx.waitUntil(saytKuzat(env.DB, env.SAYT || 'https://thehisobchi.uz', (t) => egagaYoz(env.DB, env, t)).catch((e) => console.error('kuzatuv', e)));
       if (!env.ALOQA_TOKEN && !env.BOSHQARUV_TOKEN) return;
       ctx.waitUntil((async () => { const db = env.DB, ega = await egaChatOl(db, env), bot = await xizmatBot(db, env);

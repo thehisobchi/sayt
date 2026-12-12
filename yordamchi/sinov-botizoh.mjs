@@ -1,0 +1,16 @@
+import { izohSozla, izohTekshir, IZOH_V } from './botizoh.js';
+let n = 0, ok = 0; const t = (s, b) => { n++; if (b) ok++; else console.log('XATO:', s); };
+const S = {}; const db = { prepare: (q) => ({ bind: (...a) => ({ run: async () => { S.bot_izoh = a[0]; } }), run: async () => {}, first: async () => (S.bot_izoh ? { v: S.bot_izoh } : null) }) };
+const chaq = []; const olish = async (u, o) => { chaq.push([u, JSON.parse(o.body)]); return { json: async () => ({ ok: true }) }; };
+t('uzunliklar', izohTekshir().length === 0);
+let r = await izohSozla({ ALOQA_TOKEN: 'a', SAYT_BOT_TOKEN: 's', BOT_TOKEN: 'k' }, db, olish);
+t('kalitsiz bot belgilanmaydi', r.BOSHQARUV_TOKEN === 'kalit yo‘q' && !S.bot_izoh);
+t('12 chaqiruv', chaq.length === 12);
+t('ru language_code', chaq.filter(c => c[1].language_code === 'ru').length === 6);
+t('uz asosiy — language_code yo‘q', chaq.filter(c => !('language_code' in c[1])).length === 6);
+r = await izohSozla({ ALOQA_TOKEN: 'a', SAYT_BOT_TOKEN: 's', BOT_TOKEN: 'k', BOSHQARUV_TOKEN: 'b', HAMKOR_BOT_TOKEN: 'h' }, db, olish);
+t('hammasi ok → versiya', S.bot_izoh === IZOH_V);
+const c0 = chaq.length; r = await izohSozla({ ALOQA_TOKEN: 'a' }, db, olish);
+t('qayta chaqirilmaydi', r.tayyor && chaq.length === c0);
+t('ruscha matnda o‘zbekcha yo‘q', chaq.filter(c => c[1].language_code === 'ru').every(c => !/[şçöğ]/.test(c[1].description || c[1].short_description)));
+console.log(`${ok}/${n}`);
