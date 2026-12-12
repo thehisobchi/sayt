@@ -100,6 +100,7 @@
     // chap menyu
     var m = el('nav', 'menyu'); m.setAttribute('aria-label', 'Asosiy menyu');
     m.appendChild(el('div', 'logo', 'TH'));
+    var kq = el('a', 'mt'); kq.href = '/kabinet.html'; kq.title = 'Kabinetga qaytiş'; kq.setAttribute('aria-label', 'Kabinetga qaytiş'); kq.appendChild(svg(IK.orqa, { w: 22 })); m.appendChild(kq);   // kabinetga qaytiş (2026-12-12)
     var t1 = el('button', 'mt faol'); t1.setAttribute('aria-label', 'Murojaatlar'); t1.appendChild(svg(IK.xabar, { w: 22 })); m.appendChild(t1);
     if (S.men && S.men.ega) {
       var t2 = el('button', 'mt'); t2.setAttribute('aria-label', 'Xodimlar'); t2.title = 'Xodimlar'; t2.appendChild(svg(IK.odam, { w: 22 })); t2.onclick = xodimlarOyna; m.appendChild(t2);
@@ -111,7 +112,7 @@
     // ro'yxat
     var r = el('section', 'royxat'); r.setAttribute('aria-label', 'Murojaatlar röyxati');
     var rb = el('div', 'rb');
-    var mt = el('div', 'mobil-tepa'); mt.appendChild(el('div', 'logo', 'TH')); var mtn = el('b', null, (S.men && S.men.ism) || ''); mtn.style.flex = '1'; mt.appendChild(mtn);
+    var mt = el('div', 'mobil-tepa'); var kq2 = el('a', 'kab-orqa'); kq2.href = '/kabinet.html'; kq2.setAttribute('aria-label', 'Kabinetga qaytiş'); kq2.appendChild(svg(IK.orqa, { w: 22 })); kq2.appendChild(el('span', null, 'Kabinet')); mt.appendChild(kq2); mt.appendChild(el('div', 'logo', 'TH')); var mtn = el('b', null, (S.men && S.men.ism) || ''); mtn.style.flex = '1'; mt.appendChild(mtn);
     if (S.men && S.men.ega) { var ms = el('button', 'tg', 'Boşqaruv'); ms.onclick = sozlamaOyna; mt.appendChild(ms); }
     rb.appendChild(mt);
     rb.appendChild(el('h1', null, 'Murojaatlar'));
