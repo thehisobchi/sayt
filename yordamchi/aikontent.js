@@ -57,9 +57,10 @@ export async function aiGaplar(ai, til, faktlar, vosita, dbg) {
   const user = `This week's tax deadlines (do not repeat them, they are listed separately): ${faktlar || 'none this week'}.\nTool of the week: "${til === 'ru' ? vosita.ru : vosita.uz}" — ${til === 'ru' ? vosita.tru : vosita.tuz}.\nWrite:\n- "kirish": one sentence (max 20 words) opening the week${faktlar ? ' and reminding to check the deadlines below' : ''}.\n- "vosita": two sentences (max 40 words total) about the tool of the week: what it does and who it helps. It is free and needs no registration.`;
   try {
     const j = await ai.run(AI_MODEL, { messages: [{ role: 'system', content: sys }, { role: 'user', content: user }], max_tokens: 300, temperature: 0.4 });
-    const t = String((j && (j.response || j.result)) || '');
-    const m = /\{[\s\S]*\}/.exec(t); if (!m) return rad('JSON yoq: ' + t.slice(0, 300));
-    const o = JSON.parse(m[0]);
+    const raw = j && (j.response != null ? j.response : j.result);
+    let o, t;
+    if (raw && typeof raw === 'object') { o = raw; t = JSON.stringify(raw); }
+    else { t = String(raw || ''); const m = /\{[\s\S]*\}/.exec(t); if (!m) return rad('JSON yoq: ' + t.slice(0, 300)); o = JSON.parse(m[0]); }
     const k = String(o.kirish || '').trim(), v = String(o.vosita || '').trim();
     if (k.length < 10 || k.length > 220 || v.length < 20 || v.length > 400) return rad('uzunlik: ' + t.slice(0, 300));
     if (/\d{1,2}[.\-/]\d{1,2}|https?:/i.test(k + ' ' + v)) return rad('sana/havola: ' + t.slice(0, 300));   // sana/havola to'qimasin
