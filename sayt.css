@@ -1046,6 +1046,7 @@ html[data-tema="tun"] .es-ik:has(svg.ik) { background: none; }
 .xz-s { margin: 0 0 24px; font-size: clamp(26px, 3vw, 36px); font-weight: 450; letter-spacing: -.024em; }
 @media (max-width: 700px) { .xz-k { padding: 48px 0 56px; } .xz-tug .bs2-t1 { width: 100%; text-align: center; } }
 html[data-tema="tun"] .xz-tug .bs2-t1 { background: #5C5E28; }
+@media (min-width: 701px) { .es-tav { max-width: none; } }   /* kompyuterda shior osti yozuvi bitta qatorda (Bratan, 2026-12-12) */
 /* TUN:BOSH — avtomatik, qo'lda o'zgartirmang (tun_yasa.py) */
 html[data-tema="tun"] header.bosh { background: #5C5E28; }
 html[data-tema="tun"] .qidir input { background: #222419; }
