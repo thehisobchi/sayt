@@ -112,6 +112,7 @@
     q.appendChild(el('h2', '', 'Hamyon va tasdiq belgisi', 'Кошелёк и отметка «Проверено»'));
     balans(q); otkazma(q); holat(q); tarix(q);
     q.appendChild(el('p', 'hy-izoh hy-oxir', 'Hamyonga tuşgan mablağ THE HISOBCHI xizmatlari uçun oldindan tölov hisoblanadi va faqat platforma içida — tasdiq belgisi va boşqa xizmatlarimiz uçun işlatiladi. Mablağ heç qanday şaklda qaytarilmaydi: naqd pulda ham, kartaga yoki hisob raqamiga ötkazma orqali ham. Boşqa hamkorga ötkazilmaydi. Şu sababli hamyonni kerakli summaga töldirişingizni tavsiya qilamiz.', 'Средства, поступившие на кошелёк, — предоплата за услуги THE HISOBCHI и используются только внутри платформы: для отметки «Проверено» и других наших услуг. Средства не возвращаются ни в какой форме — ни наличными, ни переводом на карту или банковский счёт — и не передаются другому партнёру. Поэтому рекомендуем пополнять кошелёк на нужную сумму.'));
+    var of = el('a', 'hy-of', 'Hamkorlar uçun ommaviy oferta', 'Публичная оферта для партнёров'); of.href = 'hamkor-oferta.html'; q.appendChild(of);
     J.appendChild(q);
   }
   // bo'lim kabinetning o'zida, holat xabarlaridan keyin («Hisobim»dan oldin) turadi — hamkor uni pastda qidirmasin.

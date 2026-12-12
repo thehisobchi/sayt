@@ -167,7 +167,7 @@
         K.appendChild(bq);
       }
       K.appendChild(el('p', 'eslat', 'Parol kerak emas. Birinçi marta kirsangiz, hisobingiz özi oçiladi.', 'Пароль не нужен. При первом входе аккаунт создаётся сам.'));
-      var mx = el('a', 'eslat', 'Maxfiylik siyosati', 'Политика конфиденциальности'); mx.href = 'maxfiylik.html'; K.appendChild(mx); return;
+      var mx = el('a', 'eslat', 'Maxfiylik siyosati', 'Политика конфиденциальности'); mx.href = 'maxfiylik.html'; K.appendChild(mx); var hof = el('a', 'eslat', 'Hamkorlar uçun ommaviy oferta', 'Публичная оферта для партнёров'); hof.href = 'hamkor-oferta.html'; K.appendChild(el('br')); K.appendChild(hof); return;
     }
     var mutBor = men.egasi || men.holat !== 'qoralama' || (men.xizmatlar && men.xizmatlar.length) || mutOch;
     var H = { qoralama: ['Ma’lumotlaringizni töldirib, yuboring.', 'Заполните данные и отправьте.'], kutmoqda: ['⏳ Anketangiz sayt egasiga körib çiqiş uçun yuborildi. Tasdiqlangaç, tanlagan xizmatlaringiz sahifasida paydo bölasiz.', '⏳ Анкета отправлена владельцу сайта на проверку. После подтверждения вы появитесь на страницах выбранных услуг.'],
@@ -240,6 +240,8 @@
     ch.addEventListener('click', function () { belgi(''); men = null; arizalar = null; xabar = null; chiz(); });
     sq.addEventListener('click', function () { band = true; xabar = null; sor('/men', { nom: men.nom, shahar: men.shahar, shahar_ru: men.shahar_ru, tur: men.tur, tur_ru: men.tur_ru, tavsif: men.tavsif || '', izohlar: men.izohlar || {}, narxlar: men.narxlar || {}, xizmatlar: men.xizmatlar }).then(function (j) { band = false; if (j.xato) return xato(j.xato); men = j.men; if (men.egasi) arizaOl(); chiz(); window.scrollTo(0, 0); }).catch(function () { xato('tarmoq'); }); });
     p.appendChild(ch); p.appendChild(sq); K.appendChild(p);
+    if (!men.egasi) { var ofq = el('p', 'of-roz'), ofa = el('a', '', 'Hamkorlar uçun ommaviy oferta', 'Публичной оферты для партнёров'); ofa.href = 'hamkor-oferta.html'; ofa.target = '_blank';
+      ofq.appendChild(el('span', '', '«Saqlaş va yuboriş»ni bosib, siz ', 'Нажимая «Сохранить и отправить», вы принимаете условия ')); ofq.appendChild(ofa); ofq.appendChild(el('span', '', ' şartlarini qabul qilasiz.', '.')); K.appendChild(ofq); }
     if (men.operator) {   // ---- xodimlar va sayt egasi: mijozlar murojaatlari paneli
       var q5 = el('div', 'qut'); q5.appendChild(el('h2', '', 'Mijozlar murojaatlari', 'Обращения клиентов'));
       q5.appendChild(el('p', '', 'Telegram bot va saytdan kelgan murojaatlarga javob beriş paneli.', 'Панель для ответов на обращения из Telegram-бота и сайта.'));

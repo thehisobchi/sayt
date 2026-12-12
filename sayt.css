@@ -1148,6 +1148,10 @@ html[data-tema="tun"] .hy-otk-nom, html[data-tema="tun"] .hy-otk-ok { color: #7B
 .bx-jb { display: flex; justify-content: space-between; gap: 10px; } .bx-jb b { font-size: 14px; } .bx-jb time { font-size: 12.5px; opacity: .6; white-space: nowrap; }
 .bx-j p { margin: 3px 0; font-size: 14px; line-height: 1.5; } .bx-kim { font-size: 12.5px; opacity: .65; }
 html[data-tema="tun"] .bx .kich-izoh { color: #B3B09A; } html[data-tema="tun"] .bx-yangi { border-color: #4A4D36; } html[data-tema="tun"] .bx-yangi input[type=text] { background: #1B1C13; color: #ECE8D4; border-color: #3A3C2B; }
+.hy-of { display: inline-block; margin-top: 8px; font-size: 13.5px; color: var(--z); text-decoration: underline; text-underline-offset: 3px; }
+html[data-tema="tun"] .hy-of { color: #C3C67F; }
+.of-roz { font-size: 13px; color: #7b7c63; margin: 8px 0 0; text-align: right; } .of-roz a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+html[data-tema="tun"] .of-roz { color: #B3B09A; }
 /* TUN:BOSH — avtomatik, qo'lda o'zgartirmang (tun_yasa.py) */
 html[data-tema="tun"] header.bosh { background: #5C5E28; }
 html[data-tema="tun"] .qidir input { background: #222419; }
@@ -1381,6 +1385,7 @@ html[data-tema="tun"] .hy-otk-ok { color: #B3B09A; }
 html[data-tema="tun"] .bh .kich-izoh { color: #B3B09A; }
 html[data-tema="tun"] .bx .kich-izoh { color: #B3B09A; }
 html[data-tema="tun"] .bx-yangi input[type=text] { background: #222419; }
+html[data-tema="tun"] .of-roz { color: #B3B09A; }
 html[data-tema="tun"] { color-scheme: dark; --f: #17180E; --m: #ECE8D4; --ch: #3A3C2B; --z: #C3C67F; --zt: #D3D691; }
 html[data-tema="tun"] body { background: #17180E; color: #ECE8D4; }
 html[data-tema="tun"] .bs5-pt { background: #C3C67F; color: #17180E; }
