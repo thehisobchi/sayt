@@ -16,7 +16,7 @@
   function yuklash() { sor('/admin/arizalar').then(function (j) { if (j._kod === 401) return chiqar('kirilmagan'); if (j._kod === 403) return chiqar('ruxsat'); royxat = (j.arizalar || []).filter(function (a) { return !men || a.id !== men.id; }); chiz(); }).catch(function () { xabar = 'tarmoq'; chiz(); }); }
   function chiqar(sabab) { cheklov = sabab; K.textContent = ''; var q = el('div', 'qut');
     if (sabab === 'kirilmagan') { q.appendChild(el('p', 'eslat', 'Bu sahifani ochish uçun kabinetga kiring.', 'Чтобы открыть эту страницу, войдите в кабинет.')); var a = el('a', 'tugma asosiy', 'Kabinetga kiriş', 'Войти в кабинет'); a.href = 'kabinet.html'; q.appendChild(a); }
-    else q.appendChild(el('p', 'eslat', 'Bu sahifa faqat sayt egasi uçun.', 'Эта страница только для владельца сайта.'));
+    else q.appendChild(el('p', 'eslat', 'Bu sahifa faqat sayt egasi va THE HISOBCHI xodimlari uçun.', 'Эта страница только для владельца сайта и сотрудников THE HISOBCHI.'));
     K.appendChild(q); }
   function mos(a) {
     if (bolim !== 'hammasi' && a.holat !== bolim) return false;
@@ -93,5 +93,5 @@
   window.thKabChiz = chiz;
   chiz();
   if (!belgi()) chiqar('kirilmagan');
-  else sor('/men').then(function (j) { if (!j.men) return chiqar('kirilmagan'); men = j.men; if (!men.egasi) return chiqar('ruxsat'); yuklash(); }).catch(function () { xabar = 'tarmoq'; chiz(); });
+  else sor('/men').then(function (j) { if (!j.men) return chiqar('kirilmagan'); men = j.men; var rx = men.xodim || []; if (!men.egasi && !rx.length) return chiqar('ruxsat'); if (men.egasi || rx.indexOf('karta') >= 0) yuklash(); else { K.textContent = ''; } }).catch(function () { xabar = 'tarmoq'; chiz(); });
 })();

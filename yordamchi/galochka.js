@@ -35,6 +35,7 @@ export async function galJadval(db) {
   await db.prepare(`CREATE TABLE IF NOT EXISTS jurnal (
     id INTEGER PRIMARY KEY AUTOINCREMENT, vaqt INTEGER NOT NULL, kim INTEGER, amal TEXT NOT NULL, hamkor_id INTEGER, tafsil TEXT)`).run();
   await db.prepare('CREATE INDEX IF NOT EXISTS jurnal_v ON jurnal (vaqt)').run();
+  await db.prepare('CREATE TABLE IF NOT EXISTS xodim (hamkor_id INTEGER PRIMARY KEY, ruxsatlar TEXT NOT NULL, qoshdi INTEGER, vaqt INTEGER NOT NULL)').run();
   await db.prepare(`CREATE TABLE IF NOT EXISTS otkazma (
     id INTEGER PRIMARY KEY AUTOINCREMENT, dan INTEGER NOT NULL, ga INTEGER NOT NULL, summa INTEGER NOT NULL, holat TEXT NOT NULL DEFAULT 'kutmoqda', vaqt INTEGER NOT NULL)`).run();
   tayyor = true;
@@ -42,6 +43,20 @@ export async function galJadval(db) {
 // harakatlar jurnali: o'chirilmaydi (kim — xodim/hamkor id, null — tizim)
 export async function jurnalYoz(db, kim, amal, hamkorId, tafsil) {
   await db.prepare('INSERT INTO jurnal (vaqt, kim, amal, hamkor_id, tafsil) VALUES (?, ?, ?, ?, ?)').bind(soniya(), kim ?? null, amal, hamkorId ?? null, qisqa(tafsil, 300)).run();
+}
+// xodim ruxsatlari: sayt egasi belgilaydi (egasining o'zi hammasiga ega). Nomlar sayt yozuvida (yangi alifbo) — panelda shundayligicha chiqadi
+export const RUXSATLAR = {
+  karta: 'Kartalarni tasdiqlaş, rad etiş, töxtatiş va tiklaş',
+  hujjat: 'Hujjatlarni tekşirib, tasdiq belgisi beriş',
+  belgi: 'Tasdiq belgisini olib taşlaş',
+  pul: 'Hamyonga pul kiritiş va tuzatiş',
+  bonus: 'Bonus tarqatiş',
+  jurnal: 'Jurnalni köriş',
+};
+export async function xodimRuxsat(db, men) {
+  if (!men) return []; await galJadval(db);
+  const r = await db.prepare('SELECT ruxsatlar FROM xodim WHERE hamkor_id = ?').bind(men.id).first();
+  try { return r ? JSON.parse(r.ruxsatlar).filter((k) => RUXSATLAR[k]) : []; } catch (e) { return []; }
 }
 export const raqam = (id) => 'TH-' + String(id).padStart(4, '0');
 const raqamOqi = (s) => { const m = /^\s*(?:TH)?[-\s]*0*(\d{1,7})\s*$/i.exec(String(s || '')); return m ? Number(m[1]) : 0; };
@@ -102,10 +117,10 @@ async function bugunOtkaz(db, id) {
   const hz = soniya(), kun = hz - ((hz + 18000) % 86400);   // Toshkent vaqti bilan bugun
   return ((await db.prepare("SELECT COALESCE(SUM(summa), 0) s FROM otkazma WHERE dan = ? AND vaqt >= ? AND (holat = 'bajarildi' OR (holat = 'kutmoqda' AND vaqt > ?))").bind(id, kun, hz - OTKAZ_KUTISH).first()) || {}).s || 0;
 }
-export const GAL_YOLLAR = ['/hamyon', '/hamyon/avto', '/hamyon/qabul', '/hamyon/otkaz', '/admin/hamyonlar', '/admin/galochka', '/admin/hamyon', '/admin/bonus', '/admin/hamyon/tarix'];
-export async function galYol({ yol, req, url, tana, db, javob, men, admin, tgYoz }) {
+export const GAL_YOLLAR = ['/hamyon', '/hamyon/avto', '/hamyon/qabul', '/hamyon/otkaz', '/admin/hamyonlar', '/admin/galochka', '/admin/hamyon', '/admin/bonus', '/admin/hamyon/tarix', '/admin/xodimlar', '/admin/xodim', '/admin/xodim/ochir', '/admin/jurnal'];
+export async function galYol({ yol, req, url, tana, db, javob, men, admin, tgYoz, egagaYoz }) {
   if (!GAL_YOLLAR.includes(yol)) return null;
-  if (yol.startsWith('/admin/')) return adminYol({ yol, req, url, tana, db, javob, men, admin, tgYoz });
+  if (yol.startsWith('/admin/')) return adminYol({ yol, req, url, tana, db, javob, men, admin, tgYoz, egagaYoz: egagaYoz || (async () => {}) });
   if (yol === '/hamyon/qabul' || yol === '/hamyon/otkaz') return otkazYol({ yol, req, url, tana, db, javob, men, tgYoz });
   await galJadval(db);
   if (!men) return javob({ xato: 'kirilmagan' }, 401);
@@ -189,14 +204,51 @@ export async function otkazTugma(db, c, tgApi, tgYoz) {
 }
 
 // ---- sayt egasi (keyin — ruxsati bor xodim): belgilar, hamyonga pul kiritish, bayram bonusi, hamkor tarixi
-async function adminYol({ yol, req, url, tana, db, javob, men, admin, tgYoz }) {
+async function adminYol({ yol, req, url, tana, db, javob, men, admin, tgYoz, egagaYoz }) {
   await galJadval(db);
   if (!men) return javob({ xato: 'kirilmagan' }, 401);
-  if (!admin(men)) return javob({ xato: 'ruxsat-yoq' }, 403);
-  const hz = soniya();
+  const ega = admin(men), rx = ega ? Object.keys(RUXSATLAR) : await xodimRuxsat(db, men), ruxsat = (k) => rx.includes(k);
+  const yoq = () => javob({ xato: 'ruxsat-yoq' }, 403);
+  if (!rx.length) return yoq();
+  const hz = soniya(), kimNom = `${nomTozala(men.nom) || 'Xodim'} (${raqam(men.id)})`;
+  // xodim pul yoki bonus bilan ishlasa — egasiga darhol xabar
+  const egagaAyt = async (t) => { if (!ega) await egagaYoz(`👤 ${kimNom}: ${t}`); };
+  // ---- xodimlar (faqat egasi)
+  if (yol === '/admin/xodimlar' && req.method === 'GET') {
+    if (!ega) return yoq();
+    const r = await db.prepare('SELECT x.hamkor_id, x.ruxsatlar, x.vaqt, h.nom, h.email, h.tg_user FROM xodim x JOIN hamkor h ON h.id = x.hamkor_id ORDER BY x.vaqt').all();
+    return javob({ ruxsatlar: RUXSATLAR, xodimlar: (r.results || []).map((x) => ({ id: x.hamkor_id, raqam: raqam(x.hamkor_id), nom: nomTozala(x.nom) || x.email || (x.tg_user ? '@' + x.tg_user : '—'), ruxsatlar: JSON.parse(x.ruxsatlar || '[]'), vaqt: x.vaqt * 1000 })) }, 200, { 'cache-control': 'no-store' });
+  }
+  if (yol === '/admin/xodim' && req.method === 'POST') {
+    if (!ega) return yoq();
+    const id = raqamOqi(tana.raqam); const h = id ? await db.prepare('SELECT id, nom, egasi FROM hamkor WHERE id = ?').bind(id).first() : null;
+    if (!h || h.egasi) return javob({ xato: 'topilmadi' }, 404);
+    const rl = [...new Set((Array.isArray(tana.ruxsatlar) ? tana.ruxsatlar : []).filter((k) => RUXSATLAR[k]))];
+    if (!rl.length) return javob({ xato: 'ruxsat-tanlanmagan' }, 400);
+    await db.prepare('INSERT INTO xodim (hamkor_id, ruxsatlar, qoshdi, vaqt) VALUES (?, ?, ?, ?) ON CONFLICT(hamkor_id) DO UPDATE SET ruxsatlar = excluded.ruxsatlar').bind(h.id, JSON.stringify(rl), men.id, hz).run();
+    await jurnalYoz(db, men.id, 'xodim', h.id, `${nomTozala(h.nom) || raqam(h.id)} (${raqam(h.id)}) xodim: ${rl.map((k) => RUXSATLAR[k]).join('; ')}`);
+    return javob({ ok: true, nom: nomTozala(h.nom) || raqam(h.id) });
+  }
+  if (yol === '/admin/xodim/ochir' && req.method === 'POST') {
+    if (!ega) return yoq();
+    const id = raqamOqi(tana.raqam || tana.id); await db.prepare('DELETE FROM xodim WHERE hamkor_id = ?').bind(id).run();
+    await jurnalYoz(db, men.id, 'xodim_ochirildi', id, `${raqam(id)}: xodim ruxsatlari olib tashlandi`);
+    return javob({ ok: true });
+  }
+  // ---- jurnal: oy bo'yicha (egasi yoki «jurnal» ruxsati)
+  if (yol === '/admin/jurnal' && req.method === 'GET') {
+    if (!ruxsat('jurnal')) return yoq();
+    const joriy = new Date((hz + 18000) * 1000), y = Number(url.searchParams.get('yil')) || joriy.getUTCFullYear(), o = Number(url.searchParams.get('oy')) || joriy.getUTCMonth() + 1;
+    const bosh = Date.UTC(y, o - 1, 1) / 1000 - 18000, oxir = Date.UTC(y, o, 1) / 1000 - 18000;
+    const kim = Number(url.searchParams.get('kim') || 0);
+    const r = await db.prepare(`SELECT j.*, k.nom kim_nom FROM jurnal j LEFT JOIN hamkor k ON k.id = j.kim WHERE j.vaqt >= ? AND j.vaqt < ?${kim ? ' AND j.kim = ?' : ''} ORDER BY j.id DESC LIMIT 2000`).bind(...(kim ? [bosh, oxir, kim] : [bosh, oxir])).all();
+    const oylar = ((await db.prepare("SELECT DISTINCT strftime('%Y-%m', vaqt + 18000, 'unixepoch') m FROM jurnal ORDER BY m DESC").all()).results || []).map((x) => x.m);
+    const odam = ((await db.prepare('SELECT DISTINCT j.kim, k.nom FROM jurnal j JOIN hamkor k ON k.id = j.kim ORDER BY k.nom').all()).results || []).map((x) => ({ id: x.kim, nom: nomTozala(x.nom) || raqam(x.kim), raqam: raqam(x.kim) }));
+    return javob({ yil: y, oy: o, oylar, odamlar: odam, jurnal: (r.results || []).map((x) => ({ vaqt: x.vaqt * 1000, amal: x.amal, tafsil: x.tafsil || '', kim: x.kim ? `${nomTozala(x.kim_nom) || '—'} (${raqam(x.kim)})` : 'Tizim' })) }, 200, { 'cache-control': 'no-store' });
+  }
   if (yol === '/admin/hamyonlar' && req.method === 'GET') {
     const r = await db.prepare("SELECT id, nom, shahar, holat, tek, gal_gacha, gal_avto, balans, bonus, tg_id FROM hamkor WHERE egasi = 0 AND holat <> 'qoralama' ORDER BY nom COLLATE NOCASE").all();
-    return javob({ narx: GAL_NARX, hamkorlar: (r.results || []).map((h) => ({ id: h.id, raqam: raqam(h.id), nom: nomTozala(h.nom) || '—', shahar: h.shahar || '', holat: h.holat, tek: !!h.tek, faol: galFaol(h, hz), gacha: h.gal_gacha ? h.gal_gacha * 1000 : 0, avto: !!h.gal_avto, asosiy: h.balans || 0, bonus: h.bonus || 0, tg: !!h.tg_id })) }, 200, { 'cache-control': 'no-store' });
+    return javob({ ega, ruxsatlar: rx, narx: GAL_NARX, hamkorlar: (r.results || []).map((h) => ({ id: h.id, raqam: raqam(h.id), nom: nomTozala(h.nom) || '—', shahar: h.shahar || '', holat: h.holat, tek: !!h.tek, faol: galFaol(h, hz), gacha: h.gal_gacha ? h.gal_gacha * 1000 : 0, avto: !!h.gal_avto, asosiy: h.balans || 0, bonus: h.bonus || 0, tg: !!h.tg_id })) }, 200, { 'cache-control': 'no-store' });
   }
   if (yol === '/admin/hamyon/tarix' && req.method === 'GET') {
     const id = Number(url.searchParams.get('id') || 0);
@@ -206,6 +258,7 @@ async function adminYol({ yol, req, url, tana, db, javob, men, admin, tgYoz }) {
   if (req.method !== 'POST') return null;
   const ol = async (id) => db.prepare("SELECT * FROM hamkor WHERE id = ? AND egasi = 0").bind(Number(id || 0)).first();
   if (yol === '/admin/galochka') {
+    if (!ruxsat(tana.amal === 'ber' ? 'hujjat' : 'belgi')) return yoq();
     const h = await ol(tana.id); if (!h) return javob({ xato: 'topilmadi' }, 404);
     if (tana.amal === 'ber') {
       await db.prepare('UPDATE hamkor SET tek = 1, gal_ogoh = NULL WHERE id = ?').bind(h.id).run();
@@ -226,18 +279,21 @@ async function adminYol({ yol, req, url, tana, db, javob, men, admin, tgYoz }) {
     return javob({ xato: 'amal' }, 400);
   }
   if (yol === '/admin/hamyon') {   // qo'lda kiritish (UzQR ulanguncha): musbat — to'ldirish, manfiy — tuzatish
+    if (!ruxsat('pul')) return yoq();
     const h = await ol(tana.id); if (!h) return javob({ xato: 'topilmadi' }, 404);
     const s = Math.round(Number(tana.summa || 0)), izoh = qisqa(tana.izoh, 120);
     if (!s || Math.abs(s) > 1e8) return javob({ xato: 'summa' }, 400);
     if (s < 0 && -s > (h.balans || 0)) return javob({ xato: 'manfiy' }, 400);
     await hamyonYoz(db, h.id, s, s > 0 ? 'toldirish' : 'tuzatish', izoh || (s > 0 ? 'To‘ldirish' : 'Tuzatish'), 'asosiy', men.id);
     await jurnalYoz(db, men.id, s > 0 ? 'toldirish' : 'tuzatish', h.id, `${nomTozala(h.nom)} (${raqam(h.id)}): ${s > 0 ? '+' : '−'}${som(Math.abs(s))} so'm${izoh ? ' — ' + izoh : ''}`);
+    await egagaAyt(`hamyon ${s > 0 ? '+' : '−'}${som(Math.abs(s))} so'm → ${nomTozala(h.nom)} (${raqam(h.id)})${izoh ? ' — ' + izoh : ''}`);
     let g = false;
     if (s > 0) { const h2 = await ol(h.id); if (h2.tek && h2.gal_avto && (!h2.gal_gacha || h2.gal_gacha <= hz)) g = await galUzayt(db, h2, hz); }
     if (h.tg_id && s > 0) await tgYoz(h.tg_id, `💳 Hamyoningizga ${som(s)} so'm tushdi.${g ? ` Tasdiq belgisi yondi: ${sana(g)} gacha.` : ''}\n\n💳 На ваш кошелёк поступило ${som(s)} сум.`);
     return javob({ ok: true, yondi: !!g });
   }
   if (yol === '/admin/bonus') {   // bayram bonusi: bir nechta yoki hamma hamkorga
+    if (!ruxsat('bonus')) return yoq();
     const s = Math.round(Number(tana.summa || 0)), sabab = qisqa(tana.sabab, 80);
     if (!s || s < 1000 || s > 1e7) return javob({ xato: 'summa' }, 400);
     if (sabab.length < 3) return javob({ xato: 'sabab' }, 400);
@@ -251,6 +307,7 @@ async function adminYol({ yol, req, url, tana, db, javob, men, admin, tgYoz }) {
       const h2 = await ol(h.id); if (h2.tek && h2.gal_avto && (!h2.gal_gacha || h2.gal_gacha <= hz)) await galUzayt(db, h2, hz);
       if (h.tg_id) await tgYoz(h.tg_id, `🎁 THE HISOBCHI sizga «${sabab}» munosabati bilan ${som(s)} so'm bonus berdi! Bonus hamyoningizda — tasdiq belgisi va boshqa xizmatlarimiz uchun ishlatiladi.\n\n🎁 THE HISOBCHI дарит вам ${som(s)} сум бонуса: «${sabab}». Бонус уже на кошельке.`);
     }
+    await egagaAyt(`bonus «${sabab}»: ${n} ta hamkorga ${som(s)} so'mdan (jami ${som(n * s)} so'm)`);
     await jurnalYoz(db, men.id, 'bonus', null, `«${sabab}»: ${n} ta hamkorga ${som(s)} so'mdan (jami ${som(n * s)} so'm)`);
     return javob({ ok: true, soni: n });
   }

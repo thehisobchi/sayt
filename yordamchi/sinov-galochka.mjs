@@ -145,6 +145,29 @@ await hook({ update_id: 955, callback_query: { id: 'z5', from: { id: 600 }, data
 tek('15 daqiqadan keyin tasdiqlab bo\'lmaydi', H(2).balans === 80000 && sql.prepare("SELECT holat FROM otkazma ORDER BY id DESC").get().holat === 'eskirgan');
 tek('/hamyon raqam va kunlik qoldiqni ko\'rsatadi', (await api('/hamyon', A)).j.raqam === 'TH-0002' && (await api('/hamyon', A)).j.otkaz_qoldi === 480000);
 
+
+// 12) xodimlar va ruxsatlar, jurnal
+const D = await sessYasa(env, 4);
+tek('xodim bo\'lmagan hamkor admin bo\'limlariga kira olmaydi', (await api('/admin/hamyonlar', D)).s === 403 && (await api('/admin/arizalar', D)).s === 403);
+tek('xodim qo\'shish faqat egasiga', (await api('/admin/xodim', A, { raqam: 'TH-0004', ruxsatlar: ['pul'] })).s === 403);
+tek('egasi xodim qo\'shadi (hujjat + jurnal)', (await api('/admin/xodim', E, { raqam: 'TH-0004', ruxsatlar: ['hujjat', 'jurnal', 'xato-ruxsat'] })).j.ok);
+tek('/men xodimga ruxsatlarini ko\'rsatadi', JSON.stringify((await api('/men', D)).j.men.xodim) === '["hujjat","jurnal"]');
+tek('xodim ro\'yxatni ko\'radi va belgi bera oladi', (await api('/admin/hamyonlar', D)).s === 200 && (await api('/admin/galochka', D, { id: 2, amal: 'ber' })).j.ok && H(2).tek === 1);
+tek('lekin belgini ola olmaydi, pul kirita olmaydi, bonus bera olmaydi', (await api('/admin/galochka', D, { id: 2, amal: 'ol' })).s === 403 && (await api('/admin/hamyon', D, { id: 2, summa: 5000 })).s === 403 && (await api('/admin/bonus', D, { hammasi: true, summa: 5000, sabab: 'Sinov' })).s === 403);
+tek('«karta» ruxsatisiz kartalarni boshqara olmaydi', (await api('/admin/arizalar', D)).s === 403 && (await api('/admin/holat', D, { id: 2, amal: 'toxtat' })).s === 403);
+tek('xodimlar ro\'yxati va xodim o\'chirish faqat egasiga', (await api('/admin/xodimlar', D)).s === 403 && (await api('/admin/xodimlar', E)).j.xodimlar.length === 1);
+await api('/admin/xodim', E, { raqam: 'TH-0004', ruxsatlar: ['karta', 'pul', 'jurnal'] });
+yuborilgan.length = 0;
+tek('ruxsat o\'zgartirildi: endi karta to\'xtata oladi (o\'chira olmaydi)', (await api('/admin/holat', D, { id: 3, amal: 'toxtat', izoh: 'Sinov' })).j.ok && (await api('/admin/ochir', D, { id: 3 })).s === 403);
+await api('/admin/holat', D, { id: 3, amal: 'tikla' });
+const yp = (await api('/admin/hamyon', D, { id: 2, summa: 7000, izoh: 'Naqd' })).j;
+tek('xodim pul kiritsa — egasiga botda darhol xabar', yp.ok && yuborilgan.some((x) => x.b && x.b.chat_id === '500' && /Davron \(TH-0004\)/.test(x.b.text || '') && /7 000/.test(x.b.text || '')));
+const jr = (await api('/admin/jurnal', D)).j;
+tek('jurnal: kim, nima, kimga — oy bo\'yicha', jr.jurnal.length >= 10 && jr.jurnal.some((x) => /Davron \(TH-0004\)/.test(x.kim) && x.amal === 'karta_toxtatildi') && jr.jurnal.some((x) => x.amal === 'hujjat_tasdiq' && /TH-0004/.test(x.kim)));
+tek('jurnal kim bo\'yicha filtr', (await api('/admin/jurnal?kim=4', E)).j.jurnal.every((x) => /TH-0004/.test(x.kim)) && (await api('/admin/jurnal', E)).j.odamlar.length >= 2);
+await api('/admin/xodim/ochir', E, { raqam: 'TH-0004' });
+tek('xodim o\'chirilgach ruxsatlari yo\'qoladi', (await api('/admin/hamyonlar', D)).s === 403 && JSON.stringify((await api('/men', D)).j.men.xodim) === '[]');
+
 for (const [n, v] of ok) console.log(v ? 'OK  ' : 'XATO', n);
 console.log(ok.every((x) => x[1]) ? `HAMMASI O'TDI (${ok.length})` : 'XATO BOR');
 process.exit(ok.every((x) => x[1]) ? 0 : 1);

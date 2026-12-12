@@ -3,7 +3,7 @@
 // Parol saqlanmaydi: kirish faqat Google yoki Telegram orqali. Sessiya — imzolangan qisqa belgi (30 kun).
 import { opYol, mijozYozdi, opYozdi, xabarMazmuni, bahoQoy, opJadval } from './operator.js';
 import { arizaYol, arizaBot, arizaTugma, arizaTozalash } from './ariza.js';
-import { galYol, galJadval, galFaol, galochkaCron, nomTozala, GAL_YOLLAR, otkazTugma } from './galochka.js';
+import { galYol, galJadval, galFaol, galochkaCron, nomTozala, GAL_YOLLAR, otkazTugma, xodimRuxsat, jurnalYoz, raqam } from './galochka.js';
 import { kalYol, kalBot, kalTugma, kalEslat, kalAdmin } from './kalendar.js';
 import { korxonaYol } from './korxona.js';
 import { ktSinxron, ktChiqar, ktTugma, ktHolat, ktQosh } from './kontent.js';
@@ -605,7 +605,7 @@ export default {
       if (yol.startsWith('/admin/kalendar')) { const m0 = await kim(); return await kalAdmin(req, url, db, javob, admin(m0), tana); }
       if (GAL_YOLLAR.includes(yol)) {   // tasdiq belgisi, hamyon, o'tkazmalar, bonuslar (galochka.js)
         const tgYoz = async (chat, text, rm) => { try { await tgApi(env, 'sendMessage', { chat_id: chat, text, ...(rm ? { reply_markup: rm } : {}) }); return true; } catch (e) { return false; } };
-        const g = await galYol({ yol, req, url, tana, db, javob, men: await kim(), admin, tgYoz }); if (g) return g;
+        const g = await galYol({ yol, req, url, tana, db, javob, men: await kim(), admin, tgYoz, egagaYoz: (t) => egagaYoz(db, env, t) }); if (g) return g;
       }
       if (/^\/(ariza|hamyon|admin\/ariza|admin\/hamyon)/.test(yol)) {
         const ar = await arizaYol({ yol, req, url, tana, db, javob, men: await kim(), admin, XIZMAT, sayt, tasodif, chegara: (nom, n, oyna) => chegara(db, env, req, nom, n, oyna),
@@ -614,7 +614,7 @@ export default {
         if (ar) return ar;
       }
       const men = await kim(); if (!men) return javob({ xato: 'kirilmagan' }, 401);
-      if (yol === '/men' && req.method === 'GET') return javob({ men: koz(men, env) });
+      if (yol === '/men' && req.method === 'GET') return javob({ men: { ...koz(men, env), xodim: admin(men) ? [] : await xodimRuxsat(db, men) } });   // xodim — sayt egasi bergan ruxsatlar
       // ---- e'lonni yana 30 kunga uzaytirish (qayta tekshiruvsiz)
       if (yol === '/yangila' && req.method === 'POST') {
         const hz = Math.floor(Date.now() / 1000), og = String(men.ogoh || '').split(',').filter((x) => x && x !== 'y' && x !== 'x').join(',') || null;
@@ -660,8 +660,9 @@ export default {
         await ustunlar(db); return javob({ havola: await hbUlashHavola(env, db, men) }, 200, { 'cache-control': 'no-store' });
       }
       if (yol === '/men/ochir' && req.method === 'POST') { await db.prepare('DELETE FROM hamkor WHERE id = ?').bind(men.id).run(); return javob({ ok: true }); }
-      // ---- sayt egasi: arizalar va qaror
-      if (!admin(men)) return javob({ xato: 'ruxsat-yoq' }, 403);
+      // ---- sayt egasi va ruxsati bor xodimlar: kartalar boshqaruvi («karta» ruxsati); o'chirish — faqat egasi
+      const rx = admin(men) ? null : await xodimRuxsat(db, men), ruxsat = (k) => admin(men) || (rx || []).includes(k);
+      if (!ruxsat('karta')) return javob({ xato: 'ruxsat-yoq' }, 403);
       if (yol === '/admin/arizalar' && req.method === 'GET') {
         const r = await db.prepare("SELECT * FROM hamkor WHERE holat IN ('kutmoqda', 'tasdiq', 'toxtatilgan', 'rad') ORDER BY holat = 'kutmoqda' DESC, yangilangan DESC LIMIT 5000").all();
         const sq = await db.prepare("SELECT hamkor_id, tur, izoh, vaqt FROM shikoyat ORDER BY id DESC LIMIT 5000").all(), shm = {};
@@ -669,6 +670,7 @@ export default {
         return javob({ arizalar: r.results.map((h) => ({ ...koz(h, env), toxtat_izoh: h.toxtat_izoh || '', tek: !!h.tek, yuqori: !!h.yuqori, shikoyatlar: shm[h.id] || [] })) });
       }
       if (yol === '/admin/ochir' && req.method === 'POST') {   // sayt egasi mutaxassisni butunlay o'chiradi (o'zini emas)
+        if (!admin(men)) return javob({ xato: 'ruxsat-yoq' }, 403);
         const id = Number(tana.id || 0); if (!id || id === men.id) return javob({ xato: 'ochir' }, 400);
         await db.batch([db.prepare('DELETE FROM tgkir WHERE hamkor_id = ?').bind(id), db.prepare('DELETE FROM shikoyat WHERE hamkor_id = ?').bind(id), db.prepare('DELETE FROM hamkor WHERE id = ?').bind(id)]);
         return javob({ ok: true });
@@ -683,11 +685,17 @@ export default {
           if (ozgardi(u)) await db.prepare('DELETE FROM shikoyat WHERE hamkor_id = ?').bind(id).run();
         } else return javob({ xato: 'amal' }, 400);
         if (!ozgardi(u)) return javob({ xato: 'holat' }, 409);
+        const hn = await db.prepare('SELECT nom FROM hamkor WHERE id = ?').bind(id).first();
+        await jurnalYoz(db, men.id, tana.amal === 'toxtat' ? 'karta_toxtatildi' : 'karta_tiklandi', id, `${(hn && hn.nom) || ''} (${raqam(id)}): karta ${tana.amal === 'toxtat' ? 'to‘xtatildi' + (tana.izoh ? ' — ' + qisqa(tana.izoh, 150) : '') : 'qayta tiklandi'}`);
         return javob({ ok: true });
       }
       if (yol === '/admin/qaror' && req.method === 'POST') {
         const q = { tasdiq: 'tasdiq', rad: 'rad' }[tana.qaror]; if (!q || !tana.id) return javob({ xato: 'qaror' }, 400);
-        await db.prepare('UPDATE hamkor SET holat = ?, tek = ?, yuqori = ?, sabab = ? WHERE id = ?').bind(q, tana.tek ? 1 : 0, tana.yuqori ? 1 : 0, q === 'tasdiq' ? '' : yangiAlif(qisqa(tana.sabab, 200)), Number(tana.id)).run();
+        // tasdiq belgisi (tek) faqat «hujjat» ruxsati bilan o'zgaradi; «yuqori» (reklama) — faqat egasi
+        const eski = await db.prepare('SELECT nom, tek, yuqori FROM hamkor WHERE id = ?').bind(Number(tana.id)).first(); if (!eski) return javob({ xato: 'topilmadi' }, 404);
+        const tek = ruxsat('hujjat') ? (tana.tek ? 1 : 0) : eski.tek, yuq = admin(men) ? (tana.yuqori ? 1 : 0) : eski.yuqori;
+        await db.prepare('UPDATE hamkor SET holat = ?, tek = ?, yuqori = ?, sabab = ? WHERE id = ?').bind(q, tek, yuq, q === 'tasdiq' ? '' : yangiAlif(qisqa(tana.sabab, 200)), Number(tana.id)).run();
+        await jurnalYoz(db, men.id, q === 'tasdiq' ? 'karta_tasdiqlandi' : 'karta_rad', Number(tana.id), `${eski.nom || ''} (${raqam(Number(tana.id))}): karta ${q === 'tasdiq' ? 'tasdiqlandi' : 'rad etildi' + (tana.sabab ? ' — ' + qisqa(tana.sabab, 150) : '')}`);
         if (q === 'tasdiq' && tana.shikoyatTozala) await db.prepare('DELETE FROM shikoyat WHERE hamkor_id = ?').bind(Number(tana.id)).run();   // egasi ko'rib chiqib qayta tasdiqladi
         return javob({ ok: true });
       }

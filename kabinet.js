@@ -256,6 +256,12 @@
       var oa = el('a', 'tugma asosiy', 'Röyxatni oçiş', 'Открыть список'); oa.href = 'boshqaruv.html'; q4.appendChild(oa);
       K.appendChild(q4);
     }
+    if (!men.egasi && men.xodim && men.xodim.length) {   // ---- THE HISOBCHI xodimi: sayt egasi bergan ruxsatlar bilan boshqaruv paneli
+      var qx = el('div', 'qut'); qx.appendChild(el('h2', '', 'THE HISOBCHI xodimi', 'Сотрудник THE HISOBCHI'));
+      qx.appendChild(el('p', '', 'Sizga boshqaruv panelida ' + men.xodim.length + ' ta vazifa berilgan.', 'Вам открыто задач в панели управления: ' + men.xodim.length + '.'));
+      var xa = el('a', 'tugma asosiy', 'Boşqaruv panelini oçiş', 'Открыть панель управления'); xa.href = 'boshqaruv.html'; qx.appendChild(xa);
+      K.appendChild(qx);
+    }
   }
   window.thKabChiz = chiz;
   chiz();
