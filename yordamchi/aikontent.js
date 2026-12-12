@@ -5,7 +5,7 @@
 // chiqadi. AI'ga hech qachon mijoz ma'lumoti yuborilmaydi — faqat ommaviy sayt ma'lumotlari.
 import { oyRoyxat, bugunTosh } from './kalendar.js';
 
-export const AI_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
+export const AI_MODELLAR = ['@cf/google/gemma-3-12b-it', '@cf/meta/llama-3.3-70b-instruct-fp8-fast'];
 const S = 'https://thehisobchi.uz';
 // hafta vositalari (navbat bilan, ISO hafta raqami bo'yicha)
 export const VOSITALAR = [
@@ -52,22 +52,31 @@ export async function haftaMuddatlari(db, dush) {
 export async function aiGaplar(ai, til, faktlar, vosita, dbg) {
   const rad = (x) => { if (dbg) dbg.push(til + ': ' + x); return null; };
   if (!ai) return rad('AI ulanmagan');
-  const tilNom = til === 'ru' ? 'Russian' : 'Uzbek (Latin script)';
-  const sys = `You write short Telegram channel posts for THE HISOBCHI, a free accounting tools website in Uzbekistan. Write in ${tilNom}. Tone: calm, professional, helpful, no hype, no emojis, no exclamation marks. Use ONLY the facts given. Never invent dates, rates, laws or numbers. Reply with JSON only: {"kirish": "...", "vosita": "..."}.`;
-  const user = `This week's tax deadlines (do not repeat them, they are listed separately): ${faktlar || 'none this week'}.\nTool of the week: "${til === 'ru' ? vosita.ru : vosita.uz}" — ${til === 'ru' ? vosita.tru : vosita.tuz}.\nWrite:\n- "kirish": one sentence (max 20 words) opening the week${faktlar ? ' and reminding to check the deadlines below' : ''}.\n- "vosita": two sentences (max 40 words total) about the tool of the week: what it does and who it helps. It is free and needs no registration.`;
-  try {
-    const j = await ai.run(AI_MODEL, { messages: [{ role: 'system', content: sys }, { role: 'user', content: user }], max_tokens: 300, temperature: 0.4 });
-    const raw = j && (j.response != null ? j.response : j.result);
-    let o, t;
-    if (raw && typeof raw === 'object') { o = raw; t = JSON.stringify(raw); }
-    else { t = String(raw || ''); const m = /\{[\s\S]*\}/.exec(t); if (!m) return rad('JSON yoq: ' + t.slice(0, 300)); o = JSON.parse(m[0]); }
-    const k = String(o.kirish || '').trim(), v = String(o.vosita || '').trim();
-    if (k.length < 10 || k.length > 220 || v.length < 20 || v.length > 400) return rad('uzunlik: ' + t.slice(0, 300));
-    if (/\d{1,2}[.\-/]\d{1,2}|https?:/i.test(k + ' ' + v)) return rad('sana/havola: ' + t.slice(0, 300));   // sana/havola to'qimasin
-    if (/\d+\s*%/.test(k + ' ' + v) && !/\b(12|6)\s*%/.test(k + ' ' + v)) return rad('foiz: ' + t.slice(0, 300));
-    if (/<|>|\*|#/.test(k + v)) return rad('belgi: ' + t.slice(0, 300));
-    return { kirish: k, vosita: v };
-  } catch (e) { console.error('ai', e && e.message || e); return rad('xato: ' + String(e && e.message || e).slice(0, 300)); }
+  const ru = til === 'ru', tilNom = ru ? 'Russian' : 'Uzbek (Latin script, standard literary Uzbek)';
+  const namuna = ru
+    ? '{"kirish": "Начинается новая неделя — ниже собраны налоговые сроки, о которых важно не забыть.", "vosita": "Калькулятор зарплаты за секунду показывает НДФЛ и сумму на руки. Удобно бухгалтерам и руководителям, которые проверяют расчёт перед выплатой."}'
+    : '{"kirish": "Yangi hafta boshlandi — quyida unutmaslik kerak bo‘lgan soliq muddatlari jamlangan.", "vosita": "Oylik kalkulyatori bir zumda JShDS va qo‘lga tegadigan summani ko‘rsatadi. Oylik to‘lashdan oldin hisobni tekshiradigan buxgalter va rahbarlar uchun qulay."}';
+  const sys = `You write short Telegram channel posts for THE HISOBCHI, a free accounting tools website in Uzbekistan. Write in ${tilNom}. Tone: calm, professional, helpful; no hype, no emojis, no exclamation marks. Use ONLY the facts given; never invent dates, rates, laws or numbers. Every sentence must be complete, grammatical and end with a period. Reply with JSON only, exactly like this example: ${namuna}`;
+  const user = `This week's tax deadlines (listed separately, do not repeat them): ${faktlar || 'none this week'}.\nTool of the week: "${ru ? vosita.ru : vosita.uz}" — ${ru ? vosita.tru : vosita.tuz}.\nWrite "kirish": one complete sentence (12–25 words) opening the week${faktlar ? ' and pointing to the deadlines below' : ''}. Write "vosita": two complete sentences (25–45 words in total): what the tool does and whom it helps. The tool is free and needs no registration.`;
+  for (const model of AI_MODELLAR) {
+    try {
+      const j = await ai.run(model, { messages: [{ role: 'system', content: sys }, { role: 'user', content: user }], max_tokens: 350, temperature: 0.3 });
+      const raw = j && (j.response != null ? j.response : j.result);
+      let o, t;
+      if (raw && typeof raw === 'object') { o = raw; t = JSON.stringify(raw); }
+      else { t = String(raw || ''); const m = /\{[\s\S]*\}/.exec(t); if (!m) { rad(model + ' JSON yoq: ' + t.slice(0, 200)); continue; } try { o = JSON.parse(m[0]); } catch (e) { rad(model + ' JSON buzuq'); continue; } }
+      const k = String(o.kirish || '').trim(), v = String(o.vosita || '').trim();
+      const soz = (x) => x.split(/\s+/).filter(Boolean).length, gap = (x) => (x.match(/[.!?](\s|$)/g) || []).length;
+      if (soz(k) < 8 || soz(k) > 30 || !/\.$/.test(k)) { rad(model + ' kirish: ' + k.slice(0, 160)); continue; }
+      if (soz(v) < 18 || soz(v) > 55 || gap(v) < 2 || !/\.$/.test(v)) { rad(model + ' vosita: ' + v.slice(0, 200)); continue; }
+      if (/\d{1,2}[.\-/]\d{1,2}|https?:|!/.test(k + ' ' + v)) { rad(model + ' sana/havola'); continue; }
+      if (/\d+\s*%/.test(k + ' ' + v) && !/\b(12|6)\s*%/.test(k + ' ' + v)) { rad(model + ' foiz'); continue; }
+      if (/<|>|\*|#/.test(k + v)) { rad(model + ' belgi'); continue; }
+      if (ru ? /[a-z]{4,}/i.test((k + v).replace(/THE HISOBCHI|THOffice|Word|Excel|PDF|Telegram/g, '')) : /[а-яё]/i.test(k + v)) { rad(model + ' boshqa til'); continue; }
+      return { kirish: k, vosita: v, model };
+    } catch (e) { rad(model + ' xato: ' + String(e && e.message || e).slice(0, 200)); }
+  }
+  return null;
 }
 
 const KIM = { hamma: ['hamma', 'всех'], aylanma: ['aylanma soliq to‘lovchilari', 'плательщиков налога с оборота'], qqs: ['QQS to‘lovchilari', 'плательщиков НДС'] };
