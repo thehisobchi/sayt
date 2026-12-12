@@ -104,7 +104,7 @@
     if (ks) t.appendChild(el('div', 'kq-tur', ks, ksr));
     bo.appendChild(av); bo.appendChild(t); a.appendChild(bo);
     if (x.tavsif) a.appendChild(el('p', 'kq-tv', x.tavsif, x.tavsif_ru || x.tavsif)); a.appendChild(narxEl(x.narx)); xizmatlar(a, x.xizmatlar);
-    var tg = el('div', 'kq-tug'); tg.appendChild(tgTugma(x.tg)); if (x.tel && x.id) tg.appendChild(telTugma(x.id)); a.appendChild(tg);
+    var tg = el('div', 'kq-tug'); if (/^https:\/\/t\.me\//.test(x.tg || '')) tg.appendChild(tgTugma(x.tg)); if (x.tel && x.id) tg.appendChild(telTugma(x.id)); if (!tg.firstChild) tg.appendChild(el('span', 'kq-tez', 'Boğlaniş tez orada qöşiladi', 'Связь скоро появится')); a.appendChild(tg);   // hamkorning Telegrami yöq bölsa — bizning aloqa botimizga EMAS
     if (x.id && API) a.appendChild(shikoyat(x.id));
     if (top) a.appendChild(el('span', 'rek', 'Reklama', 'Реклама')); return a;
   }

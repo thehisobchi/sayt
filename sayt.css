@@ -945,6 +945,7 @@ html[data-tema="tun"] .tema .tm-oy { display: none; } html[data-tema="tun"] .tem
 @media (max-width: 900px) { .rj-nat { grid-template-columns: 1fr; gap: 18px; } }
 /* Telegram ichida (Mini App) ilova o'rnatib bo'lmaydi — o'rnatish tugmasi ko'rsatilmaydi */
 html.telegram .ornat { display: none !important; }
+.kq-tez { font-size: 14px; color: #6b6c52; padding: 10px 0; }
 /* TUN:BOSH — avtomatik, qo'lda o'zgartirmang (tun_yasa.py) */
 html[data-tema="tun"] header.bosh { background: #5C5E28; }
 html[data-tema="tun"] .qidir input { background: #222419; }
@@ -1147,6 +1148,7 @@ html[data-tema="tun"] .iv-k.iv-dam { background: #2A2C1F; }
 html[data-tema="tun"] .iv-k.iv-qisqa { background: #222419; }
 html[data-tema="tun"] .ar-b { background: #222419; }
 html[data-tema="tun"] .rj-belgi { background: #5C5E28; }
+html[data-tema="tun"] .kq-tez { color: #B3B09A; }
 html[data-tema="tun"] { color-scheme: dark; --f: #17180E; --m: #ECE8D4; --ch: #3A3C2B; --z: #C3C67F; --zt: #D3D691; }
 html[data-tema="tun"] body { background: #17180E; color: #ECE8D4; }
 html[data-tema="tun"] .bs5-pt { background: #C3C67F; color: #17180E; }
