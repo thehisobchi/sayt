@@ -5,7 +5,16 @@
 // chiqadi. AI'ga hech qachon mijoz ma'lumoti yuborilmaydi — faqat ommaviy sayt ma'lumotlari.
 import { oyRoyxat, bugunTosh } from './kalendar.js';
 
-export const AI_MODELLAR = ['@cf/google/gemma-3-12b-it', '@cf/meta/llama-3.3-70b-instruct-fp8-fast'];
+export const AI_MODELLAR = ['@cf/meta/llama-3.3-70b-instruct-fp8-fast'];
+// Google Gemini (bepul kalit GEMINI_KEY, thehisobchi@gmail.com) — o'zbek tilini yaxshi biladi, birinchi navbatda shu ishlatiladi
+export const GEMINI_MODELLAR = ['gemini-flash-latest', 'gemini-2.5-flash'];
+async function gemini(kalit, model, sys, user, olish = fetch) {
+  const r = await olish(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': kalit },
+    body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: 'user', parts: [{ text: user }] }], generationConfig: { temperature: 0.4, maxOutputTokens: 600, responseMimeType: 'application/json' } }) });
+  const j = await r.json().catch(() => null);
+  if (!r.ok) throw new Error('gemini ' + r.status + ' ' + String(j && j.error && j.error.message || '').slice(0, 150));
+  return ((((j || {}).candidates || [])[0] || {}).content || {}).parts ? j.candidates[0].content.parts.map((x) => x.text || '').join('') : '';
+}
 const S = 'https://thehisobchi.uz';
 // hafta vositalari (navbat bilan, ISO hafta raqami bo'yicha)
 export const VOSITALAR = [
@@ -49,19 +58,21 @@ export async function haftaMuddatlari(db, dush) {
 }
 
 // AI: qisqa kirish va vosita gapi. Faqat berilgan faktlar; JSON qaytaradi. Xato bo'lsa — null (shablon ishlatiladi).
-export async function aiGaplar(ai, til, faktlar, vosita, dbg) {
+export async function aiGaplar(ai, til, faktlar, vosita, dbg, gemKalit, olish = fetch) {
   const rad = (x) => { if (dbg) dbg.push(til + ': ' + x); return null; };
-  if (!ai) return rad('AI ulanmagan');
+  if (!ai && !gemKalit) return rad('AI ulanmagan');
   const ru = til === 'ru', tilNom = ru ? 'Russian' : 'Uzbek (Latin script, standard literary Uzbek)';
   const namuna = ru
     ? '{"kirish": "Начинается новая неделя — ниже собраны налоговые сроки, о которых важно не забыть.", "vosita": "Калькулятор зарплаты за секунду показывает НДФЛ и сумму на руки. Удобно бухгалтерам и руководителям, которые проверяют расчёт перед выплатой."}'
     : '{"kirish": "Yangi hafta boshlandi — quyida unutmaslik kerak bo‘lgan soliq muddatlari jamlangan.", "vosita": "Oylik kalkulyatori bir zumda JShDS va qo‘lga tegadigan summani ko‘rsatadi. Oylik to‘lashdan oldin hisobni tekshiradigan buxgalter va rahbarlar uchun qulay."}';
   const sys = `You write short Telegram channel posts for THE HISOBCHI, a free accounting tools website in Uzbekistan. Write in ${tilNom}. Tone: calm, professional, helpful; no hype, no emojis, no exclamation marks. Use ONLY the facts given; never invent dates, rates, laws or numbers. Every sentence must be complete, grammatical and end with a period. Reply with JSON only, exactly like this example: ${namuna}`;
   const user = `This week's tax deadlines (listed separately, do not repeat them): ${faktlar || 'none this week'}.\nTool of the week: "${ru ? vosita.ru : vosita.uz}" — ${ru ? vosita.tru : vosita.tuz}.\nWrite "kirish": one complete sentence (12–25 words) opening the week${faktlar ? ' and pointing to the deadlines below' : ''}. Write "vosita": two complete sentences (25–45 words in total): what the tool does and whom it helps. The tool is free and needs no registration.`;
-  for (const model of AI_MODELLAR) {
+  const navbat = [...(gemKalit ? GEMINI_MODELLAR.map((m) => ['g', m]) : []), ...(ai ? AI_MODELLAR.map((m) => ['c', m]) : [])];
+  for (const [tur, model] of navbat) {
     try {
-      const j = await ai.run(model, { messages: [{ role: 'system', content: sys }, { role: 'user', content: user }], max_tokens: 350, temperature: 0.3 });
-      const raw = j && (j.response != null ? j.response : j.result);
+      let raw;
+      if (tur === 'g') raw = await gemini(gemKalit, model, sys, user, olish);
+      else { const j = await ai.run(model, { messages: [{ role: 'system', content: sys }, { role: 'user', content: user }], max_tokens: 350, temperature: 0.3 }); raw = j && (j.response != null ? j.response : j.result); }
       let o, t;
       if (raw && typeof raw === 'object') { o = raw; t = JSON.stringify(raw); }
       else { t = String(raw || ''); const m = /\{[\s\S]*\}/.exec(t); if (!m) { rad(model + ' JSON yoq: ' + t.slice(0, 200)); continue; } try { o = JSON.parse(m[0]); } catch (e) { rad(model + ' JSON buzuq'); continue; } }
@@ -117,7 +128,7 @@ export async function aiHaftalik(env, db, bot, ega, qosh, hozir = Math.floor(Dat
 export async function aiQoralama(env, db, bot, ega, qosh, dush, hafta) {
   const mud = await haftaMuddatlari(db, dush), n = Number(hafta.split('-W')[1]) || 0, vos = VOSITALAR[n % VOSITALAR.length];
   const faktUz = mud.map((x) => x.sana + ': ' + qisqa(x.uz)).join('; '), faktRu = mud.map((x) => x.sana + ': ' + qisqaRu(x.ru)).join('; ');
-  const dbg = [], gUz = await aiGaplar(env.AI, 'uz', faktUz, vos, dbg), gRu = await aiGaplar(env.AI, 'ru', faktRu, vos, dbg);
+  const dbg = [], gUz = await aiGaplar(env.AI, 'uz', faktUz, vos, dbg, env.GEMINI_KEY), gRu = await aiGaplar(env.AI, 'ru', faktRu, vos, dbg, env.GEMINI_KEY);
   const tug = (ru) => [[{ matn: ru ? 'Открыть инструмент' : yangi('Vositani ochish'), havola: S + (ru ? '/ru/' : '/') + vos.y }],
     [{ matn: ru ? 'Налоговый календарь' : yangi('Soliq kalendari'), havola: S + (ru ? '/ru/' : '/') + 'kalendar.html' }]];
   const postlar = [
@@ -125,5 +136,5 @@ export async function aiQoralama(env, db, bot, ega, qosh, dush, hafta) {
     { id: 'ai-' + hafta.toLowerCase() + '-uz', kun: dush, soat: '12:05', til: 'uz', matn: postMatn('uz', mud, vos, gUz), tugmalar: tug(false) }];
   const nat = [];
   for (const p of postlar) nat.push(qosh ? await qosh(db, bot, ega, p) : p);
-  return { hafta, muddatlar: mud.length, ai: { uz: !!gUz, ru: !!gRu }, dbg, nat };
+  return { hafta, muddatlar: mud.length, ai: { uz: gUz ? gUz.model : false, ru: gRu ? gRu.model : false }, gemini: !!env.GEMINI_KEY, dbg, nat };
 }
