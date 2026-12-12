@@ -58,7 +58,7 @@ tek('xabarda mijoz raqami yo\'q, tugma bor', xabar && !/9011122|901112233/.test(
 
 // hamkor ro'yxati
 const rA = await api('/ariza/royxat', A);
-tek('buxgalter ko\'radi, raqamsiz', rA.j.ochiq.length === 1 && !rA.j.ochiq[0].telefon && rA.j.bepul === 3 && rA.j.ochiq[0].joy === 3);
+tek('buxgalter ko\'radi, raqamsiz', rA.j.ochiq.length === 1 && !rA.j.ochiq[0].telefon && rA.j.bepul === 10 && rA.j.ochiq[0].joy === 3);
 tek('yurist ko\'rmaydi', (await api('/ariza/royxat', Y)).j.ochiq.length === 0);
 tek('tasdiqlanmagan hamkor ocholmaydi', (await api('/ariza/och', N, { id: aid })).s === 409);
 tek('yurist ocholmaydi', (await api('/ariza/och', Y, { id: aid })).j.xato === 'yonalish');
@@ -66,7 +66,7 @@ tek('yurist ocholmaydi', (await api('/ariza/och', Y, { id: aid })).j.xato === 'y
 // ochish: A bepul (saytdan)
 const oA = await api('/ariza/och', A, { id: aid });
 tek('A bepul ochdi, raqam ko\'rindi', oA.j.ok && oA.j.tur === 'bepul' && oA.j.ariza.telefon === '+998901112233');
-tek('qayta ochish pul olmaydi', (await api('/ariza/och', A, { id: aid })).j.avval === true && (await api('/hamyon', A)).j.bepul === 2);
+tek('qayta ochish pul olmaydi', (await api('/ariza/och', A, { id: aid })).j.avval === true && (await api('/hamyon', A)).j.bepul === 9);
 // B Telegram tugmasi orqali
 chaq.length = 0;
 await hook({ callback_query: { id: 'cb1', data: 'aoch:' + aid, from: { id: 602 }, message: { message_id: 9, chat: { id: 602 }, text: 'Yangi ariza' } } });
@@ -83,7 +83,7 @@ tek('C balansi 35 000, tarixda 2 yozuv', hC.j.balans === 35000 && hC.j.tarix.len
 tek('3 ta ochilgach ariza yopildi', (await api('/admin/arizalar-m', E)).j.arizalar[0].holat === 'yopildi');
 const oD = await api('/ariza/och', D, { id: aid });
 tek('D: joy qolmagan', oD.j.xato === 'joy-yoq' || oD.j.xato === 'yopilgan');
-tek('D ning bepul ochishi kamaymadi', (await api('/hamyon', D)).j.bepul === 3);
+tek('D ning bepul ochishi kamaymadi', (await api('/hamyon', D)).j.bepul === 10);
 
 // shikoyat va qaytarish
 tek('C shikoyat qiladi', (await api('/ariza/shikoyat', C, { id: aid, sabab: 'Raqam ishlamayapti' })).j.ok);
@@ -113,6 +113,8 @@ tek('ariza bo\'lmagan contact eski oqimga o\'tadi', chaq.some((c) => c.b && /Avv
 
 // oylik bepul ochishlar: sozlama 1 ga o'zgartiriladi, yangi oy kelganda hammaga tiklanadi
 tek('egasi bepul sonini 1 qiladi', (await api('/admin/ariza/sozlama', E, { bepul: 1 })).j.bepul === 1);
+tek('sozlama oshirilsa — shu oyning o\'zida qoldiq ko\'tariladi', (await api('/admin/ariza/sozlama', E, { bepul: 12 })).j.bepul === 12 && (await api('/hamyon', A)).j.bepul === 12);
+tek('kamaytirilsa — joriy qoldiq kesilmaydi', (await api('/admin/ariza/sozlama', E, { bepul: 1 })).j.bepul === 1 && (await api('/hamyon', A)).j.bepul === 12);
 tek('oddiy hamkor sozlamani o\'zgartira olmaydi', (await api('/admin/ariza/sozlama', A, { bepul: 9 })).s === 403);
 sql.exec("UPDATE sozlama SET v = '2000-01' WHERE k = 'bepul_oy'"); sql.exec('UPDATE hamkor SET bepul = 0');
 await muddatlar(env);

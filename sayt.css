@@ -260,6 +260,8 @@ footer > span { opacity: .65; }
 .abel { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 .kich.xavf { background: #9C3B33; border-color: #9C3B33; color: #fff; } .kich.xavf-ch { border-color: rgba(156,59,51,.45); color: #9C3B33; }
 .osor { font-size: 14px; color: #9C3B33; align-self: center; }
+.toxtat-izoh { flex: 1 1 240px; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid var(--ch); border-radius: 10px; font: inherit; font-size: 15px; background: #fff; color: inherit; }
+.toxtat-izoh:focus { outline: 2px solid var(--m); outline-offset: 1px; }
 .xizoh { margin-top: 22px; display: grid; gap: 14px; } .xizoh h3 { margin: 0; font-size: 18px; } .xizoh .eslat { margin: -6px 0 2px; }
 .xizoh label.keng span { font-weight: 600; }
 .xizoh label { display: grid; gap: 6px; font-size: 14px; color: #6b6c52; }
@@ -1016,6 +1018,7 @@ html[data-tema="tun"] .bsan .bs.muhim { background: #2A2C1F; }
 html[data-tema="tun"] .btab .bt { background: #222419; }
 html[data-tema="tun"] .btab .bt.faol { background: #5C5E28; }
 html[data-tema="tun"] .bizla { background: #222419; }
+html[data-tema="tun"] .toxtat-izoh { background: #222419; }
 html[data-tema="tun"] .xizoh label { color: #B3B09A; }
 html[data-tema="tun"] .xizoh textarea { background: #222419; }
 html[data-tema="tun"] .xizoh .kich-izoh { color: #B3B09A; }

@@ -4,7 +4,7 @@
 // hamyonidan narx yechiladi (yangi hamkorga dastlabki bir nechtasi bepul) → mijoz ismi va raqami ko'rinadi.
 // Bitta arizani ko'pi bilan ARIZA_OCHISH ta hamkor ochadi; ariza 7 kundan keyin yopiladi; mijoz raqami 90 kundan keyin o'chiriladi.
 
-export const ARIZA_NARX = 15000, ARIZA_OCHISH = 3, ARIZA_BEPUL = 3;
+export const ARIZA_NARX = 15000, ARIZA_OCHISH = 3, ARIZA_BEPUL = 10;   // boshlang'ich davr imtiyozi (Bratan qarori, 2026-12-12; avval 3)
 export const ARIZA_MUDDAT = 7 * 86400, ARIZA_TEL_SAQLASH = 90 * 86400, ARIZA_KOD_MUDDAT = 1800;
 export const KORXONA = { yatt: 'YaTT', mchj: 'MChJ', jismoniy: 'Jismoniy shaxs', boshqa: 'Boshqa' };
 const qisqa = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -30,6 +30,13 @@ export async function arizaJadval(db) {
   const r = await db.prepare('PRAGMA table_info(hamkor)').all(); const bor = new Set((r.results || []).map((c) => c.name));
   if (!bor.has('balans')) await db.prepare('ALTER TABLE hamkor ADD COLUMN balans INTEGER NOT NULL DEFAULT 0').run();
   if (!bor.has('bepul')) await db.prepare(`ALTER TABLE hamkor ADD COLUMN bepul INTEGER NOT NULL DEFAULT ${ARIZA_BEPUL}`).run();
+  // bir martalik: bepul arizalar 3 → 10 (2026-12-12) — sozlama ham, hamkorlarning shu oydagi qoldig'i ham
+  await db.prepare('CREATE TABLE IF NOT EXISTS sozlama (k TEXT PRIMARY KEY, v TEXT)').run();
+  if (!(await db.prepare("SELECT v FROM sozlama WHERE k = 'bepul_10'").first())) await db.batch([
+    db.prepare("INSERT INTO sozlama (k, v) VALUES ('ariza_bepul', '10') ON CONFLICT(k) DO UPDATE SET v = excluded.v"),
+    db.prepare('UPDATE hamkor SET bepul = 10 WHERE bepul < 10'),
+    db.prepare("INSERT INTO sozlama (k, v) VALUES ('bepul_10', '1') ON CONFLICT(k) DO NOTHING"),
+  ]);
   tayyor = true;
 }
 
@@ -187,6 +194,7 @@ export async function arizaYol(c) {
   if (yol === '/admin/ariza/sozlama' && req.method === 'POST') {   // har oy beriladigan bepul ochishlar soni
     const n = Math.round(Number(tana.bepul)); if (!Number.isFinite(n) || n < 0 || n > 50) return javob({ xato: 'son' }, 400);
     await db.prepare("INSERT INTO sozlama (k, v) VALUES ('ariza_bepul', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(String(n)).run();
+    await db.prepare('UPDATE hamkor SET bepul = ? WHERE bepul < ?').bind(n, n).run();   // oshirilsa — darhol, shu oyning o'zida; kamaytirilsa joriy qoldiq kesilmaydi
     return javob({ ok: true, bepul: n });
   }
   if (yol === '/admin/hamyon' && req.method === 'POST') {   // UzQR API ulanguncha: to'lovni qo'lda kiritish

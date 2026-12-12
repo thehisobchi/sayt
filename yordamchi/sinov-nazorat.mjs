@@ -69,8 +69,8 @@ ok.push(['bir odam ikki marta hisoblanmaydi', sql.prepare('SELECT COUNT(*) n FRO
 await sh('2.2.2.2');
 ok.push(['2 ta shikoyatda karta turadi', sql.prepare('SELECT holat FROM hamkor WHERE id = ?').get(hid).holat === 'tasdiq']);
 await sh('3.3.3.3');
-const hh = sql.prepare('SELECT holat, sabab FROM hamkor WHERE id = ?').get(hid);
-ok.push(['3 ta shikoyatda yashiriladi', hh.holat === 'kutmoqda' && /3 ta şikoyat/.test(hh.sabab) && /yashirildi/.test(tgx.at(-1).text)]);
+const hh = sql.prepare('SELECT holat, toxtat_izoh FROM hamkor WHERE id = ?').get(hid);
+ok.push(['3 ta shikoyatda vaqtincha to‘xtatiladi', hh.holat === 'toxtatilgan' && /3 ta şikoyat/.test(hh.toxtat_izoh) && /yashirildi/.test(tgx.at(-1).text)]);
 ok.push(['egasiga shikoyat qilib bo‘lmaydi', (await so('/shikoyat', { id: egaId2, tur: 'firib' }, { 'cf-connecting-ip': '9.9.9.9' })).j.ok && !sql.prepare('SELECT id FROM shikoyat WHERE hamkor_id = ?').get(egaId2)]);
 ok.push(['IP o‘zi saqlanmaydi', !JSON.stringify(sql.prepare('SELECT * FROM shikoyat').all()).includes('1.1.1.1')]);
 // 10) kunlik hisobot

@@ -55,6 +55,22 @@ sql.prepare("INSERT INTO hamkor (tg_id, tg_user, holat, xizmatlar, egasi) VALUES
 let eb; { const b = await so('/tg/boshla', { maqsad: 'kir' }); sql.prepare("UPDATE tgkir SET holat='tasdiq', tg_id='88', tg_user='ega' WHERE kod=?").run(b.j.kod); eb = (await so('/tg/holat', { kod: b.j.kod })).j.belgi; }
 const EA = { authorization: 'Bearer ' + eb }, egaId = sql.prepare("SELECT id FROM hamkor WHERE tg_id='88'").get().id;
 ok.push(['egasi o\'zini o\'chira olmaydi', (await so('/admin/ochir', { id: egaId }, EA)).s === 400]);
+// sayt egasi: vaqtincha to'xtatish va qayta tiklash
+{ const kor = async () => (await so('/royxat?y=buxgalteriya', null, {}, 'GET')).j.royxat.length;
+  const oldin = await kor();
+  ok.push(['oddiy foydalanuvchi to\'xtata olmaydi', (await so('/admin/holat', { id: x.id, amal: 'toxtat' }, A)).s === 403]);
+  const t1 = await so('/admin/holat', { id: x.id, amal: 'toxtat', izoh: 'Shubhali harakat' }, EA);
+  const h1 = sql.prepare('SELECT holat, toxtat_izoh, balans FROM hamkor WHERE id = ?').get(x.id);
+  ok.push(['to\'xtatildi: saytdan yashirindi, izoh saqlandi', t1.j.ok && h1.holat === 'toxtatilgan' && h1.toxtat_izoh === 'Şubhali harakat' && (await kor()) === oldin - 1]);
+  ok.push(['qayta to\'xtatib bo\'lmaydi (409)', (await so('/admin/holat', { id: x.id, amal: 'toxtat' }, EA)).s === 409]);
+  ok.push(['egasi o\'zini to\'xtata olmaydi', (await so('/admin/holat', { id: egaId, amal: 'toxtat' }, EA)).s === 400]);
+  const ro = (await so('/admin/arizalar', null, EA, 'GET')).j.arizalar.find((h) => h.id === x.id);
+  ok.push(['boshqaruv ro\'yxatida to\'xtatilgan va izoh ko\'rinadi', ro && ro.holat === 'toxtatilgan' && ro.toxtat_izoh === 'Şubhali harakat']);
+  sql.prepare("INSERT INTO shikoyat (hamkor_id, ipx, tur, izoh) VALUES (?, 'a', 'boshqa', '')").run(x.id);
+  const t2 = await so('/admin/holat', { id: x.id, amal: 'tikla' }, EA);
+  const h2 = sql.prepare('SELECT holat, toxtat_izoh FROM hamkor WHERE id = ?').get(x.id);
+  ok.push(['qayta tiklandi: saytda yana ko\'rinadi, izoh va shikoyatlar tozalandi', t2.j.ok && h2.holat === 'tasdiq' && !h2.toxtat_izoh && (await kor()) === oldin && !sql.prepare('SELECT id FROM shikoyat WHERE hamkor_id = ?').get(x.id)]);
+  ok.push(['tasdiqlangan hamkorni tiklab bo\'lmaydi (409)', (await so('/admin/holat', { id: x.id, amal: 'tikla' }, EA)).s === 409]); }
 const oc = await so('/admin/ochir', { id: x.id }, EA);
 ok.push(['egasi mutaxassisni o\'chiradi', oc.j.ok === true && !sql.prepare('SELECT id FROM hamkor WHERE id = ?').get(x.id) && !(await so('/royxat?y=buxgalteriya', null, {}, 'GET')).j.royxat.length]);
 for (const [n, v] of ok) console.log(v ? 'OK  ' : 'XATO', n);

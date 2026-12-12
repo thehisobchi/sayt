@@ -3,7 +3,7 @@
   'use strict';
   var K = document.getElementById('boshqaruv'), Y = (window.TH_HAMKOR || {}).yonalish || {};
   if (!K) return;
-  var royxat = null, men = null, bolim = 'kutmoqda', izla = '', ochirKut = 0, xabar = '', cheklov = '';
+  var royxat = null, men = null, bolim = 'kutmoqda', izla = '', ochirKut = 0, toxtatKut = 0, xabar = '', cheklov = '';
   function til() { return document.documentElement.lang === 'ru' ? 'ru' : 'uz'; }
   function el(tag, cls, uz, ru) { var e = document.createElement(tag); if (cls) e.className = cls; if (uz != null) { e.textContent = til() === 'ru' && ru != null ? ru : uz; if (ru != null) { e.setAttribute('data-uz', uz); e.setAttribute('data-ru', ru); } } return e; }
   function belgi() { try { return localStorage.getItem('thKab') || ''; } catch (e) { return ''; } }
@@ -12,7 +12,7 @@
     if (belgi()) o.headers.authorization = 'Bearer ' + belgi();
     return window.thSor(yol, o).then(function (r) { return r.json().then(function (j) { j._kod = r.status; return j; }); });
   }
-  var BOLIM = [['kutmoqda', 'Kutmoqda', 'Ожидают'], ['tasdiq', 'Tasdiqlangan', 'Подтверждённые'], ['rad', 'Rad etilgan', 'Отклонённые'], ['hammasi', 'Hammasi', 'Все']];
+  var BOLIM = [['kutmoqda', 'Kutmoqda', 'Ожидают'], ['tasdiq', 'Tasdiqlangan', 'Подтверждённые'], ['toxtatilgan', 'Töxtatilgan', 'Приостановленные'], ['rad', 'Rad etilgan', 'Отклонённые'], ['hammasi', 'Hammasi', 'Все']];
   function yuklash() { sor('/admin/arizalar').then(function (j) { if (j._kod === 401) return chiqar('kirilmagan'); if (j._kod === 403) return chiqar('ruxsat'); royxat = (j.arizalar || []).filter(function (a) { return !men || a.id !== men.id; }); chiz(); }).catch(function () { xabar = 'tarmoq'; chiz(); }); }
   function chiqar(sabab) { cheklov = sabab; K.textContent = ''; var q = el('div', 'qut');
     if (sabab === 'kirilmagan') { q.appendChild(el('p', 'eslat', 'Bu sahifani ochish uçun kabinetga kiring.', 'Чтобы открыть эту страницу, войдите в кабинет.')); var a = el('a', 'tugma asosiy', 'Kabinetga kiriş', 'Войти в кабинет'); a.href = 'kabinet.html'; q.appendChild(a); }
@@ -31,9 +31,10 @@
     var xz = (a.xizmatlar || []).filter(function (k) { return Y[k]; });
     c.appendChild(el('div', 'ks', xz.map(function (k) { return Y[k].nom; }).join(', '), xz.map(function (k) { return Y[k].nom_ru; }).join(', ')));
     var izl = a.izohlar || {}; xz.forEach(function (k) { if (izl[k]) { var d = el('div', 'ks aiz'); d.appendChild(el('b', '', Y[k].nom + ': ', Y[k].nom_ru + ': ')); d.appendChild(document.createTextNode(izl[k])); c.appendChild(d); } });
-    if (a.sabab && a.holat !== 'tasdiq') c.appendChild(el('div', 'ks asab', 'Sabab: ' + a.sabab, 'Причина: ' + a.sabab));
+    if (a.holat === 'toxtatilgan' && a.toxtat_izoh) c.appendChild(el('div', 'ks asab', 'Izoh (faqat sizga körinadi): ' + a.toxtat_izoh, 'Заметка (видна только вам): ' + a.toxtat_izoh));
+    if (a.sabab && a.holat !== 'tasdiq' && a.holat !== 'toxtatilgan') c.appendChild(el('div', 'ks asab', 'Sabab: ' + a.sabab, 'Причина: ' + a.sabab));
     if (a.shikoyatlar && a.shikoyatlar.length) { var sk = el('div', 'ks ashk'); sk.appendChild(el('b', '', '⚠️ Şikoyatlar: ' + a.shikoyatlar.length, '⚠️ Жалобы: ' + a.shikoyatlar.length)); a.shikoyatlar.slice(0, 5).forEach(function (x) { sk.appendChild(el('div', '', String(x.vaqt || '').slice(0, 10) + ' — ' + x.tur + (x.izoh ? ': «' + x.izoh + '»' : ''))); }); c.appendChild(sk); }
-    var hol = { kutmoqda: ['Kutmoqda', 'Ожидает'], tasdiq: ['Tasdiqlangan', 'Подтверждён'], rad: ['Rad etilgan', 'Отклонён'] }[a.holat] || ['—', '—'];
+    var hol = { kutmoqda: ['Kutmoqda', 'Ожидает'], tasdiq: ['Tasdiqlangan', 'Подтверждён'], toxtatilgan: ['Töxtatilgan', 'Приостановлен'], rad: ['Rad etilgan', 'Отклонён'] }[a.holat] || ['—', '—'];
     var bel = el('div', 'abel'); bel.appendChild(el('span', a.holat === 'tasdiq' ? 'ok' : 'yoq', hol[0], hol[1])); if (!a.telegram) bel.appendChild(el('span', 'yoq', 'Telegram tasdiqlanmagan', 'Telegram не подтверждён')); c.appendChild(bel);
     var t = el('div', 'atug');
     if (ochirKut === a.id) {
@@ -43,13 +44,24 @@
       yoq.addEventListener('click', function () { ochirKut = 0; chiz(); });
       t.appendChild(ha); t.appendChild(yoq); r.appendChild(c); r.appendChild(t); return r;
     }
+    function holat(amal, izoh, b) { if (b) b.disabled = true; return sor('/admin/holat', { id: a.id, amal: amal, izoh: izoh || '' }).then(function (j) { toxtatKut = 0; if (j.ok) { a.holat = amal === 'toxtat' ? 'toxtatilgan' : 'tasdiq'; a.toxtat_izoh = amal === 'toxtat' ? (izoh || '') : ''; if (amal === 'tikla') a.shikoyatlar = []; } else xabar = 'xato'; chiz(); }).catch(function () { xabar = 'tarmoq'; chiz(); }); }
+    if (toxtatKut === a.id) {   // to'xtatishdan oldin: ixtiyoriy izoh (hamkorga körinmaydi)
+      t.appendChild(el('span', 'osor', 'Vaqtinça töxtatilsinmi? Karta saytdan yaşirinadi, ma’lumot va balans saqlanadi.', 'Приостановить? Карточка скроется с сайта, данные и баланс сохранятся.'));
+      var iz = document.createElement('input'); iz.type = 'text'; iz.className = 'toxtat-izoh'; iz.maxLength = 300; iz.placeholder = til() === 'ru' ? 'Причина — видна только вам (необязательно)' : 'Sabab — faqat sizga körinadi (ixtiyoriy)';
+      var tx = el('button', 'kich xavf', 'Töxtatiş', 'Приостановить'), bk = el('button', 'kich', 'Bekor qiliş', 'Отмена'); tx.type = bk.type = 'button';
+      tx.addEventListener('click', function () { holat('toxtat', iz.value, tx); });
+      bk.addEventListener('click', function () { toxtatKut = 0; chiz(); });
+      t.appendChild(iz); t.appendChild(tx); t.appendChild(bk); r.appendChild(c); r.appendChild(t); setTimeout(function () { iz.focus(); }, 0); return r;
+    }
     function kat(uz, ru, kalit) { var l = el('label', 'akat'), i = document.createElement('input'); i.type = 'checkbox'; i.checked = !!a[kalit]; i.addEventListener('change', function () { a[kalit] = i.checked; if (a.holat === 'tasdiq') qaror('tasdiq'); }); l.appendChild(i); l.appendChild(el('span', '', uz, ru)); return l; }
     function qaror(q, toz) { return sor('/admin/qaror', { id: a.id, qaror: q, tek: a.tek, yuqori: a.yuqori, shikoyatTozala: !!toz }).then(function (j) { if (j.ok) { a.holat = q; chiz(); } else { xabar = 'xato'; chiz(); } }).catch(function () { xabar = 'tarmoq'; chiz(); }); }
     function tug(uz, ru, cls, f) { var b = el('button', 'kich ' + cls, uz, ru); b.type = 'button'; b.addEventListener('click', f); return b; }
     t.appendChild(kat('Tekşirilgan', 'Проверен', 'tek')); t.appendChild(kat('Yuqori örin', 'Верхнее место', 'yuqori'));
-    if (a.holat !== 'tasdiq') t.appendChild(tug('Tasdiqlaş', 'Подтвердить', 't2', function () { qaror('tasdiq', true); if (a.shikoyatlar) a.shikoyatlar = []; }));
+    if (a.holat === 'tasdiq') t.appendChild(tug('Töxtatib turiş', 'Приостановить', '', function () { toxtatKut = a.id; ochirKut = 0; chiz(); }));
+    if (a.holat === 'toxtatilgan') t.appendChild(tug('Qayta tiklaş', 'Восстановить', 't2', function (e) { holat('tikla', '', e.currentTarget); }));
+    else if (a.holat !== 'tasdiq') t.appendChild(tug('Tasdiqlaş', 'Подтвердить', 't2', function () { qaror('tasdiq', true); if (a.shikoyatlar) a.shikoyatlar = []; }));
     if (a.holat !== 'rad') t.appendChild(tug('Rad etiş', 'Отклонить', '', function () { qaror('rad'); }));
-    t.appendChild(tug('Öçiriş', 'Удалить', 'xavf-ch', function () { ochirKut = a.id; chiz(); }));
+    t.appendChild(tug('Öçiriş', 'Удалить', 'xavf-ch', function () { ochirKut = a.id; toxtatKut = 0; chiz(); }));
     r.appendChild(c); r.appendChild(t); return r;
   }
   function chiz() {
