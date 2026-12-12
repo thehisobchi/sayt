@@ -49,25 +49,27 @@ export async function haftaMuddatlari(db, dush) {
 }
 
 // AI: qisqa kirish va vosita gapi. Faqat berilgan faktlar; JSON qaytaradi. Xato bo'lsa — null (shablon ishlatiladi).
-export async function aiGaplar(ai, til, faktlar, vosita) {
-  if (!ai) return null;
+export async function aiGaplar(ai, til, faktlar, vosita, dbg) {
+  const rad = (x) => { if (dbg) dbg.push(til + ': ' + x); return null; };
+  if (!ai) return rad('AI ulanmagan');
   const tilNom = til === 'ru' ? 'Russian' : 'Uzbek (Latin script)';
   const sys = `You write short Telegram channel posts for THE HISOBCHI, a free accounting tools website in Uzbekistan. Write in ${tilNom}. Tone: calm, professional, helpful, no hype, no emojis, no exclamation marks. Use ONLY the facts given. Never invent dates, rates, laws or numbers. Reply with JSON only: {"kirish": "...", "vosita": "..."}.`;
   const user = `This week's tax deadlines (do not repeat them, they are listed separately): ${faktlar || 'none this week'}.\nTool of the week: "${til === 'ru' ? vosita.ru : vosita.uz}" — ${til === 'ru' ? vosita.tru : vosita.tuz}.\nWrite:\n- "kirish": one sentence (max 20 words) opening the week${faktlar ? ' and reminding to check the deadlines below' : ''}.\n- "vosita": two sentences (max 40 words total) about the tool of the week: what it does and who it helps. It is free and needs no registration.`;
   try {
     const j = await ai.run(AI_MODEL, { messages: [{ role: 'system', content: sys }, { role: 'user', content: user }], max_tokens: 300, temperature: 0.4 });
     const t = String((j && (j.response || j.result)) || '');
-    const m = /\{[\s\S]*\}/.exec(t); if (!m) return null;
+    const m = /\{[\s\S]*\}/.exec(t); if (!m) return rad('JSON yoq: ' + t.slice(0, 300));
     const o = JSON.parse(m[0]);
     const k = String(o.kirish || '').trim(), v = String(o.vosita || '').trim();
-    if (k.length < 10 || k.length > 220 || v.length < 20 || v.length > 400) return null;
-    if (/\d{1,2}[.\-/]\d{1,2}|\d+\s*%|https?:/i.test(k + ' ' + v)) return null;   // raqam/sana/havola to'qimasin
-    if (/<|>|\*|#/.test(k + v)) return null;
+    if (k.length < 10 || k.length > 220 || v.length < 20 || v.length > 400) return rad('uzunlik: ' + t.slice(0, 300));
+    if (/\d{1,2}[.\-/]\d{1,2}|https?:/i.test(k + ' ' + v)) return rad('sana/havola: ' + t.slice(0, 300));   // sana/havola to'qimasin
+    if (/\d+\s*%/.test(k + ' ' + v) && !/\b(12|6)\s*%/.test(k + ' ' + v)) return rad('foiz: ' + t.slice(0, 300));
+    if (/<|>|\*|#/.test(k + v)) return rad('belgi: ' + t.slice(0, 300));
     return { kirish: k, vosita: v };
-  } catch (e) { console.error('ai', e && e.message || e); return null; }
+  } catch (e) { console.error('ai', e && e.message || e); return rad('xato: ' + String(e && e.message || e).slice(0, 300)); }
 }
 
-const KIM = { hamma: ['hamma', 'все'], aylanma: ['aylanma soliq to‘lovchilari', 'плательщики налога с оборота'], qqs: ['QQS to‘lovchilari', 'плательщики НДС'] };
+const KIM = { hamma: ['hamma', 'всех'], aylanma: ['aylanma soliq to‘lovchilari', 'плательщиков налога с оборота'], qqs: ['QQS to‘lovchilari', 'плательщиков НДС'] };
 function qisqa(uz) { return uz.split(' — ')[0].replace(/ hisoboti va to‘lovi/, '').replace(/ va badallari/, ''); }
 function qisqaRu(ru) { return ru.split(' — ')[0].replace(/: отчёт и уплата/, '').replace(/ и взносы/, ''); }
 
@@ -81,8 +83,8 @@ export function postMatn(til, muddatlar, vosita, gap) {
     m += ru ? '\n\n<b>Сроки недели</b>' : '\n\n<b>Hafta muddatlari</b>';
     for (const x of muddatlar) {
       const [, mo, d] = x.sana.split('-').map(Number), kim = KIM[x.kim] || KIM.hamma;
-      m += ru ? `\n• ${d} ${OYR[mo - 1]} — ${esc(qisqaRu(x.ru))}${x.kim !== 'hamma' ? ' (' + kim[1] + ')' : ''}`
-              : `\n• ${d}-${OYU[mo - 1]} — ${esc(qisqa(x.uz))}${x.kim !== 'hamma' ? ' (' + kim[0] + ')' : ''}`;
+      m += ru ? `\n• ${d} ${OYR[mo - 1]} — ${esc(qisqaRu(x.ru))}${x.kim !== 'hamma' ? ' (для ' + kim[1] + ')' : ''}`
+              : `\n• ${d}-${OYU[mo - 1]} — ${esc(qisqa(x.uz))}${x.kim !== 'hamma' ? ' (' + kim[0] + ' uchun)' : ''}`;
     }
   }
   const vt = gap ? gap.vosita : (ru ? `${vosita.ru} ${vosita.tru}. Бесплатно и без регистрации.` : `${vosita.uz} ${vosita.tuz}. Bepul va ro‘yxatdan o‘tmasdan.`);
@@ -105,7 +107,7 @@ export async function aiHaftalik(env, db, bot, ega, qosh, hozir = Math.floor(Dat
 export async function aiQoralama(env, db, bot, ega, qosh, dush, hafta) {
   const mud = await haftaMuddatlari(db, dush), n = Number(hafta.split('-W')[1]) || 0, vos = VOSITALAR[n % VOSITALAR.length];
   const faktUz = mud.map((x) => x.sana + ': ' + qisqa(x.uz)).join('; '), faktRu = mud.map((x) => x.sana + ': ' + qisqaRu(x.ru)).join('; ');
-  const gUz = await aiGaplar(env.AI, 'uz', faktUz, vos), gRu = await aiGaplar(env.AI, 'ru', faktRu, vos);
+  const dbg = [], gUz = await aiGaplar(env.AI, 'uz', faktUz, vos, dbg), gRu = await aiGaplar(env.AI, 'ru', faktRu, vos, dbg);
   const tug = (ru) => [[{ matn: ru ? 'Открыть инструмент' : yangi('Vositani ochish'), havola: S + (ru ? '/ru/' : '/') + vos.y }],
     [{ matn: ru ? 'Налоговый календарь' : yangi('Soliq kalendari'), havola: S + (ru ? '/ru/' : '/') + 'kalendar.html' }]];
   const postlar = [
@@ -113,5 +115,5 @@ export async function aiQoralama(env, db, bot, ega, qosh, dush, hafta) {
     { id: 'ai-' + hafta.toLowerCase() + '-uz', kun: dush, soat: '12:05', til: 'uz', matn: postMatn('uz', mud, vos, gUz), tugmalar: tug(false) }];
   const nat = [];
   for (const p of postlar) nat.push(qosh ? await qosh(db, bot, ega, p) : p);
-  return { hafta, muddatlar: mud.length, ai: { uz: !!gUz, ru: !!gRu }, nat };
+  return { hafta, muddatlar: mud.length, ai: { uz: !!gUz, ru: !!gRu }, dbg, nat };
 }
