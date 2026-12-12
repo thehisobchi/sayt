@@ -7,7 +7,7 @@ import { oyRoyxat, bugunTosh } from './kalendar.js';
 
 export const AI_MODELLAR = ['@cf/meta/llama-3.3-70b-instruct-fp8-fast'];
 // Google Gemini (bepul kalit GEMINI_KEY, thehisobchi@gmail.com) — o'zbek tilini yaxshi biladi, birinchi navbatda shu ishlatiladi
-export const GEMINI_MODELLAR = ['gemini-flash-latest', 'gemini-2.5-flash'];
+export const GEMINI_MODELLAR = ['gemini-flash-lite-latest', 'gemini-flash-latest'];
 async function gemini(kalit, model, sys, user, olish = fetch) {
   const sorov = (tez) => olish(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': kalit },
     body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: 'user', parts: [{ text: user }] }], generationConfig: { temperature: 0.4, maxOutputTokens: 600, responseMimeType: 'application/json', ...(tez ? { thinkingConfig: { thinkingBudget: 0 } } : {}) } }) });
@@ -72,8 +72,10 @@ export async function aiGaplar(ai, til, faktlar, vosita, dbg, gemKalit, olish = 
   for (const [tur, model] of navbat) {
     try {
       let raw;
+      const t0 = Date.now();
       if (tur === 'g') raw = await gemini(gemKalit, model, sys, user, olish);
       else { const j = await ai.run(model, { messages: [{ role: 'system', content: sys }, { role: 'user', content: user }], max_tokens: 350, temperature: 0.3 }); raw = j && (j.response != null ? j.response : j.result); }
+      if (dbg) dbg.push(til + ': ' + model + ' ' + (Date.now() - t0) + ' ms');
       let o, t;
       if (raw && typeof raw === 'object') { o = raw; t = JSON.stringify(raw); }
       else { t = String(raw || ''); const m = /\{[\s\S]*\}/.exec(t); if (!m) { rad(model + ' JSON yoq: ' + t.slice(0, 200)); continue; } try { o = JSON.parse(m[0]); } catch (e) { rad(model + ' JSON buzuq'); continue; } }

@@ -5,7 +5,7 @@
 import { yangi } from './aikontent.js';
 
 export const SAVOL_KUN = 15;
-const MODELLAR = ['gemini-flash-latest', 'gemini-2.5-flash'];
+const MODELLAR = ['gemini-flash-lite-latest', 'gemini-flash-latest'];
 let kesh = null, keshVaqt = 0;
 
 export async function bilimOl(sayt, olish = fetch) {
