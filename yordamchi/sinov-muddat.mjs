@@ -1,6 +1,7 @@
 // E'lon muddati (30 kun) va uzoq kirilmagan kabinetni o'chirish (12 oy) sinovi: soxta D1 va soxta Telegram
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
+import { createHmac } from 'node:crypto';
 import worker, { sessYasa, muddatlar, ELON_MUDDAT, KAB_MUDDAT } from './worker.js';
 const sql = new DatabaseSync(':memory:'); sql.exec(readFileSync('./sxema.sql', 'utf8'));
 sql.exec("CREATE TABLE IF NOT EXISTS sozlama (k TEXT PRIMARY KEY, v TEXT)");
@@ -10,6 +11,7 @@ const env = { DB, BOT_TOKEN: '123456:SINOV-KALITI-uzunroq-qilingan-kalit-0001', 
 const yuborilgan = [];
 globalThis.fetch = async (u, o) => { let b = null; try { b = JSON.parse(o.body); } catch (e) {} yuborilgan.push({ u: String(u), b }); return new Response(JSON.stringify({ ok: true, result: { message_id: 1 } })); };
 const ORG = 'https://kabinet.thehisobchi.workers.dev';
+const hook = (u) => worker.fetch(new Request(ORG + '/tg/webhook', { method: 'POST', headers: { 'content-type': 'application/json', 'x-telegram-bot-api-secret-token': createHmac('sha256', env.BOT_TOKEN).update('th-webhook-v1').digest('hex').slice(0, 48) }, body: JSON.stringify(u) }), env);
 const api = async (yol, belgi, tana) => { const r = await worker.fetch(new Request(ORG + yol, { method: tana ? 'POST' : 'GET', headers: { 'content-type': 'application/json', authorization: belgi ? 'Bearer ' + belgi : '' }, body: tana ? JSON.stringify(tana) : undefined }), env); return { s: r.status, j: await r.json() }; };
 const ok = []; const tek = (n, v) => ok.push([n, !!v]);
 const X = '["buxgalteriya"]';
@@ -25,7 +27,16 @@ sql.prepare('UPDATE hamkor SET yangilash = ? WHERE id = 1').run(hozir - 100 * 86
 const r1 = (await api('/royxat?y=buxgalteriya')).j.royxat.map((x) => x.nom).sort().join();
 tek('31 kun yangilanmagan yashirinadi, egasi qoladi', r1 === 'Aziz,Bobur,THE HISOBCHI');
 const m = await muddatlar(env);
-tek('3 kun qolganga eslatma (faqat Bobur)', m.ogoh === 1 && yuborilgan.some((x) => x.b && x.b.chat_id === '700' && /3 kundan keyin/.test(x.b.text)));
+tek('3 kun qolganga eslatma Boburga — tugma bilan', yuborilgan.some((x) => x.b && x.b.chat_id === '700' && /3 kundan keyin/.test(x.b.text) && x.b.reply_markup && x.b.reply_markup.inline_keyboard[0][0].callback_data === 'eln:3'));
+tek('yangi yashirilgan e\'lon egasiga xabar (Eski) — tugma bilan', m.ogoh === 2 && yuborilgan.some((x) => x.b && x.b.chat_id === '800' && /yashirildi/.test(x.b.text) && x.b.reply_markup.inline_keyboard[0][0].callback_data === 'eln:4'));
+{ const n0 = yuborilgan.length;
+  await hook({ update_id: 901, callback_query: { id: 'q1', from: { id: 700 }, data: 'eln:4', message: { message_id: 5, chat: { id: 700 } } } });
+  tek('boshqa odam birovning e\'lonini faollashtira olmaydi', sql.prepare('SELECT yangilash FROM hamkor WHERE id = 4').get().yangilash < hozir - 30 * 86400);
+  await hook({ update_id: 902, callback_query: { id: 'q2', from: { id: 800 }, data: 'eln:4', message: { message_id: 6, chat: { id: 800 } } } });
+  const h4 = sql.prepare('SELECT yangilash, ogoh FROM hamkor WHERE id = 4').get();
+  tek('tugma bilan e\'lon 30 kunga faollashdi va katalogga qaytdi', h4.yangilash >= hozir && !/x/.test(h4.ogoh || '') && (await api('/royxat?y=buxgalteriya')).j.royxat.some((r) => r.nom === 'Eski'));
+  tek('faollashtirilgach xabar yangilandi', yuborilgan.slice(n0).some((x) => /editMessageText/.test(x.u) && /faollashtirildi/.test(x.b.text)));
+  sql.prepare("UPDATE hamkor SET yangilash = ?, ogoh = 'x' WHERE id = 4").run(hozir - 31 * 86400); }
 const oldin = yuborilgan.length; await muddatlar(env);
 tek('eslatma qayta yuborilmaydi', yuborilgan.length === oldin);
 // Eski kabinetga kirib «Yangilash»ni bosadi

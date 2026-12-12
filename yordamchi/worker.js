@@ -280,12 +280,18 @@ const ogohBor = (h, k) => String(h.ogoh || '').split(',').includes(k);
 const ogohQosh = (h, k) => [...new Set(String(h.ogoh || '').split(',').filter(Boolean).concat(k))].join(',');
 export async function muddatlar(env, hozir = Math.floor(Date.now() / 1000)) {
   const db = env.DB; await ustunlar(db); await opJadval(db); await arizaTozalash(db, hozir); const sayt = env.SAYT || 'https://thehisobchi.uz', n = { ogoh: 0, kabOgoh: 0, ochdi: 0 };
-  const yoz = async (h, matn) => { if (!h.tg_id) return false; try { await tgApi(env, 'sendMessage', { chat_id: h.tg_id, text: matn }); return true; } catch (e) { return false; } };
+  const yoz = async (h, matn, rm) => { if (!h.tg_id) return false; try { await tgApi(env, 'sendMessage', { chat_id: h.tg_id, text: matn, ...(rm ? { reply_markup: rm } : {}) }); return true; } catch (e) { return false; } };
+  const faolTugma = (h) => ({ inline_keyboard: [[{ text: '🔄 Faollashtirish / Продлить', callback_data: 'eln:' + h.id }]] });
   // 1) e'lon tugashiga 3 kun qolganda eslatma
   const e = await db.prepare("SELECT * FROM hamkor WHERE holat = 'tasdiq' AND egasi = 0 AND yangilash <= ? AND yangilash > ?").bind(hozir - ELON_MUDDAT + ELON_OGOH, hozir - ELON_MUDDAT).all();
   for (const h of e.results || []) { if (ogohBor(h, 'y')) continue;
-    await yoz(h, `E'loningiz «${h.nom || ''}» 3 kundan keyin thehisobchi.uz katalogidan olinadi. Saqlab qolish uchun kabinetingizga kirib «Yangilash» tugmasini bosing: ${sayt}/kabinet.html\n\nВаше объявление «${h.nom || ''}» через 3 дня будет скрыто из каталога thehisobchi.uz. Чтобы сохранить его, войдите в кабинет и нажмите «Обновить».`);
+    await yoz(h, `E'loningiz «${h.nom || ''}» 3 kundan keyin thehisobchi.uz katalogidan yashiriladi. Yana 30 kun ko'rinib turishi uchun pastdagi tugmani bosing — bepul.\n\nВаше объявление «${h.nom || ''}» через 3 дня будет скрыто из каталога thehisobchi.uz. Чтобы продлить ещё на 30 дней, нажмите кнопку ниже — бесплатно.`, faolTugma(h));
     await db.prepare('UPDATE hamkor SET ogoh = ? WHERE id = ?').bind(ogohQosh(h, 'y'), h.id).run(); n.ogoh++; }
+  // 1b) e'lon yashirildi (muddati so'nggi 7 kunda tugagan): bir marta xabar va tugma
+  const x = await db.prepare("SELECT * FROM hamkor WHERE holat = 'tasdiq' AND egasi = 0 AND yangilash <= ? AND yangilash > ?").bind(hozir - ELON_MUDDAT, hozir - ELON_MUDDAT - 7 * 86400).all();
+  for (const h of x.results || []) { if (ogohBor(h, 'x')) continue;
+    await yoz(h, `E'loningiz «${h.nom || ''}» thehisobchi.uz katalogidan yashirildi. Qaytarish uchun pastdagi tugmani bosing — bepul, bir zumda.\n\nВаше объявление «${h.nom || ''}» скрыто из каталога thehisobchi.uz. Чтобы вернуть его, нажмите кнопку ниже — бесплатно.`, faolTugma(h));
+    await db.prepare('UPDATE hamkor SET ogoh = ? WHERE id = ?').bind(ogohQosh(h, 'x'), h.id).run(); n.ogoh++; }
   // 2) uzoq kirilmagan kabinetlar: 30 va 7 kun oldin ogohlantirish, muddat tugasa o'chirish
   const k = await db.prepare('SELECT * FROM hamkor WHERE egasi = 0 AND COALESCE(operator, 0) = 0 AND kirgan <= ?').bind(hozir - KAB_MUDDAT + 30 * 86400).all();
   for (const h of k.results || []) {
@@ -472,6 +478,16 @@ export default {
         if (!teng(req.headers.get('x-telegram-bot-api-secret-token') || '', await tgSir(env))) return new Response('', { status: 403 });
         await tgJadval(db); const u = tana, hozir = Math.floor(Date.now() / 1000);
         const ac = { db, tgApi: (usul, t) => tgApi(env, usul, t), egagaYoz: (t) => egagaYoz(db, env, t), sayt, telTozala };
+        // e'lonni faollashtirish (eslatmadagi tugma): faqat shu kabinetga bog'langan Telegram hisobi bosa oladi
+        if (u.callback_query && /^eln:\d+$/.test(String(u.callback_query.data || ''))) {
+          const c = u.callback_query, id = Number(String(c.data).slice(4));
+          const h = await db.prepare("SELECT id, nom, ogoh FROM hamkor WHERE id = ? AND tg_id = ? AND holat = 'tasdiq'").bind(id, String(c.from.id)).first();
+          if (h) await db.prepare('UPDATE hamkor SET yangilash = ?, ogoh = ? WHERE id = ?').bind(hozir, String(h.ogoh || '').split(',').filter((x) => x && x !== 'y' && x !== 'x').join(',') || null, h.id).run();
+          const gacha = new Date((hozir + ELON_MUDDAT + 5 * 3600) * 1000).toISOString().slice(0, 10).split('-').reverse().join('.');
+          await tgApi(env, 'answerCallbackQuery', { callback_query_id: c.id, text: h ? '✅' : 'Faollashtirib bo‘lmadi / Не удалось' });
+          if (h && c.message) await tgApi(env, 'editMessageText', { chat_id: c.message.chat.id, message_id: c.message.message_id, text: `✅ E'loningiz «${h.nom || ''}» faollashtirildi: ${gacha} gacha katalogda ko'rinadi.\n\n✅ Объявление «${h.nom || ''}» продлено: видно в каталоге до ${gacha}.` });
+          return new Response('ok');
+        }
         if (u.message && u.message.chat && u.message.chat.type === 'private' && u.message.from && !(await arizaBot(ac, u.message))) {
           const m = u.message, k = /^\/start\s+k_([A-Za-z0-9_-]{16,40})$/.exec(String(m.text || '').trim()), tk = /^\/start\s+t_([A-Za-z0-9_-]{16,40})$/.exec(String(m.text || '').trim());
           if (tk) {   // telefon raqamini ulashish: kodni shu Telegram foydalanuvchisiga bog'lab, «Raqamni ulashish» tugmasini yuboramiz
@@ -587,7 +603,7 @@ export default {
       if (yol === '/men' && req.method === 'GET') return javob({ men: koz(men, env) });
       // ---- e'lonni yana 30 kunga uzaytirish (qayta tekshiruvsiz)
       if (yol === '/yangila' && req.method === 'POST') {
-        const hz = Math.floor(Date.now() / 1000), og = String(men.ogoh || '').split(',').filter((x) => x && x !== 'y').join(',') || null;
+        const hz = Math.floor(Date.now() / 1000), og = String(men.ogoh || '').split(',').filter((x) => x && x !== 'y' && x !== 'x').join(',') || null;
         await db.prepare('UPDATE hamkor SET yangilash = ?, ogoh = ? WHERE id = ?').bind(hz, og, men.id).run();
         return javob({ men: koz({ ...men, yangilash: hz, ogoh: og }, env) });
       }
