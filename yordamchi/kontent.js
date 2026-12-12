@@ -59,7 +59,8 @@ export function ktTekshir(p) {
   if (p.tugma && String(p.tugma).length > 40) return 'tugma';
   if (p.tugmalar != null && !tugmalarTekshir(p.tugmalar)) return 'tugmalar';
   if (p.rasm && !/^https:\/\/thehisobchi\.uz\/kontent\/rasm\/[a-z0-9-]+\.jpg(\?v=[a-z0-9]+)?$/.test(p.rasm)) return 'rasm';
-  if (p.rasm && m.replace(/<[^>]+>/g, '').length > 900) return 'izoh';
+  if (p.rasm && m.replace(/<[^>]+>/g, '').length > 1000) return 'izoh';   // Telegram chegarasi 1024
+  if (p.tahrir != null && !/^[a-z0-9-]{1,20}$/.test(String(p.tahrir))) return 'tahrir';
   return '';
 }
 
@@ -85,14 +86,21 @@ export async function ktSinxron(db, bot, ega, sayt, olish = fetch) {
   if (!r.ok) return { ok: false, xato: 'reja ' + r.status };
   const d = await r.json().catch(() => null);
   if (!d || !Array.isArray(d.postlar)) return { ok: false, xato: 'reja format' };
-  let yangi = 0, ozgar = 0, xato = 0;
+  let yangi = 0, ozgar = 0, xato = 0, tahrir = 0;
   const hozir = Math.floor(Date.now() / 1000);
   for (const p0 of d.postlar) {
     if (ktTekshir(p0)) { xato++; continue; }
     const p = p0.tugmalar ? { ...p0, tugma: JSON.stringify(p0.tugmalar), havola: null } : p0;
-    if (ktVaqt(p.kun, p.soat) < hozir - 3600) continue;   // o'tib ketgan post yangidan qo'shilmaydi
     const xesh = await xeshOl([p.kun, p.soat, p.til, p.matn, p.havola || '', p.tugma || '', p.rasm || ''].join('|'));
     const bor = await db.prepare('SELECT * FROM kontent WHERE kalit = ?').bind(p.id).first();
+    // kanalda turgan postni tahrirlash: faqat rejada «tahrir» belgisi bo'lsa (masalan, mahkamlangan post ro'yxati yangilanganda)
+    if (p.tahrir && bor && bor.holat === 'chiqdi' && bor.kanal_msg && bor.xesh !== xesh) {
+      const j = await ktTahrir(db, bot.kanalApi || bot.api, bor, p, xesh);
+      if (j.ok) tahrir++; else xato++;
+      if (ega && !bot.korsatma) await bot.api('sendMessage', { chat_id: ega, text: j.ok ? `✏️ Kanaldagi post yangilandi: ${sarlavha(bor)}` : `⚠️ Kanaldagi post yangilanmadi (${sarlavha(bor)}): ${String(j.description || 'xato').slice(0, 150)}` });
+      continue;
+    }
+    if (ktVaqt(p.kun, p.soat) < hozir - 3600) continue;   // o'tib ketgan post yangidan qo'shilmaydi
     if (bor && (bor.xesh === xesh || ['chiqdi', 'rad'].includes(bor.holat))) continue;
     if (bor) {
       await db.prepare("UPDATE kontent SET kun=?, soat=?, til=?, matn=?, havola=?, tugma=?, rasm=?, xesh=?, holat='kutmoqda', eslatildi=0 WHERE id=?")
@@ -113,7 +121,7 @@ export async function ktSinxron(db, bot, ega, sayt, olish = fetch) {
     if (ktVaqt(r.kun, r.soat) < hozir) continue;
     await eskirt(bot, ega, r, '♻️ Boshqaruv botiga ko‘chdi'); if (await korsat(db, bot, ega, r)) kochdi++;
   }
-  return { ok: true, yangi, ozgar, xato, kochdi };
+  return { ok: true, yangi, ozgar, xato, kochdi, tahrir };
 }
 
 // Tashqaridan (masalan, AI qoralamasi) bitta post qo'shish: tekshiriladi, kalit band bo'lsa qayta qo'shilmaydi, egaga ko'rsatiladi
@@ -128,6 +136,16 @@ export async function ktQosh(db, bot, ega, p0) {
   const q = await db.prepare('SELECT * FROM kontent WHERE kalit = ?').bind(p.id).first();
   const korsatildi = ega ? await korsat(db, bot, ega, q) : false;
   return { ok: true, id: q.id, korsatildi };
+}
+
+// kanaldagi post matni va tugmalarini almashtirish (rasm o'zgarmaydi). «o'zgarmadi» javobi ham muvaffaqiyat.
+async function ktTahrir(db, api, bor, p, xesh) {
+  const t = { chat_id: KANAL, message_id: bor.kanal_msg, parse_mode: 'HTML', reply_markup: tugmalar(p) };
+  let j = bor.rasm ? await api('editMessageCaption', { ...t, caption: p.matn })
+    : await api('editMessageText', { ...t, text: p.matn, disable_web_page_preview: true });
+  if (!j.ok && /not modified/i.test(String(j.description || ''))) j = { ok: true };
+  if (j.ok) await db.prepare('UPDATE kontent SET matn=?, havola=?, tugma=?, xesh=?, xato=NULL WHERE id=?').bind(p.matn, p.havola || null, p.tugma || null, xesh, bor.id).run();
+  return j;
 }
 
 async function chiqar(db, api, r) {

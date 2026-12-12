@@ -33,7 +33,7 @@ tek('Toshkent vaqti: 2026-12-12 10:00 = 05:00 UTC', ktVaqt('2026-12-12', '10:00'
 tek('Yomon teg rad etiladi', ktTekshir(reja.postlar[2]) === 'teg');
 tek('Begona havola rad etiladi', ktTekshir({ ...reja.postlar[0], havola: 'https://evil.com/x' }) === 'havola');
 tek('Begona rasm manzili rad etiladi', ktTekshir({ ...reja.postlar[0], rasm: 'https://evil.com/a.jpg' }) === 'rasm');
-tek('Rasm izohi juda uzun bo\'lsa rad etiladi', ktTekshir({ ...reja.postlar[0], matn: 'a'.repeat(950) }) === 'izoh');
+tek('Rasm izohi juda uzun bo\'lsa rad etiladi', ktTekshir({ ...reja.postlar[0], matn: 'a'.repeat(1010) }) === 'izoh');
 let j = await get('/kontent/yangila');
 tek('Sinxron: 2 yangi, 1 xato', j.ok && j.yangi === 2 && j.xato === 1);
 tek('Boshqaruv boti ulanmaguncha hech kimga ko\'rinish yuborilmaydi (Aloqa botiga ham)', !chaq.some((c) => /\/send(Message|Photo)$/.test(c.u)));
@@ -69,6 +69,15 @@ tek('Chiqqan post qayta chiqmaydi', kanalga().length === 1);
 reja.postlar[0].matn += ' o\'zgardi';
 j = await get('/kontent/yangila');
 tek('Chiqqan post rejada o\'zgarsa ham qayta yuborilmaydi', j.ozgar === 0);
+const nT = chaq.length;
+reja.postlar[0].tahrir = '1'; reja.postlar[0].matn += ' yangi qator';
+j = await get('/kontent/yangila');
+{ const yc = chaq.slice(nT), e = yc.filter((c) => c.u.endsWith('/editMessageCaption'));
+  tek('«tahrir» belgisi bor post kanalda izoh sifatida tahrirlandi (tugmalar saqlandi)', j.tahrir === 1 && e.length === 1 && e[0].b.chat_id === '@thehisobchi' && e[0].b.caption.includes('yangi qator') && e[0].b.reply_markup.inline_keyboard[0][0].url.includes('kalendar'));
+  tek('Kanalga yangi post yuborilmadi', !yc.some((c) => /\/send(Message|Photo)$/.test(c.u) && c.b && c.b.chat_id === '@thehisobchi'));
+  tek('Egaga «yangilandi» xabari', yc.some((c) => c.b && c.b.chat_id === '500' && /✏️/.test(c.b.text || ''))); }
+j = await get('/kontent/yangila');
+tek('Takroriy sinxron qayta tahrirlamaydi', j.tahrir === 0);
 // tasdiqlanmagan post: eslatma bir marta
 const [k3, s3] = tosh(hozir + 4 * 3600);
 reja.postlar.push({ id: 'p3-uz', kun: k3, soat: s3, til: 'uz', matn: '<b>Uçinçi post</b>\nTasdiqlanmagan holatda qoladi.' });
