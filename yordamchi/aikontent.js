@@ -9,8 +9,9 @@ export const AI_MODELLAR = ['@cf/meta/llama-3.3-70b-instruct-fp8-fast'];
 // Google Gemini (bepul kalit GEMINI_KEY, thehisobchi@gmail.com) — o'zbek tilini yaxshi biladi, birinchi navbatda shu ishlatiladi
 export const GEMINI_MODELLAR = ['gemini-flash-latest', 'gemini-2.5-flash'];
 async function gemini(kalit, model, sys, user, olish = fetch) {
-  const r = await olish(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': kalit },
-    body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: 'user', parts: [{ text: user }] }], generationConfig: { temperature: 0.4, maxOutputTokens: 600, responseMimeType: 'application/json' } }) });
+  const sorov = (tez) => olish(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': kalit },
+    body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: 'user', parts: [{ text: user }] }], generationConfig: { temperature: 0.4, maxOutputTokens: 600, responseMimeType: 'application/json', ...(tez ? { thinkingConfig: { thinkingBudget: 0 } } : {}) } }) });
+  let r = await sorov(true); if (r.status === 400) r = await sorov(false);
   const j = await r.json().catch(() => null);
   if (!r.ok) throw new Error('gemini ' + r.status + ' ' + String(j && j.error && j.error.message || '').slice(0, 150));
   return ((((j || {}).candidates || [])[0] || {}).content || {}).parts ? j.candidates[0].content.parts.map((x) => x.text || '').join('') : '';

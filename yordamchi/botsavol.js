@@ -46,8 +46,10 @@ ${baza}`;
   let oxir = '';
   for (const model of MODELLAR) {
     try {
-      const r = await olish(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': kalit },
-        body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: 'user', parts: [{ text: savol }] }], generationConfig: { temperature: 0.2, maxOutputTokens: 500, responseMimeType: 'application/json' } }) });
+      const sorov = (tez) => olish(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': kalit },
+        body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: 'user', parts: [{ text: savol }] }], generationConfig: { temperature: 0.2, maxOutputTokens: 500, responseMimeType: 'application/json', ...(tez ? { thinkingConfig: { thinkingBudget: 0 } } : {}) } }) });
+      let r = await sorov(true);   // tez rejim: "o'ylash" o'chiq — javob bir necha soniyada
+      if (r.status === 400) r = await sorov(false);   // model bu sozlamani qo'llamasa — oddiy so'rov
       const j = await r.json().catch(() => null);
       if (!r.ok) { oxir = model + ' ' + r.status; continue; }
       const t = ((((j || {}).candidates || [])[0] || {}).content || {}).parts ? j.candidates[0].content.parts.map((x) => x.text || '').join('') : '';
@@ -74,8 +76,9 @@ export async function sbSavol(env, db, sayt, chat, matn, ru, yoz, sahifaUrl, oli
   if (!(await limit(db, chat))) return yoz(ru ? `На сегодня лимит вопросов (${SAVOL_KUN}) исчерпан. Задайте вопрос специалисту — это бесплатно.` : yangi(`Bugungi savollar chegarasi (${SAVOL_KUN} ta) tugadi. Savolingizni mutaxassisga yozing — bu bepul.`), { inline_keyboard: [[mut]] });
   const bilim = await bilimOl(sayt, olish);
   if (!bilim || !bilim.length) return false;
-  await olish(`https://api.telegram.org/bot${env.SAYT_BOT_TOKEN}/sendChatAction`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: chat, action: 'typing' }) }).catch(() => {});
-  const j = await aiJavob(env.GEMINI_KEY, bilim, tozala(matn), ru, olish);
+  const yozmoqda = () => olish(`https://api.telegram.org/bot${env.SAYT_BOT_TOKEN}/sendChatAction`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: chat, action: 'typing' }) }).catch(() => {});
+  await yozmoqda(); const tik = setInterval(yozmoqda, 4500);   // javob tayyorlanguncha "yozmoqda..." ko'rinib tursin
+  let j; try { j = await aiJavob(env.GEMINI_KEY, bilim, tozala(matn), ru, olish); } finally { clearInterval(tik); }
   if (j.xato) { console.log('savol ai', j.xato); return false; }
   if (j.bilmayman) return yoz(ru ? 'На этот вопрос у меня нет точного ответа. Специалист THE HISOBCHI ответит бесплатно.' : yangi('Bu savolga aniq javobim yo‘q. THE HISOBCHI mutaxassisi bepul javob beradi.'), { inline_keyboard: [[mut]] });
   const kb = [];
