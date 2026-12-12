@@ -146,5 +146,5 @@
     var e = sar.querySelectorAll('[data-uz]'), l = til(); for (var i = 0; i < e.length; i++) e[i].textContent = e[i].getAttribute('data-' + l);
   }).catch(function () {});
   var qo = el('div', 'qosh'), qc = el('div'); qc.appendChild(el('b', '', 'Mutaxassismisiz?', 'Вы специалист?')); qc.appendChild(el('p', '', 'Röyxatga qöşiliş bepul. Mijoz sizga töğridan-töğri yozadi.', 'Добавление в список бесплатно. Клиент пишет вам напрямую.'));
-  var qa = el('a', 'tugma asosiy'); qa.href = 'kabinet.html?h=1'; qa.appendChild(el('span', '', 'Röyxatga qöşiliş', 'Добавиться в список')); qo.appendChild(qc); qo.appendChild(qa); K.appendChild(qo);
+  var qa = el('a', 'tugma asosiy'); qa.href = '/kabinet.html?h=1&til=' + (document.documentElement.getAttribute('data-til') || 'yn');   // kabinet faqat ildizda; til saqlanadi qa.appendChild(el('span', '', 'Röyxatga qöşiliş', 'Добавиться в список')); qo.appendChild(qc); qo.appendChild(qa); K.appendChild(qo);
 })();
