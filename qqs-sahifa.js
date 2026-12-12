@@ -77,7 +77,7 @@
   var b2 = el('div', 'kl-taklif kl-oq');
   b2.appendChild(el('h3', '', 'QQS hisoboti kerakmi?', 'Нужен отчёт по НДС?'));
   b2.appendChild(el('p', '', 'Buxgalter hisobotni tayyorlab, muddatida topşiradi.', 'Бухгалтер подготовит и сдаст отчёт в срок.'));
-  var a2 = el('a', 'tugma', 'Buxgalter topiş', 'Найти бухгалтера'); a2.href = 'ariza.html?y=buxgalteriya'; b2.appendChild(a2);
+  var a2 = el('a', 'tugma', 'Buxgalter topiş', 'Найти бухгалтера'); a2.href = 'hamkorlar.html?y=buxgalteriya'; b2.appendChild(a2);
   past.appendChild(b1); past.appendChild(b2); K.appendChild(past);
   K.appendChild(el('p', 'kl-izoh', 'QQS stavkasi 12%. Soddalaştirilgan tartibni tanlagan savdo, umumiy ovqatlaniş va xizmat körsatuvçi korxonalar uçun 6% (2026-yil 1-iyundan). Natija tiyingaça yaxlitlanadi.', 'Ставка НДС 12%. Для торговли, общепита и услуг, выбравших упрощённый порядок, — 6% (с 1 июня 2026 года). Результат округляется до тийина.'));
 })();

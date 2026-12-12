@@ -70,7 +70,7 @@
   var b1 = el('div', 'kl-taklif');
   b1.appendChild(el('h3', '', 'Soliq qarzi yoki talabnoma keldimi?', 'Пришло требование или есть долг?'));
   b1.appendChild(el('p', '', 'Mutaxassis qarz va penyani tekşiradi, xatolarni topadi va qanday yöpişni tuşuntiradi.', 'Специалист проверит долг и пеню, найдёт ошибки и объяснит, как закрыть.'));
-  var a1 = el('a', 'tugma asosiy', 'Mutaxassis topiş', 'Найти специалиста'); a1.href = 'ariza.html?y=huquqiy-xizmat'; b1.appendChild(a1);
+  var a1 = el('a', 'tugma asosiy', 'Mutaxassis topiş', 'Найти специалиста'); a1.href = 'hamkorlar.html?y=huquqiy-xizmat'; b1.appendChild(a1);
   var b2 = el('div', 'kl-taklif kl-oq');
   b2.appendChild(el('h3', '', 'Penyaga yöl qöymang', 'Не допускайте пени'));
   b2.appendChild(el('p', '', 'Soliq kalendari korxonangizga tegişli muddatlarni Telegram’da oldindan eslatadi.', 'Налоговый календарь заранее напомнит сроки вашей компании в Telegram.'));

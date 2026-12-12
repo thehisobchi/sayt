@@ -183,7 +183,7 @@
   var b2 = el('div', 'kl-taklif kl-oq');
   b2.appendChild(el('h3', '', 'Imtiyoz yoki hisobot kerakmi?', 'Нужна льгота или отчёт?'));
   b2.appendChild(el('p', '', "Buxgalter soliqni tekşirib, imtiyozlarni hisobga oladi.", 'Бухгалтер проверит расчёт и учтёт льготы.'));
-  var a2 = el('a', 'tugma', 'Buxgalter topiş', 'Найти бухгалтера'); a2.href = 'ariza.html?y=buxgalteriya'; b2.appendChild(a2);
+  var a2 = el('a', 'tugma', 'Buxgalter topiş', 'Найти бухгалтера'); a2.href = 'hamkorlar.html?y=buxgalteriya'; b2.appendChild(a2);
   past.appendChild(b1); past.appendChild(b2); K.appendChild(past);
   K.appendChild(el('p', 'kl-izoh', "2026-yil stavkalari (Soliq kodeksi, 25.12.2025 dagi ÖRQ-1108-son Qonun bilan kiritilgan özgarişlar). Hududiy kengaşlar yer soliği stavkasiga 0,5 dan 1,2 gaça koeffitsiyent qöllaşi mumkin, imtiyozlar hisobga olinmagan — natija taxminiy. 2027-yildan qat'iy stavkalarni 6% ga indeksatsiya qiliş taklif etilgan.", 'Ставки 2026 года (Налоговый кодекс с изменениями Закона № ЗРУ-1108 от 25.12.2025). Областные кенгаши могут применять к ставкам земельного налога коэффициент от 0,5 до 1,2; льготы не учтены — результат ориентировочный. С 2027 года фиксированные ставки предложено проиндексировать на 6%.'));
 })();

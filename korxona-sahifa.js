@@ -53,7 +53,7 @@
     natija.appendChild(k);
     var t = el('div', 'kx-t');
     t.appendChild(el('p', '', 'Korxonangizga buxgalter kerakmi? Vazifangizni yozing — mutaxassislar özlari boğlanadi.', 'Нужен бухгалтер? Опишите задачу — специалисты сами свяжутся с вами.'));
-    var a1 = el('a', 'tugma asosiy', 'Buxgalter topiş', 'Найти бухгалтера'); a1.href = 'ariza.html?y=buxgalteriya'; t.appendChild(a1);
+    var a1 = el('a', 'tugma asosiy', 'Buxgalter topiş', 'Найти бухгалтера'); a1.href = 'hamkorlar.html?y=buxgalteriya'; t.appendChild(a1);
     var a2 = el('a', 'tugma', 'Soliq kalendari', 'Налоговый календарь'); a2.href = 'kalendar.html?rejim=' + (o.qqs ? 'qqs' : 'aylanma'); t.appendChild(a2);
     natija.appendChild(t);
     document.title = (o.qisqa || o.nom || o.stir) + ' — STIR ' + o.stir + ' — THE HISOBCHI';

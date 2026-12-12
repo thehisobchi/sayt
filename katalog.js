@@ -38,10 +38,10 @@
   }
   var tv = B.tavsif || '', tvr = B.tavsif_ru || tv;
   if (B.rasmiy && B.rasmiy.nom) blok('THE HISOBCHI rasmiy hamkori', 'Официальный партнёр THE HISOBCHI', B.rasmiy.nom, B.rasmiy.nom, B.rasmiy.izoh || '', B.rasmiy.izoh_ru || B.rasmiy.izoh || '', 'Telegramda yoziş', 'Написать в Telegram', B.rasmiy.tg || TG);
-  // mijoz o'zi tanlamasa: ariza qoldiradi, mutaxassislar o'zlari bog'lanadi (ariza.html)
-  (function () { var d = el('div', 'ar-ch'), c = el('div'); c.appendChild(el('b', '', 'Tanlaşga vaqtingiz yöqmi?', 'Нет времени выбирать?')); c.appendChild(el('span', '', 'Vazifangizni yozing — mos mutaxassislar sizga özlari boğlanadi. Bepul.', 'Опишите задачу — подходящие специалисты сами свяжутся с вами. Бесплатно.'));
-    var a = el('a', 'tugma asosiy'); a.href = 'ariza.html?y=' + kalit; a.appendChild(el('span', '', 'Ariza qoldiriş', 'Оставить заявку')); d.appendChild(c); d.appendChild(a); K.appendChild(d); })();
   var joy = el('div'); K.appendChild(joy);
+  // ro'yxat ostida: mos mutaxassis topilmasa — THE HISOBCHI jamoasiga yozish (ariza tizimi 2026-12-13 da yopildi)
+  (function () { var d = el('div', 'ar-ch'), c = el('div'); c.appendChild(el('b', '', 'Mos mutaxassis topmadingizmi?', 'Не нашли подходящего специалиста?')); c.appendChild(el('span', '', 'THE HISOBCHI jamoasiga yozing — özimiz yordam beramiz.', 'Напишите команде THE HISOBCHI — поможем сами.'));
+    d.appendChild(c); d.appendChild(havola('tugma asosiy', TG, 'Telegram’da yoziş', 'Написать в Telegram')); K.appendChild(d); })();
   var API = String((window.TH_KABINET || {}).api || '').replace(/\/+$/, '');
   var RANG = ['#3F6476', '#7A4E7E', '#4E7A5A', '#8A5A3C', '#5A5F8A', '#7A6A2E', '#3E6E6E', '#8A4A55'];
   function rang(s) { var h = 0; s = String(s || ''); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return RANG[h % RANG.length]; }

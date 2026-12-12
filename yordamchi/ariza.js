@@ -121,7 +121,11 @@ export async function arizaYol(c) {
   await arizaJadval(db);
   const hz = soniya();
   // mijoz: ariza yuborish → bot havolasi (raqam tasdiqlangach operatorga ko'rinadi)
+  // Ariza tizimi yopildi (Bratan, 2026-12-13): mijoz mutaxassisni o'zi tanlab, to'g'ridan-to'g'ri yozadi. Yangi ariza qabul qilinmaydi.
+  // Qayta ochish kerak bo'lsa: sozlama jadvalida 'ariza_ochiq' = '1'.
   if (yol === '/ariza/yangi' && req.method === 'POST') {
+    const och = await db.prepare("SELECT v FROM sozlama WHERE k = 'ariza_ochiq'").first().catch(() => null);
+    if (!och || och.v !== '1') return javob({ xato: 'yopildi' }, 410);
     if (!(await chegara('ariza', 5, 86400))) return javob({ xato: 'kop' }, 429);
     const a = arizaTozala(tana, XIZMAT); if (!a) return javob({ xato: 'toliq-emas' }, 400);
     if (!tana.rozilik) return javob({ xato: 'rozilik' }, 400);

@@ -1,7 +1,7 @@
 // THE HISOBCHI botlarining izohlari (2026-12-12, Bratan tasdiqlagan): tilga qarab — o'zbekcha asosiy (language_code yo'q),
 // ruscha — Telegram'i rus tilida bo'lganlarga (language_code: 'ru'). Ikki tilni bir matnga aralashtirmaymiz.
 // Bir marta o'rnatiladi (sozlama jadvalida 'bot_izoh' = IZOH_V). Matn o'zgarsa — IZOH_V ni oshiring.
-export const IZOH_V = 'v4';
+export const IZOH_V = 'v5';
 
 export const IZOHLAR = {
   ALOQA_TOKEN: {
@@ -17,10 +17,10 @@ export const IZOHLAR = {
       'Бесплатные инструменты и специалисты для бизнеса — прямо в Telegram. thehisobchi.uz'],
   },
   BOT_TOKEN: {
-    uz: ['THE HISOBCHI hamkorlari — buxgalterlar, yuristlar va boşqa mutaxassislar uçun kabinet boti: mijoz arizalari, kunlik hisobot va xabarnomalar.\n\nHamkor böliş: thehisobchi.uz/kabinet.html',
-      'THE HISOBCHI hamkorlari uçun kabinet: arizalar, hisobotlar va xabarnomalar. thehisobchi.uz'],
-    ru: ['Бот кабинета партнёров THE HISOBCHI — бухгалтеров, юристов и других специалистов: заявки клиентов, ежедневные отчёты и уведомления.\n\nСтать партнёром: thehisobchi.uz/ru/kabinet.html',
-      'Кабинет партнёров THE HISOBCHI: заявки, отчёты и уведомления. thehisobchi.uz'],
+    uz: ['THE HISOBCHI hamkorlari — buxgalterlar, yuristlar va boşqa mutaxassislar uçun kabinet boti: kabinetga kiriş, kunlik hisobot va xabarnomalar. 2027-yil oxirigaça hamkorlar uçun hamma narsa bepul.\n\nHamkor böliş: thehisobchi.uz/kabinet.html',
+      'THE HISOBCHI hamkorlari uçun kabinet: kiriş, hisobotlar va xabarnomalar. thehisobchi.uz'],
+    ru: ['Бот кабинета партнёров THE HISOBCHI — бухгалтеров, юристов и других специалистов: вход в кабинет, ежедневные отчёты и уведомления. До конца 2027 года для партнёров всё бесплатно.\n\nСтать партнёром: thehisobchi.uz/ru/kabinet.html',
+      'Кабинет партнёров THE HISOBCHI: вход, отчёты и уведомления. thehisobchi.uz'],
   },
   HAMKOR_BOT_TOKEN: {
     uz: ['THE HISOBCHI mutaxassislari bilan yozişiş boti.\n\nSaytdan buxgalter, yurist yoki boşqa mutaxassisni tanlang va kartasidagi «Telegramda yoziş» tugmasini bosing — savolingiz şu bot orqali mutaxassisga yetadi, javobi ham şu yerga keladi. Raqamingiz va Telegram hisobingiz mutaxassisga körinmaydi.\n\nthehisobchi.uz',

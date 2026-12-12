@@ -24,6 +24,9 @@ sql.exec(`INSERT INTO hamkor (id, tg_id, nom, egasi, holat, xizmatlar) VALUES
  (5, '604', 'Buxgalter D', 0, 'tasdiq', '["buxgalteriya"]'), (6, '605', 'Yurist', 0, 'tasdiq', '["huquqiy-xizmat"]'), (7, '606', 'Yangi', 0, 'kutmoqda', '["buxgalteriya"]')`);
 const E = await sessYasa(env, 1), A = await sessYasa(env, 2), B = await sessYasa(env, 3), C = await sessYasa(env, 4), D = await sessYasa(env, 5), Y = await sessYasa(env, 6), N = await sessYasa(env, 7);
 
+// ariza tizimi 2026-12-13 dan yopiq: avval yopiqligini tekshiramiz, keyin sinov uchun ochamiz
+tek('ariza tizimi yopiq — yangi ariza 410', (await api('/ariza/yangi', null, { yonalish: 'buxgalteriya', izoh: 'MChJ uchun oylik buxgalteriya kerak', ism: 'A', rozilik: true })).s === 410);
+sql.exec("CREATE TABLE IF NOT EXISTS sozlama (k TEXT PRIMARY KEY, v TEXT)"); sql.exec("INSERT OR REPLACE INTO sozlama (k, v) VALUES ('ariza_ochiq', '1')");
 const forma = { yonalish: 'buxgalteriya', korxona: 'mchj', hudud: 'Chilonzor', onlayn: true, izoh: 'MChJ uchun oylik buxgalteriya va soliq hisobotlari kerak', muddat: 'Shu oydan', byudjet: '1 000 000', ism: 'Aziz', rozilik: true };
 tek('roziliksiz ariza qabul qilinmaydi', (await api('/ariza/yangi', null, { ...forma, rozilik: false })).s === 400);
 tek('qisqa izoh qabul qilinmaydi', (await api('/ariza/yangi', null, { ...forma, izoh: 'qisqa' })).s === 400);

@@ -1047,6 +1047,10 @@ html[data-tema="tun"] .es-ik:has(svg.ik) { background: none; }
 @media (max-width: 700px) { .xz-k { padding: 48px 0 56px; } .xz-tug .bs2-t1 { width: 100%; text-align: center; } }
 html[data-tema="tun"] .xz-tug .bs2-t1 { background: #5C5E28; }
 @media (min-width: 701px) { .es-tav { max-width: none; } }   /* kompyuterda shior osti yozuvi bitta qatorda (Bratan, 2026-12-12) */
+/* Hamkor kabineti: bepul davr (Bratan, 2026-12-13) */
+.kab-bepul { display: flex; flex-direction: column; gap: 4px; margin: 0 0 20px; padding: 14px 18px; border-radius: 14px; background: #EEF0DC; border: 1px solid #D6D9B3; color: #2B2C14; }
+.kab-bepul b { font-size: 15.5px; font-weight: 600; } .kab-bepul span { font-size: 14px; line-height: 1.5; opacity: .8; }
+html[data-tema="tun"] .kab-bepul { background: #23251A; border-color: #3A3C2B; color: #ECE8D4; }
 /* TUN:BOSH — avtomatik, qo'lda o'zgartirmang (tun_yasa.py) */
 html[data-tema="tun"] header.bosh { background: #5C5E28; }
 html[data-tema="tun"] .qidir input { background: #222419; }
@@ -1263,6 +1267,7 @@ html[data-tema="tun"] .es-k:hover .es-o { background: #5C5E28; }
 html[data-tema="tun"] .es-k.es-asosiy:hover .es-o { background: #17180E; color: #B3B09A; }
 html[data-tema="tun"] .xz-tug .bs2-t1 { background: #5C5E28; }
 html[data-tema="tun"] .xz-tug .bs2-t1:hover { background: #5C5E28; }
+html[data-tema="tun"] .kab-bepul { background: #2A2C1F; color: #ECE8D4; }
 html[data-tema="tun"] { color-scheme: dark; --f: #17180E; --m: #ECE8D4; --ch: #3A3C2B; --z: #C3C67F; --zt: #D3D691; }
 html[data-tema="tun"] body { background: #17180E; color: #ECE8D4; }
 html[data-tema="tun"] .bs5-pt { background: #C3C67F; color: #17180E; }

@@ -34,7 +34,7 @@ export function sbMenyu(sayt, ru) {
     [w('🗓 Произв. календарь', 'ish-vaqti-kalendari.html'), w('📄 Образцы документов', 'hujjat-namunalari.html')],
     [w('📊 НСФО 2027', 'nsfo-2027.html'), w('📌 Основные показатели', 'asosiy-raqamlar.html')],
     [w('🏠 Имущество и земля', 'mol-mulk-kalkulyator.html'), w('🖥 THOffice', 'office.html')],
-    [w('👥 Специалисты', 'hamkorlar.html'), w('🧾 Оставить заявку', 'ariza.html')],
+    [w('👥 Специалисты', 'hamkorlar.html'), w('🧰 Все инструменты', 'vositalar.html')],
     [{ text: '💬 Задать вопрос', url: 'https://t.me/TheHisobchiAloqaBot' }],
     [{ text: '🇺🇿 O‘zbekcha', callback_data: 'sb:til:uz' }],
   ] : [
@@ -46,7 +46,7 @@ export function sbMenyu(sayt, ru) {
     [w('🗓 Iş vaqti kalendari', 'ish-vaqti-kalendari.html'), w('📄 Hujjat namunalari', 'hujjat-namunalari.html')],
     [w('📊 MHMS 2027', 'nsfo-2027.html'), w('📌 Asosiy raqamlar', 'asosiy-raqamlar.html')],
     [w('🏠 Mol-mulk va yer', 'mol-mulk-kalkulyator.html'), w('🖥 THOffice', 'office.html')],
-    [w('👥 Mutaxassislar', 'hamkorlar.html'), w('🧾 Ariza qoldiriş', 'ariza.html')],
+    [w('👥 Mutaxassislar', 'hamkorlar.html'), w('🧰 Barça vositalar', 'vositalar.html')],
     [{ text: '💬 Savol beriş', url: 'https://t.me/TheHisobchiAloqaBot' }],
     [{ text: '🇷🇺 Русский', callback_data: 'sb:til:ru' }],
   ] };

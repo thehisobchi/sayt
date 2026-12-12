@@ -107,7 +107,7 @@
   var b1 = el('div', 'kl-taklif');
   b1.appendChild(el('h3', '', 'Rejimni tanlaşda yordam kerakmi?', 'Нужна помощь с выбором режима?'));
   b1.appendChild(el('p', '', 'Buxgalter korxonangiz raqamlari böyiça aniq hisoblab, ötiş tartibini bajarib beradi.', 'Бухгалтер точно рассчитает по цифрам вашей компании и оформит переход.'));
-  var a1 = el('a', 'tugma asosiy', 'Buxgalter topiş', 'Найти бухгалтера'); a1.href = 'ariza.html?y=buxgalteriya'; b1.appendChild(a1);
+  var a1 = el('a', 'tugma asosiy', 'Buxgalter topiş', 'Найти бухгалтера'); a1.href = 'hamkorlar.html?y=buxgalteriya'; b1.appendChild(a1);
   var b2 = el('div', 'kl-taklif kl-oq');
   b2.appendChild(el('h3', '', 'Soliq kalendari', 'Налоговый календарь'));
   b2.appendChild(el('p', '', 'Tanlangan rejim böyiça hisobot va tölov muddatlari.', 'Сроки отчётов и платежей по выбранному режиму.'));

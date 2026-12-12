@@ -107,7 +107,7 @@
   var b1 = el('div', 'kl-taklif');
   b1.appendChild(el('h3', '', 'Yurist maslahati kerakmi?', 'Нужна консультация юриста?'));
   b1.appendChild(el('p', '', 'Aliment, kelişuv, qarzdorlik yoki miqdorni özgartiriş böyiça mutaxassis toping.', 'Найдите специалиста по алиментам, соглашению, задолженности или изменению размера.'));
-  var a1 = el('a', 'tugma asosiy', 'Yurist topiş', 'Найти юриста'); a1.href = 'ariza.html?y=huquqiy-xizmat'; b1.appendChild(a1);
+  var a1 = el('a', 'tugma asosiy', 'Yurist topiş', 'Найти юриста'); a1.href = 'hamkorlar.html?y=huquqiy-xizmat'; b1.appendChild(a1);
   var b2 = el('div', 'kl-taklif kl-oq');
   b2.appendChild(el('h3', '', 'Oylik kalkulyatori', 'Калькулятор зарплаты'));
   b2.appendChild(el('p', '', 'Oylikdan JShDS va qölga tegadigan summa.', 'НДФЛ и сумма на руки.'));

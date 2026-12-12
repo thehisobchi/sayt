@@ -67,7 +67,10 @@ try:
         if f not in H or ('id="%s"' % a) not in H[f]: x('qidiruv havolasi noto\'g\'ri: ' + q['s'])
 except Exception as e: x('qidiruv.js o\'qilmadi: %s' % e)
 _xz = open('xizmatlar.html', encoding='utf-8').read()   # bosh sahifa «eshik»: vaziyatlar va ariza Xizmatlar sahifasida (2026-12-12)
-if 'class="bs3-r"' not in _xz or 'href="ariza.html' not in _xz or 'href="hamkorlar.html?y=' not in _xz: x('xizmatlar sahifasida mijoz holatlari yoki ariza tugmasi yo\'q')
+if 'class="bs3-r"' not in _xz or 'href="hamkorlar.html?y=' not in _xz: x('xizmatlar sahifasida mijoz holatlari yo\'q')
+# ariza tizimi yopildi (2026-12-13): saytda ariza formasiga yo'l qolmasin
+for _g in [g for g in os.listdir(ild) if g.endswith('.html') and g != 'ariza.html'] + [g for g in os.listdir(ild) if g.endswith('.js') and g != 'ariza-forma.js']:   # eski forma fayli ishlatilmaydi
+    if 'href="ariza.html' in o(_g) or "'ariza.html" in o(_g) or 'ariza-forma.js' in o(_g): x(_g + ': ariza formasiga havola qolgan')
 if sum(('href="%s"' % u) in h for u in ('xizmatlar.html', 'vositalar.html', 'kalendar.html', 'bepul-dasturlar.html')) < 4 or h.count('class="es-k') != 4: x('bosh sahifada 4 ta yo\'nalish tugmasi yo\'q')   # yangi bosh sahifa (2026-12-11)
 if 'id="es-kal"' not in h or 'bosh-eshik.js' not in h or 'kabinet-sozlama.js' not in h: x('bosh sahifada «Soliq kalendari» tugmasi (yoki eng yaqin muddat skripti) yo\'q')   # «eshik» (2026-12-12)   # muddatlar varag'i (2026-12-11)
 _nm = open('hujjat-namunalari.html', encoding='utf-8').read() if os.path.exists('hujjat-namunalari.html') else ''

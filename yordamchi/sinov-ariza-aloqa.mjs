@@ -16,6 +16,8 @@ const hook = (u) => worker.fetch(new Request(ORG + '/aloqa/webhook', { method: '
 const api = async (yol, tana) => { const r = await worker.fetch(new Request(ORG + yol, { method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': '10.0.0.9' }, body: JSON.stringify(tana) }), env); return { s: r.status, j: await r.json() }; };
 const ok = []; const tek = (n, v) => ok.push([n, !!v]);
 sql.exec(`INSERT INTO hamkor (id, tg_id, nom, egasi, holat, xizmatlar) VALUES (1, '500', 'THE HISOBCHI', 1, 'tasdiq', '["buxgalteriya"]')`);
+// ariza tizimi 2026-12-13 dan yopiq: avval yopiqligini tekshiramiz, keyin sinov uchun ochamiz
+sql.exec("CREATE TABLE IF NOT EXISTS sozlama (k TEXT PRIMARY KEY, v TEXT)"); sql.exec("INSERT OR REPLACE INTO sozlama (k, v) VALUES ('ariza_ochiq', '1')");
 const y = await api('/ariza/yangi', { yonalish: 'buxgalteriya', korxona: 'mchj', hudud: 'Chilonzor', onlayn: true, izoh: 'MChJ uchun oylik buxgalteriya va soliq hisobotlari kerak', muddat: 'Shu oydan', byudjet: '1 000 000', ism: 'Aziz', rozilik: true });
 tek('ariza havolasi mijozlar botiga olib boradi', y.s === 200 && /t\.me\/TheHisobchiAloqaBot\?start=a_/.test(y.j.havola));
 const m = { id: 9001, first_name: 'Aziz' };

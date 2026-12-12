@@ -67,7 +67,7 @@ ${baza}`;
 const NOM = { 'oylik-kalkulyator.html': ['Oylik kalkulyatori', 'Калькулятор зарплаты'], 'penya-kalkulyator.html': ['Penya kalkulyatori', 'Калькулятор пени'], 'kasallik-kalkulyator.html': ['Kasallik varaqasi', 'Больничный'],
   'tatil-kalkulyator.html': ['Ta’til puli', 'Отпускные'], 'aliment-kalkulyator.html': ['Aliment', 'Алименты'], 'qqs-kalkulyator.html': ['QQS kalkulyatori', 'Калькулятор НДС'],
   'soliq-rejimi-kalkulyator.html': ['Soliq rejimi', 'Налоговый режим'], 'ish-vaqti-kalendari.html': ['Ish vaqti kalendari', 'Производственный календарь'], 'nsfo-2027.html': ['MHMS 2027', 'НСФО 2027'],
-  'ariza.html': ['Ariza qoldirish', 'Оставить заявку'], 'asosiy-raqamlar.html': ['Asosiy raqamlar', 'Основные показатели'], 'kalendar.html': ['Soliq kalendari', 'Налоговый календарь'] };
+  'xizmatlar.html': ['Xizmatlar', 'Услуги'], 'asosiy-raqamlar.html': ['Asosiy raqamlar', 'Основные показатели'], 'kalendar.html': ['Soliq kalendari', 'Налоговый календарь'] };
 
 // Javob matni va tugmalari. yozuvchi(text, kb), sahifaUrl(y) — saytbot.js dan.
 export async function sbSavol(env, db, sayt, chat, matn, ru, yoz, sahifaUrl, olish = fetch) {

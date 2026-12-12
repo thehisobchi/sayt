@@ -118,7 +118,7 @@
   var b1 = el('div', 'kl-taklif');
   b1.appendChild(el('h3', '', 'Hisob-kitobni buxgalterga topşiring', 'Доверьте расчёты бухгалтеру'));
   b1.appendChild(el('p', '', 'Kasallik varaqalari, ta’til va oylikni bir joyda yuritadigan mutaxassis toping.', 'Найдите специалиста, который ведёт больничные, отпуска и зарплату в одном месте.'));
-  var a1 = el('a', 'tugma asosiy', 'Buxgalter topiş', 'Найти бухгалтера'); a1.href = 'ariza.html?y=buxgalteriya'; b1.appendChild(a1);
+  var a1 = el('a', 'tugma asosiy', 'Buxgalter topiş', 'Найти бухгалтера'); a1.href = 'hamkorlar.html?y=buxgalteriya'; b1.appendChild(a1);
   var b2 = el('div', 'kl-taklif kl-oq');
   b2.appendChild(el('h3', '', 'Oylik kalkulyatori', 'Калькулятор зарплаты'));
   b2.appendChild(el('p', '', 'Oylikdan JShDS, qölga tegadigan summa va iş beruvçining ijtimoiy soliği.', 'НДФЛ, сумма на руки и социальный налог работодателя.'));
