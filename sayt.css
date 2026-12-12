@@ -820,7 +820,7 @@ footer.bosh-f.fk3 .hamkor-k { display: inline; }
 .bs5-b { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 36px; }
 .bs5-b h2 { margin: 0; color: #F7F3DF; }
 .bs5-b p { margin: 0; max-width: 34ch; opacity: .7; font-size: 16px; line-height: 1.5; }
-.bs5-r { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.bs5-r { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }   /* 12 ta vosita: 4×3 */
 @media (max-width: 1240px) and (min-width: 1001px) { .bs5-son { font-size: 26px; } .bs5-k { padding: 16px 14px 12px; } }
 @media (max-width: 1000px) { .bs5-r > .bs5-k:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 .bs5-k { display: flex; flex-direction: column; min-height: 178px; padding: 18px 18px 14px; border-radius: 16px; background: #FFFEF9; color: #2B2C14; text-decoration: none; box-shadow: 0 1px 0 #D9D4BE; transition: transform .2s, box-shadow .2s; }
