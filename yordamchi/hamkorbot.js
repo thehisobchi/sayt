@@ -38,6 +38,12 @@ export async function hbJadval(db) {
     db.prepare('CREATE TABLE IF NOT EXISTS hb_map (chat TEXT NOT NULL, msg INTEGER NOT NULL, suhbat_id INTEGER NOT NULL, vaqt INTEGER NOT NULL, PRIMARY KEY (chat, msg))'),
     db.prepare('CREATE TABLE IF NOT EXISTS hb_hisob (chat TEXT NOT NULL, soat INTEGER NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (chat, soat))'),
   ]);
+  // mijoz raqami — har bir hamkorda alohida, 1 dan (saytdagi umumiy suhbatlar soni hamkorga bilinmasin; Bratan qarori 2026-12-12)
+  const ust = await db.prepare('PRAGMA table_info(hb_suhbat)').all();
+  if (!(ust.results || []).some((c) => c.name === 'raqam')) {
+    await db.prepare('ALTER TABLE hb_suhbat ADD COLUMN raqam INTEGER').run();
+    await db.prepare('UPDATE hb_suhbat SET raqam = (SELECT COUNT(*) FROM hb_suhbat s2 WHERE s2.hamkor_id = hb_suhbat.hamkor_id AND s2.id <= hb_suhbat.id) WHERE raqam IS NULL').run();
+  }
   tayyor = true;
 }
 
@@ -144,12 +150,12 @@ export async function hbKeldi(env, db, sayt, upd, c = {}) {
   if (upd.callback_query) {
     const q = upd.callback_query, d = /^hb:(blok|och):(\d+)$/.exec(q.data || ''), chat = String(q.from.id);
     if (!d) return hbApi(env, 'answerCallbackQuery', { callback_query_id: q.id });
-    const s = await db.prepare('SELECT s.id, s.blok FROM hb_suhbat s JOIN hamkor h ON h.id = s.hamkor_id WHERE s.id = ? AND h.hb_chat = ?').bind(Number(d[2]), chat).first();
+    const s = await db.prepare('SELECT s.id, s.raqam, s.blok FROM hb_suhbat s JOIN hamkor h ON h.id = s.hamkor_id WHERE s.id = ? AND h.hb_chat = ?').bind(Number(d[2]), chat).first();
     if (!s) return hbApi(env, 'answerCallbackQuery', { callback_query_id: q.id });
     const blok = d[1] === 'blok' ? 1 : 0;
     await db.prepare('UPDATE hb_suhbat SET blok = ? WHERE id = ?').bind(blok, s.id).run();
     if (q.message) await hbApi(env, 'editMessageReplyMarkup', { chat_id: q.message.chat.id, message_id: q.message.message_id, reply_markup: blokKb(s.id, blok) });
-    return hbApi(env, 'answerCallbackQuery', { callback_query_id: q.id, text: blok ? H.bloklandi(s.id) : H.ochildi(s.id) });
+    return hbApi(env, 'answerCallbackQuery', { callback_query_id: q.id, text: blok ? H.bloklandi(s.raqam) : H.ochildi(s.raqam) });
   }
 
   const m = upd.message; if (!m || !m.chat || m.chat.type !== 'private' || !m.from || m.from.is_bot) return;
@@ -180,7 +186,7 @@ export async function hbKeldi(env, db, sayt, upd, c = {}) {
     if (!s) {
       const n = ((await db.prepare('SELECT COUNT(*) n FROM hb_suhbat WHERE mijoz_chat = ? AND yaratildi > ?').bind(chat, hz - KUN).first()) || {}).n || 0;
       if (n >= MIJOZ_KUN_SUHBAT) return yoz(chat, M.kopSuhbat(ru));
-      await db.prepare('INSERT INTO hb_suhbat (hamkor_id, mijoz_chat, til, yaratildi, oxirgi) VALUES (?, ?, ?, ?, ?)').bind(h.id, chat, ru ? 'ru' : 'uz', hz, hz).run();
+      await db.prepare('INSERT INTO hb_suhbat (hamkor_id, mijoz_chat, til, yaratildi, oxirgi, raqam) VALUES (?, ?, ?, ?, ?, (SELECT COALESCE(MAX(raqam), 0) + 1 FROM hb_suhbat WHERE hamkor_id = ?))').bind(h.id, chat, ru ? 'ru' : 'uz', hz, hz, h.id).run();
       s = await db.prepare('SELECT * FROM hb_suhbat WHERE hamkor_id = ? AND mijoz_chat = ?').bind(h.id, chat).first();
     }
     await db.prepare('INSERT INTO hb_mijoz (chat, suhbat_id, til) VALUES (?, ?, ?) ON CONFLICT(chat) DO UPDATE SET suhbat_id = excluded.suhbat_id, til = excluded.til').bind(chat, s.id, ru ? 'ru' : 'uz').run();
@@ -203,7 +209,7 @@ export async function hbKeldi(env, db, sayt, upd, c = {}) {
       if (l.length === 1) s = l[0];
       else return yoz(chat, l.length ? H.qaysi : H.hechKim);
     }
-    if (s.blok) return yoz(chat, H.bloklandi(s.id), blokKb(s.id, 1));
+    if (s.blok) return yoz(chat, H.bloklandi(s.raqam), blokKb(s.id, 1));
     const y = await yetkaz(env, s.mijoz_chat, m, `💼 ${men.nom}:`);
     if (!y.ok) return yoz(chat, H.yetmadi);
     for (const id of y.idlar) await belgila(db, s.mijoz_chat, id, s.id);
@@ -223,7 +229,7 @@ export async function hbKeldi(env, db, sayt, upd, c = {}) {
   if (!h) return yoz(chat, M.yoq(ru), saytKb(ru));
   if ((await hisobla(db, chat)) > MIJOZ_SOAT_CHEGARA) return yoz(chat, M.kop(ru));
   const yangi = !s.mijoz_soni;
-  const y = await yetkaz(env, h.hb_chat, m, H.sarlavha(s.id, yangi), blokKb(s.id, 0));
+  const y = await yetkaz(env, h.hb_chat, m, H.sarlavha(s.raqam, yangi), blokKb(s.id, 0));
   if (!y.ok) {
     if (y.kod === 403) {   // hamkor botni töxtatgan — kartadan bot tugmasi olinadi, egaga xabar
       await db.prepare('UPDATE hamkor SET hb_chat = NULL WHERE id = ?').bind(h.id).run();

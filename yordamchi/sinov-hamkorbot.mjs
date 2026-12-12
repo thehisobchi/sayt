@@ -76,6 +76,11 @@ const n500 = tg.filter((x) => String(x.chat_id) === '500').length;
 await xab(901, 'Ещё вопрос', { til: 'ru' });
 tek('bloklangan mijoz xabari yetmaydi', /завершил/.test(oxirgi(901).text) && tg.filter((x) => String(x.chat_id) === '500').length === n500);
 
+// raqamlaş: har bir hamkorda alohida, 1 dan
+sql.exec("INSERT INTO hamkor (id, tg_id, nom, holat, xizmatlar, hb_chat, yangilash) VALUES (3,'601','Bojxona','tasdiq','[\"buxgalteriya\"]','502', strftime('%s','now'))");
+await xab(902, '/start h3'); await xab(902, 'Bojxona savoli');
+tek('boşqa hamkorda raqam 1 dan boşlanadi', /Mijoz №1\b/.test(oxirgi(502).text));
+tek('birinçi hamkorda ikkinçi mijoz №2', sql.prepare("SELECT raqam FROM hb_suhbat WHERE hamkor_id = 2 AND mijoz_chat = '901'").get().raqam === 2);
 // töxtatilgan hamkor
 sql.exec("UPDATE hamkor SET holat = 'toxtatilgan' WHERE id = 2");
 await xab(900, 'Javob kutyapman');
