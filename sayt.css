@@ -946,6 +946,45 @@ html[data-tema="tun"] .tema .tm-oy { display: none; } html[data-tema="tun"] .tem
 /* Telegram ichida (Mini App) ilova o'rnatib bo'lmaydi — o'rnatish tugmasi ko'rsatilmaydi */
 html.telegram .ornat { display: none !important; }
 .kq-tez { font-size: 14px; color: #6b6c52; padding: 10px 0; }
+/* ---- Bosh sahifa ixcham (Bratan, 2026-12-12): 6 ta vosita + «Barcha vositalar» sahifasi, «Qanday ishlaydi» qisqa */
+.bs4 { padding: 72px 0 56px; } .bs4-i { margin-top: 40px; }
+.bs5-r.bs5-6 { grid-template-columns: repeat(3, 1fr); }
+.bs5-hm { display: inline-flex; align-items: center; gap: 10px; margin-top: 24px; padding: 13px 20px; border-radius: 999px; border: 1px solid rgba(243,239,217,.3); color: #F3EFD9; text-decoration: none; font-size: 15px; font-weight: 500; transition: background .2s, border-color .2s; }
+.bs5-hm:hover { background: rgba(243,239,217,.06); border-color: rgba(243,239,217,.5); }
+.bs5-hm:focus-visible { outline: 3px solid #E8E2C4; outline-offset: 3px; }
+.bs5-hm svg { width: 16px; height: 16px; flex: none; transition: transform .2s; } .bs5-hm:hover svg { transform: translateX(3px); }
+.vs { padding: 36px 0 88px; min-height: 60vh; }
+.vs .orqa { display: inline-block; margin-bottom: 28px; color: #F3EFD9; opacity: .72; text-decoration: none; } .vs .orqa:hover { opacity: 1; }
+.vs .bs5-b h1 { margin: 0; font-size: clamp(32px, 4vw, 50px); font-weight: 450; letter-spacing: -.028em; line-height: 1.05; color: #F7F3DF; }
+.vs-g { margin-top: 40px; } .vs-g + .vs-g { padding-top: 32px; border-top: 1px solid rgba(243,239,217,.14); }
+.vs-gs { margin: 0 0 16px; font-size: 15px; font-weight: 500; letter-spacing: 0; color: #F3EFD9; opacity: .7; }
+.bs5-r.vs-r { grid-template-columns: repeat(5, 1fr); }
+@media (max-width: 1240px) { .bs5-r.vs-r { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 1000px) { .bs5-r.bs5-6, .bs5-r.vs-r { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 700px) {
+  .bs4, .bs5 { padding: 52px 0; } .bs4-s h2, .bs5-b h2 { margin-bottom: 22px; }
+  .bs4-q { grid-template-columns: repeat(3, 1fr); column-gap: 10px; border-top: 0; }
+  .bs4-q li, .bs4-q li + li { display: block; padding: 0; border: 0; }
+  .bs4-q li:not(.bs4-z) { padding: 14px 12px; border-radius: 12px; background: #fff; border: 1px solid var(--ch); }
+  .bs4-n { font-size: 26px; margin: 0 0 8px; } .bs4-q b { font-size: 14.5px; line-height: 1.3; margin: 0; }
+  .bs4-q li:not(.bs4-z) span:not(.bs4-n) { display: none; }
+  .bs4-q .bs4-z { grid-column: 1 / -1; margin: 12px 0 0; padding: 16px 18px; border-bottom: 1px dashed #D3CEB4; }
+  .bs4-q .bs4-z a { margin-top: 8px; }
+  .bs4-i { grid-template-columns: 1fr 1fr; gap: 14px 16px; margin-top: 24px; padding-top: 20px; }
+  .bs4-i b { font-size: 14px; margin: 0; } .bs4-i span { display: none; }
+  .bs5-hm { display: flex; justify-content: center; text-align: center; }
+  .vs { padding: 24px 0 56px; } .vs-g { margin-top: 28px; }
+}
+html[data-tema="tun"] .bs4-q li:not(.bs4-z) { background: #222419; border-color: #3A3C2B; }
+@media (max-width: 700px) { html[data-tema="tun"] .bs4-q .bs4-z { border-bottom: 1px dashed #3A3C2B; } }
+@media (min-width: 1241px) { .bs5-r.bs5-6 { grid-template-columns: repeat(6, 1fr); gap: 12px; } .bs5-6 .bs5-k { padding: 16px 14px 12px; } .bs5-6 .bs5-son { font-size: 26px; } }
+@media (max-width: 700px) {
+  .bs3, .bs7 { padding: 48px 0; } .bs6 { padding: 40px 0; }
+  .bs5-6 .bs5-k { min-height: 0; } .bs5-6 .bs5-i { display: none; }
+  .bs2-tug { display: flex; flex-wrap: wrap; gap: 10px; } .bs2-tug a { flex: 1 1 auto; text-align: center; margin: 0; }
+}
+@media (max-width: 700px) { .bs2-t1, .bs2-t2 { padding: 14px 16px; font-size: 16px; } }
+@media (max-width: 700px) { .bs4-q li { min-width: 0; } .bs4-q b { hyphens: auto; -webkit-hyphens: auto; overflow-wrap: anywhere; } .bs4-q { column-gap: 8px; } .bs4-q li:not(.bs4-z) { padding: 14px 10px; } }
 /* TUN:BOSH — avtomatik, qo'lda o'zgartirmang (tun_yasa.py) */
 html[data-tema="tun"] header.bosh { background: #5C5E28; }
 html[data-tema="tun"] .qidir input { background: #222419; }
@@ -1149,6 +1188,11 @@ html[data-tema="tun"] .iv-k.iv-qisqa { background: #222419; }
 html[data-tema="tun"] .ar-b { background: #222419; }
 html[data-tema="tun"] .rj-belgi { background: #5C5E28; }
 html[data-tema="tun"] .kq-tez { color: #B3B09A; }
+html[data-tema="tun"] .bs5-hm:focus-visible { outline: 3px solid #3A3C2B; }
+@media (max-width: 700px) {
+html[data-tema="tun"] .bs4-q li:not(.bs4-z) { background: #222419; }
+html[data-tema="tun"] .bs4-q .bs4-z { border-bottom: 1px dashed #3A3C2B; }
+}
 html[data-tema="tun"] { color-scheme: dark; --f: #17180E; --m: #ECE8D4; --ch: #3A3C2B; --z: #C3C67F; --zt: #D3D691; }
 html[data-tema="tun"] body { background: #17180E; color: #ECE8D4; }
 html[data-tema="tun"] .bs5-pt { background: #C3C67F; color: #17180E; }

@@ -45,7 +45,7 @@ for f, s in H.items():
         if tg not in s: x(f + ': ' + tg + ' ulanmagan')
     # ichki havolalar
     for u in re.findall(r'href="([a-z-]+\.html)(?:#[^"]*)?"', s):
-        if u not in SAH and u not in ('kabinet.html', 'hamkorlar.html', 'maxfiylik.html', 'hamjamiyat.html', 'malumot.html', 'kalendar.html', 'korxona.html', 'biz-haqimizda.html', 'ariza.html', 'oferta.html', 'oylik-kalkulyator.html', 'penya-kalkulyator.html', 'kasallik-kalkulyator.html', 'tatil-kalkulyator.html', 'aliment-kalkulyator.html', 'soliq-rejimi-kalkulyator.html', 'asosiy-raqamlar.html', 'qqs-kalkulyator.html', 'ish-vaqti-kalendari.html', 'hujjat-namunalari.html', 'nsfo-2027.html', 'mol-mulk-kalkulyator.html'): x(f + ': yo\'q sahifaga havola: ' + u)
+        if u not in SAH and u not in ('kabinet.html', 'hamkorlar.html', 'maxfiylik.html', 'hamjamiyat.html', 'malumot.html', 'kalendar.html', 'korxona.html', 'biz-haqimizda.html', 'ariza.html', 'oferta.html', 'oylik-kalkulyator.html', 'penya-kalkulyator.html', 'kasallik-kalkulyator.html', 'tatil-kalkulyator.html', 'aliment-kalkulyator.html', 'soliq-rejimi-kalkulyator.html', 'asosiy-raqamlar.html', 'qqs-kalkulyator.html', 'ish-vaqti-kalendari.html', 'hujjat-namunalari.html', 'nsfo-2027.html', 'mol-mulk-kalkulyator.html', 'vositalar.html'): x(f + ': yo\'q sahifaga havola: ' + u)
     nom += [html.unescape(n) for n in re.findall(r'class="karta[^"]*" id="[^"]*" data-nom="([^"]*)"', s)]
 if len(uz) < 150: x('tarjima juftlari kam: %d' % len(uz))
 # 3) kartalar, holat.js va qidiruv
@@ -66,7 +66,7 @@ try:
         f, _, a = q['s'].partition('#')
         if f not in H or ('id="%s"' % a) not in H[f]: x('qidiruv havolasi noto\'g\'ri: ' + q['s'])
 except Exception as e: x('qidiruv.js o\'qilmadi: %s' % e)
-if 'class="bs3-r"' not in h or 'class="bs5-r"' not in h or 'href="ariza.html' not in h or 'href="hamkorlar.html?y=' not in h: x('bosh sahifada mijoz holatlari yoki ariza tugmasi yo\'q')   # yangi bosh sahifa (2026-12-11)
+if 'class="bs3-r"' not in h or 'class="bs5-r' not in h or 'href="ariza.html' not in h or 'href="hamkorlar.html?y=' not in h: x('bosh sahifada mijoz holatlari yoki ariza tugmasi yo\'q')   # yangi bosh sahifa (2026-12-11)
 if 'id="muddat"' not in h or 'bosh-muddat.js' not in h or 'kabinet-sozlama.js' not in h: x('bosh sahifada soliq muddatlari varag\'i (yoki uning skripti) yo\'q')   # muddatlar varag'i (2026-12-11)
 _nm = open('hujjat-namunalari.html', encoding='utf-8').read() if os.path.exists('hujjat-namunalari.html') else ''
 if _nm and ('id="hn2-izla"' not in _nm or 'namuna-izla.js' not in _nm): x('hujjat namunalari: qidiruv maydoni yoki skripti yo\'q')   # ixcham ro'yxat (2026-12-11)
@@ -74,7 +74,9 @@ if '.hn2-r li[hidden]' not in open('sayt.css', encoding='utf-8').read(): x('sayt
 if 'class="ff fk fk3' not in h: x('bosh sahifada yangi pastki qism (fk3) yo\'q')
 _css = open('sayt.css', encoding='utf-8').read()
 if 'class="muhr"' in h or '.muhr' in _css: x('bosh sahifada muhr qaytib qolgan — u 2026-12-11 egasining qarori bilan olib tashlangan')
-if 'class="bs5-p" href="office.html"' not in h: x('bosh sahifada «Bepul dasturlar» ostida Office plitkasi yo\'q')   # Office ko'rinadigan joyda (2026-12-11)
+# Office plitkasi «Bepul vositalar» sahifasida, bosh sahifada esa unga havola (bosh sahifa ixchamlashtirildi, 2026-12-12)
+if 'class="bs5-hm" href="vositalar.html"' not in h: x('bosh sahifada «Barcha vositalar» havolasi yo\'q')
+if 'class="bs5-p" href="office.html"' not in open('vositalar.html', encoding='utf-8').read(): x('vositalar.html da Office plitkasi yo\'q')
 if 'Jost' in _css or _css.count("font-family: 'Commissioner'") < 4: x('sayt.css: shrift Commissioner emas yoki uning to\'rt qismi (lotin, lotin-kengaytma, kirill, kirill-kengaytma) to\'liq ulanmagan — o\'zbek kirill harflari (қ ғ ҳ) boshqa shriftda chiqib qoladi')   # 2026-12-11
 for _sf in ('latin', 'latin-ext', 'cyrillic', 'cyrillic-ext'):
     if not os.path.exists(f'shrift/commissioner-{_sf}.woff2'): x(f'shrift/commissioner-{_sf}.woff2 yo\'q')
