@@ -5,7 +5,8 @@ import { opYol, mijozYozdi, opYozdi, xabarMazmuni, bahoQoy, opJadval } from './o
 import { arizaYol, arizaBot, arizaTugma, arizaTozalash } from './ariza.js';
 import { kalYol, kalBot, kalTugma, kalEslat, kalAdmin } from './kalendar.js';
 import { korxonaYol } from './korxona.js';
-import { ktSinxron, ktChiqar, ktTugma, ktHolat } from './kontent.js';
+import { ktSinxron, ktChiqar, ktTugma, ktHolat, ktQosh } from './kontent.js';
+import { aiHaftalik, aiQoralama, isoHafta } from './aikontent.js';
 import { saytKuzat, nazoratKuzat } from './kuzatuv.js';
 import { malOl, cbKuzat, malTugma } from './malumot.js';
 import { sbKeldi, sbSozla, sbSir, sbApi } from './saytbot.js';
@@ -357,6 +358,12 @@ export default {
         return javob(await ktSinxron(db, await xizmatBot(db, env), ega, sayt), 200, { 'cache-control': 'no-store' });
       }
       if (yol === '/malumot' && req.method === 'GET') return javob({ ok: true, ...(await malOl(db)) }, 200, { 'cache-control': 'public, max-age=600' });
+      // AI qoralama sinovi: shu haftaning post matnini qaytaradi, hech qayerga yubormaydi va bazaga yozmaydi
+      if (yol === '/kontent/ai-sinov' && req.method === 'GET') {
+        if (!(await chegara(db, env, req, 'ais', 5, 3600))) return javob({ xato: 'kop' }, 429);
+        const b = new Date(Date.now() + 5 * 3600e3), k = (b.getUTCDay() + 6) % 7; b.setUTCDate(b.getUTCDate() - k); const dush = b.toISOString().slice(0, 10);
+        return javob(await aiQoralama(env, db, null, null, null, dush, isoHafta(dush)), 200, { 'cache-control': 'no-store' });
+      }
       if (yol === '/kontent/holat' && req.method === 'GET') return javob({ ok: true, postlar: await ktHolat(db) }, 200, { 'cache-control': 'no-store' });
 
       // ---- ochiq: bitta yo'nalishdagi tasdiqlangan hamkorlar (saytdagi katalog shu yerdan o'qiydi)
@@ -631,7 +638,8 @@ export default {
       ctx.waitUntil(saytKuzat(env.DB, env.SAYT || 'https://thehisobchi.uz', (t) => egagaYoz(env.DB, env, t)).catch((e) => console.error('kuzatuv', e)));
       if (!env.ALOQA_TOKEN && !env.BOSHQARUV_TOKEN) return;
       ctx.waitUntil((async () => { const db = env.DB, ega = await egaChatOl(db, env), bot = await xizmatBot(db, env);
-        await ktSinxron(db, bot, ega, env.SAYT || 'https://thehisobchi.uz').catch((e) => console.error('kt sinxron', e)); await ktChiqar(db, bot, ega); })().catch((e) => console.error('kontent', e)));
+        await ktSinxron(db, bot, ega, env.SAYT || 'https://thehisobchi.uz').catch((e) => console.error('kt sinxron', e)); await ktChiqar(db, bot, ega);
+        await aiHaftalik(env, db, bot, ega, ktQosh).catch((e) => console.error('ai haftalik', e)); })().catch((e) => console.error('kontent', e)));
       return;
     }
     ctx.waitUntil(nazoratKuzat(env.DB, (t) => egagaYoz(env.DB, env, t)).catch((e) => console.error('nazorat kuzatuv', e)));

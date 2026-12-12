@@ -116,6 +116,20 @@ export async function ktSinxron(db, bot, ega, sayt, olish = fetch) {
   return { ok: true, yangi, ozgar, xato, kochdi };
 }
 
+// Tashqaridan (masalan, AI qoralamasi) bitta post qo'shish: tekshiriladi, kalit band bo'lsa qayta qo'shilmaydi, egaga ko'rsatiladi
+export async function ktQosh(db, bot, ega, p0) {
+  await ktJadval(db);
+  const x = ktTekshir(p0); if (x) return { ok: false, xato: x };
+  const p = p0.tugmalar ? { ...p0, tugma: JSON.stringify(p0.tugmalar), havola: null } : p0;
+  if (await db.prepare('SELECT id FROM kontent WHERE kalit = ?').bind(p.id).first()) return { ok: false, xato: 'bor' };
+  const xesh = await xeshOl([p.kun, p.soat, p.til, p.matn, p.havola || '', p.tugma || '', p.rasm || ''].join('|'));
+  await db.prepare('INSERT INTO kontent (kalit, kun, soat, til, matn, havola, tugma, rasm, xesh, vaqt) VALUES (?,?,?,?,?,?,?,?,?,?)')
+    .bind(p.id, p.kun, p.soat, p.til, p.matn, p.havola || null, p.tugma || null, p.rasm || null, xesh, Math.floor(Date.now() / 1000)).run();
+  const q = await db.prepare('SELECT * FROM kontent WHERE kalit = ?').bind(p.id).first();
+  const korsatildi = ega ? await korsat(db, bot, ega, q) : false;
+  return { ok: true, id: q.id, korsatildi };
+}
+
 async function chiqar(db, api, r) {
   const j = await yubor(api, KANAL, r, { reply_markup: tugmalar(r) });
   if (j.ok) await db.prepare("UPDATE kontent SET holat='chiqdi', kanal_msg=?, xato=NULL WHERE id=?").bind(j.result.message_id, r.id).run();
