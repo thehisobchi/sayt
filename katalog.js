@@ -25,7 +25,9 @@
     var e = (royxat || []).filter(function (x) { return x && x.egasi; }); if (jonli) ega = e[0] || null;
     R = (royxat || []).filter(function (x) { return x && x.nom && !x.egasi; });
     tepa = aylantir(R.filter(function (x) { return x.yuqori; })).slice(0, N);
-    qolgan = aylantir(R.filter(function (x) { return tepa.indexOf(x) < 0; }));
+    // tasdiq belgisi faol hamkorlar (pullik imtiyoz) — reklamadan keyin, qolganlardan oldin; ular orasida ham tartib har kuni almashadi
+    var qr = R.filter(function (x) { return tepa.indexOf(x) < 0; });
+    qolgan = aylantir(qr.filter(function (x) { return x.gal; })).concat(aylantir(qr.filter(function (x) { return !x.gal; })));
   }
   tartibla(B.royxat);
   var tanlov = { shahar: '', tur: '', tek: false };
@@ -97,9 +99,12 @@
     var s = Number(n).toLocaleString('ru-RU').replace(/\u00a0/g, ' ');
     return el('div', 'kq-narx', s + ' sömdan', 'от ' + s + ' сум');
   }
+  // tasdiq belgisi: rasm (harf emas — nomga yozib bo'lmaydi), faqat server bergan «gal» bilan chiqadi
+  var GAL_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="thgal-c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34D399"/><stop offset="1" stop-color="#059669"/></linearGradient></defs><path fill="url(#thgal-c)" d="M12.00 0.60 L14.48 2.73 L17.70 2.13 L18.79 5.21 L21.87 6.30 L21.27 9.52 L23.40 12.00 L21.27 14.48 L21.87 17.70 L18.79 18.79 L17.70 21.87 L14.48 21.27 L12.00 23.40 L9.52 21.27 L6.30 21.87 L5.21 18.79 L2.13 17.70 L2.73 14.48 L0.60 12.00 L2.73 9.52 L2.13 6.30 L5.21 5.21 L6.30 2.13 L9.52 2.73Z"/><path d="M7.5 12.4l3 3 6-6.6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function galBelgi() { var b = document.createElement('span'); b.className = 'th-gal'; b.innerHTML = GAL_SVG; b.setAttribute('role', 'img'); var u = 'Hujjatlari THE HISOBCHI tomonidan tekşirilgan hamkor', r = 'Документы партнёра проверены THE HISOBCHI'; b.setAttribute('data-t-uz', u); b.setAttribute('data-t-ru', r); function yoz() { var y = document.documentElement.getAttribute('data-til'); b.title = til() === 'ru' ? r : (y === 'oz' && window.thKir ? window.thKir(u) : (y === 'uz' && window.thLat ? window.thLat(u) : u)); b.setAttribute('aria-label', b.title); } yoz(); b.addEventListener('mouseenter', yoz); b.addEventListener('focus', yoz); b.tabIndex = 0; return b; }
   function karta(x, top) {
     var a = el('article', 'kq' + (top ? ' top' : '')), bo = el('div', 'kq-bosh'), av = el('div', 'kq-av', String(x.nom).charAt(0).toUpperCase()), t = el('div');
-    av.style.background = rang(x.nom); t.appendChild(el('div', 'kq-nm', x.nom));
+    av.style.background = rang(x.nom); var nm = el('div', 'kq-nm', x.nom); if (x.gal) nm.appendChild(galBelgi()); t.appendChild(nm);
     var ks = [x.tur, x.shahar].filter(Boolean).join(' · '), ksr = [x.tur_ru || x.tur, x.shahar_ru || x.shahar].filter(Boolean).join(' · ');
     if (ks) t.appendChild(el('div', 'kq-tur', ks, ksr));
     bo.appendChild(av); bo.appendChild(t); a.appendChild(bo);
@@ -118,7 +123,7 @@
     xizmatlar(a, Object.keys(Y).filter(function (k) { return ega ? (ega.xizmatlar || []).indexOf(k) >= 0 : Y[k].oz; }));
     var tg = el('div', 'kq-tug'); tg.appendChild(tgTugma(TG)); a.appendChild(tg); return a;
   }
-  function mos(x) { return (!tanlov.shahar || x.shahar === tanlov.shahar) && (!tanlov.tur || x.tur === tanlov.tur) && (!tanlov.tek || x.tek); }
+  function mos(x) { return (!tanlov.shahar || x.shahar === tanlov.shahar) && (!tanlov.tur || x.tur === tanlov.tur) && (!tanlov.tek || x.gal); }
   function tanla(maydon, uz, ru) {
     var s = document.createElement('select'); s.className = 'ch'; var o = el('option', '', uz, ru); o.value = ''; s.appendChild(o); var kor = {};
     R.forEach(function (x) { var v = x[maydon]; if (v && !kor[v]) { kor[v] = 1; var q = el('option', '', v, x[maydon + '_ru'] || v); q.value = v; s.appendChild(q); } });
@@ -133,6 +138,7 @@
   function chiz() {
     joy.textContent = '';
     var t = tepa.filter(mos), q = qolgan.filter(mos), k = el('div', 'kr');
+    if (q.some(function (x) { return x.gal; })) { var hg = el('div', 'gal-q'), gi = galBelgi(); gi.removeAttribute('tabindex'); hg.appendChild(gi); hg.appendChild(el('span', '', 'Belgili hamkorlarning hujjatlari tekşirilgan — ular röyxat boşida', 'У партнёров с отметкой проверены документы — они в начале списка')); joy.appendChild(hg); }
     if (q.length > 1) { var h2 = el('div', 'hb alm-q'); h2.appendChild(el('span', 'alm', 'Tartib har kuni almaşadi — hammaga teng', 'Порядок меняется каждый день — поровну для всех')); joy.appendChild(h2); }
     if (bizMi()) k.appendChild(bizniki()); t.forEach(function (x) { k.appendChild(karta(x, true)); }); q.forEach(function (x) { k.appendChild(karta(x, false)); }); joy.appendChild(k);
     if (!t.length && !q.length && (R.length || !bizMi())) joy.appendChild(el('p', 'boshq', R.length ? 'Tanlovga mos mutaxassis topilmadi.' : 'Bu yönalişda hozirça mutaxassislar yöq.', R.length ? 'По выбранным условиям специалистов нет.' : 'В этом направлении пока нет специалистов.'));

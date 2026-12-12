@@ -1051,6 +1051,48 @@ html[data-tema="tun"] .xz-tug .bs2-t1 { background: #5C5E28; }
 .kab-bepul { display: flex; flex-direction: column; gap: 4px; margin: 0 0 20px; padding: 14px 18px; border-radius: 14px; background: #EEF0DC; border: 1px solid #D6D9B3; color: #2B2C14; }
 .kab-bepul b { font-size: 15.5px; font-weight: 600; } .kab-bepul span { font-size: 14px; line-height: 1.5; opacity: .8; }
 html[data-tema="tun"] .kab-bepul { background: #23251A; border-color: #3A3C2B; color: #ECE8D4; }
+/* ---- Tasdiq belgisi va hamkor hamyoni (Bratan, 2026-12-13): belgi — rasm, yorqin zumrad, kunduz va tunda bir xil */
+.th-gal { display: inline-flex; width: 1.05em; height: 1.05em; margin-left: .3em; vertical-align: -.14em; flex: none; cursor: help; }
+.th-gal svg { width: 100%; height: 100%; display: block; }
+.th-gal:focus-visible { outline: 2px solid #059669; outline-offset: 2px; border-radius: 50%; }
+.kq-nm { display: flex; align-items: center; flex-wrap: wrap; }
+.gal-q { display: flex; align-items: center; justify-content: flex-end; gap: 8px; font-size: 14px; color: #5d5e45; margin: 0 0 6px; text-align: right; }
+.gal-q .th-gal { margin: 0; width: 18px; height: 18px; }
+html[data-tema="tun"] .gal-q { color: #B3B09A; }
+.hy h2 { margin-bottom: 14px; }
+.hy-bal { display: flex; flex-wrap: wrap; align-items: stretch; gap: 12px; }
+.hy-b { flex: 1 1 150px; display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 14px; background: #F4F2E6; border: 1px solid var(--ch); }
+.hy-b span { font-size: 13px; opacity: .7; } .hy-b b { font-size: 22px; font-weight: 600; letter-spacing: -.01em; }
+.hy-b.bonus b { color: #059669; }
+.hy-tol { align-self: center; flex: 0 0 auto; }
+.hy-izoh { font-size: 13.5px; color: #7b7c63; margin: 10px 0 0; line-height: 1.5; }
+.hy-oxir { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--ch); }
+.hy-gal { display: flex; gap: 14px; align-items: flex-start; margin: 22px 0 0; padding: 16px; border-radius: 14px; border: 1px dashed #C9CFB0; }
+.hy-gal.faol { border: 1px solid #6EE7B7; background: rgba(52,211,153,.08); }
+.hy-gal-ik .th-gal { width: 40px; height: 40px; margin: 0; cursor: default; }
+.hy-gal:not(.faol) .hy-gal-ik { filter: grayscale(1); opacity: .45; }
+.hy-gal-t { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; } .hy-gal-t b { font-size: 16px; } .hy-gal-t span { font-size: 14px; opacity: .78; line-height: 1.5; }
+.hy-gal-t .kich { margin-top: 6px; }
+.hy-imt { margin: 12px 0 0; padding: 0 0 0 20px; font-size: 14px; line-height: 1.7; opacity: .85; }
+.hy-avto { display: flex; align-items: center; gap: 10px; margin: 14px 0 0; font-size: 14.5px; cursor: pointer; }
+.hy-avto input { width: 20px; height: 20px; accent-color: #059669; flex: none; }
+.hy-tsar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 28px 0 10px; } .hy-tsar h3 { margin: 0; font-size: 18px; }
+.hy-yil { font-weight: 600; opacity: .7; }
+.hy-jami { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+.hy-jami > div { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 12px; background: #F4F2E6; }
+.hy-jami span { font-size: 12.5px; opacity: .7; } .hy-jami b { font-size: 15.5px; } .hy-jami .bonus b { color: #059669; } .hy-jami .chiq b { color: #B4442F; }
+.hy-tar { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ch); }
+.hy-tar li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 2px; border-bottom: 1px solid var(--ch); }
+.hy-tar li > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; } .hy-tar b { font-size: 14.5px; font-weight: 600; }
+.hy-tar span { font-size: 13px; opacity: .72; } .hy-tar time { font-size: 12.5px; opacity: .55; }
+.hy-tar strong { white-space: nowrap; font-size: 15px; } .hy-tar .kir strong { color: #2F7A3E; } .hy-tar .bonus strong { color: #059669; } .hy-tar .chiq strong { color: #B4442F; }
+.hy-bos { opacity: .7; font-size: 14px; }
+@media (max-width: 560px) { .hy-jami { grid-template-columns: 1fr 1fr 1fr; gap: 6px; } .hy-jami b { font-size: 13.5px; } .hy-tol { width: 100%; text-align: center; } }
+html[data-tema="tun"] .hy-b, html[data-tema="tun"] .hy-jami > div { background: #23251A; border-color: #3A3C2B; }
+html[data-tema="tun"] .hy-gal { border-color: #4A4D36; } html[data-tema="tun"] .hy-gal.faol { border-color: #059669; background: rgba(52,211,153,.10); }
+html[data-tema="tun"] .hy-izoh { color: #B3B09A; } html[data-tema="tun"] .hy-tar .kir strong { color: #7BD389 !important; } html[data-tema="tun"] .hy-tar .chiq strong { color: #F08A73; }
+html[data-tema="tun"] .hy-b.bonus b, html[data-tema="tun"] .hy-jami .bonus b, html[data-tema="tun"] .hy-tar .bonus strong { color: #34D399; }
+@media (max-width: 560px) { .hy-b { flex: 1 1 calc(50% - 6px); padding: 12px 14px; } .hy-b b { font-size: 19px; } .hy-jami > div { padding: 8px 10px; } .hy-jami b { font-size: 13px; white-space: nowrap; } .hy-jami span { font-size: 12px; } }
 /* TUN:BOSH — avtomatik, qo'lda o'zgartirmang (tun_yasa.py) */
 html[data-tema="tun"] header.bosh { background: #5C5E28; }
 html[data-tema="tun"] .qidir input { background: #222419; }
@@ -1268,6 +1310,11 @@ html[data-tema="tun"] .es-k.es-asosiy:hover .es-o { background: #17180E; color: 
 html[data-tema="tun"] .xz-tug .bs2-t1 { background: #5C5E28; }
 html[data-tema="tun"] .xz-tug .bs2-t1:hover { background: #5C5E28; }
 html[data-tema="tun"] .kab-bepul { background: #2A2C1F; color: #ECE8D4; }
+html[data-tema="tun"] .gal-q { color: #B3B09A; }
+html[data-tema="tun"] .hy-b { background: #2A2C1F; }
+html[data-tema="tun"] .hy-izoh { color: #B3B09A; }
+html[data-tema="tun"] .hy-jami > div { background: #2A2C1F; }
+html[data-tema="tun"] .hy-tar .kir strong { color: #B3B09A; }
 html[data-tema="tun"] { color-scheme: dark; --f: #17180E; --m: #ECE8D4; --ch: #3A3C2B; --z: #C3C67F; --zt: #D3D691; }
 html[data-tema="tun"] body { background: #17180E; color: #ECE8D4; }
 html[data-tema="tun"] .bs5-pt { background: #C3C67F; color: #17180E; }
