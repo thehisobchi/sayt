@@ -153,7 +153,7 @@
   }
   function chiz() {
     var HK = /[?&]h=1/.test(location.search);   // hamkor sifatida kelgan (bosh sahifa «Men mutaxassisman»)
-    K.textContent = ''; K.appendChild(el('h1', '', men ? 'Kabinetim' : (HK ? 'Xizmatingizni joylang' : 'Kiriş'), men ? 'Мой кабинет' : (HK ? 'Разместите свою услугу' : 'Вход')));
+    K.textContent = ''; K.appendChild(el('h1', '', men ? 'Kabinetim' : (HK ? 'Xizmatingizni joylaştiring' : 'Kiriş'), men ? 'Мой кабинет' : (HK ? 'Разместите свою услугу' : 'Вход')));
     if (!API) { K.appendChild(el('p', 'izoh', 'Kiriş tez orada işga tuşadi. Hozirça savollaringizni Telegram orqali yozing.', 'Вход скоро заработает. Пока пишите свои вопросы в Telegram.'));
       var a = el('a', 'tugma asosiy'); a.href = 'https://t.me/TheHisobchiAloqaBot?start=sayt'; a.target = '_blank'; a.rel = 'noopener'; a.appendChild(el('span', '', 'Telegram orqali yoziş', 'Написать в Telegram')); K.appendChild(a); return; }
     if (xabar) K.appendChild(el('div', 'hol xt', xabar[0], xabar[1]));
@@ -191,9 +191,9 @@
     q1.appendChild(telQator());
     q1.appendChild(el('p', 'eslat', 'Saytga Google yoki Telegram orqali kirasiz. Telefon raqami esa Telegram orqali ulaşiladi — şunda u sizniki ekani tasdiqlanadi. Raqam saytda faqat «Raqamni körsatiş» bosilganda körinadi.', 'Вы входите на сайт через Google или Telegram. Номер телефона же передаётся через Telegram — так подтверждается, что он ваш. На сайте номер виден только после нажатия «Показать номер».')); K.appendChild(q1);
     if (!mutBor) {
-      var mq = el('div', 'qut mut'), mc = el('div'); mc.appendChild(el('h2', '', 'Mutaxassismisiz?', 'Вы специалист?'));
-      mc.appendChild(el('p', 'eslat', 'Xizmatlaringizni saytga joylang — mijozlar sizga töğridan-töğri yozadi. Bepul.', 'Разместите свои услуги на сайте — клиенты напишут вам напрямую. Бесплатно.'));
-      var mb = el('button', 'tugma asosiy', 'Mutaxassis sifatida qöşiliş', 'Добавиться как специалист'); mb.type = 'button'; mb.addEventListener('click', function () { mutOch = true; chiz(); });
+      var mq = el('div', 'qut mut'), mc = el('div'); mc.appendChild(el('h2', '', 'Xizmat körsatasizmi?', 'Оказываете услуги?'));
+      mc.appendChild(el('p', 'eslat', 'Xizmatingizni katalogga bepul joylaştiring — mijozlar sizga Telegram orqali töğridan-töğri yozadi.', 'Разместите услугу в каталоге бесплатно — клиенты напишут вам напрямую в Telegram.'));
+      var mb = el('button', 'tugma asosiy', 'Xizmat joylaştiriş', 'Разместить услугу'); mb.type = 'button'; mb.addEventListener('click', function () { mutOch = true; chiz(); });
       mq.appendChild(mc); mq.appendChild(mb); K.appendChild(mq);
       var pc = el('div', 'past'), cb = el('button', 'kich', 'Çiqiş', 'Выйти'); cb.type = 'button'; cb.addEventListener('click', function () { belgi(''); men = null; arizalar = null; xabar = null; mutOch = false; chiz(); }); pc.appendChild(cb); K.appendChild(pc);
       return;

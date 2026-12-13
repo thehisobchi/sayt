@@ -135,7 +135,7 @@ if '--jonli' in sys.argv:
 # xorijiy so'zlar (username, cookie, GitHub...) o'girilmaydi; lotinda «Telegram orqali», «joylashtirish».
 import glob as _g
 _KIR_XATO = re.compile(r'литсенз|тсия|тсион|консулт[аи]|компютер|калкулятор|концептуал(?!)|консептуал|усернаме|сооkие|гитҳуб|ҳттпс|клоудфларе|обект|субект|автомобил\b|(?<![а-яёўқғҳ])(?:январ|феврал|апрел|июн|июл|сентябр|октябр|ноябр|декабр|календар|парол|профил)(?![а-яёўқғҳь])|ксия|\bИИ\b|буджет', re.I)
-_LAT_XATO = re.compile(r"Telegram[’']da (?:yoz|yoziş|eslat|bepul eslatma|to.g.ridan|töğridan)|joylaşing|joylashing|[Jj]oylaş bepul|[Jj]oylash bepul|Kompyuteringiz uçun dasturlar|Kompyuteringiz uchun dasturlar|budjet")
+_LAT_XATO = re.compile(r"Telegram[’']da (?:yoz|yoziş|eslat|bepul eslatma|to.g.ridan|töğridan)|joylaşing|joylashing|[Jj]oylaş bepul|[Jj]oylash bepul|Kompyuteringiz uçun dasturlar|Mutaxassismisiz|Röyxatga qöşiliş|joylang\b|Kompyuteringiz uchun dasturlar|budjet")
 for fp in sorted(_g.glob(os.path.join(ild, 'oz', '*.html'))):
     t = re.sub(r'<script.*?</script>|<style.*?</style>|<[^>]+>', ' ', open(fp, encoding='utf-8').read(), flags=re.S)
     for m in set(_KIR_XATO.findall(html.unescape(t))): x('oz/' + os.path.basename(fp) + ': kirill imlo xatosi: ' + m)

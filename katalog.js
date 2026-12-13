@@ -63,9 +63,6 @@
     });
     return b;
   }
-  function xizmatlar(qut, slaglar) {
-    var c = el('div', 'kq-ch'); (slaglar || []).forEach(function (k) { if (Y[k]) c.appendChild(el('span', '', Y[k].nom, Y[k].nom_ru || Y[k].nom)); }); if (c.childNodes.length) qut.appendChild(c);
-  }
   // mijoz shikoyati: kartaning pastida kichik havola; 3 ta turli odam shikoyat qilsa, server kartani yashiradi va sayt egasiga xabar beradi
   function shikoyat(id) {
     var w = el('div', 'kq-sh'), b = el('button', 'kq-sh-b', 'Şikoyat qiliş', 'Пожаловаться'); b.type = 'button'; w.appendChild(b);
@@ -108,7 +105,7 @@
     var ks = [x.tur && x.tur.replace(/\bMChJ\b/g, 'MÇJ'), x.shahar].filter(Boolean).join(' · '), ksr = [x.tur_ru || x.tur, x.shahar_ru || x.shahar].filter(Boolean).join(' · ');
     if (ks) t.appendChild(el('div', 'kq-tur', ks, ksr));
     bo.appendChild(av); bo.appendChild(t); a.appendChild(bo);
-    if (x.tavsif) a.appendChild(el('p', 'kq-tv', x.tavsif, x.tavsif_ru || x.tavsif)); a.appendChild(narxEl(x.narx)); xizmatlar(a, x.xizmatlar);
+    if (x.tavsif) a.appendChild(el('p', 'kq-tv', x.tavsif, x.tavsif_ru || x.tavsif)); a.appendChild(narxEl(x.narx));   // yo'nalishlar ro'yxati kartada ko'rsatilmaydi (Bratan, 2026-12-14): mijoz allaqachon shu yo'nalish sahifasida
     var tg = el('div', 'kq-tug'); if (/^https:\/\/t\.me\//.test(x.tg || '')) tg.appendChild(tgTugma(x.tg)); if (x.tel && x.id) tg.appendChild(telTugma(x.id)); if (!tg.firstChild) tg.appendChild(el('span', 'kq-tez', 'Boğlaniş tez orada qöşiladi', 'Связь скоро появится')); a.appendChild(tg);   // hamkorning Telegrami yöq bölsa — bizning aloqa botimizga EMAS
     if (x.id && API) a.appendChild(shikoyat(x.id));
     if (top) a.appendChild(el('span', 'rek', 'Reklama', 'Реклама')); return a;
@@ -120,7 +117,6 @@
     av.innerHTML = '<svg viewBox="0 0 256 256" aria-hidden="true"><g fill="#F3EFD9" transform="translate(128 128) scale(1.65) translate(-67.4 -55.1)"><rect x="18" y="15" width="58.9" height="10.8"/><rect x="37.5" y="15" width="13.5" height="69.4"/><rect x="55.3" y="27" width="13.2" height="68.2"/><rect x="103.6" y="24.2" width="13.2" height="71"/><rect x="55.3" y="52.8" width="61.5" height="11.8"/></g></svg>';
     bo.appendChild(av); bo.appendChild(t); a.appendChild(bo);
     if (ega && ega.izoh) a.appendChild(el('p', 'kq-tv', ega.izoh, ega.izoh_ru || ega.izoh)); else if (tv) a.appendChild(el('p', 'kq-tv', tv, tvr)); a.appendChild(narxEl(ega && ega.narx));   // sayt egasi kabinetda shu xizmat uchun izoh yozgan bo'lsa — o'sha
-    xizmatlar(a, Object.keys(Y).filter(function (k) { return ega ? (ega.xizmatlar || []).indexOf(k) >= 0 : Y[k].oz; }));
     var tg = el('div', 'kq-tug'); tg.appendChild(tgTugma(TG)); a.appendChild(tg); return a;
   }
   function mos(x) { return (!tanlov.shahar || x.shahar === tanlov.shahar) && (!tanlov.tur || x.tur === tanlov.tur) && (!tanlov.tek || x.gal); }
@@ -151,7 +147,7 @@
     if (!j || !j.royxat) return; jonli = true; tartibla((B.royxat || []).concat(j.royxat)); saralash(); chiz();
     var e = sar.querySelectorAll('[data-uz]'), l = til(); for (var i = 0; i < e.length; i++) e[i].textContent = e[i].getAttribute('data-' + l);
   }).catch(function () {});
-  var qo = el('div', 'qosh'), qc = el('div'); qc.appendChild(el('b', '', 'Mutaxassismisiz?', 'Вы специалист?')); qc.appendChild(el('p', '', 'Röyxatga qöşiliş bepul. Mijoz sizga töğridan-töğri yozadi.', 'Добавление в список бесплатно. Клиент пишет вам напрямую.'));
+  var qo = el('div', 'qosh'), qc = el('div'); qc.appendChild(el('b', '', 'Xizmat körsatasizmi?', 'Оказываете услуги?')); qc.appendChild(el('p', '', 'Xizmatingizni katalogga bepul joylaştiring — mijozlar sizga Telegram orqali töğridan-töğri yozadi.', 'Разместите услугу в каталоге бесплатно — клиенты напишут вам напрямую в Telegram.'));
   var qa = el('a', 'tugma asosiy'); qa.href = '/kabinet.html?h=1&til=' + (document.documentElement.getAttribute('data-til') || 'yn');
-  qa.appendChild(el('span', '', 'Röyxatga qöşiliş', 'Добавиться в список')); qo.appendChild(qc); qo.appendChild(qa); K.appendChild(qo);   // kabinet faqat ildizda; til saqlanadi
+  qa.appendChild(el('span', '', 'Xizmat joylaştiriş', 'Разместить услугу')); qo.appendChild(qc); qo.appendChild(qa); K.appendChild(qo);   // kabinet faqat ildizda; til saqlanadi
 })();
