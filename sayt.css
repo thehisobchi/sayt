@@ -1218,6 +1218,19 @@ main > section:has(> .ich > .xz-tug) { padding-bottom: 36px; }
 .xz-k .tur { margin-top: 0; }
 .xz-yoq a { white-space: nowrap; }
 @media (max-width: 760px) { main > section:has(> .ich > .xz-tug) { padding-bottom: 24px; } }
+/* Kalkulyator va namunalar, Dasturlar — Xizmatlar uslubida (Bratan, 2026-12-13) */
+main > section.sb { padding-bottom: 36px; }
+@media (max-width: 760px) { main > section.sb { padding-bottom: 24px; } }
+.vk-g + .vk-g { margin-top: 36px; }
+.vk-gs { margin: 0 0 14px; font-size: 15px; font-weight: 600; letter-spacing: 0; opacity: .6; }
+.karta.vk { text-decoration: none; color: inherit; }
+.karta.vk:focus-visible { outline: 3px solid var(--z); outline-offset: 3px; }
+.dl .bs5-p { background: #fff; border: 1px solid var(--ch); color: var(--m); }
+.dl .bs5-p:hover { background: #fff; border-color: #CFCAB0; box-shadow: 0 6px 18px rgba(47,48,22,.10); }
+.dl .bs5-pt { background: var(--z); color: #FFFEF9; }
+html[data-tema="tun"] .dl .bs5-p { background: #1B1C13; border-color: #2F3124; color: #ECE8D4; }
+html[data-tema="tun"] .dl .bs5-p:hover { border-color: #4A4C38; }
+html[data-tema="tun"] .dl .bs5-pt { background: #C3C67F; color: #17180E; }
 /* TUN:BOSH — avtomatik, qo'lda o'zgartirmang (tun_yasa.py) */
 html[data-tema="tun"] header.bosh { background: #5C5E28; }
 html[data-tema="tun"] .qidir input { background: #222419; }
@@ -1433,6 +1446,7 @@ html[data-tema="tun"] .bs5-hm:focus-visible { outline: 3px solid #3A3C2B; }
 html[data-tema="tun"] .es-k:hover { box-shadow: 0 0 0 1px #3A3C2B, 0 22px 44px -22px rgba(47,48,22,.45); }
 html[data-tema="tun"] .es-k.es-asosiy:hover .es-o { background: #17180E; color: #B3B09A; }
 html[data-tema="tun"] .xz-tug .bs2-t1:hover { background: #5C5E28; }
+html[data-tema="tun"] .dl .bs5-p:hover { background: #222419; }
 html[data-tema="tun"] { color-scheme: dark; --f: #17180E; --m: #ECE8D4; --ch: #3A3C2B; --z: #C3C67F; --zt: #D3D691; }
 html[data-tema="tun"] body { background: #17180E; color: #ECE8D4; }
 html[data-tema="tun"] .bs5-pt { background: #C3C67F; color: #17180E; }
