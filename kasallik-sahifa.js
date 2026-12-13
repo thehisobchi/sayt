@@ -108,7 +108,7 @@
     if (r.ortiq) nat.appendChild(el('p', 'ox-yil', 'Yilda 182 kundan oşgan ' + r.ortiq + ' kun tölanmaydi (bola parvarişi bundan mustasno).', 'Сверх 182 дней в году ' + r.ortiq + ' дн. не оплачиваются (кроме ухода за ребёнком).'));
     if (r.jm.k) {
       var u = t.getDate() <= 15 ? 'şu oyning 25-sanasigaça' : 'keyingi oyning 10-sanasigaça', ur = t.getDate() <= 15 ? 'до 25-го числа этого месяца' : 'до 10-го числа следующего месяца';
-      nat.appendChild(el('p', 'ox-yil', 'Jamğarma ulushi tayinlangandan keyin ' + u + ' tölanadi.', 'Доля Фонда выплачивается после назначения ' + ur + '.'));
+      nat.appendChild(el('p', 'ox-yil', 'Jamğarma uluşi tayinlangandan keyin ' + u + ' tölanadi.', 'Доля Фонда выплачивается после назначения ' + ur + '.'));
     }
   }
   hisobla();

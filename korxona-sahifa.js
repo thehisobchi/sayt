@@ -52,7 +52,7 @@
     k.appendChild(el('p', 'kx-m', 'Manba: Soliq qömitasi · ' + sana + ' holatiga' + (eski ? ' (manba vaqtincha javob bermadi)' : ''), 'Источник: Налоговый комитет · на ' + sana + (eski ? ' (источник временно не ответил)' : '')));
     natija.appendChild(k);
     var t = el('div', 'kx-t');
-    t.appendChild(el('p', '', 'Korxonangizga buxgalter kerakmi? Vazifangizni yozing — mutaxassislar özlari boğlanadi.', 'Нужен бухгалтер? Опишите задачу — специалисты сами свяжутся с вами.'));
+    t.appendChild(el('p', '', 'Korxonangizga buxgalter kerakmi? Katalogdan tanlang va unga töğridan-töğri yozing.', 'Нужен бухгалтер? Выберите в каталоге и напишите ему напрямую.'));
     var a1 = el('a', 'tugma asosiy', 'Buxgalter topiş', 'Найти бухгалтера'); a1.href = 'hamkorlar.html?y=buxgalteriya'; t.appendChild(a1);
     var a2 = el('a', 'tugma', 'Soliq kalendari', 'Налоговый календарь'); a2.href = 'kalendar.html?rejim=' + (o.qqs ? 'qqs' : 'aylanma'); t.appendChild(a2);
     natija.appendChild(t);

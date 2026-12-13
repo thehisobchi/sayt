@@ -91,7 +91,7 @@
   var a1 = el('a', 'tugma asosiy', 'Eslatmani yoqiş', 'Включить напоминания'); a1.href = BOT; a1.target = '_blank'; a1.rel = 'noopener'; b1.appendChild(a1);
   var b2 = el('div', 'kl-taklif kl-oq');
   b2.appendChild(el('h3', '', 'Hisobotlarni buxgalterga topşiring', 'Доверьте отчёты бухгалтеру'));
-  b2.appendChild(el('p', '', 'Vazifangizni yozing — buxgalterlar sizga özlari boğlanadi.', 'Опишите задачу — бухгалтеры сами свяжутся с вами.'));
+  b2.appendChild(el('p', '', 'Katalogdan buxgalter tanlang va unga töğridan-töğri yozing.', 'Выберите бухгалтера в каталоге и напишите ему напрямую.'));
   var a2 = el('a', 'tugma', 'Buxgalter topiş', 'Найти бухгалтера'); a2.href = 'hamkorlar.html?y=buxgalteriya'; b2.appendChild(a2);
   past.appendChild(b1); past.appendChild(b2);
   K.appendChild(el('p', 'kl-izoh', 'Muddatlar Soliq kodeksi asosida hisoblangan va dam oliş hamda bayram kunlariga surilgan. Bu umumiy möljal: korxonangizning özigagina xos majburiyatlar (aksiz, suv, yer qa’ri soliqlari va boşqalar) bölişi mumkin — buxgalteringiz bilan tekşiring.', 'Сроки рассчитаны по Налоговому кодексу с переносом на рабочие дни. Это общий ориентир: у вашей компании могут быть и другие обязанности (акциз, вода, недра и др.) — сверьтесь с бухгалтером.'));

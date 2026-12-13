@@ -72,7 +72,7 @@
   var past = el('div', 'kl-past');
   var b1 = el('div', 'kl-taklif');
   b1.appendChild(el('h3', '', 'Oylik va hisobotlarni topşiring', 'Доверьте зарплату и отчёты'));
-  b1.appendChild(el('p', '', 'Iş haqi hisobi, JShDS va ijtimoiy soliq hisobotlari — vazifangizni yozing, buxgalterlar özlari boğlanadi.', 'Расчёт зарплаты, отчёты по НДФЛ и социальному налогу — опишите задачу, бухгалтеры свяжутся сами.'));
+  b1.appendChild(el('p', '', 'Iş haqi hisobi, JShDS va ijtimoiy soliq hisobotlari — katalogdan buxgalter tanlang va unga töğridan-töğri yozing.', 'Расчёт зарплаты, отчёты по НДФЛ и социальному налогу — выберите бухгалтера в каталоге и напишите ему напрямую.'));
   var a1 = el('a', 'tugma asosiy', 'Buxgalter topiş', 'Найти бухгалтера'); a1.href = 'hamkorlar.html?y=kadr-va-ish-haqi'; b1.appendChild(a1);
   var b2 = el('div', 'kl-taklif kl-oq');
   b2.appendChild(el('h3', '', 'Muddatni ötkazib yubormang', 'Не пропустите срок'));

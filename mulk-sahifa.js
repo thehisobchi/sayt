@@ -178,7 +178,7 @@
   var past = el('div', 'kl-past');
   var b1 = el('div', 'kl-taklif');
   b1.appendChild(el('h3', '', 'Muddatlarni unutmang', 'Не пропустите сроки'));
-  b1.appendChild(el('p', '', "Mol-mulk va yer soliği muddatlari Telegram'ga eslatma bilan.", 'Сроки налога на имущество и земельного налога — с напоминанием в Telegram.'));
+  b1.appendChild(el('p', '', 'Mol-mulk va yer soliği muddatlari — Telegram’da eslatma bilan.', 'Сроки налога на имущество и земельного налога — с напоминанием в Telegram.'));
   var a1 = el('a', 'tugma asosiy', 'Soliq kalendari', 'Налоговый календарь'); a1.href = 'kalendar.html'; b1.appendChild(a1);
   var b2 = el('div', 'kl-taklif kl-oq');
   b2.appendChild(el('h3', '', 'Imtiyoz yoki hisobot kerakmi?', 'Нужна льгота или отчёт?'));
