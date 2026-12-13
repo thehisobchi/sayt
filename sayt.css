@@ -1240,6 +1240,14 @@ html[data-tema="tun"] .dl .bs5-pt { background: #C3C67F; color: #17180E; }
 .bs6-g { gap: 20px; }
 .bs6-t { padding: 10px 18px; border-radius: 10px; font-size: 14px; }
 @media (max-width: 760px) { .bs6 { padding: 24px 0; } .bs6-g { gap: 14px; } }
+/* Katalog pastidagi ikki taklif — ixcham (Bratan, 2026-12-14) */
+.ar-ch, .qosh { padding: 12px 18px; gap: 10px 18px; border-radius: 14px; }
+.ar-ch { margin: 14px 0 18px; }
+.ar-ch b, .qosh b { font-size: 15px; }
+.ar-ch span, .qosh p { font-size: 13.5px; line-height: 1.45; }
+.ar-ch .tugma, .qosh .tugma { padding: 8px 16px; font-size: 14px; min-height: 0; border-radius: 10px; }
+.ar-ch .tugma span { font-size: 14px; }
+.ar-ch > div > span { display: block; margin-top: 2px; }
 /* TUN:BOSH — avtomatik, qo'lda o'zgartirmang (tun_yasa.py) */
 html[data-tema="tun"] header.bosh { background: #5C5E28; }
 html[data-tema="tun"] .qidir input { background: #222419; }
