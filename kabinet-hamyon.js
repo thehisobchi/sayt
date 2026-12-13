@@ -52,7 +52,7 @@
     var r = el('div', 'hy-bal');
     var a = el('div', 'hy-b'); a.appendChild(el('span', '', 'Asosiy balans', 'Основной баланс')); a.appendChild(el('b', '', som(D.asosiy) + ' söm', som(D.asosiy) + ' сум')); r.appendChild(a);
     var b = el('div', 'hy-b bonus'); b.appendChild(el('span', '', 'Bonus', 'Бонус')); b.appendChild(el('b', '', som(D.bonus) + ' söm', som(D.bonus) + ' сум')); r.appendChild(b);
-    var t = el('a', 'tugma asosiy hy-tol', 'Hamyonni töldiriş', 'Пополнить кошелёк'); t.href = ALOQA + 'hamyon'; t.target = '_blank'; t.rel = 'noopener'; r.appendChild(t);
+    var t = el('a', 'tg-a hy-tol', 'Hamyonni töldiriş', 'Пополнить кошелёк'); t.href = ALOQA + 'hamyon'; t.target = '_blank'; t.rel = 'noopener'; r.appendChild(t);
     q.appendChild(r);
     q.appendChild(el('p', 'hy-izoh', 'Istalgan summani istalgan paytda tashlaşingiz mumkin — masalan, bugun 10 000, ertaga 5 000 söm. Avval bonus işlatiladi. Tuşgan mablağ qaytarilmaydi.', 'Пополняйте на любую сумму в любое время — например, сегодня 10 000, завтра 5 000 сум. Сначала расходуется бонус. Поступившие средства не возвращаются.'));
   }
@@ -63,13 +63,13 @@
     w.appendChild(el('p', 'hy-izoh', 'Sizning raqamingiz: ' + D.raqam + '. Hamkasbingiz sizga pul ötkazmoqçi bölsa, şu raqamni ayting.', 'Ваш номер: ' + D.raqam + '. Если коллега хочет перевести вам деньги, сообщите этот номер.'));
     if (!D.telegram) { w.appendChild(el('p', 'xato', 'Ötkazma Telegram orqali tasdiqlanadi — avval kabinetingizga Telegram’ni ulang.', 'Перевод подтверждается в Telegram — сначала подключите Telegram к кабинету.')); q.appendChild(w); return; }
     var f = el('div', 'hy-otk-f');
-    var r = document.createElement('input'); r.type = 'text'; r.placeholder = 'TH-0000'; r.maxLength = 10; r.autocomplete = 'off'; r.value = otk.raqam; r.setAttribute('aria-label', til() === 'ru' ? 'Номер партнёра' : 'Hamkor raqami');
+    var r = document.createElement('input'); r.type = 'text'; r.placeholder = 'TH-0000'; r.maxLength = 10; r.autocomplete = 'off'; r.value = otk.raqam; r.setAttribute('aria-label', til() === 'ru' ? 'Номер партнёра' : 'Hamkor raqami'); r.className = 'hy-otk-r';
     var n = el('span', 'hy-otk-nom'); if (otk.nom) n.textContent = '→ ' + otk.nom;
-    var x = document.createElement('input'); x.type = 'text'; x.inputMode = 'numeric'; x.placeholder = til() === 'ru' ? 'Сумма, сум' : 'Summa, söm'; x.setAttribute('aria-label', x.placeholder);
-    var b = el('button', 'tugma asosiy', 'Ötkaziş', 'Перевести'); b.type = 'button';
+    var x = document.createElement('input'); x.type = 'text'; x.inputMode = 'numeric'; x.setAttribute('data-ph-uz', 'Summa, söm'); x.setAttribute('data-ph-ru', 'Сумма, сум'); x.placeholder = til() === 'ru' ? 'Сумма, сум' : 'Summa, söm'; x.setAttribute('aria-label', x.placeholder);
+    var b = el('button', 'tg-a', 'Ötkaziş', 'Перевести'); b.type = 'button';
     var t = null;
     r.addEventListener('input', function () { otk.raqam = r.value; otk.nom = ''; n.textContent = ''; clearTimeout(t); if (r.value.replace(/\D/g, '').length < 1) return;
-      t = setTimeout(function () { sor('/hamyon/qabul?raqam=' + encodeURIComponent(r.value)).then(function (j) { otk.nom = j.nom || ''; n.textContent = j.nom ? '→ ' + j.nom : (til() === 'ru' ? 'Партнёр не найден' : 'Hamkor topilmadi'); n.className = 'hy-otk-nom' + (j.nom ? '' : ' xato'); }); }, 400); });
+      t = setTimeout(function () { sor('/hamyon/qabul?raqam=' + encodeURIComponent(r.value)).then(function (j) { otk.nom = j.nom || ''; n.removeAttribute('data-uz'); n.removeAttribute('data-ru'); if (j.nom) n.textContent = '→ ' + j.nom; else { n.setAttribute('data-uz', 'Hamkor topilmadi'); n.setAttribute('data-ru', 'Партнёр не найден'); n.textContent = til() === 'ru' ? 'Партнёр не найден' : 'Hamkor topilmadi'; } n.className = 'hy-otk-nom' + (j.nom ? '' : ' xato'); }); }, 400); });
     x.addEventListener('input', function () { var v = x.value.replace(/\D/g, ''); x.value = v ? Number(v).toLocaleString('ru-RU').replace(/\u00a0/g, ' ') : ''; });
     b.addEventListener('click', function () {
       if (band || !otk.nom) return; var s = Number(x.value.replace(/\D/g, '')); if (!s) return; band = true; b.disabled = true;

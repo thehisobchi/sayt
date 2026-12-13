@@ -1,12 +1,14 @@
 /* THE HISOBCHI: sayt egasi paneli — hamkorlar hamyoni va tasdiq belgilari (boshqaruv.html#hamyonlar), 2026-12-13.
    Belgi berish (hujjatlar tekshirilgach) va olib tashlash, hamyonga pulni qo'lda kiritish (UzQR ulanguncha) va tuzatish,
    bir nechta yoki hamma hamkorga bayram bonusi, hamkor hamyoni tarixi (kim kiritgani bilan). Hamma amal jurnalga yoziladi.
-   sayt.js dan OLDIN ulanadi. */
+   Matnlar ikki tilda (data-uz yangi alifboda / data-ru) — sayt.js tanlangan yozuv va tilga o'giradi. sayt.js dan OLDIN ulanadi. */
 (function () {
   'use strict';
   var J = document.getElementById('bosh-hamyon'); if (!J) return;
-  var D = null, xabar = '', izla = '', tanlangan = {}, ochiq = {}, tarixlar = {}, bonusKut = false, band = false;
-  function el(tag, cls, matn) { var e = document.createElement(tag); if (cls) e.className = cls; if (matn != null) e.textContent = matn; return e; }
+  var D = null, xabar = null, izla = '', tanlangan = {}, ochiq = {}, tarixlar = {}, bonusKut = false, band = false, bonusQiymat = { s: '', c: '' };
+  function til() { return document.documentElement.lang === 'ru' ? 'ru' : 'uz'; }
+  function el(tag, cls, uz, ru) { var e = document.createElement(tag); if (cls) e.className = cls; if (uz != null) { e.textContent = til() === 'ru' && ru != null ? ru : uz; if (ru != null) { e.setAttribute('data-uz', uz); e.setAttribute('data-ru', ru); } } return e; }
+  function kirit(cls, uz, ru) { var i = document.createElement('input'); i.type = 'text'; if (cls) i.className = cls; i.setAttribute('data-ph-uz', uz); i.setAttribute('data-ph-ru', ru); i.placeholder = til() === 'ru' ? ru : uz; i.setAttribute('aria-label', i.placeholder); return i; }
   function belgi() { try { return localStorage.getItem('thKab') || ''; } catch (e) { return ''; } }
   function sor(yol, tana) {
     var o = { method: tana ? 'POST' : 'GET', headers: { authorization: 'Bearer ' + belgi() } }; if (tana) { o.headers['content-type'] = 'application/json'; o.body = JSON.stringify(tana); }
@@ -15,95 +17,106 @@
   function som(n) { return (n < 0 ? '−' : '') + String(Math.round(Math.abs(n || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
   function kun(ms) { var d = new Date(ms); return ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.' + d.getFullYear(); }
   function vaqt(ms) { var d = new Date(ms); return kun(ms) + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
-  function sonOl(inp) { var m = /^\s*-/.test(inp.value) ? -1 : 1; return m * Number(String(inp.value).replace(/\D/g, '')); }
-  function sonYoz(inp) { inp.addEventListener('input', function () { var m = /^\s*-/.test(inp.value), v = inp.value.replace(/\D/g, ''); inp.value = (m ? '-' : '') + (v ? Number(v).toLocaleString('ru-RU').replace(/ /g, ' ') : ''); }); }
-  var XATO = { summa: 'Summani tekşiring.', sabab: 'Sababini yozing (masalan, «Mustaqillik bayrami»).', tanlanmagan: 'Hamkor tanlanmagan.', manfiy: 'Tuzatiş summasi balansdan katta.', topilmadi: 'Hamkor topilmadi.', 'ruxsat-yoq': 'Ruxsat yöq.' };
-  function natija(j, ok) { xabar = j.ok ? ok(j) : 'Xato: ' + (XATO[j.xato] || j.xato || j._kod); }
+  function sonOl(inp) { var m = /^\s*[-−]/.test(inp.value) ? -1 : 1; return m * Number(String(inp.value).replace(/\D/g, '')); }
+  function sonYoz(inp) { inp.inputMode = 'numeric'; inp.addEventListener('input', function () { var m = /^\s*[-−]/.test(inp.value), v = inp.value.replace(/\D/g, ''); inp.value = (m ? '-' : '') + (v ? Number(v).toLocaleString('ru-RU').replace(/ /g, ' ') : ''); }); }
+  var XATO = { summa: ['Summani tekşiring.', 'Проверьте сумму.'], sabab: ['Sababini yozing (masalan, «Mustaqillik bayrami»).', 'Укажите причину (например, «День независимости»).'], tanlanmagan: ['Hamkor tanlanmagan.', 'Партнёр не выбран.'], manfiy: ['Tuzatiş summasi balansdan katta.', 'Сумма корректировки больше баланса.'], topilmadi: ['Hamkor topilmadi.', 'Партнёр не найден.'], 'ruxsat-yoq': ['Bu amal uçun ruxsatingiz yöq.', 'У вас нет прав на это действие.'] };
+  function xato(j) { var x = XATO[j.xato] || [String(j.xato || j._kod), String(j.xato || j._kod)]; return { x: 1, uz: 'Xato: ' + x[0], ru: 'Ошибка: ' + x[1] }; }
+  function r(k) { return !!D && (D.ega || (D.ruxsatlar || []).indexOf(k) >= 0); }
 
   function yukla() { if (!belgi()) return; sor('/admin/hamyonlar').then(function (j) { if (j._kod !== 200) return; D = j; chiz(); }).catch(function () {}); }
-  function amal(yol, tana, b, ok) { if (band) return; band = true; if (b) b.disabled = true; sor(yol, tana).then(function (j) { band = false; natija(j, ok); yukla(); }).catch(function () { band = false; xabar = 'Tarmoq xatosi.'; chiz(); }); }
+  function amal(yol, tana, b, ok) { if (band) return; band = true; if (b) b.disabled = true; sor(yol, tana).then(function (j) { band = false; xabar = j.ok ? ok(j) : xato(j); yukla(); }).catch(function () { band = false; xabar = { x: 1, uz: 'Tarmoq xatosi. Qayta urinib köring.', ru: 'Ошибка сети. Попробуйте ещё раз.' }; chiz(); }); }
 
   function bonusQator(q) {
-    var w = el('div', 'bh-bonus'); w.appendChild(el('b', '', '🎁 Bayram bonusi'));
-    var s = el('input'); s.type = 'text'; s.inputMode = 'numeric'; s.placeholder = 'Summa, masalan 10 000'; sonYoz(s);
-    var c = el('input'); c.type = 'text'; c.maxLength = 80; c.placeholder = 'Sababi: Mustaqillik bayrami';
+    var w = el('div', 'bh-bonus'); w.appendChild(el('b', '', '🎁 Bayram bonusi', '🎁 Праздничный бонус'));
+    var s = kirit('', 'Summa, masalan 10 000', 'Сумма, например 10 000'); sonYoz(s); s.value = bonusQiymat.s; s.addEventListener('input', function () { bonusQiymat.s = s.value; bonusKut = false; });
+    var c = kirit('', 'Sababi: Mustaqillik bayrami', 'Причина: День независимости'); c.maxLength = 80; c.value = bonusQiymat.c; c.addEventListener('input', function () { bonusQiymat.c = c.value; bonusKut = false; });
     var n = Object.keys(tanlangan).length, hamma = D.hamkorlar.filter(function (h) { return h.holat === 'tasdiq'; }).length;
-    var b1 = el('button', 'tugma', n ? 'Tanlanganlarga (' + n + ')' : 'Tanlanganlarga'); b1.type = 'button'; b1.disabled = !n;
-    var b2 = el('button', 'tugma asosiy', 'Hamma hamkorlarga (' + hamma + ')'); b2.type = 'button';
+    var b1 = el('button', 'tg-b', 'Tanlanganlarga (' + n + ')', 'Выбранным (' + n + ')'); b1.type = 'button'; b1.disabled = !n;
+    var b2 = el('button', 'tg-a', 'Hamma hamkorlarga (' + hamma + ')', 'Всем партнёрам (' + hamma + ')'); b2.type = 'button'; b2.disabled = !hamma;
     function ber(hammasi, b) {
-      var sm = sonOl(s); if (!sm || sm < 1000) { xabar = 'Bonus summasi kamida 1 000 söm.'; chiz(); return; }
-      if (c.value.trim().length < 3) { xabar = XATO.sabab; chiz(); return; }
-      var k = hammasi ? hamma : n;
-      if (bonusKut !== (hammasi ? 'h' : 't')) { bonusKut = hammasi ? 'h' : 't'; b.textContent = 'Tasdiqlaysizmi? ' + k + ' × ' + som(sm) + ' = ' + som(k * sm) + ' söm'; b.classList.add('ogoh'); return; }
-      bonusKut = false; amal('/admin/bonus', { hammasi: hammasi, idlar: hammasi ? [] : Object.keys(tanlangan).map(Number), summa: sm, sabab: c.value.trim() }, b, function (j) { tanlangan = {}; return '🎁 Bonus berildi: ' + j.soni + ' ta hamkorga ' + som(sm) + ' sömdan. Har biriga botda xabar ketdi.'; });
+      var sm = sonOl(s); if (!sm || sm < 1000) { xabar = { x: 1, uz: 'Xato: bonus summasi kamida 1 000 söm.', ru: 'Ошибка: сумма бонуса — не меньше 1 000 сум.' }; chiz(); return; }
+      if (c.value.trim().length < 3) { xabar = xato({ xato: 'sabab' }); chiz(); return; }
+      var k = hammasi ? hamma : n, tur = hammasi ? 'h' : 't';
+      if (bonusKut !== tur) { bonusKut = tur; b.textContent = ''; b.setAttribute('data-uz', 'Tasdiqlaysizmi? ' + k + ' × ' + som(sm) + ' = ' + som(k * sm) + ' söm'); b.setAttribute('data-ru', 'Подтвердить? ' + k + ' × ' + som(sm) + ' = ' + som(k * sm) + ' сум'); b.textContent = til() === 'ru' ? b.getAttribute('data-ru') : b.getAttribute('data-uz'); b.classList.add('ogoh'); return; }
+      bonusKut = false; amal('/admin/bonus', { hammasi: hammasi, idlar: hammasi ? [] : Object.keys(tanlangan).map(Number), summa: sm, sabab: c.value.trim() }, b, function (j) { tanlangan = {}; bonusQiymat = { s: '', c: '' }; return { uz: '🎁 Bonus berildi: ' + j.soni + ' ta hamkorga ' + som(sm) + ' sömdan. Har biriga botda xabar ketdi.', ru: '🎁 Бонус начислен: ' + j.soni + ' партнёрам по ' + som(sm) + ' сум. Каждому отправлено сообщение в боте.' }; });
     }
     b1.addEventListener('click', function () { ber(false, b1); }); b2.addEventListener('click', function () { ber(true, b2); });
     var f = el('div', 'bh-f'); f.appendChild(s); f.appendChild(c); f.appendChild(b1); f.appendChild(b2); w.appendChild(f);
-    w.appendChild(el('p', 'kich-izoh', 'Bonus alohida «bonus» balansga tuşadi (daromad emas), boşqa hamkorga ötkazilmaydi va naqd qilinmaydi.'));
+    w.appendChild(el('p', 'kich-izoh', 'Bonus alohida «bonus» balansga tuşadi (daromad emas), boşqa hamkorga ötkazilmaydi va pulga almaştirilmaydi.', 'Бонус зачисляется на отдельный бонусный баланс (не является доходом), не передаётся другим партнёрам и не обменивается на деньги.'));
     q.appendChild(w);
   }
-  function r(k) { return !!D && (D.ega || (D.ruxsatlar || []).indexOf(k) >= 0); }
+  var HOLAT = { kutmoqda: ['tekşiruvda', 'на проверке'], toxtatilgan: ['töxtatilgan', 'приостановлен'], rad: ['rad etilgan', 'отклонён'] };
+  var TUR = { toldirish: ['Töldiriş', 'Пополнение'], bonus: ['Bonus', 'Бонус'], galochka: ['Tasdiq belgisi', 'Отметка «Проверено»'], tuzatish: ['Tuzatiş', 'Корректировка'], otkazma: ['Ötkazma', 'Перевод'], ochish: ['Ariza oçiş', 'Открытие заявки'], qaytarish: ['Qaytarildi', 'Возврат'] };
   function qator(h) {
     var li = el('li', 'bh-q'), bosh = el('div', 'bh-b');
-    var cb = el('input'); cb.type = 'checkbox'; cb.checked = !!tanlangan[h.id]; cb.setAttribute('aria-label', 'Tanlaş: ' + h.nom);
+    var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!tanlangan[h.id]; cb.setAttribute('aria-label', h.nom);
     cb.addEventListener('change', function () { if (cb.checked) tanlangan[h.id] = 1; else delete tanlangan[h.id]; bonusKut = false; chiz(); });
-    var nm = el('div', 'bh-nm'); nm.appendChild(el('b', '', h.nom)); nm.appendChild(el('span', '', h.raqam + (h.shahar ? ' · ' + h.shahar : '') + (h.holat !== 'tasdiq' ? ' · ' + ({ kutmoqda: 'tekşiruvda', toxtatilgan: 'töxtatilgan', rad: 'rad etilgan' }[h.holat] || h.holat) : '')));
-    var bg = el('span', 'bh-bel ' + (h.faol ? 'faol' : h.tek ? 'tek' : ''), h.faol ? '✓ ' + kun(h.gacha) + ' gaça' + (h.avto ? '' : ' · avto öçiq') : h.tek ? 'Tekşirilgan, pul kutilmoqda' : 'Belgisiz');
-    var bl = el('div', 'bh-bal'); bl.appendChild(el('span', '', som(h.asosiy) + ' söm')); if (h.bonus) bl.appendChild(el('span', 'bonus', '+ ' + som(h.bonus) + ' bonus'));
-    if (r('bonus')) bosh.appendChild(cb); else bosh.classList.add('bh-b-cbsiz'); bosh.appendChild(nm); bosh.appendChild(bg); bosh.appendChild(bl); li.appendChild(bosh);
+    var nm = el('div', 'bh-nm'); nm.appendChild(el('b', '', h.nom)); var hl = HOLAT[h.holat];
+    nm.appendChild(el('span', '', h.raqam + (h.shahar ? ' · ' + h.shahar : '') + (hl ? ' · ' + hl[0] : ''), h.raqam + (h.shahar ? ' · ' + h.shahar : '') + (hl ? ' · ' + hl[1] : '')));
+    var bg = h.faol ? el('span', 'bh-bel faol', '✓ ' + kun(h.gacha) + ' gaça' + (h.avto ? '' : ' · avto öçiq'), '✓ до ' + kun(h.gacha) + (h.avto ? '' : ' · автопродление выкл.'))
+      : h.tek ? el('span', 'bh-bel tek', 'Tekşirilgan, pul kutilmoqda', 'Проверен, ждёт оплату') : el('span', 'bh-bel', 'Belgisiz', 'Без отметки');
+    var bl = el('div', 'bh-bal'); bl.appendChild(el('span', '', som(h.asosiy) + ' söm', som(h.asosiy) + ' сум')); if (h.bonus) bl.appendChild(el('span', 'bonus', '+ ' + som(h.bonus) + ' bonus', '+ ' + som(h.bonus) + ' бонус'));
+    if (r('bonus')) bosh.appendChild(cb); else bosh.classList.add('bh-b-cbsiz');
+    bosh.appendChild(nm); bosh.appendChild(bg); bosh.appendChild(bl); li.appendChild(bosh);
     var tg = el('div', 'bh-tug');
-    var g = el('button', 'kich', h.tek ? 'Belgini olib taşlaş' : 'Hujjatlar tekşirildi — belgi beriş'); g.type = 'button';
+    var g = h.tek ? el('button', 'kich', 'Belgini olib taşlaş', 'Снять отметку') : el('button', 'kich', 'Hujjatlar tekşirildi — belgi beriş', 'Документы проверены — выдать отметку'); g.type = 'button';
     g.addEventListener('click', function () {
-      if (h.tek) { if (ochiq[h.id] !== 'ol') { ochiq[h.id] = 'ol'; chiz(); } return; }
-      amal('/admin/galochka', { id: h.id, amal: 'ber' }, g, function (j) { return j.yondi ? '✓ ' + h.nom + ': belgi yondi.' : h.nom + ': belgiga ruxsat berildi. Hamyonda ' + som(D.narx) + ' söm bölganda özi yonadi.'; });
+      if (h.tek) { ochiq[h.id] = ochiq[h.id] === 'ol' ? 0 : 'ol'; chiz(); return; }
+      amal('/admin/galochka', { id: h.id, amal: 'ber' }, g, function (j) { return j.yondi ? { uz: '✓ ' + h.nom + ': belgi yondi.', ru: '✓ ' + h.nom + ': отметка включена.' } : { uz: h.nom + ': belgiga ruxsat berildi. Hamyonda ' + som(D.narx) + ' söm bölganda özi yonadi.', ru: h.nom + ': отметка разрешена. Включится сама, когда на кошельке будет ' + som(D.narx) + ' сум.' }; });
     });
-    var p = el('button', 'kich', 'Pul kiritiş'); p.type = 'button'; p.addEventListener('click', function () { ochiq[h.id] = ochiq[h.id] === 'pul' ? 0 : 'pul'; chiz(); });
-    var t = el('button', 'kich', ochiq[h.id] === 'tarix' ? 'Tarixni yopiş' : 'Tarix'); t.type = 'button';
-    t.addEventListener('click', function () { if (ochiq[h.id] === 'tarix') { ochiq[h.id] = 0; chiz(); return; } ochiq[h.id] = 'tarix'; sor('/admin/hamyon/tarix?id=' + h.id).then(function (j) { tarixlar[h.id] = j.tarix || []; chiz(); }); });
+    var p = el('button', 'kich', 'Pul kiritiş', 'Внести деньги'); p.type = 'button'; p.addEventListener('click', function () { ochiq[h.id] = ochiq[h.id] === 'pul' ? 0 : 'pul'; chiz(); });
+    var t = ochiq[h.id] === 'tarix' ? el('button', 'kich', 'Tarixni yopiş', 'Скрыть историю') : el('button', 'kich', 'Tarix', 'История'); t.type = 'button';
+    t.addEventListener('click', function () { if (ochiq[h.id] === 'tarix') { ochiq[h.id] = 0; chiz(); return; } ochiq[h.id] = 'tarix'; chiz(); sor('/admin/hamyon/tarix?id=' + h.id).then(function (j) { tarixlar[h.id] = j.tarix || []; chiz(); }); });
     if (r(h.tek ? 'belgi' : 'hujjat')) tg.appendChild(g); if (r('pul')) tg.appendChild(p); tg.appendChild(t); li.appendChild(tg);
     if (ochiq[h.id] === 'pul') {
-      var f = el('div', 'bh-f'), s = el('input'); s.type = 'text'; s.inputMode = 'numeric'; s.placeholder = 'Summa (tuzatiş uçun minus bilan: -5 000)'; sonYoz(s);
-      var iz = el('input'); iz.type = 'text'; iz.maxLength = 120; iz.placeholder = 'Izoh: Kartaga ötkazma, 13.12';
-      var sb = el('button', 'tugma asosiy', 'Saqlaş'); sb.type = 'button';
-      sb.addEventListener('click', function () { var sm = sonOl(s); if (!sm) return; amal('/admin/hamyon', { id: h.id, summa: sm, izoh: iz.value.trim() }, sb, function (j) { ochiq[h.id] = 0; return h.nom + ': ' + (sm > 0 ? '+' : '') + som(sm) + ' söm kiritildi.' + (j.yondi ? ' Belgi yondi.' : '') + (sm > 0 ? ' Hamkorga botda xabar ketdi.' : ''); }); });
+      var f = el('div', 'bh-f'), s = kirit('', 'Summa (tuzatiş uçun minus bilan: -5 000)', 'Сумма (для корректировки с минусом: -5 000)'); sonYoz(s);
+      var iz = kirit('', 'Izoh: Kartaga ötkazma, 13.12', 'Комментарий: Перевод на карту, 13.12'); iz.maxLength = 120;
+      var sb = el('button', 'tg-a', 'Saqlaş', 'Сохранить'); sb.type = 'button';
+      sb.addEventListener('click', function () { var sm = sonOl(s); if (!sm) return; amal('/admin/hamyon', { id: h.id, summa: sm, izoh: iz.value.trim() }, sb, function (j) { ochiq[h.id] = 0; delete tarixlar[h.id];
+        return { uz: h.nom + ': ' + (sm > 0 ? '+' : '') + som(sm) + ' söm kiritildi.' + (j.yondi ? ' Belgi yondi.' : '') + (sm > 0 ? ' Hamkorga botda xabar ketdi.' : ''), ru: h.nom + ': внесено ' + (sm > 0 ? '+' : '') + som(sm) + ' сум.' + (j.yondi ? ' Отметка включена.' : '') + (sm > 0 ? ' Партнёру отправлено сообщение в боте.' : '') }; }); });
       f.appendChild(s); f.appendChild(iz); f.appendChild(sb); li.appendChild(f);
-      li.appendChild(el('p', 'kich-izoh', 'Yozuvlar öçirilmaydi: xato kiritilgan summani minus bilan tuzatiş yozuvi qiling.'));
+      li.appendChild(el('p', 'kich-izoh', 'Yozuvlar öçirilmaydi: xato kiritilgan summani minus bilan tuzatiş yozuvi qiling.', 'Записи не удаляются: ошибочную сумму исправьте корректировкой со знаком минус.'));
     }
     if (ochiq[h.id] === 'ol') {
-      var f2 = el('div', 'bh-f'), sbb = el('input'); sbb.type = 'text'; sbb.maxLength = 200; sbb.placeholder = 'Sababi (hamkorga yuboriladi)';
-      var ob = el('button', 'tugma ogoh', 'Belgini olib taşlaş'); ob.type = 'button';
-      var bk = el('button', 'kich', 'Bekor qiliş'); bk.type = 'button'; bk.addEventListener('click', function () { ochiq[h.id] = 0; chiz(); });
-      ob.addEventListener('click', function () { amal('/admin/galochka', { id: h.id, amal: 'ol', sabab: sbb.value.trim() }, ob, function () { ochiq[h.id] = 0; return h.nom + ': belgi olib taşlandi.'; }); });
+      var f2 = el('div', 'bh-f'), sbb = kirit('', 'Sababi (hamkorga yuboriladi)', 'Причина (будет отправлена партнёру)'); sbb.maxLength = 200;
+      var ob = el('button', 'tg-a ogoh', 'Belgini olib taşlaş', 'Снять отметку'); ob.type = 'button';
+      var bk = el('button', 'tg-b', 'Bekor qiliş', 'Отмена'); bk.type = 'button'; bk.addEventListener('click', function () { ochiq[h.id] = 0; chiz(); });
+      ob.addEventListener('click', function () { amal('/admin/galochka', { id: h.id, amal: 'ol', sabab: sbb.value.trim() }, ob, function () { ochiq[h.id] = 0; return { uz: h.nom + ': belgi olib taşlandi.', ru: h.nom + ': отметка снята.' }; }); });
       f2.appendChild(sbb); f2.appendChild(ob); f2.appendChild(bk); li.appendChild(f2);
     }
     if (ochiq[h.id] === 'tarix') {
-      var tr = tarixlar[h.id]; if (!tr) li.appendChild(el('p', 'kich-izoh', 'Yuklanmoqda…'));
-      else if (!tr.length) li.appendChild(el('p', 'kich-izoh', 'Hali yozuv yöq.'));
-      else { var u = el('ul', 'hy-tar'); tr.forEach(function (x) { var r = el('li', x.summa < 0 ? 'chiq' : (x.balans === 'bonus' ? 'bonus' : 'kir')), c = el('div');
-        c.appendChild(el('b', '', ({ toldirish: 'Töldiriş', bonus: 'Bonus', galochka: 'Tasdiq belgisi', tuzatish: 'Tuzatiş', otkazma: 'Ötkazma' }[x.tur] || x.tur))); if (x.izoh) c.appendChild(el('span', '', x.izoh));
-        c.appendChild(el('time', '', vaqt(x.vaqt) + (x.kim_nom ? ' · ' + x.kim_nom : ''))); r.appendChild(c); r.appendChild(el('strong', '', (x.summa < 0 ? '' : '+') + som(x.summa) + (x.balans === 'bonus' ? ' · bonus' : ''))); u.appendChild(r); }); li.appendChild(u); }
+      var tr = tarixlar[h.id]; if (!tr) li.appendChild(el('p', 'kich-izoh', 'Yuklanmoqda…', 'Загрузка…'));
+      else if (!tr.length) li.appendChild(el('p', 'kich-izoh', 'Hali yozuv yöq.', 'Записей пока нет.'));
+      else { var u = el('ul', 'hy-tar'); tr.forEach(function (x) { var rw = el('li', x.summa < 0 ? 'chiq' : (x.balans === 'bonus' ? 'bonus' : 'kir')), c = el('div'), tn = TUR[x.tur] || [x.tur, x.tur];
+        c.appendChild(el('b', '', tn[0], tn[1])); if (x.izoh) c.appendChild(el('span', '', x.izoh));
+        c.appendChild(el('time', '', vaqt(x.vaqt) + (x.kim_nom ? ' · ' + x.kim_nom : '')));
+        rw.appendChild(c); rw.appendChild(el('strong', '', (x.summa < 0 ? '' : '+') + som(x.summa) + (x.balans === 'bonus' ? ' · bonus' : ''), (x.summa < 0 ? '' : '+') + som(x.summa) + (x.balans === 'bonus' ? ' · бонус' : ''))); u.appendChild(rw); }); li.appendChild(u); }
     }
     return li;
   }
   function chiz() {
+    var f = document.activeElement, fi = f && J.contains(f) && f.classList.contains('bh-izla');
     J.textContent = ''; if (!D) return;
     var q = el('div', 'qut bh'); q.id = 'hamyonlar';
-    q.appendChild(el('h2', '', 'Hamyonlar va tasdiq belgilari'));
+    q.appendChild(el('h2', '', 'Hamyonlar va tasdiq belgilari', 'Кошельки и отметки «Проверено»'));
     var faol = D.hamkorlar.filter(function (h) { return h.faol; }).length, jami = D.hamkorlar.reduce(function (s, h) { return s + h.asosiy; }, 0);
-    q.appendChild(el('p', 'kich-izoh', 'Belgisi faol: ' + faol + ' ta · Hamyonlardagi asosiy mablağ: ' + som(jami) + ' söm · Belgi narxi: ' + som(D.narx) + ' söm / 30 kun'));
-    if (xabar) q.appendChild(el('p', /^Xato|Tarmoq/.test(xabar) ? 'xato' : 'bh-ok', xabar));
+    q.appendChild(el('p', 'kich-izoh', 'Belgisi faol: ' + faol + ' ta · Hamyonlardagi asosiy mablağ: ' + som(jami) + ' söm · Belgi narxi: ' + som(D.narx) + ' söm / 30 kun', 'С отметкой: ' + faol + ' · Основные средства на кошельках: ' + som(jami) + ' сум · Цена отметки: ' + som(D.narx) + ' сум / 30 дней'));
+    if (xabar) q.appendChild(el('p', xabar.x ? 'xato' : 'bh-ok', xabar.uz, xabar.ru));
     if (r('bonus')) bonusQator(q);
-    var iz = el('input', 'bh-izla'); iz.type = 'search'; iz.placeholder = 'Qidiruv: nomi yoki TH-raqami'; iz.value = izla;
+    var iz = document.createElement('input'); iz.type = 'search'; iz.className = 'bh-izla'; iz.setAttribute('data-ph-uz', 'Qidiruv: nomi yoki TH-raqami'); iz.setAttribute('data-ph-ru', 'Поиск: название или TH-номер'); iz.placeholder = til() === 'ru' ? 'Поиск: название или TH-номер' : 'Qidiruv: nomi yoki TH-raqami'; iz.value = izla;
     iz.addEventListener('input', function () { izla = iz.value; var p = iz.selectionStart; chiz(); var y = J.querySelector('.bh-izla'); if (y) { y.focus(); y.setSelectionRange(p, p); } });
     var sb = el('div', 'bh-sar'); sb.appendChild(iz);
     var ko = D.hamkorlar.filter(function (h) { var s = izla.trim().toLowerCase(); return !s || h.nom.toLowerCase().indexOf(s) >= 0 || h.raqam.toLowerCase().indexOf(s.replace(/\s/g, '')) >= 0; });
-    var ht = el('label', 'bh-hammasi'), hc = el('input'); hc.type = 'checkbox'; hc.checked = ko.length > 0 && ko.every(function (h) { return tanlangan[h.id]; });
-    hc.addEventListener('change', function () { ko.forEach(function (h) { if (hc.checked) tanlangan[h.id] = 1; else delete tanlangan[h.id]; }); bonusKut = false; chiz(); });
-    ht.appendChild(hc); ht.appendChild(el('span', '', 'Hammasini belgilaş')); if (r('bonus')) sb.appendChild(ht); q.appendChild(sb);
+    if (r('bonus')) { var ht = el('label', 'bh-hammasi'), hc = document.createElement('input'); hc.type = 'checkbox'; hc.checked = ko.length > 0 && ko.every(function (h) { return tanlangan[h.id]; });
+      hc.addEventListener('change', function () { ko.forEach(function (h) { if (hc.checked) tanlangan[h.id] = 1; else delete tanlangan[h.id]; }); bonusKut = false; chiz(); });
+      ht.appendChild(hc); ht.appendChild(el('span', '', 'Hammasini belgilaş', 'Выбрать всех')); sb.appendChild(ht); }
+    q.appendChild(sb);
     var ul = el('ul', 'bh-r'); ko.forEach(function (h) { ul.appendChild(qator(h)); }); q.appendChild(ul);
-    if (!ko.length) q.appendChild(el('p', 'kich-izoh', 'Hamkor topilmadi.'));
+    if (!ko.length) q.appendChild(el('p', 'kich-izoh', D.hamkorlar.length ? 'Hamkor topilmadi.' : 'Hozirça hamkorlar yöq.', D.hamkorlar.length ? 'Партнёр не найден.' : 'Партнёров пока нет.'));
     J.appendChild(q);
+    if (fi) { var y2 = J.querySelector('.bh-izla'); if (y2) y2.focus(); }
   }
+  window.thBhChiz = function () { chiz(); };
   setInterval(function () { if (!D && belgi()) yukla(); }, 3000);
   yukla();
 })();

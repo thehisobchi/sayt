@@ -211,7 +211,8 @@
   var win = /Windows/i.test(ua) && !android, mac = !ios && /Macintosh|Mac OS X/.test(ua), linux = !android && /Linux|X11|CrOS/.test(ua);
   if (win) return;   // Windows: tugma o'zgarmaydi — fayl yuklanadi
   var a = q.querySelector('a.tugma'), iz = q.querySelector('.yizoh'), ru = document.documentElement.lang === 'ru';
-  function yoz(el, uz, r) { if (!el) return; el.setAttribute('data-uz', uz); el.setAttribute('data-ru', r); el.textContent = ru ? r : uz; }
+  function yoz(el, uz, r) { if (!el) return; var y = document.documentElement.getAttribute('data-til'); el.setAttribute('data-uz', uz); el.setAttribute('data-ru', r);   // sahifa yozuviga (lotin/kirill) o'giriladi
+    el.textContent = ru ? r : (y === 'oz' && window.thKir ? window.thKir(uz) : (y === 'uz' && window.thLat ? window.thLat(uz) : uz)); }
   var tz = android ? 'Android' : ios ? 'iOS' : mac ? 'macOS' : linux ? 'Linux' : '';
   a.removeAttribute('href'); a.classList.add('ochmas'); a.setAttribute('aria-disabled', 'true');
   var o = a.querySelector('[aria-hidden]'); if (o) o.remove();

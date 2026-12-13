@@ -40,18 +40,18 @@ export async function galJadval(db) {
     id INTEGER PRIMARY KEY AUTOINCREMENT, dan INTEGER NOT NULL, ga INTEGER NOT NULL, summa INTEGER NOT NULL, holat TEXT NOT NULL DEFAULT 'kutmoqda', vaqt INTEGER NOT NULL)`).run();
   tayyor = true;
 }
-// harakatlar jurnali: o'chirilmaydi (kim — xodim/hamkor id, null — tizim)
+// harakatlar jurnali: o'chirilmaydi (kim — xodim/hamkor id, null — tizim). tafsil — tilga bog'liq bo'lmagan ma'lumot (nom, raqam, summa, sabab); amal nomi panelda ikki tilda
 export async function jurnalYoz(db, kim, amal, hamkorId, tafsil) {
   await db.prepare('INSERT INTO jurnal (vaqt, kim, amal, hamkor_id, tafsil) VALUES (?, ?, ?, ?, ?)').bind(soniya(), kim ?? null, amal, hamkorId ?? null, qisqa(tafsil, 300)).run();
 }
 // xodim ruxsatlari: sayt egasi belgilaydi (egasining o'zi hammasiga ega). Nomlar sayt yozuvida (yangi alifbo) — panelda shundayligicha chiqadi
 export const RUXSATLAR = {
-  karta: 'Kartalarni tasdiqlaş, rad etiş, töxtatiş va tiklaş',
-  hujjat: 'Hujjatlarni tekşirib, tasdiq belgisi beriş',
-  belgi: 'Tasdiq belgisini olib taşlaş',
-  pul: 'Hamyonga pul kiritiş va tuzatiş',
-  bonus: 'Bonus tarqatiş',
-  jurnal: 'Jurnalni köriş',
+  karta: ['Kartalarni tasdiqlaş, rad etiş, töxtatiş va tiklaş', 'Одобрять, отклонять, приостанавливать и восстанавливать карточки'],
+  hujjat: ['Hujjatlarni tekşirib, tasdiq belgisi beriş', 'Проверять документы и выдавать отметку «Проверено»'],
+  belgi: ['Tasdiq belgisini olib taşlaş', 'Снимать отметку «Проверено»'],
+  pul: ['Hamyonga pul kiritiş va tuzatiş', 'Вносить и корректировать деньги на кошельках'],
+  bonus: ['Bonus tarqatiş', 'Начислять бонусы'],
+  jurnal: ['Jurnalni köriş', 'Просматривать журнал'],
 };
 export async function xodimRuxsat(db, men) {
   if (!men) return []; await galJadval(db);
@@ -191,7 +191,7 @@ export async function otkazTugma(db, c, tgApi, tgYoz) {
     else {
       await hamyonYoz(db, h.id, -o.summa, 'otkazma', `→ ${nomTozala(q.nom)} (${raqam(q.id)})`, 'asosiy', h.id);
       await hamyonYoz(db, q.id, o.summa, 'otkazma', `← ${nomTozala(h.nom)} (${raqam(h.id)})`, 'asosiy', h.id);
-      await jurnalYoz(db, h.id, 'otkazma', q.id, `${som(o.summa)} so'm: ${nomTozala(h.nom)} (${raqam(h.id)}) → ${nomTozala(q.nom)} (${raqam(q.id)})`);
+      await jurnalYoz(db, h.id, 'otkazma', q.id, `${nomTozala(h.nom)} (${raqam(h.id)}) → ${nomTozala(q.nom)} (${raqam(q.id)}): ${som(o.summa)}`);
       const q2 = await db.prepare('SELECT * FROM hamkor WHERE id = ?').bind(q.id).first();
       if (q2.tek && q2.gal_avto && (!q2.gal_gacha || q2.gal_gacha <= hz)) await galUzayt(db, q2, hz);
       if (q.tg_id) await tgYoz(q.tg_id, `💸 Hamyoningizga ${som(o.summa)} so'm o'tkazildi: ${nomTozala(h.nom)} (${raqam(h.id)}).\n\n💸 На ваш кошелёк переведено ${som(o.summa)} сум от ${nomTozala(h.nom)}.`);
@@ -226,13 +226,13 @@ async function adminYol({ yol, req, url, tana, db, javob, men, admin, tgYoz, ega
     const rl = [...new Set((Array.isArray(tana.ruxsatlar) ? tana.ruxsatlar : []).filter((k) => RUXSATLAR[k]))];
     if (!rl.length) return javob({ xato: 'ruxsat-tanlanmagan' }, 400);
     await db.prepare('INSERT INTO xodim (hamkor_id, ruxsatlar, qoshdi, vaqt) VALUES (?, ?, ?, ?) ON CONFLICT(hamkor_id) DO UPDATE SET ruxsatlar = excluded.ruxsatlar').bind(h.id, JSON.stringify(rl), men.id, hz).run();
-    await jurnalYoz(db, men.id, 'xodim', h.id, `${nomTozala(h.nom) || raqam(h.id)} (${raqam(h.id)}) xodim: ${rl.map((k) => RUXSATLAR[k]).join('; ')}`);
+    await jurnalYoz(db, men.id, 'xodim', h.id, `${nomTozala(h.nom) || raqam(h.id)} (${raqam(h.id)})`);
     return javob({ ok: true, nom: nomTozala(h.nom) || raqam(h.id) });
   }
   if (yol === '/admin/xodim/ochir' && req.method === 'POST') {
     if (!ega) return yoq();
     const id = raqamOqi(tana.raqam || tana.id); await db.prepare('DELETE FROM xodim WHERE hamkor_id = ?').bind(id).run();
-    await jurnalYoz(db, men.id, 'xodim_ochirildi', id, `${raqam(id)}: xodim ruxsatlari olib tashlandi`);
+    await jurnalYoz(db, men.id, 'xodim_ochirildi', id, `${raqam(id)}`);
     return javob({ ok: true });
   }
   // ---- jurnal: oy bo'yicha (egasi yoki «jurnal» ruxsati)
@@ -262,7 +262,7 @@ async function adminYol({ yol, req, url, tana, db, javob, men, admin, tgYoz, ega
     const h = await ol(tana.id); if (!h) return javob({ xato: 'topilmadi' }, 404);
     if (tana.amal === 'ber') {
       await db.prepare('UPDATE hamkor SET tek = 1, gal_ogoh = NULL WHERE id = ?').bind(h.id).run();
-      await jurnalYoz(db, men.id, 'hujjat_tasdiq', h.id, `${nomTozala(h.nom)} (${raqam(h.id)}): hujjatlar tasdiqlandi, belgiga ruxsat berildi`);
+      await jurnalYoz(db, men.id, 'hujjat_tasdiq', h.id, `${nomTozala(h.nom)} (${raqam(h.id)})`);
       const g = (!h.gal_gacha || h.gal_gacha <= hz) ? await galUzayt(db, { ...h, tek: 1 }, hz) : h.gal_gacha;
       if (h.tg_id) await tgYoz(h.tg_id, g
         ? `✅ Hujjatlaringiz tasdiqlandi. Tasdiq belgisi yondi: ${sana(g)} gacha. Katalogda nomingiz yonida belgi ko'rinadi.\n\n✅ Документы проверены. Отметка «Проверено» включена до ${sana(g)}.`
@@ -272,7 +272,7 @@ async function adminYol({ yol, req, url, tana, db, javob, men, admin, tgYoz, ega
     if (tana.amal === 'ol') {
       await db.prepare('UPDATE hamkor SET tek = 0, gal_gacha = NULL, gal_ogoh = NULL WHERE id = ?').bind(h.id).run();
       const sabab = qisqa(tana.sabab, 200);
-      await jurnalYoz(db, men.id, 'belgi_olindi', h.id, `${nomTozala(h.nom)} (${raqam(h.id)}): tasdiq belgisi olib tashlandi${sabab ? ' — ' + sabab : ''}`);
+      await jurnalYoz(db, men.id, 'belgi_olindi', h.id, `${nomTozala(h.nom)} (${raqam(h.id)})${sabab ? ' — ' + sabab : ''}`);
       if (h.tg_id) await tgYoz(h.tg_id, `Tasdiq belgingiz olib tashlandi${sabab ? ': ' + sabab : '.'} Savollar bo'lsa, THE HISOBCHI'ga yozing: @TheHisobchiAloqaBot\n\nОтметка «Проверено» снята.`);
       return javob({ ok: true });
     }
@@ -285,7 +285,7 @@ async function adminYol({ yol, req, url, tana, db, javob, men, admin, tgYoz, ega
     if (!s || Math.abs(s) > 1e8) return javob({ xato: 'summa' }, 400);
     if (s < 0 && -s > (h.balans || 0)) return javob({ xato: 'manfiy' }, 400);
     await hamyonYoz(db, h.id, s, s > 0 ? 'toldirish' : 'tuzatish', izoh || (s > 0 ? 'To‘ldirish' : 'Tuzatish'), 'asosiy', men.id);
-    await jurnalYoz(db, men.id, s > 0 ? 'toldirish' : 'tuzatish', h.id, `${nomTozala(h.nom)} (${raqam(h.id)}): ${s > 0 ? '+' : '−'}${som(Math.abs(s))} so'm${izoh ? ' — ' + izoh : ''}`);
+    await jurnalYoz(db, men.id, s > 0 ? 'toldirish' : 'tuzatish', h.id, `${nomTozala(h.nom)} (${raqam(h.id)}): ${s > 0 ? '+' : '−'}${som(Math.abs(s))}${izoh ? ' — ' + izoh : ''}`);
     await egagaAyt(`hamyon ${s > 0 ? '+' : '−'}${som(Math.abs(s))} so'm → ${nomTozala(h.nom)} (${raqam(h.id)})${izoh ? ' — ' + izoh : ''}`);
     let g = false;
     if (s > 0) { const h2 = await ol(h.id); if (h2.tek && h2.gal_avto && (!h2.gal_gacha || h2.gal_gacha <= hz)) g = await galUzayt(db, h2, hz); }
@@ -308,7 +308,7 @@ async function adminYol({ yol, req, url, tana, db, javob, men, admin, tgYoz, ega
       if (h.tg_id) await tgYoz(h.tg_id, `🎁 THE HISOBCHI sizga «${sabab}» munosabati bilan ${som(s)} so'm bonus berdi! Bonus hamyoningizda — tasdiq belgisi va boshqa xizmatlarimiz uchun ishlatiladi.\n\n🎁 THE HISOBCHI дарит вам ${som(s)} сум бонуса: «${sabab}». Бонус уже на кошельке.`);
     }
     await egagaAyt(`bonus «${sabab}»: ${n} ta hamkorga ${som(s)} so'mdan (jami ${som(n * s)} so'm)`);
-    await jurnalYoz(db, men.id, 'bonus', null, `«${sabab}»: ${n} ta hamkorga ${som(s)} so'mdan (jami ${som(n * s)} so'm)`);
+    await jurnalYoz(db, men.id, 'bonus', null, `«${sabab}»: ${n} × ${som(s)} = ${som(n * s)}`);
     return javob({ ok: true, soni: n });
   }
   return null;

@@ -686,7 +686,7 @@ export default {
         } else return javob({ xato: 'amal' }, 400);
         if (!ozgardi(u)) return javob({ xato: 'holat' }, 409);
         const hn = await db.prepare('SELECT nom FROM hamkor WHERE id = ?').bind(id).first();
-        await jurnalYoz(db, men.id, tana.amal === 'toxtat' ? 'karta_toxtatildi' : 'karta_tiklandi', id, `${(hn && hn.nom) || ''} (${raqam(id)}): karta ${tana.amal === 'toxtat' ? 'to‘xtatildi' + (tana.izoh ? ' — ' + qisqa(tana.izoh, 150) : '') : 'qayta tiklandi'}`);
+        await jurnalYoz(db, men.id, tana.amal === 'toxtat' ? 'karta_toxtatildi' : 'karta_tiklandi', id, `${(hn && hn.nom) || ''} (${raqam(id)})${tana.amal === 'toxtat' && tana.izoh ? ' — ' + qisqa(tana.izoh, 150) : ''}`);
         return javob({ ok: true });
       }
       if (yol === '/admin/qaror' && req.method === 'POST') {
@@ -695,7 +695,7 @@ export default {
         const eski = await db.prepare('SELECT nom, tek, yuqori FROM hamkor WHERE id = ?').bind(Number(tana.id)).first(); if (!eski) return javob({ xato: 'topilmadi' }, 404);
         const tek = ruxsat('hujjat') ? (tana.tek ? 1 : 0) : eski.tek, yuq = admin(men) ? (tana.yuqori ? 1 : 0) : eski.yuqori;
         await db.prepare('UPDATE hamkor SET holat = ?, tek = ?, yuqori = ?, sabab = ? WHERE id = ?').bind(q, tek, yuq, q === 'tasdiq' ? '' : yangiAlif(qisqa(tana.sabab, 200)), Number(tana.id)).run();
-        await jurnalYoz(db, men.id, q === 'tasdiq' ? 'karta_tasdiqlandi' : 'karta_rad', Number(tana.id), `${eski.nom || ''} (${raqam(Number(tana.id))}): karta ${q === 'tasdiq' ? 'tasdiqlandi' : 'rad etildi' + (tana.sabab ? ' — ' + qisqa(tana.sabab, 150) : '')}`);
+        await jurnalYoz(db, men.id, q === 'tasdiq' ? 'karta_tasdiqlandi' : 'karta_rad', Number(tana.id), `${eski.nom || ''} (${raqam(Number(tana.id))})${q === 'rad' && tana.sabab ? ' — ' + qisqa(tana.sabab, 150) : ''}`);
         if (q === 'tasdiq' && tana.shikoyatTozala) await db.prepare('DELETE FROM shikoyat WHERE hamkor_id = ?').bind(Number(tana.id)).run();   // egasi ko'rib chiqib qayta tasdiqladi
         return javob({ ok: true });
       }
