@@ -1248,6 +1248,13 @@ html[data-tema="tun"] .dl .bs5-pt { background: #C3C67F; color: #17180E; }
 .ar-ch .tugma, .qosh .tugma { padding: 8px 16px; font-size: 14px; min-height: 0; border-radius: 10px; }
 .ar-ch .tugma span { font-size: 14px; }
 .ar-ch > div > span { display: block; margin-top: 2px; }
+/* Katalog pasti: ikki ingichka qator, qutisiz */
+.kat-past { margin: 22px 0 6px; padding-top: 16px; border-top: 1px solid var(--ch); display: flex; flex-wrap: wrap; gap: 6px 32px; }
+.kat-past p { margin: 0; font-size: 14px; color: #5d5e45; }
+.kat-past a { color: var(--z); font-weight: 600; text-underline-offset: 3px; white-space: nowrap; }
+html[data-tema="tun"] .kat-past p { color: #B3B09A; }
+html[data-tema="tun"] .kat-past a { color: #D3D691; }
+html[data-tema="tun"] .kat-past { border-color: #2F3124; }
 /* TUN:BOSH — avtomatik, qo'lda o'zgartirmang (tun_yasa.py) */
 html[data-tema="tun"] header.bosh { background: #5C5E28; }
 html[data-tema="tun"] .qidir input { background: #222419; }

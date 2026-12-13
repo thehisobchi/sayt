@@ -42,8 +42,6 @@
   if (B.rasmiy && B.rasmiy.nom) blok('THE HISOBCHI rasmiy hamkori', 'Официальный партнёр THE HISOBCHI', B.rasmiy.nom, B.rasmiy.nom, B.rasmiy.izoh || '', B.rasmiy.izoh_ru || B.rasmiy.izoh || '', 'Telegram orqali yoziş', 'Написать в Telegram', B.rasmiy.tg || TG);
   var joy = el('div'); K.appendChild(joy);
   // ro'yxat ostida: mos mutaxassis topilmasa — THE HISOBCHI jamoasiga yozish (ariza tizimi 2026-12-13 da yopildi)
-  (function () { var d = el('div', 'ar-ch'), c = el('div'); c.appendChild(el('b', '', 'Mos mutaxassis topmadingizmi?', 'Не нашли подходящего специалиста?')); c.appendChild(el('span', '', 'THE HISOBCHI jamoasiga yozing — özimiz yordam beramiz.', 'Напишите команде THE HISOBCHI — поможем сами.'));
-    d.appendChild(c); d.appendChild(havola('tugma asosiy', TG, 'Telegram orqali yoziş', 'Написать в Telegram')); K.appendChild(d); })();
   var API = String((window.TH_KABINET || {}).api || '').replace(/\/+$/, '');
   var RANG = ['#3F6476', '#7A4E7E', '#4E7A5A', '#8A5A3C', '#5A5F8A', '#7A6A2E', '#3E6E6E', '#8A4A55'];
   function rang(s) { var h = 0; s = String(s || ''); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return RANG[h % RANG.length]; }
@@ -147,7 +145,14 @@
     if (!j || !j.royxat) return; jonli = true; tartibla((B.royxat || []).concat(j.royxat)); saralash(); chiz();
     var e = sar.querySelectorAll('[data-uz]'), l = til(); for (var i = 0; i < e.length; i++) e[i].textContent = e[i].getAttribute('data-' + l);
   }).catch(function () {});
-  var qo = el('div', 'qosh'), qc = el('div'); qc.appendChild(el('b', '', 'Xizmat körsatasizmi?', 'Оказываете услуги?')); qc.appendChild(el('p', '', 'Xizmatingizni katalogga bepul joylaştiring — mijozlar sizga Telegram orqali töğridan-töğri yozadi.', 'Разместите услугу в каталоге бесплатно — клиенты напишут вам напрямую в Telegram.'));
-  var qa = el('a', 'tugma asosiy'); qa.href = '/kabinet.html?h=1&til=' + (document.documentElement.getAttribute('data-til') || 'yn');
-  qa.appendChild(el('span', '', 'Xizmat joylaştiriş', 'Разместить услугу')); qo.appendChild(qc); qo.appendChild(qa); K.appendChild(qo);   // kabinet faqat ildizda; til saqlanadi
+  // Pastdagi ikki taklif — qutisiz, ikki ingichka qator (Bratan, 2026-12-14: «juda katta ko'rinyapti»)
+  (function () {
+    var p = el('div', 'kat-past');
+    var r1 = el('p'); r1.appendChild(el('span', '', 'Mos mutaxassis topmadingizmi?', 'Не нашли подходящего специалиста?')); r1.appendChild(document.createTextNode(' '));
+    r1.appendChild(havola('', TG, 'Bizga yozing', 'Напишите нам')); p.appendChild(r1);
+    var r2 = el('p'); r2.appendChild(el('span', '', 'Xizmat körsatasizmi?', 'Оказываете услуги?')); r2.appendChild(document.createTextNode(' '));
+    var qa = el('a', ''); qa.href = '/kabinet.html?h=1&til=' + (document.documentElement.getAttribute('data-til') || 'yn');   // kabinet faqat ildizda; til saqlanadi
+    qa.appendChild(el('span', '', 'Katalogga bepul joylaştiring', 'Разместитесь в каталоге бесплатно')); r2.appendChild(qa); p.appendChild(r2);
+    K.appendChild(p);
+  })();
 })();
