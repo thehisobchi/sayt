@@ -34,7 +34,7 @@ export function sbMenyu(sayt, ru) {
     [w('🗓 Произв. календарь', 'ish-vaqti-kalendari.html'), w('📄 Образцы документов', 'hujjat-namunalari.html')],
     [w('📊 НСФО 2027', 'nsfo-2027.html'), w('📌 Основные показатели', 'asosiy-raqamlar.html')],
     [w('🏠 Имущество и земля', 'mol-mulk-kalkulyator.html'), w('🖥 THOffice', 'office.html')],
-    [w('👥 Специалисты', 'hamkorlar.html'), w('🧰 Все инструменты', 'vositalar.html')],
+    [w('👥 Специалисты', 'hamkorlar.html'), w('🧮 Калькуляторы и шаблоны', 'vositalar.html')],
     [{ text: '💬 Задать вопрос', url: 'https://t.me/TheHisobchiAloqaBot' }],
     [{ text: '🇺🇿 O‘zbekcha', callback_data: 'sb:til:uz' }],
   ] : [
@@ -46,14 +46,14 @@ export function sbMenyu(sayt, ru) {
     [w('🗓 Iş vaqti kalendari', 'ish-vaqti-kalendari.html'), w('📄 Hujjat namunalari', 'hujjat-namunalari.html')],
     [w('📊 MHMS 2027', 'nsfo-2027.html'), w('📌 Asosiy raqamlar', 'asosiy-raqamlar.html')],
     [w('🏠 Mol-mulk va yer', 'mol-mulk-kalkulyator.html'), w('🖥 THOffice', 'office.html')],
-    [w('👥 Mutaxassislar', 'hamkorlar.html'), w('🧰 Barça vositalar', 'vositalar.html')],
+    [w('👥 Mutaxassislar', 'hamkorlar.html'), w('🧮 Kalkulyator va namunalar', 'vositalar.html')],
     [{ text: '💬 Savol beriş', url: 'https://t.me/TheHisobchiAloqaBot' }],
     [{ text: '🇷🇺 Русский', callback_data: 'sb:til:ru' }],
   ] };
 }
 export const SB_SALOM = {
-  uz: 'Assalomu alaykum! Bu — THE HISOBCHI: biznes uçun bepul vositalar va mutaxassislar.\n\nPastdagi tugmalar Telegram’ning özida oçiladi. Tezkor hisob: oylik summasini yozing (masalan, 5000000) — qölga qança tegişini darhol aytaman.\nSavol ham yozing — masalan, «QQS qaçon topşiriladi?» (şaxsiy ma’lumot yozmang).\n/muddatlar — şu oydagi soliq muddatlari.',
-  ru: 'Здравствуйте! Это THE HISOBCHI: бесплатные инструменты и специалисты для бизнеса.\n\nКнопки ниже открываются прямо в Telegram. Быстрый расчёт: напишите сумму зарплаты (например, 5000000) — сразу скажу, сколько на руки.\nМожно задать вопрос — например, «Когда сдавать НДС?» (не пишите личные данные).\n/muddatlar — налоговые сроки этого месяца.',
+  uz: 'Assalomu alaykum! Bu — THE HISOBCHI: biznes uçun mutaxassislar, bepul kalkulyatorlar va namunalar.\n\nPastdagi tugmalar Telegram’ning özida oçiladi. Tezkor hisob: oylik summasini yozing (masalan, 5000000) — qölga qança tegişini darhol aytaman.\nSavol ham yozing — masalan, «QQS qaçon topşiriladi?» (şaxsiy ma’lumot yozmang).\n/muddatlar — şu oydagi soliq muddatlari.',
+  ru: 'Здравствуйте! Это THE HISOBCHI: специалисты, бесплатные калькуляторы и шаблоны для бизнеса.\n\nКнопки ниже открываются прямо в Telegram. Быстрый расчёт: напишите сумму зарплаты (например, 5000000) — сразу скажу, сколько на руки.\nМожно задать вопрос — например, «Когда сдавать НДС?» (не пишите личные данные).\n/muddatlar — налоговые сроки этого месяца.',
 };
 
 export function sbOylik(matn, ru) {
