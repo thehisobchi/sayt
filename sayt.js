@@ -34,7 +34,16 @@
     return r;
   }
   function thLat(s) { return parcha(String(s), lat1); }
-  function thKir(s) { return parcha(thLat(s), kir1); }
+  // Ruschadan o'zlashgan so'zlar kirillda asl imlosida (kirill.py dagi LUG bilan bir xil, 2026-12-13)
+  var LUG = [["yanvar", "январ", 1], ["fevral", "феврал", 1], ["aprel", "апрел", 1], ["iyun", "июн", 1], ["iyul", "июл", 1], ["sentabr", "сентябр", 1], ["oktabr", "октябр", 1], ["noyabr", "ноябр", 1], ["dekabr", "декабр", 1], ["kalendar", "календар", 1], ["parol", "парол", 1], ["profil", "профил", 1], ["portfel", "портфел", 1], ["model", "модел", 1], ["kalkulyator", "калькулятор", 0], ["kompyuter", "компьютер", 0], ["litsenz", "лиценз", 0], ["koeffitsiyent", "коэффициент", 0], ["aksiz", "акциз", 0], ["obyekt", "объект", 0], ["subyekt", "субъект", 0], ["protsent", "процент", 0], ["protsess", "процесс", 0], ["konsult", "консульт", 0], ["kontrol", "контрол", 1], ["fayl", "файл", 0], ["avtomobil", "автомобил", 1], ["konsept", "концепт", 0], ["tsentr", "центр", 0], ["spetsial", "специал", 0], ["sotsial", "социал", 0]], ICHKI = [["tsiya", "ция"], ["tsion", "цион"], ["ksiya", "кция"]];
+  var LUG_RE = new RegExp('(^|[^A-Za-z‘’])(' + LUG.map(function (x) { return x[0]; }).join('|') + ")([A-Za-z‘’]*)", 'gi');
+  var ICH_RE = new RegExp(ICHKI.map(function (x) { return x[0]; }).join('|'), 'gi');
+  function katta(asl, k) { return asl.length > 1 && asl === asl.toUpperCase() ? k.toUpperCase() : (asl[0] !== asl[0].toLowerCase() ? k[0].toUpperCase() + k.slice(1) : k); }
+  function lug(t) {
+    t = t.replace(LUG_RE, function (m, old, ozak, dum) { var x = LUG.filter(function (q) { return q[0] === ozak.toLowerCase(); })[0]; return old + katta(ozak, x[1]) + (x[2] && !dum ? 'ь' : '') + dum; });
+    return t.replace(ICH_RE, function (m) { var x = ICHKI.filter(function (q) { return q[0] === m.toLowerCase(); })[0]; return katta(m, x[1]); });
+  }
+  function thKir(s) { return parcha(thLat(s), function (t) { return kir1(lug(t)); }); }
   window.thLat = thLat; window.thKir = thKir;
   function uzMatn(s) { return yozuv === 'oz' ? thKir(s) : (yozuv === 'uz' ? thLat(s) : s); }
   function bitta(el) {

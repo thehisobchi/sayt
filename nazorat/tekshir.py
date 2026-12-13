@@ -131,6 +131,17 @@ if '--jonli' in sys.argv:
         _, body = ol('https://dns.google/resolve?name=thehisobchi.uz&type=MX')
         if 'mx.cloudflare.net' not in body: x('pochta: thehisobchi.uz MX yozuvlari Cloudflare\'ga ishora qilmayapti')
     except Exception as e: OGOH.append('pochta MX tekshirilmadi: %s' % str(e)[:60])
+# Imlo nazorati (Bratan, 2026-12-13): saytdagi xato — ishonchga zarba. Kirillda o'zlashgan so'zlar asl imlosida,
+# xorijiy so'zlar (username, cookie, GitHub...) o'girilmaydi; lotinda «Telegram orqali», «joylashtirish».
+import glob as _g
+_KIR_XATO = re.compile(r'литсенз|тсия|тсион|консулт[аи]|компютер|калкулятор|концептуал(?!)|консептуал|усернаме|сооkие|гитҳуб|ҳттпс|клоудфларе|обект|субект|автомобил\b|(?<![а-яёўқғҳ])(?:январ|феврал|апрел|июн|июл|сентябр|октябр|ноябр|декабр|календар|парол|профил)(?![а-яёўқғҳь])|ксия|\bИИ\b|буджет', re.I)
+_LAT_XATO = re.compile(r"Telegram[’']da (?:yoz|yoziş|eslat|bepul eslatma|to.g.ridan|töğridan)|joylaşing|joylashing|[Jj]oylaş bepul|[Jj]oylash bepul|Kompyuteringiz uçun dasturlar|Kompyuteringiz uchun dasturlar|budjet")
+for fp in sorted(_g.glob(os.path.join(ild, 'oz', '*.html'))):
+    t = re.sub(r'<script.*?</script>|<style.*?</style>|<[^>]+>', ' ', open(fp, encoding='utf-8').read(), flags=re.S)
+    for m in set(_KIR_XATO.findall(html.unescape(t))): x('oz/' + os.path.basename(fp) + ': kirill imlo xatosi: ' + m)
+for fp in sorted(_g.glob(os.path.join(ild, '*.html')) + _g.glob(os.path.join(ild, '*.js'))):
+    t = open(fp, encoding='utf-8').read()
+    for m in set(_LAT_XATO.findall(t)): x(os.path.basename(fp) + ': matn qoidasiga zid: ' + m)
 for s in OGOH: print('OGOHLANTIRISH:', s)
 for s in XATO: print('XATO:', s)
 print('Kartalar: %d, ochiq: %d, tarjima juftlari: %d' % (len(nom), len(hol), len(uz)))
