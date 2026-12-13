@@ -39,18 +39,18 @@
     d.appendChild(c); d.appendChild(url ? havola('tugma', url, t_uz, t_ru) : el('span', 'tezb', t_uz, t_ru)); K.appendChild(d);
   }
   var tv = B.tavsif || '', tvr = B.tavsif_ru || tv;
-  if (B.rasmiy && B.rasmiy.nom) blok('THE HISOBCHI rasmiy hamkori', 'Официальный партнёр THE HISOBCHI', B.rasmiy.nom, B.rasmiy.nom, B.rasmiy.izoh || '', B.rasmiy.izoh_ru || B.rasmiy.izoh || '', 'Telegram’da yoziş', 'Написать в Telegram', B.rasmiy.tg || TG);
+  if (B.rasmiy && B.rasmiy.nom) blok('THE HISOBCHI rasmiy hamkori', 'Официальный партнёр THE HISOBCHI', B.rasmiy.nom, B.rasmiy.nom, B.rasmiy.izoh || '', B.rasmiy.izoh_ru || B.rasmiy.izoh || '', 'Telegram orqali yoziş', 'Написать в Telegram', B.rasmiy.tg || TG);
   var joy = el('div'); K.appendChild(joy);
   // ro'yxat ostida: mos mutaxassis topilmasa — THE HISOBCHI jamoasiga yozish (ariza tizimi 2026-12-13 da yopildi)
   (function () { var d = el('div', 'ar-ch'), c = el('div'); c.appendChild(el('b', '', 'Mos mutaxassis topmadingizmi?', 'Не нашли подходящего специалиста?')); c.appendChild(el('span', '', 'THE HISOBCHI jamoasiga yozing — özimiz yordam beramiz.', 'Напишите команде THE HISOBCHI — поможем сами.'));
-    d.appendChild(c); d.appendChild(havola('tugma asosiy', TG, 'Telegram’da yoziş', 'Написать в Telegram')); K.appendChild(d); })();
+    d.appendChild(c); d.appendChild(havola('tugma asosiy', TG, 'Telegram orqali yoziş', 'Написать в Telegram')); K.appendChild(d); })();
   var API = String((window.TH_KABINET || {}).api || '').replace(/\/+$/, '');
   var RANG = ['#3F6476', '#7A4E7E', '#4E7A5A', '#8A5A3C', '#5A5F8A', '#7A6A2E', '#3E6E6E', '#8A4A55'];
   function rang(s) { var h = 0; s = String(s || ''); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return RANG[h % RANG.length]; }
   var IK_TG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.9 4.3 18.7 19.4c-.2 1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.3-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.2 13 1.4 11.5c-1-.3-1-1 .2-1.5l18.9-7.3c.9-.3 1.6.2 1.4 1.6z"/></svg>';
   var IK_TEL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8.1 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>';
   function telKor(t) { var d = String(t).replace(/\D/g, ''); return d.length === 12 ? '+' + d.slice(0, 3) + ' ' + d.slice(3, 5) + ' ' + d.slice(5, 8) + ' ' + d.slice(8, 10) + ' ' + d.slice(10) : t; }
-  function tgTugma(url) { var a = havola('kq-tg', url, 'Telegram’da yoziş', 'Написать в Telegram'); a.insertAdjacentHTML('afterbegin', IK_TG); return a; }
+  function tgTugma(url) { var a = havola('kq-tg', url, 'Telegram orqali yoziş', 'Написать в Telegram'); a.insertAdjacentHTML('afterbegin', IK_TG); return a; }
   function telTugma(id) {
     var b = el('button', 'kq-tel'); b.type = 'button'; b.insertAdjacentHTML('afterbegin', IK_TEL); b.appendChild(el('span', '', 'Raqamni körsatiş', 'Показать номер'));
     b.addEventListener('click', function () {

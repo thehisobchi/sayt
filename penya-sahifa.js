@@ -73,7 +73,7 @@
   var a1 = el('a', 'tugma asosiy', 'Mutaxassis topiş', 'Найти специалиста'); a1.href = 'hamkorlar.html?y=huquqiy-xizmat'; b1.appendChild(a1);
   var b2 = el('div', 'kl-taklif kl-oq');
   b2.appendChild(el('h3', '', 'Penyaga yöl qöymang', 'Не допускайте пени'));
-  b2.appendChild(el('p', '', 'Soliq kalendari korxonangizga tegişli muddatlarni Telegram’da oldindan eslatadi.', 'Налоговый календарь заранее напомнит сроки вашей компании в Telegram.'));
+  b2.appendChild(el('p', '', 'Soliq kalendari korxonangizga tegişli muddatlarni Telegram orqali oldindan eslatadi.', 'Налоговый календарь заранее напомнит сроки вашей компании в Telegram.'));
   var a2 = el('a', 'tugma', 'Soliq kalendari', 'Налоговый календарь'); a2.href = 'kalendar.html'; b2.appendChild(a2);
   past.appendChild(b1); past.appendChild(b2); K.appendChild(past);
   K.appendChild(el('p', 'kl-izoh', 'Hisob Soliq kodeksining 110-moddasi böyiça: kechiktirilgan har bir kun uçun tölanmagan summaning Markaziy bank asosiy stavkasining 1/300 qismi. Davr içida stavka özgargan bölsa, har bir qism alohida hisoblanadi. Moliyaviy jarimalar bu hisobga kirmaydi. Aniq summa soliq organining şaxsiy hisobvarağida (KLS) körsatiladi.', 'Расчёт по статье 110 Налогового кодекса: за каждый день просрочки — 1/300 основной ставки Центробанка от неуплаченной суммы. Если ставка менялась внутри периода, каждая часть считается отдельно. Финансовые штрафы в расчёт не входят. Точная сумма отражается в лицевом счёте (КЛС) налогового органа.'));

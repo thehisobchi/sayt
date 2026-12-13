@@ -86,7 +86,7 @@
   }
   // pastki bloklar: eslatma va buxgalter
   var b1 = el('div', 'kl-taklif');
-  b1.appendChild(el('h3', '', 'Telegram’da eslatib turamiz', 'Напомним в Telegram'));
+  b1.appendChild(el('h3', '', 'Telegram orqali eslatib turamiz', 'Напомним в Telegram'));
   b1.appendChild(el('p', '', 'Faqat sizga tegişli muddatlar, muddatdan 3 kun va 1 kun oldin. Bepul, istalgan payt öçiriş mumkin.', 'Только ваши сроки — за 3 дня и за 1 день. Бесплатно, отключить можно в любой момент.'));
   var a1 = el('a', 'tugma asosiy', 'Eslatmani yoqiş', 'Включить напоминания'); a1.href = BOT; a1.target = '_blank'; a1.rel = 'noopener'; b1.appendChild(a1);
   var b2 = el('div', 'kl-taklif kl-oq');

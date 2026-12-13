@@ -114,7 +114,7 @@
   var past = el('div', 'kl-past');
   var b1 = el('div', 'kl-taklif');
   b1.appendChild(el('h3', '', 'Soliq kalendari', 'Налоговый календарь'));
-  b1.appendChild(el('p', '', 'Hisobot va tölov muddatlari — dam oliş kunlariga surilgan holda, Telegram’da eslatma bilan.', 'Сроки отчётов и платежей с переносом на рабочие дни и напоминанием в Telegram.'));
+  b1.appendChild(el('p', '', 'Hisobot va tölov muddatlari — dam oliş kunlariga surilgan holda, Telegram orqali eslatma bilan.', 'Сроки отчётов и платежей с переносом на рабочие дни и напоминанием в Telegram.'));
   var a1 = el('a', 'tugma asosiy', 'Muddatlarni köriş', 'Смотреть сроки'); a1.href = 'kalendar.html'; b1.appendChild(a1);
   var b2 = el('div', 'kl-taklif kl-oq');
   b2.appendChild(el('h3', '', 'Ta’til puli', 'Отпускные'));

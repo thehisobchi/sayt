@@ -86,7 +86,7 @@
     });
     var q1 = el('div', 'hy-otk-q'); q1.appendChild(r); q1.appendChild(n); f.appendChild(q1); f.appendChild(x); f.appendChild(b); w.appendChild(f);
     if (otk.xabar) w.appendChild(el('p', otk.xabar[2] === 'ok' ? 'hy-otk-ok' : 'xato', otk.xabar[0], otk.xabar[1]));
-    w.appendChild(el('p', 'hy-izoh', 'Faqat asosiy balansdagi pul ötkaziladi, bonus ötkazilmaydi. Kuniga ' + som(D.otkaz_kunlik) + ' sömgaça. Ötkazma Telegram’da tasdiqlanadi va qaytarilmaydi.', 'Переводятся только средства основного баланса, бонус не переводится. До ' + som(D.otkaz_kunlik) + ' сум в день. Перевод подтверждается в Telegram и необратим.'));
+    w.appendChild(el('p', 'hy-izoh', 'Faqat asosiy balansdagi pul ötkaziladi, bonus ötkazilmaydi. Kuniga ' + som(D.otkaz_kunlik) + ' sömgaça. Ötkazma Telegram orqali tasdiqlanadi va qaytarilmaydi.', 'Переводятся только средства основного баланса, бонус не переводится. До ' + som(D.otkaz_kunlik) + ' сум в день. Перевод подтверждается в Telegram и необратим.'));
     q.appendChild(w);
   }
   function tarix(q) {
