@@ -1,11 +1,30 @@
 // THE HISOBCHI — tasdiq belgisi (galochka) va hamkor hamyoni (Bratan bilan kelishilgan, 2026-12-13).
-// Katalogga joylash bepul. Tasdiq belgisi — oyiga GAL_NARX so'm, hamyondan avtomatik yechiladi (hamkor o'chirib qo'yishi mumkin).
+// Katalogga joylash bepul. Tasdiq belgisi — oyiga BHMning 10 foizi, hamyondan avtomatik yechiladi (hamkor o'chirib qo'yishi mumkin).
 // Belgi faqat hujjatlari tekshirilgan (hamkor.tek = 1) hamkorga yonadi; to'lov to'xtasa — belgi va imtiyozlar ham to'xtaydi.
 // Hamyonda ikki balans: «asosiy» (hamkor tashlagan haqiqiy pul — daromad) va «bonus» (THE HISOBCHI sovg'asi — daromad emas).
 // Yechishda avval bonus ishlatiladi. Hamyondagi mablag' naqd pulga almashtirilmaydi, faqat platforma xizmatlariga sarflanadi.
 // Yozuvlar o'chirilmaydi: xato kiritilgan summa «tuzatish» yozuvi bilan to'g'rilanadi.
 
-export const GAL_NARX = 49000, GAL_MUDDAT = 30 * 86400;
+export const GAL_MUDDAT = 30 * 86400;
+// Tasdiq belgisi narxi BHMga bog'langan (Bratan qarori, 2026-12-13): BHMning GAL_FOIZ foizi, 1 000 so'mgacha yaxlitlanadi.
+// BHM qiymatlari «sozlama» jadvalida (k = 'bhm'): [{ sana: 'YYYY-MM-DD', qiymat }] — yangi qiymat oldindan kiritiladi, o'sha kundan (Toshkent vaqti) amal qiladi.
+// To'langan 30 kun eski narxda qoladi — yangi narx faqat keyingi uzaytirishda yechiladi.
+export const GAL_FOIZ = 10, BHM_BOSH = [{ sana: '2026-09-01', qiymat: 440000 }];
+export const narxHisob = (bhm) => Math.round(bhm * GAL_FOIZ / 100 / 1000) * 1000;
+const kunBosh = (s) => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) / 1000 - 18000;   // o'sha kun 00:00, Toshkent
+const SANA_RE = /^\d{4}-\d{2}-\d{2}$/;
+export async function bhmRoyxat(db) {
+  await db.prepare('CREATE TABLE IF NOT EXISTS sozlama (k TEXT PRIMARY KEY, v TEXT)').run();
+  let r = null; try { r = JSON.parse(((await db.prepare("SELECT v FROM sozlama WHERE k = 'bhm'").first()) || {}).v || 'null'); } catch (e) { r = null; }
+  if (!Array.isArray(r) || !r.length) r = BHM_BOSH;
+  return r.filter((x) => x && SANA_RE.test(x.sana) && x.qiymat > 0).sort((a, b) => a.sana < b.sana ? -1 : 1);
+}
+export async function bhmHol(db, hz = soniya()) {
+  const r = await bhmRoyxat(db); let j = r[0], k = null;
+  for (const x of r) { if (kunBosh(x.sana) <= hz) j = x; else if (!k) k = x; }
+  return { bhm: j.qiymat, sana: j.sana, narx: narxHisob(j.qiymat), foiz: GAL_FOIZ, kelgusi: k ? { sana: k.sana, bhm: k.qiymat, narx: narxHisob(k.qiymat), vaqt: kunBosh(k.sana) * 1000 } : null, royxat: r };
+}
+export const galNarx = async (db, hz = soniya()) => (await bhmHol(db, hz)).narx;
 const soniya = () => Math.floor(Date.now() / 1000);
 const qisqa = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 const som = (n) => String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
@@ -79,8 +98,9 @@ export async function galUzayt(db, h, hz = soniya()) {
   await galJadval(db);
   if (!h || !h.tek) return false;
   const bonus = Math.max(0, h.bonus || 0), asosiy = Math.max(0, h.balans || 0);
-  if (bonus + asosiy < GAL_NARX) return false;
-  const b = Math.min(bonus, GAL_NARX), a = GAL_NARX - b;
+  const narx = await galNarx(db, hz);
+  if (bonus + asosiy < narx) return false;
+  const b = Math.min(bonus, narx), a = narx - b;
   const dan = Math.max(hz, h.gal_gacha || 0), gacha = dan + GAL_MUDDAT;
   const izoh = `${sana(dan)} — ${sana(gacha)}`;
   if (b) await hamyonYoz(db, h.id, -b, 'galochka', izoh, 'bonus');
@@ -91,7 +111,20 @@ export async function galUzayt(db, h, hz = soniya()) {
 
 // soatlik: muddati tugagan belgilarni (avtomatik yoqilgan bo'lsa) uzaytirish; balans yetmasa 7 va 3 kun oldin eslatish
 export async function galochkaCron(db, yoz, hz = soniya()) {
-  await galJadval(db); const n = { uzaydi: 0, tugadi: 0, ogoh: 0 };
+  await galJadval(db); const n = { uzaydi: 0, tugadi: 0, ogoh: 0, bhm: 0 };
+  const hol = await bhmHol(db, hz), GAL_NARX = hol.narx;
+  // BHM o'zgarishidan 10 kun oldin: avtomatik uzaytirish yoqilgan hamkorlarga yangi narx haqida bir marta xabar
+  const kk = hol.kelgusi;
+  if (kk && kk.narx !== GAL_NARX && kk.vaqt / 1000 - hz <= 10 * 86400) {
+    const bor = ((await db.prepare("SELECT v FROM sozlama WHERE k = 'bhm_ogoh'").first()) || {}).v;
+    if (bor !== kk.sana) {
+      await db.prepare("INSERT INTO sozlama (k, v) VALUES ('bhm_ogoh', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(kk.sana).run();
+      const o = await db.prepare("SELECT * FROM hamkor WHERE tek = 1 AND gal_avto = 1 AND holat = 'tasdiq'").all();
+      const s1 = sana(kk.vaqt / 1000);
+      for (const h of o.results || []) { n.bhm++;
+        await yoz(h, `ℹ️ ${s1} dan bazaviy hisoblash miqdori (BHM) ${som(kk.bhm)} so'm bo'ladi. Tasdiq belgisi narxi BHMning ${GAL_FOIZ} foizi bo'lgani uchun keyingi uzaytirishdan boshlab ${som(kk.narx)} so'm yechiladi. Hozir to'langan muddat o'zgarmaydi.\n\nℹ️ С ${s1} базовая расчётная величина (БРВ) составит ${som(kk.bhm)} сум. Отметка «Проверено» стоит ${GAL_FOIZ}% БРВ, поэтому со следующего продления будет списываться ${som(kk.narx)} сум. Уже оплаченный срок не меняется.`); }
+    }
+  }
   const t = await db.prepare("SELECT * FROM hamkor WHERE tek = 1 AND gal_gacha IS NOT NULL AND gal_gacha <= ? AND holat = 'tasdiq'").bind(hz).all();
   for (const h of t.results || []) {
     if (h.gal_avto && await galUzayt(db, h, hz)) { n.uzaydi++; await yoz(h, `✅ Tasdiq belgingiz yana 30 kunga uzaytirildi. Hamyondan ${som(GAL_NARX)} so'm yechildi.\n\n✅ Отметка «Проверено» продлена на 30 дней. С кошелька списано ${som(GAL_NARX)} сум.`); continue; }
@@ -117,9 +150,12 @@ async function bugunOtkaz(db, id) {
   const hz = soniya(), kun = hz - ((hz + 18000) % 86400);   // Toshkent vaqti bilan bugun
   return ((await db.prepare("SELECT COALESCE(SUM(summa), 0) s FROM otkazma WHERE dan = ? AND vaqt >= ? AND (holat = 'bajarildi' OR (holat = 'kutmoqda' AND vaqt > ?))").bind(id, kun, hz - OTKAZ_KUTISH).first()) || {}).s || 0;
 }
-export const GAL_YOLLAR = ['/hamyon', '/hamyon/avto', '/hamyon/qabul', '/hamyon/otkaz', '/admin/hamyonlar', '/admin/galochka', '/admin/hamyon', '/admin/bonus', '/admin/hamyon/tarix', '/admin/xodimlar', '/admin/xodim', '/admin/xodim/ochir', '/admin/jurnal'];
+// ochiq ko'rinish: saytdagi narx yozuvlari shundan oladi
+export async function narxOchiq(db, hz = soniya()) { const h = await bhmHol(db, hz); return { narx: h.narx, bhm: h.bhm, sana: h.sana, foiz: h.foiz, kelgusi: h.kelgusi }; }
+export const GAL_YOLLAR = ['/narx', '/admin/bhm', '/hamyon', '/hamyon/avto', '/hamyon/qabul', '/hamyon/otkaz', '/admin/hamyonlar', '/admin/galochka', '/admin/hamyon', '/admin/bonus', '/admin/hamyon/tarix', '/admin/xodimlar', '/admin/xodim', '/admin/xodim/ochir', '/admin/jurnal'];
 export async function galYol({ yol, req, url, tana, db, javob, men, admin, tgYoz, egagaYoz }) {
   if (!GAL_YOLLAR.includes(yol)) return null;
+  if (yol === '/narx' && req.method === 'GET') return javob(await narxOchiq(db), 200, { 'cache-control': 'public, max-age=600' });
   if (yol.startsWith('/admin/')) return adminYol({ yol, req, url, tana, db, javob, men, admin, tgYoz, egagaYoz: egagaYoz || (async () => {}) });
   if (yol === '/hamyon/qabul' || yol === '/hamyon/otkaz') return otkazYol({ yol, req, url, tana, db, javob, men, tgYoz });
   await galJadval(db);
@@ -140,7 +176,7 @@ export async function galYol({ yol, req, url, tana, db, javob, men, admin, tgYoz
   const jami = { kirim: 0, bonus: 0, chiqim: 0 };
   for (const x of t) { if (x.summa < 0) jami.chiqim -= x.summa; else if (x.balans === 'bonus') jami.bonus += x.summa; else jami.kirim += x.summa; }
   return javob({
-    egasi: !!h.egasi, holat: h.holat, raqam: raqam(h.id), telegram: !!h.tg_id, otkaz_kunlik: OTKAZ_KUNLIK, otkaz_qoldi: Math.max(0, OTKAZ_KUNLIK - await bugunOtkaz(db, h.id)), asosiy: h.balans || 0, bonus: h.bonus || 0, narx: GAL_NARX, balans: h.balans || 0, bepul: h.bepul || 0,   // balans, bepul — eski ariza kabineti bilan moslik
+    egasi: !!h.egasi, holat: h.holat, raqam: raqam(h.id), telegram: !!h.tg_id, otkaz_kunlik: OTKAZ_KUNLIK, otkaz_qoldi: Math.max(0, OTKAZ_KUNLIK - await bugunOtkaz(db, h.id)), asosiy: h.balans || 0, bonus: h.bonus || 0, narx: await galNarx(db, hz), narx_hol: await narxOchiq(db, hz), balans: h.balans || 0, bepul: h.bepul || 0,   // balans, bepul — eski ariza kabineti bilan moslik
     galochka: { faol: galFaol(h, hz), gacha: h.gal_gacha ? h.gal_gacha * 1000 : 0, tek: !!h.tek, avto: !!h.gal_avto },
     yillar, yil, jami, tarix: t.map((x) => ({ summa: x.summa, tur: x.tur, izoh: x.izoh || '', vaqt: x.vaqt * 1000, balans: x.balans })),
   }, 200, { 'cache-control': 'no-store' });
@@ -213,6 +249,26 @@ async function adminYol({ yol, req, url, tana, db, javob, men, admin, tgYoz, ega
   const hz = soniya(), kimNom = `${nomTozala(men.nom) || 'Xodim'} (${raqam(men.id)})`;
   // xodim pul yoki bonus bilan ishlasa — egasiga darhol xabar
   const egagaAyt = async (t) => { if (!ega) await egagaYoz(`👤 ${kimNom}: ${t}`); };
+  // ---- BHM (tasdiq belgisi narxi shundan hisoblanadi): ko'rish — hamma admin, o'zgartirish — faqat egasi
+  if (yol === '/admin/bhm') {
+    if (req.method === 'GET') { const h = await bhmHol(db, hz); return javob({ ega, ...h }, 200, { 'cache-control': 'no-store' }); }
+    if (req.method !== 'POST' || !ega) return yoq();
+    let r = await bhmRoyxat(db);
+    if (tana.ochir) {   // faqat hali kuchga kirmagan qiymat o'chiriladi
+      const sn = String(tana.ochir); if (!SANA_RE.test(sn) || kunBosh(sn) <= hz) return javob({ xato: 'otgan-sana' }, 400);
+      r = r.filter((x) => x.sana !== sn);
+      await jurnalYoz(db, men.id, 'bhm_ochirildi', null, sn);
+    } else {
+      const sn = String(tana.sana || ''), q = Math.round(Number(tana.qiymat || 0));
+      if (!SANA_RE.test(sn) || isNaN(kunBosh(sn))) return javob({ xato: 'sana' }, 400);
+      if (!(q >= 100000 && q <= 10000000)) return javob({ xato: 'qiymat' }, 400);
+      if (kunBosh(sn) < hz - 86400 && r.some((x) => x.sana > sn)) return javob({ xato: 'otgan-sana' }, 400);   // o'tmishni orqadan qayta yozib bo'lmaydi
+      r = r.filter((x) => x.sana !== sn).concat({ sana: sn, qiymat: q }).sort((a, b) => a.sana < b.sana ? -1 : 1);
+      await jurnalYoz(db, men.id, 'bhm', null, `${sn}: ${som(q)} → ${som(narxHisob(q))}`);
+    }
+    await db.prepare("INSERT INTO sozlama (k, v) VALUES ('bhm', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(JSON.stringify(r)).run();
+    return javob({ ok: true, ...(await bhmHol(db, hz)) });
+  }
   // ---- xodimlar (faqat egasi)
   if (yol === '/admin/xodimlar' && req.method === 'GET') {
     if (!ega) return yoq();
@@ -248,7 +304,7 @@ async function adminYol({ yol, req, url, tana, db, javob, men, admin, tgYoz, ega
   }
   if (yol === '/admin/hamyonlar' && req.method === 'GET') {
     const r = await db.prepare("SELECT id, nom, shahar, holat, tek, gal_gacha, gal_avto, balans, bonus, tg_id FROM hamkor WHERE egasi = 0 AND holat <> 'qoralama' ORDER BY nom COLLATE NOCASE").all();
-    return javob({ ega, ruxsatlar: rx, narx: GAL_NARX, hamkorlar: (r.results || []).map((h) => ({ id: h.id, raqam: raqam(h.id), nom: nomTozala(h.nom) || '—', shahar: h.shahar || '', holat: h.holat, tek: !!h.tek, faol: galFaol(h, hz), gacha: h.gal_gacha ? h.gal_gacha * 1000 : 0, avto: !!h.gal_avto, asosiy: h.balans || 0, bonus: h.bonus || 0, tg: !!h.tg_id })) }, 200, { 'cache-control': 'no-store' });
+    return javob({ ega, ruxsatlar: rx, narx: await galNarx(db, hz), bhm: await narxOchiq(db, hz), hamkorlar: (r.results || []).map((h) => ({ id: h.id, raqam: raqam(h.id), nom: nomTozala(h.nom) || '—', shahar: h.shahar || '', holat: h.holat, tek: !!h.tek, faol: galFaol(h, hz), gacha: h.gal_gacha ? h.gal_gacha * 1000 : 0, avto: !!h.gal_avto, asosiy: h.balans || 0, bonus: h.bonus || 0, tg: !!h.tg_id })) }, 200, { 'cache-control': 'no-store' });
   }
   if (yol === '/admin/hamyon/tarix' && req.method === 'GET') {
     const id = Number(url.searchParams.get('id') || 0);
@@ -266,7 +322,7 @@ async function adminYol({ yol, req, url, tana, db, javob, men, admin, tgYoz, ega
       const g = (!h.gal_gacha || h.gal_gacha <= hz) ? await galUzayt(db, { ...h, tek: 1 }, hz) : h.gal_gacha;
       if (h.tg_id) await tgYoz(h.tg_id, g
         ? `✅ Hujjatlaringiz tasdiqlandi. Tasdiq belgisi yondi: ${sana(g)} gacha. Katalogda nomingiz yonida belgi ko'rinadi.\n\n✅ Документы проверены. Отметка «Проверено» включена до ${sana(g)}.`
-        : `✅ Hujjatlaringiz tasdiqlandi. Tasdiq belgisi hamyonda ${som(GAL_NARX)} so'm bo'lganda o'zi yonadi.\n\n✅ Документы проверены. Отметка включится, когда на кошельке будет ${som(GAL_NARX)} сум.`);
+        : `✅ Hujjatlaringiz tasdiqlandi. Tasdiq belgisi hamyonda ${som(await galNarx(db, hz))} so'm bo'lganda o'zi yonadi.\n\n✅ Документы проверены. Отметка включится, когда на кошельке будет ${som(GAL_NARX)} сум.`);
       return javob({ ok: true, yondi: !!g });
     }
     if (tana.amal === 'ol') {

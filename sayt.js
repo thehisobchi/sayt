@@ -242,3 +242,19 @@
   s.onload = function () { try { var w = window.Telegram && window.Telegram.WebApp; if (!w || !w.initData && !/tgWebApp/.test(location.hash)) return; w.ready(); w.expand(); w.setHeaderColor && w.setHeaderColor('#696A30'); } catch (e) {} };
   document.head.appendChild(s);
 })();
+/* Tasdiq belgisi narxi BHMga bog'langan (2026-12-13): sahifadagi [data-gal] yozuvlari yig'ilgan paytdagi narxni ko'rsatadi —
+   BHM o'zgargan bo'lsa, /narx dan joriy narx olinib, ikki tildagi matnda ham almashtiriladi. */
+(function () {
+  var L = document.querySelectorAll('[data-gal]'); if (!L.length || !window.fetch) return;
+  var api = String((window.TH_KABINET || {}).api || 'https://api.thehisobchi.uz').replace(/\/+$/, '');
+  function f(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+  fetch(api + '/narx').then(function (r) { return r.json(); }).then(function (j) {
+    if (!j || !(j.narx > 0)) return;
+    [].forEach.call(L, function (e) {
+      var o = Number(e.getAttribute('data-gal')); if (!o || o === j.narx) return;
+      var a = f(o), b = f(j.narx);
+      ['data-uz', 'data-ru'].forEach(function (k) { var v = e.getAttribute(k); if (v) e.setAttribute(k, v.split(a).join(b)); });
+      e.textContent = e.textContent.split(a).join(b); e.setAttribute('data-gal', String(j.narx));
+    });
+  }).catch(function () {});
+})();

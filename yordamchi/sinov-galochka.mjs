@@ -3,7 +3,8 @@ import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 import { createHmac } from 'node:crypto';
 import worker, { sessYasa, muddatlar, ELON_MUDDAT } from './worker.js';
-import { hamyonYoz, galUzayt, galochkaCron, GAL_NARX, nomTozala } from './galochka.js';
+import { hamyonYoz, galUzayt, galochkaCron, narxHisob, nomTozala, bhmHol } from './galochka.js';
+const GAL_NARX = narxHisob(440000);
 const sql = new DatabaseSync(':memory:'); sql.exec(readFileSync('./sxema.sql', 'utf8'));
 sql.exec("CREATE TABLE IF NOT EXISTS sozlama (k TEXT PRIMARY KEY, v TEXT)");
 const st = (q) => { let a = []; const o = { bind: (...x) => { a = x; return o; }, first: async () => sql.prepare(q).get(...a) ?? null, all: async () => ({ results: sql.prepare(q).all(...a) }), run: async () => sql.prepare(q).run(...a) }; return o; };
@@ -40,7 +41,7 @@ tek('hujjati tekshirilmagan — belgi yonmaydi, pul yechilmaydi', (await galUzay
 sql.prepare('UPDATE hamkor SET tek = 1 WHERE id = 3').run();
 const g = await galUzayt(env.DB, H(3), hz);
 tek('belgi 30 kunga yondi', g === hz + 30 * 86400 && H(3).gal_gacha === g);
-tek('avval bonus (15 000), keyin asosiy (34 000) yechildi', H(3).bonus === 0 && H(3).balans === 40000 - (GAL_NARX - 15000));
+tek('avval bonus (15 000), keyin asosiy (29 000) yechildi', H(3).bonus === 0 && H(3).balans === 40000 - (GAL_NARX - 15000));
 const rx = (await api('/royxat?y=buxgalteriya')).j.royxat;
 tek('katalogda gal: true faqat Boburda', rx.find((r) => r.id === 3).gal === true && !rx.find((r) => r.id === 2).gal);
 
@@ -53,7 +54,7 @@ sql.prepare('UPDATE hamkor SET yangilash = ? WHERE id IN (3, 4)').run(hz);
 // 5) hamkor kabineti: /hamyon
 const hy = (await api('/hamyon', B)).j;
 tek('/hamyon: balanslar, belgi holati, avto yoqilgan', hy.asosiy === H(3).balans && hy.bonus === 0 && hy.galochka.faol && hy.galochka.avto && hy.narx === GAL_NARX);
-tek('/hamyon: yil jamlari (tushgan 40 000, bonus 15 000, ishlatilgan 49 000)', hy.jami.kirim === 40000 && hy.jami.bonus === 15000 && hy.jami.chiqim === GAL_NARX && hy.tarix.length === 5);
+tek('/hamyon: yil jamlari (tushgan 40 000, bonus 15 000, ishlatilgan 44 000)', hy.jami.kirim === 40000 && hy.jami.bonus === 15000 && hy.jami.chiqim === GAL_NARX && hy.tarix.length === 5);
 sql.prepare('INSERT INTO hamyon (hamkor_id, summa, tur, izoh, vaqt, balans) VALUES (3, 5000, ?, ?, ?, ?)').run('toldirish', 'O‘tgan yil', Math.floor(Date.UTC(2025, 5, 1) / 1000), 'asosiy');
 const hy25 = (await api('/hamyon?yil=2025', B)).j, hyJ = (await api('/hamyon', B)).j;
 tek('yillar filtri: 2025 alohida, joriy yil aralashmaydi', hy25.yil === 2025 && hy25.tarix.length === 1 && hyJ.yillar.includes(2025) && hyJ.tarix.length === 5);
@@ -85,7 +86,7 @@ sql.prepare('UPDATE hamkor SET gal_gacha = ?, balans = 0, bonus = 0, gal_ogoh = 
 const n7 = []; await galochkaCron(env.DB, async (h, m) => n7.push(m), hz);
 const n3 = []; await galochkaCron(env.DB, async (h, m) => n3.push(m), hz + 3.5 * 86400);
 const n3b = []; await galochkaCron(env.DB, async (h, m) => n3b.push(m), hz + 3.6 * 86400);
-tek('7 kun va 3 kun oldin bittadan eslatma', n7.length === 1 && n3.length === 1 && n3b.length === 0 && /49 000/.test(n7[0]));
+tek('7 kun va 3 kun oldin bittadan eslatma', n7.length === 1 && n3.length === 1 && n3b.length === 0 && /44 000/.test(n7[0]));
 
 // 9) muddatlar() (soatlik cron) galochkani ham ishlatadi
 const m = await muddatlar(env, hz + 30 * 86400);
@@ -167,6 +168,25 @@ tek('jurnal: kim, nima, kimga — oy bo\'yicha', jr.jurnal.length >= 10 && jr.ju
 tek('jurnal kim bo\'yicha filtr', (await api('/admin/jurnal?kim=4', E)).j.jurnal.every((x) => /TH-0004/.test(x.kim)) && (await api('/admin/jurnal', E)).j.odamlar.length >= 2);
 await api('/admin/xodim/ochir', E, { raqam: 'TH-0004' });
 tek('xodim o\'chirilgach ruxsatlari yo\'qoladi', (await api('/admin/hamyonlar', D)).s === 403 && JSON.stringify((await api('/men', D)).j.men.xodim) === '[]');
+
+// 13) BHM — narx o'zi hisoblanadi (2026-12-13)
+const nx = (await api('/narx')).j;
+tek('/narx: BHM 440 000 → belgi 44 000 (ochiq)', nx.bhm === 440000 && nx.narx === 44000 && nx.foiz === 10 && nx.kelgusi === null);
+tek('BHM: xodim/hamkor o\'zgartira olmaydi', (await api('/admin/bhm', B, { sana: '2027-09-01', qiymat: 470000 })).s === 403);
+const kel = new Date((hz + 18000 + 5 * 86400) * 1000).toISOString().slice(0, 10);
+const bq = (await api('/admin/bhm', E, { sana: kel, qiymat: 471500 })).j;
+tek('BHM: egasi oldindan kiritadi, hozirgi narx o\'zgarmaydi, kelgusi 47 000 (yaxlitlangan)', bq.ok && bq.narx === 44000 && bq.kelgusi && bq.kelgusi.narx === 47000);
+tek('BHM: noto\'g\'ri qiymat rad etiladi', (await api('/admin/bhm', E, { sana: kel, qiymat: 5 })).s === 400 && (await api('/admin/bhm', E, { sana: '2027/01/01', qiymat: 470000 })).s === 400);
+sql.prepare("UPDATE hamkor SET tek = 1, gal_avto = 1, holat = 'tasdiq', gal_gacha = ?, balans = 200000, bonus = 0, gal_ogoh = NULL WHERE id = 3").run(hz + 20 * 86400);
+const bx = []; await galochkaCron(env.DB, async (h, m) => bx.push([h.id, m]), hz);
+const bx2 = []; await galochkaCron(env.DB, async (h, m) => bx2.push([h.id, m]), hz + 3600);
+tek('BHM o\'zgarishidan oldin avto-hamkorga bir marta xabar (yangi narx 47 000)', bx.some(([i, m]) => i === 3 && /47 000/.test(m) && /BHM/.test(m)) && !bx2.some(([, m]) => /BHM/.test(m)));
+const kv = Math.floor(Date.UTC(+kel.slice(0, 4), +kel.slice(5, 7) - 1, +kel.slice(8, 10)) / 1000) - 18000;
+sql.prepare('UPDATE hamkor SET gal_gacha = ? WHERE id = 3').run(kv + 3600);
+const b0 = H(3).balans; await galochkaCron(env.DB, async () => {}, kv + 7200);
+tek('kuchga kirgan kundan keyingi uzaytirishda yangi narx yechiladi', H(3).balans === b0 - 47000);
+tek('BHM: o\'tgan sanani o\'chirib bo\'lmaydi, jurnalga yozildi', (await api('/admin/bhm', E, { ochir: '2026-09-01' })).s === 400 && sql.prepare("SELECT COUNT(*) n FROM jurnal WHERE amal = 'bhm'").get().n === 1);
+tek('BHM: kelgusi qiymatni o\'chirish', (await api('/admin/bhm', E, { ochir: kel })).j.kelgusi === null);
 
 for (const [n, v] of ok) console.log(v ? 'OK  ' : 'XATO', n);
 console.log(ok.every((x) => x[1]) ? `HAMMASI O'TDI (${ok.length})` : 'XATO BOR');

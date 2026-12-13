@@ -26,13 +26,17 @@
   setInterval(function () { if (belgi() !== oxirgi) { yil = 0; yukla(); } }, 2000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden && belgi()) yukla(); });
 
+  // keyingi uzaytirish narxi: BHM o'zgarishi sanasidan keyin tushsa — yangi narx (to'langan muddat eski narxda)
+  function keyingi(gacha) { var k = D.narx_hol && D.narx_hol.kelgusi; return k && gacha >= k.vaqt ? k.narx : D.narx; }
+  function bf() { return (D.narx_hol && D.narx_hol.foiz) || 10; }
   function holat(q) {
     var g = D.galochka, w = el('div', 'hy-gal' + (g.faol ? ' faol' : '')), ik = el('span', 'hy-gal-ik'); ik.innerHTML = GAL; w.appendChild(ik);
     var t = el('div', 'hy-gal-t');
-    if (g.faol) { t.appendChild(el('b', '', 'Tasdiq belgisi faol', 'Отметка «Проверено» активна')); t.appendChild(el('span', '', kun(g.gacha) + ' gaça. Keyingi oy: ' + som(D.narx) + ' söm.', 'До ' + kun(g.gacha) + '. Следующий месяц: ' + som(D.narx) + ' сум.')); }
+    if (g.faol) { t.appendChild(el('b', '', 'Tasdiq belgisi faol', 'Отметка «Проверено» активна')); t.appendChild(el('span', '', kun(g.gacha) + ' gaça. Keyingi oy: ' + som(keyingi(g.gacha)) + ' söm.', 'До ' + kun(g.gacha) + '. Следующий месяц: ' + som(keyingi(g.gacha)) + ' сум.')); }
     else if (g.tek) { t.appendChild(el('b', '', 'Hujjatlaringiz tasdiqlangan', 'Документы проверены')); t.appendChild(el('span', '', 'Belgi hamyonda ' + som(D.narx) + ' söm bölganda özi yonadi.', 'Отметка включится сама, когда на кошельке будет ' + som(D.narx) + ' сум.')); }
     else {
       t.appendChild(el('b', '', 'Tasdiq belgisi — oyiga ' + som(D.narx) + ' söm', 'Отметка «Проверено» — ' + som(D.narx) + ' сум в месяц'));
+      t.appendChild(el('span', 'hy-bhm', 'Narx — BHMning ' + bf() + ' foizi, BHM özgarsa özi yangilanadi.', 'Цена — ' + bf() + '% БРВ, при изменении БРВ обновляется сама.'));
       t.appendChild(el('span', '', 'Olish uçun YaTT yoki MChJ guvohnomangizni yuboring — tekşirilgaç belgi yonadi.', 'Отправьте свидетельство ИП или ООО — после проверки отметка включится.'));
       var h = el('a', 'kich', 'Hujjat yuboriş', 'Отправить документ'); h.href = ALOQA + 'galochka'; h.target = '_blank'; h.rel = 'noopener'; t.appendChild(h);
     }

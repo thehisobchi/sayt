@@ -1168,6 +1168,13 @@ html[data-tema="tun"] .tg-b { border-color: #C3C67F; color: #E4E6B5; } html[data
 html[data-tema="tun"] .tg-a.ogoh, html[data-tema="tun"] .tg-b.ogoh { background: #D0604A; border-color: #D0604A; color: #fff; } html[data-tema="tun"] .tg-b.ogoh-b { border-color: #F08A73; color: #F08A73; }
 .kq-tg { background: #1D84C6; } .kq-tg:hover { background: #1873AE; }   /* Telegram ko'ki, oq yozuv aniq o'qilsin (kontrast ≥ 4) */
 html[data-tema="tun"] .hy-jami .chiq b { color: #F08A73; }
+.bh-bhm { border: 1px solid var(--ch); border-radius: 12px; padding: 14px 16px; margin: 0 0 16px; display: grid; gap: 10px; }
+.bh-bhm-t { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.bh-bhm-t b { flex-basis: 100%; }
+.bh-bhm-k { color: var(--z); font-weight: 500; }
+.bh-bhm input[type="date"] { min-height: 44px; }
+.hy-bhm { opacity: .8; font-size: 13px; }
+html[data-tema="tun"] .bh-bhm-k { color: #D3D691; }
 /* TUN:BOSH — avtomatik, qo'lda o'zgartirmang (tun_yasa.py) */
 html[data-tema="tun"] header.bosh { background: #5C5E28; }
 html[data-tema="tun"] .qidir input { background: #222419; }

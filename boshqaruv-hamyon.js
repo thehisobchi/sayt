@@ -19,13 +19,41 @@
   function vaqt(ms) { var d = new Date(ms); return kun(ms) + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
   function sonOl(inp) { var m = /^\s*[-−]/.test(inp.value) ? -1 : 1; return m * Number(String(inp.value).replace(/\D/g, '')); }
   function sonYoz(inp) { inp.inputMode = 'numeric'; inp.addEventListener('input', function () { var m = /^\s*[-−]/.test(inp.value), v = inp.value.replace(/\D/g, ''); inp.value = (m ? '-' : '') + (v ? Number(v).toLocaleString('ru-RU').replace(/ /g, ' ') : ''); }); }
-  var XATO = { summa: ['Summani tekşiring.', 'Проверьте сумму.'], sabab: ['Sababini yozing (masalan, «Mustaqillik bayrami»).', 'Укажите причину (например, «День независимости»).'], tanlanmagan: ['Hamkor tanlanmagan.', 'Партнёр не выбран.'], manfiy: ['Tuzatiş summasi balansdan katta.', 'Сумма корректировки больше баланса.'], topilmadi: ['Hamkor topilmadi.', 'Партнёр не найден.'], 'ruxsat-yoq': ['Bu amal uçun ruxsatingiz yöq.', 'У вас нет прав на это действие.'] };
+  var XATO = { sana: ['Sanani tanlang.', 'Выберите дату.'], qiymat: ['BHM miqdorini tekşiring (100 000 dan 10 000 000 gaça).', 'Проверьте размер БРВ (от 100 000 до 10 000 000).'], 'otgan-sana': ['Ötgan sanadagi BHMni özgartirib bölmaydi.', 'БРВ за прошедшую дату изменить нельзя.'], summa: ['Summani tekşiring.', 'Проверьте сумму.'], sabab: ['Sababini yozing (masalan, «Mustaqillik bayrami»).', 'Укажите причину (например, «День независимости»).'], tanlanmagan: ['Hamkor tanlanmagan.', 'Партнёр не выбран.'], manfiy: ['Tuzatiş summasi balansdan katta.', 'Сумма корректировки больше баланса.'], topilmadi: ['Hamkor topilmadi.', 'Партнёр не найден.'], 'ruxsat-yoq': ['Bu amal uçun ruxsatingiz yöq.', 'У вас нет прав на это действие.'] };
   function xato(j) { var x = XATO[j.xato] || [String(j.xato || j._kod), String(j.xato || j._kod)]; return { x: 1, uz: 'Xato: ' + x[0], ru: 'Ошибка: ' + x[1] }; }
   function r(k) { return !!D && (D.ega || (D.ruxsatlar || []).indexOf(k) >= 0); }
 
   function yukla() { if (!belgi()) return; sor('/admin/hamyonlar').then(function (j) { if (j._kod !== 200) return; D = j; chiz(); }).catch(function () {}); }
   function amal(yol, tana, b, ok) { if (band) return; band = true; if (b) b.disabled = true; sor(yol, tana).then(function (j) { band = false; xabar = j.ok ? ok(j) : xato(j); yukla(); }).catch(function () { band = false; xabar = { x: 1, uz: 'Tarmoq xatosi. Qayta urinib köring.', ru: 'Ошибка сети. Попробуйте ещё раз.' }; chiz(); }); }
 
+  // BHM: tasdiq belgisi narxi undan hisoblanadi (BHMning foizi, 1 000 söm aniqlikda). Yangi qiymat oldindan, kuchga kirish sanasi bilan kiritiladi.
+  var bhmQiymat = { s: '', q: '' };
+  function sanaKor(s) { return s ? s.slice(8, 10) + '.' + s.slice(5, 7) + '.' + s.slice(0, 4) : ''; }
+  function bhmQator(q) {
+    var B = D.bhm; if (!B) return;
+    var w = el('div', 'bh-bhm'), t = el('div', 'bh-bhm-t');
+    t.appendChild(el('b', '', 'Belgi narxi BHMga bağlangan', 'Цена отметки привязана к БРВ'));
+    t.appendChild(el('span', '', 'BHM ' + som(B.bhm) + ' söm (' + sanaKor(B.sana) + ' dan) × ' + B.foiz + '% = ' + som(B.narx) + ' söm / 30 kun', 'БРВ ' + som(B.bhm) + ' сум (с ' + sanaKor(B.sana) + ') × ' + B.foiz + '% = ' + som(B.narx) + ' сум / 30 дней'));
+    if (B.kelgusi) {
+      var k = B.kelgusi, kq = el('span', 'bh-bhm-k', sanaKor(k.sana) + ' dan: BHM ' + som(k.bhm) + ' söm → belgi ' + som(k.narx) + ' söm', 'С ' + sanaKor(k.sana) + ': БРВ ' + som(k.bhm) + ' сум → отметка ' + som(k.narx) + ' сум');
+      t.appendChild(kq);
+      if (D.ega) { var ob = el('button', 'tg-b ogoh-b', 'Bekor qiliş', 'Отменить'); ob.type = 'button'; ob.addEventListener('click', function () { amal('/admin/bhm', { ochir: k.sana }, ob, function () { return { uz: 'Kelgusi BHM qiymati bekor qilindi.', ru: 'Будущее значение БРВ отменено.' }; }); }); t.appendChild(ob); }
+    }
+    w.appendChild(t);
+    if (D.ega) {
+      var f = el('div', 'bh-f');
+      var sn = document.createElement('input'); sn.type = 'date'; sn.value = bhmQiymat.s; sn.setAttribute('aria-label', til() === 'ru' ? 'Дата вступления в силу' : 'Kuçga kiriş sanasi'); sn.addEventListener('input', function () { bhmQiymat.s = sn.value; });
+      var qi = kirit('', 'Yangi BHM, masalan 470 000', 'Новая БРВ, например 470 000'); sonYoz(qi); qi.value = bhmQiymat.q; qi.addEventListener('input', function () { bhmQiymat.q = qi.value; });
+      var sb = el('button', 'tg-a', 'Saqlaş', 'Сохранить'); sb.type = 'button';
+      sb.addEventListener('click', function () {
+        var v = sonOl(qi); if (!sn.value) { xabar = xato({ xato: 'sana' }); chiz(); return; }
+        amal('/admin/bhm', { sana: sn.value, qiymat: v }, sb, function (j) { bhmQiymat = { s: '', q: '' }; return { uz: '✓ BHM saqlandi. ' + sanaKor(sn.value) + ' dan belgi narxi: ' + som(Math.round(v * j.foiz / 100000) * 1000) + ' söm.', ru: '✓ БРВ сохранена. С ' + sanaKor(sn.value) + ' цена отметки: ' + som(Math.round(v * j.foiz / 100000) * 1000) + ' сум.' }; });
+      });
+      f.appendChild(sn); f.appendChild(qi); f.appendChild(sb); w.appendChild(f);
+      w.appendChild(el('p', 'kich-izoh', 'BHM farmon bilan özgarganda yangi miqdorni va kuçga kiriş sanasini kiriting. Şu kundan sayt, bot va hisob-kitob özi yangi narxga ötadi; avtomatik uzaytirishi yoqilgan hamkorlarga 10 kun oldin bot xabar beradi. Tölangan muddat eski narxda qoladi.', 'При изменении БРВ указом введите новый размер и дату вступления в силу. С этого дня сайт, бот и расчёты сами перейдут на новую цену; партнёрам с автопродлением бот сообщит за 10 дней. Оплаченный срок остаётся по старой цене.'));
+    }
+    q.appendChild(w);
+  }
   function bonusQator(q) {
     var w = el('div', 'bh-bonus'); w.appendChild(el('b', '', '🎁 Bayram bonusi', '🎁 Праздничный бонус'));
     var s = kirit('', 'Summa, masalan 10 000', 'Сумма, например 10 000'); sonYoz(s); s.value = bonusQiymat.s; s.addEventListener('input', function () { bonusQiymat.s = s.value; bonusKut = false; });
@@ -102,6 +130,7 @@
     var faol = D.hamkorlar.filter(function (h) { return h.faol; }).length, jami = D.hamkorlar.reduce(function (s, h) { return s + h.asosiy; }, 0);
     q.appendChild(el('p', 'kich-izoh', 'Belgisi faol: ' + faol + ' ta · Hamyonlardagi asosiy mablağ: ' + som(jami) + ' söm · Belgi narxi: ' + som(D.narx) + ' söm / 30 kun', 'С отметкой: ' + faol + ' · Основные средства на кошельках: ' + som(jami) + ' сум · Цена отметки: ' + som(D.narx) + ' сум / 30 дней'));
     if (xabar) q.appendChild(el('p', xabar.x ? 'xato' : 'bh-ok', xabar.uz, xabar.ru));
+    bhmQator(q);
     if (r('bonus')) bonusQator(q);
     var iz = document.createElement('input'); iz.type = 'search'; iz.className = 'bh-izla'; iz.setAttribute('data-ph-uz', 'Qidiruv: nomi yoki TH-raqami'); iz.setAttribute('data-ph-ru', 'Поиск: название или TH-номер'); iz.placeholder = til() === 'ru' ? 'Поиск: название или TH-номер' : 'Qidiruv: nomi yoki TH-raqami'; iz.value = izla;
     iz.addEventListener('input', function () { izla = iz.value; var p = iz.selectionStart; chiz(); var y = J.querySelector('.bh-izla'); if (y) { y.focus(); y.setSelectionRange(p, p); } });
