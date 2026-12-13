@@ -67,7 +67,7 @@ try:
         if f not in H or ('id="%s"' % a) not in H[f]: x('qidiruv havolasi noto\'g\'ri: ' + q['s'])
 except Exception as e: x('qidiruv.js o\'qilmadi: %s' % e)
 _xz = open('xizmatlar.html', encoding='utf-8').read()   # bosh sahifa «eshik»: vaziyatlar va ariza Xizmatlar sahifasida (2026-12-12)
-if 'class="bs3-r"' not in _xz or 'href="hamkorlar.html?y=' not in _xz: x('xizmatlar sahifasida mijoz holatlari yo\'q')
+if 'href="hamkorlar.html?y=' not in _xz or 'class="xz-q"' not in _xz: x('xizmatlar sahifasida katalog yoki «Qanday ishlaydi» yo\'q')   # 2026-12-13: vaziyatlar va savollar olib tashlandi
 # ariza tizimi yopildi (2026-12-13): saytda ariza formasiga yo'l qolmasin
 for _g in [g for g in os.listdir(ild) if g.endswith('.html') and g != 'ariza.html'] + [g for g in os.listdir(ild) if g.endswith('.js') and g != 'ariza-forma.js']:   # eski forma fayli ishlatilmaydi
     if 'href="ariza.html' in o(_g) or "'ariza.html" in o(_g) or 'ariza-forma.js' in o(_g): x(_g + ': ariza formasiga havola qolgan')

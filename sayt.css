@@ -1189,6 +1189,35 @@ html[data-tema="tun"] .bs5-bep { background: #1D3A2A; color: #8FE0B0; }
   .es-n { align-self: end; }
   .es-m { align-self: end; }
 } }
+/* Xizmatlar: ixcham «Qanday ishlaydi» (Bratan, 2026-12-13) — 3 qadam bir qatorda, ostida kafolatlar */
+.xz-k { padding: 8px 0 56px; }
+.xz-q { padding: 44px 0 48px; background: var(--f); border-top: 1px solid var(--ch); }
+.xz-qs { margin: 0 0 22px; font-size: 22px; font-weight: 500; letter-spacing: -.015em; }
+.xz-qq { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.xz-qq li { display: flex; gap: 14px; align-items: flex-start; }
+.xz-qn { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #E9E6D2; color: var(--z); font-weight: 600; font-size: 15px; font-variant-numeric: tabular-nums; }
+.xz-qq b { display: block; font-size: 16px; font-weight: 600; margin: 5px 0 3px; }
+.xz-qq span span { font-size: 14px; line-height: 1.45; opacity: .72; }
+.xz-qp { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--ch); }
+.xz-af { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.xz-af li { display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 500; }
+.xz-af svg { width: 16px; height: 16px; color: #2E8A5C; flex: none; }
+.xz-yoq { margin: 0; font-size: 14px; }
+.xz-yoq a { color: var(--z); font-weight: 600; text-underline-offset: 3px; }
+@media (max-width: 760px) {
+  .xz-k { padding: 4px 0 40px; } .xz-q { padding: 32px 0 36px; }
+  .xz-qq { grid-template-columns: 1fr; gap: 14px; } .xz-qq b { margin-top: 6px; }
+  .xz-af { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; } .xz-af li { font-size: 13.5px; align-items: flex-start; }
+}
+html[data-tema="tun"] .xz-q { background: #17180F; border-color: #2F3124; }
+html[data-tema="tun"] .xz-qp { border-color: #2F3124; }
+html[data-tema="tun"] .xz-qn { background: #2A2C1E; color: #D3D691; }
+html[data-tema="tun"] .xz-af svg { color: #6FD39A; }
+html[data-tema="tun"] .xz-yoq a { color: #D3D691; }
+main > section:has(> .ich > .xz-tug) { padding-bottom: 36px; }
+.xz-k .tur { margin-top: 0; }
+.xz-yoq a { white-space: nowrap; }
+@media (max-width: 760px) { main > section:has(> .ich > .xz-tug) { padding-bottom: 24px; } }
 /* TUN:BOSH — avtomatik, qo'lda o'zgartirmang (tun_yasa.py) */
 html[data-tema="tun"] header.bosh { background: #5C5E28; }
 html[data-tema="tun"] .qidir input { background: #222419; }
