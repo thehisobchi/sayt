@@ -63,7 +63,7 @@ export function sbOylik(matn, ru) {
   const j = v * 0.12, inps = v * 0.001, soc = v * 0.12;
   return ru
     ? `💰 Зарплата ${som(v)} сум:\n• НДФЛ 12% — ${som(j)} сум (в т.ч. ИНПС 0,1% — ${som(inps)})\n• На руки — ${som(v - j)} сум\n• Соцналог работодателя 12% — ${som(soc)} сум\n\nПодробнее и обратный расчёт — в калькуляторе.`
-    : `💰 Oylik ${som(v)} söm:\n• JShDS 12% — ${som(j)} söm (şundan INPS 0,1% — ${som(inps)})\n• Qölga tegadi — ${som(v - j)} söm\n• Iş beruvçining ijtimoiy soliği 12% — ${som(soc)} söm\n\nBatafsil va teskari hisob — kalkulyatorda.`;
+    : `💰 Oylik ${som(v)} söm:\n• JŞDS 12% — ${som(j)} söm (şundan INPS 0,1% — ${som(inps)})\n• Qölga tegadi — ${som(v - j)} söm\n• Iş beruvçining ijtimoiy soliği 12% — ${som(soc)} söm\n\nBatafsil va teskari hisob — kalkulyatorda.`;
 }
 
 const OY_UZ = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];

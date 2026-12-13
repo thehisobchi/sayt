@@ -74,7 +74,7 @@
   function bos(uz, ru) { nat.appendChild(el('p', 'kl-bos', uz, ru)); }
   function soliq(blok, jami) {
     var j = jami * JSHDS;
-    blok.appendChild(qator('JShDS (12%)', 'НДФЛ (12%)', som(j), SOM, '', 'Şundan INPS (0,1%) — ' + som(jami * INPS) + ' söm', 'В том числе ИНПС (0,1%) — ' + som(jami * INPS) + ' сум'));
+    blok.appendChild(qator('JŞDS (12%)', 'НДФЛ (12%)', som(j), SOM, '', 'Şundan INPS (0,1%) — ' + som(jami * INPS) + ' söm', 'В том числе ИНПС (0,1%) — ' + som(jami * INPS) + ' сум'));
     blok.appendChild(qator('Qölga tegadi', 'На руки', som(jami - j), SOM, 'ox-asosiy'));
   }
   function korsat() { fT.style.display = holat.yon === 't' ? '' : 'none'; fK.style.display = holat.yon === 'k' ? '' : 'none'; hisobla(); }

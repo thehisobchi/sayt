@@ -225,7 +225,7 @@ const izohOqi = (h) => { try { const o = JSON.parse(h.izohlar || '{}'); return o
 
 // ---- nazoratchi va tarjimon (Bratan, 2026-12-07): anketa saqlanganda qoidalar + Workers AI; yashil = darhol saytda, sariq = egasi ko'radi, qizil = rad
 const APS = /['ʻʼ‘’`]/;
-export function yangiAlif(s) { return String(s || "").split(/(https?:\/\/\S+|MChJ|MCHJ|JShShIR|YaTT|THE HISOBCHI)/).map((q, i) => i % 2 ? q : q.replace(new RegExp("([OoGg])" + APS.source, "g"), (m, h) => ({ O: "Ö", o: "ö", G: "Ğ", g: "ğ" })[h]).replace(/SH/g, "Ş").replace(/Sh/g, "Ş").replace(/sh/g, "ş").replace(/CH/g, "Ç").replace(/Ch/g, "Ç").replace(/ch/g, "ç")).join(""); }
+export function yangiAlif(s) { return String(s || "").split(/(https?:\/\/\S+|YaTT|THE HISOBCHI)/).map((q, i) => i % 2 ? q : q.replace(new RegExp("([OoGg])" + APS.source, "g"), (m, h) => ({ O: "Ö", o: "ö", G: "Ğ", g: "ğ" })[h]).replace(/SH/g, "Ş").replace(/Sh/g, "Ş").replace(/sh/g, "ş").replace(/CH/g, "Ç").replace(/Ch/g, "Ç").replace(/ch/g, "ç")).join(""); }
 export const ruMi = (s) => (String(s || "").match(/[Ѐ-ӿ]/g) || []).length > String(s || "").length * 0.3;
 const QIZIL_SOZ = /kazino|казино|stavka|ставк|1xbet|melbet|porn|порн|seks|секс|narkot|наркот|jalab|сука|бля|хуй|пизд|ебан/i;
 const SARIQ_SOZ = /https?:\/\/|www\.|t\.me\/|@[a-z0-9_]{4,}|\+?998[\s-]?\d|\d{2}[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}/i;

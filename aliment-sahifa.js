@@ -70,11 +70,11 @@
       var j = o * JSHDS, net = o - j, ulush = net * u[0], al = Math.max(ulush, minJ), chek = o * 0.7, cheklandi = al > chek;
       if (cheklandi) al = chek;
       x1.appendChild(qator('Hisoblangan oylik', 'Начисленная зарплата', som(o), SOM));
-      x1.appendChild(qator('JShDS (12%)', 'НДФЛ (12%)', som(j), SOM));
+      x1.appendChild(qator('JŞDS (12%)', 'НДФЛ (12%)', som(j), SOM));
       x1.appendChild(qator('Aliment hisoblanadigan summa', 'База для алиментов', som(net), SOM, '', 'Soliq uşlangandan keyingi qoldiq', 'Остаток после удержания налога'));
       x1.appendChild(qator('Ulush', 'Доля', u[1], null, '', bolaUz + ' uçun', 'на ' + bolaRu));
       x2.appendChild(qator('Oyiga aliment', 'Алименты в месяц', som(al), SOM, 'ox-asosiy', ulush < minJ && !cheklandi ? 'Eng kam miqdor qöllandi: har bir bolaga ' + som(minB) + ' söm' : (n === 2 ? 'Har bir bolaga ' + som(al / n) + ' söm' : ''), ulush < minJ && !cheklandi ? 'Применён минимум: ' + som(minB) + ' сум на каждого ребёнка' : (n === 2 ? 'На каждого ребёнка ' + som(al / n) + ' сум' : '')));
-      x2.appendChild(qator('Tölovçining qölida qoladi', 'Остаётся у плательщика', som(net - al), SOM, '', 'Oylik − JShDS − aliment', 'Зарплата − НДФЛ − алименты'));
+      x2.appendChild(qator('Tölovçining qölida qoladi', 'Остаётся у плательщика', som(net - al), SOM, '', 'Oylik − JŞDS − aliment', 'Зарплата − НДФЛ − алименты'));
       nat.appendChild(x1); nat.appendChild(x2);
       if (cheklandi) nat.appendChild(el('p', 'ox-yil', 'Uşlab qoliş hisoblangan oylikning 70 foizi bilan çeklandi (Mehnat kodeksi 270-modda).', 'Удержание ограничено 70% начисленной зарплаты (ст. 270 Трудового кодекса).'));
     } else {
@@ -110,7 +110,7 @@
   var a1 = el('a', 'tugma asosiy', 'Yurist topiş', 'Найти юриста'); a1.href = 'hamkorlar.html?y=huquqiy-xizmat'; b1.appendChild(a1);
   var b2 = el('div', 'kl-taklif kl-oq');
   b2.appendChild(el('h3', '', 'Oylik kalkulyatori', 'Калькулятор зарплаты'));
-  b2.appendChild(el('p', '', 'Oylikdan JShDS va qölga tegadigan summa.', 'НДФЛ и сумма на руки.'));
+  b2.appendChild(el('p', '', 'Oylikdan JŞDS va qölga tegadigan summa.', 'НДФЛ и сумма на руки.'));
   var a2 = el('a', 'tugma', 'Hisoblaş', 'Рассчитать'); a2.href = 'oylik-kalkulyator.html'; b2.appendChild(a2);
   past.appendChild(b1); past.appendChild(b2); K.appendChild(past);
   K.appendChild(el('p', 'kl-izoh', 'Hisob Oila kodeksining 99-moddasi böyiça, ota-ona örtasida kelişuv bölmagan hol uçun. Sud tomonlarning ahvolini hisobga olib ulushni kamaytirişi yoki köpaytirişi, qat’iy summa belgilaşi mumkin. Aliment iş haqidan taşqari boşqa daromadlardan ham uşlanadi. Bu hisob möljal uçun, yuridik maslahat emas.', 'Расчёт по статье 99 Семейного кодекса для случая, когда соглашения между родителями нет. Суд может уменьшить или увеличить долю с учётом положения сторон или назначить твёрдую сумму. Алименты удерживаются и с других доходов, кроме зарплаты. Расчёт ориентировочный и не является юридической консультацией.'));

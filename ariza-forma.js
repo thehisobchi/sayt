@@ -20,9 +20,9 @@
     var q = el('div', 'qut'), may = el('div', 'may');
     var yv = [['', 'Yönalişni tanlang', 'Выберите направление']]; Object.keys(Y).forEach(function (k) { yv.push([k, Y[k].nom, Y[k].nom_ru || Y[k].nom]); });
     f.yonalish = maydon(may, 'Yönaliş', 'Направление', tanlov(yv, tanlangan), true);
-    f.korxona = maydon(may, 'Siz kimsiz', 'Кто вы', tanlov([['mchj', 'MChJ', 'ООО'], ['yatt', 'YaTT', 'ИП'], ['jismoniy', 'Jismoniy şaxs', 'Физическое лицо'], ['boshqa', 'Boşqa', 'Другое']], 'mchj'));
+    f.korxona = maydon(may, 'Siz kimsiz', 'Кто вы', tanlov([['mchj', 'MÇJ', 'ООО'], ['yatt', 'YaTT', 'ИП'], ['jismoniy', 'Jismoniy şaxs', 'Физическое лицо'], ['boshqa', 'Boşqa', 'Другое']], 'mchj'));
     f.hudud = maydon(may, 'Şahar yoki tuman', 'Город или район', ph(inp(60), 'Masalan: Toşkent, Çilonzor', 'Например: Ташкент, Чиланзар'));
-    f.izoh = maydon(may, 'Nima kerak', 'Что нужно', ph(document.createElement('textarea'), 'Masalan: MChJ uçun oylik buxgalteriya va soliq hisobotlari', 'Например: ежемесячная бухгалтерия и налоговая отчётность для ООО'), true);
+    f.izoh = maydon(may, 'Nima kerak', 'Что нужно', ph(document.createElement('textarea'), 'Masalan: MÇJ uçun oylik buxgalteriya va soliq hisobotlari', 'Например: ежемесячная бухгалтерия и налоговая отчётность для ООО'), true);
     f.izoh.maxLength = 600; f.izoh.rows = 4;
     f.muddat = maydon(may, 'Qaçon kerak (ixtiyoriy)', 'Когда нужно (необязательно)', ph(inp(60), 'Masalan: şu haftada', 'Например: на этой неделе'));
     f.byudjet = maydon(may, 'Byudjet, söm (ixtiyoriy)', 'Бюджет, сум (необязательно)', ph(inp(15), 'Masalan: 1 000 000', 'Например: 1 000 000')); f.byudjet.inputMode = 'numeric';

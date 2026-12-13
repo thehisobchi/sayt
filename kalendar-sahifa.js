@@ -12,7 +12,7 @@
   function til() { return document.documentElement.lang === 'ru' ? 'ru' : 'uz'; }
   // Bot matni eski alifboda keladi — sayt yangi alifboda (qisqartmalar o'zgarmaydi)
   function yangi(s) {
-    return String(s).split(/(JShDS|MChJ|YaTT|INPS|QQS|BHMS)/).map(function (q, i) {
+    return String(s).split(/(YaTT|INPS|QQS|BHMS)/).map(function (q, i) {
       return i % 2 ? q : q.replace(/O‘/g, 'Ö').replace(/o‘/g, 'ö').replace(/G‘/g, 'Ğ').replace(/g‘/g, 'ğ').replace(/SH/g, 'Ş').replace(/Sh/g, 'Ş').replace(/sh/g, 'ş').replace(/CH/g, 'Ç').replace(/Ch/g, 'Ç').replace(/ch/g, 'ç');
     }).join('');
   }

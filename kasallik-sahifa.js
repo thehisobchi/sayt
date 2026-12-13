@@ -121,7 +121,7 @@
   var a1 = el('a', 'tugma asosiy', 'Buxgalter topiş', 'Найти бухгалтера'); a1.href = 'hamkorlar.html?y=buxgalteriya'; b1.appendChild(a1);
   var b2 = el('div', 'kl-taklif kl-oq');
   b2.appendChild(el('h3', '', 'Oylik kalkulyatori', 'Калькулятор зарплаты'));
-  b2.appendChild(el('p', '', 'Oylikdan JShDS, qölga tegadigan summa va iş beruvçining ijtimoiy soliği.', 'НДФЛ, сумма на руки и социальный налог работодателя.'));
+  b2.appendChild(el('p', '', 'Oylikdan JŞDS, qölga tegadigan summa va iş beruvçining ijtimoiy soliği.', 'НДФЛ, сумма на руки и социальный налог работодателя.'));
   var a2 = el('a', 'tugma', 'Hisoblaş', 'Рассчитать'); a2.href = 'oylik-kalkulyator.html'; b2.appendChild(a2);
   past.appendChild(b1); past.appendChild(b2); K.appendChild(past);
   K.appendChild(el('p', 'kl-izoh', 'Hisob Vazirlar Mahkamasining 2025-yil 17-dekabrdagi 796-son qaroriga 4-ilova (Nizom) böyiça, 2026-yil 1-iyuldan boşlangan kasallik varaqalari uçun. Bola parvarişi, homiladorlik va tuğiş nafaqalari boşqa qoidalar böyiça hisoblanadi. Aniq summani Jamğarma tayinlaydi; bu hisob möljal uçun.', 'Расчёт по Положению (приложение 4 к постановлению Кабмина № 796 от 17 декабря 2025 года) для больничных, начавшихся с 1 июля 2026 года. Уход за ребёнком, пособия по беременности и родам считаются по другим правилам. Точную сумму назначает Фонд; расчёт ориентировочный.'));

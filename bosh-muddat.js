@@ -11,7 +11,7 @@
   var OY_RUB = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
   var ru = document.documentElement.lang === 'ru';
   function yangi(s) {
-    return String(s).split(/(JShDS|MChJ|YaTT|INPS|QQS|BHMS)/).map(function (q, i) {
+    return String(s).split(/(YaTT|INPS|QQS|BHMS)/).map(function (q, i) {
       return i % 2 ? q : q.replace(/O‘/g, 'Ö').replace(/o‘/g, 'ö').replace(/G‘/g, 'Ğ').replace(/g‘/g, 'ğ').replace(/SH/g, 'Ş').replace(/Sh/g, 'Ş').replace(/sh/g, 'ş').replace(/CH/g, 'Ç').replace(/Ch/g, 'Ç').replace(/ch/g, 'ç');
     }).join('');
   }
@@ -34,7 +34,7 @@
   // Profil tanlanmagan bo'lsa — har bir asosiy soliq turidan eng yaqin muddat va u kimga tegishli ekani
   // (oddiy odam faqat "aylanma"ni ko'rib, QQS to'lovchilar uchun emas deb o'ylamasin — Bratan, 2026-12-12)
   var PROFIL = es.rejim === 'qqs' || es.rejim === 'aylanma';
-  var TUR = [[/^JShDS/, 'Xodimi bor barcha korxonalar', 'Все работодатели'], [/^Aylanma/, 'Aylanma soliq to‘lovchilari', 'Плательщики налога с оборота'],
+  var TUR = [[/^J(?:Sh|Ş)DS/, 'Xodimi bor barcha korxonalar', 'Все работодатели'], [/^Aylanma/, 'Aylanma soliq to‘lovchilari', 'Плательщики налога с оборота'],
     [/^QQS/, 'QQS to‘lovchilari', 'Плательщики НДС'], [/^Foyda/, 'Foyda solig‘i to‘lovchilari', 'Плательщики налога на прибыль']];
   function tur(m) { for (var i = 0; i < TUR.length; i++) if (TUR[i][0].test(m.uz)) return i; return -1; }
   var so = [];

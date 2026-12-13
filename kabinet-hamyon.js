@@ -37,7 +37,7 @@
     else {
       t.appendChild(el('b', '', 'Tasdiq belgisi — oyiga ' + som(D.narx) + ' söm', 'Отметка «Проверено» — ' + som(D.narx) + ' сум в месяц'));
       t.appendChild(el('span', 'hy-bhm', 'Narx — BHMning ' + bf() + ' foizi, BHM özgarsa özi yangilanadi.', 'Цена — ' + bf() + '% БРВ, при изменении БРВ обновляется сама.'));
-      t.appendChild(el('span', '', 'Olish uçun YaTT yoki MChJ guvohnomangizni yuboring — tekşirilgaç belgi yonadi.', 'Отправьте свидетельство ИП или ООО — после проверки отметка включится.'));
+      t.appendChild(el('span', '', 'Olish uçun YaTT yoki MÇJ guvohnomangizni yuboring — tekşirilgaç belgi yonadi.', 'Отправьте свидетельство ИП или ООО — после проверки отметка включится.'));
       var h = el('a', 'kich', 'Hujjat yuboriş', 'Отправить документ'); h.href = ALOQA + 'galochka'; h.target = '_blank'; h.rel = 'noopener'; t.appendChild(h);
     }
     w.appendChild(t); q.appendChild(w);

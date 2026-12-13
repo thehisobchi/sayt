@@ -34,7 +34,7 @@ export const VOSITALAR = [
 const APS = /[‘’'ʻʼ`]/;
 // o'zbekcha matnni yangi alifboga o'giradi; havola, @nom, qisqartmalar va brendlar o'zgarmaydi
 export function yangi(s) {
-  return String(s || '').split(/(https?:\/\/\S+|\S*thehisobchi\S*|@\w+|MChJ|YaTT|JShDS|INPS|QQS|BHM|THE HISOBCHI|THOffice)/i).map((q, i) => i % 2 ? q : q
+  return String(s || '').split(/(https?:\/\/\S+|\S*thehisobchi\S*|@\w+|YaTT|INPS|QQS|BHM|THE HISOBCHI|THOffice)/i).map((q, i) => i % 2 ? q : q
     .replace(new RegExp('([OoGg])' + APS.source, 'g'), (m, h) => ({ O: 'Ö', o: 'ö', G: 'Ğ', g: 'ğ' })[h])
     .replace(/SH/g, 'Ş').replace(/Sh/g, 'Ş').replace(/sh/g, 'ş').replace(/CH/g, 'Ç').replace(/Ch/g, 'Ç').replace(/ch/g, 'ç')).join('');
 }

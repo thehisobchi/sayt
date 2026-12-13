@@ -142,6 +142,17 @@ for fp in sorted(_g.glob(os.path.join(ild, 'oz', '*.html'))):
 for fp in sorted(_g.glob(os.path.join(ild, '*.html')) + _g.glob(os.path.join(ild, '*.js'))):
     t = open(fp, encoding='utf-8').read()
     for m in set(_LAT_XATO.findall(t)): x(os.path.basename(fp) + ': matn qoidasiga zid: ' + m)
+# Qisqartmalar yangi alifboda (Bratan, 2026-12-13): MÇJ, JŞDS, JŞŞIR. Korxona nomlari va bazadagi qiymatlar o'zgarmaydi.
+_ESKI_Q = re.compile(r'\b(?:MChJ|JShDS|JShShIR)\b')
+for fp in sorted(_g.glob(os.path.join(ild, '*.html'))):
+    t = re.sub(r'<script.*?</script>|<style.*?</style>|<meta[^>]*>|<title>.*?</title>|data-ru="[^"]*"|data-[a-z]-(?:uz|ru)="[^"]*"', ' ', open(fp, encoding='utf-8').read(), flags=re.S)   # meta tavsif — qidiruv uchun rasmiy lotinda
+    for m in set(_ESKI_Q.findall(html.unescape(t))): x(os.path.basename(fp) + ': yangi alifboda eski qisqartma: ' + m)
+for fp in sorted(_g.glob(os.path.join(ild, '*.js'))):
+    for n, L in enumerate(open(fp, encoding='utf-8').read().split('\n'), 1):
+        st = L.strip()
+        if st.startswith(('/*', '*', '//')) or re.search(r'QOLSIN|TURLAR|\.split\(/|\\bMChJ|\[\'mchj\'', L): continue
+        for m in set(_ESKI_Q.findall(' '.join(re.findall(r"'[^'\n]*'|\"[^\"\n]*\"|`[^`\n]*`", L)))):
+            x(os.path.basename(fp) + ':' + str(n) + ': yangi alifboda eski qisqartma: ' + m)
 for s in OGOH: print('OGOHLANTIRISH:', s)
 for s in XATO: print('XATO:', s)
 print('Kartalar: %d, ochiq: %d, tarjima juftlari: %d' % (len(nom), len(hol), len(uz)))

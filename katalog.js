@@ -105,7 +105,7 @@
   function karta(x, top) {
     var a = el('article', 'kq' + (top ? ' top' : '')), bo = el('div', 'kq-bosh'), av = el('div', 'kq-av', String(x.nom).charAt(0).toUpperCase()), t = el('div');
     av.style.background = rang(x.nom); var nm = el('div', 'kq-nm', x.nom); if (x.gal) nm.appendChild(galBelgi()); t.appendChild(nm);
-    var ks = [x.tur, x.shahar].filter(Boolean).join(' · '), ksr = [x.tur_ru || x.tur, x.shahar_ru || x.shahar].filter(Boolean).join(' · ');
+    var ks = [x.tur && x.tur.replace(/\bMChJ\b/g, 'MÇJ'), x.shahar].filter(Boolean).join(' · '), ksr = [x.tur_ru || x.tur, x.shahar_ru || x.shahar].filter(Boolean).join(' · ');
     if (ks) t.appendChild(el('div', 'kq-tur', ks, ksr));
     bo.appendChild(av); bo.appendChild(t); a.appendChild(bo);
     if (x.tavsif) a.appendChild(el('p', 'kq-tv', x.tavsif, x.tavsif_ru || x.tavsif)); a.appendChild(narxEl(x.narx)); xizmatlar(a, x.xizmatlar);
@@ -126,7 +126,7 @@
   function mos(x) { return (!tanlov.shahar || x.shahar === tanlov.shahar) && (!tanlov.tur || x.tur === tanlov.tur) && (!tanlov.tek || x.gal); }
   function tanla(maydon, uz, ru) {
     var s = document.createElement('select'); s.className = 'ch'; var o = el('option', '', uz, ru); o.value = ''; s.appendChild(o); var kor = {};
-    R.forEach(function (x) { var v = x[maydon]; if (v && !kor[v]) { kor[v] = 1; var q = el('option', '', v, x[maydon + '_ru'] || v); q.value = v; s.appendChild(q); } });
+    R.forEach(function (x) { var v = x[maydon]; if (v && !kor[v]) { kor[v] = 1; var q = el('option', '', maydon === 'tur' ? v.replace(/\bMChJ\b/g, 'MÇJ') : v, x[maydon + '_ru'] || v); q.value = v; s.appendChild(q); } });
     s.addEventListener('change', function () { tanlov[maydon] = s.value; chiz(); }); return s;
   }
   var sar = el('div', 'sar');

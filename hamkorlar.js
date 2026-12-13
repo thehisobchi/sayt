@@ -113,7 +113,7 @@ window.TH_HAMKOR = {
       "izoh": "Mutaxassisni özingiz tanlang va töğridan-töğri kelişing.",
       "izoh_ru": "Выберите специалиста сами и договоритесь напрямую.",
       "oz": false,
-      "tavsif": "YaTT yoki MChJ sifatida röyxatdan ötiş: korxona nomi böş yoki bandligini tekşiriş va nomni oldindan zaxiraga oliş.",
+      "tavsif": "YaTT yoki MÇJ sifatida röyxatdan ötiş: korxona nomi böş yoki bandligini tekşiriş va nomni oldindan zaxiraga oliş.",
       "tavsif_ru": "Регистрация ИП или ООО: проверка, свободно ли название компании, и его предварительное резервирование.",
       "rasmiy": null,
       "royxat": []
