@@ -1231,6 +1231,8 @@ main > section.sb { padding-bottom: 36px; }
 html[data-tema="tun"] .dl .bs5-p { background: #1B1C13; border-color: #2F3124; color: #ECE8D4; }
 html[data-tema="tun"] .dl .bs5-p:hover { border-color: #4A4C38; }
 html[data-tema="tun"] .dl .bs5-pt { background: #C3C67F; color: #17180E; }
+.xz-qp { justify-content: flex-start; }
+.xz-qq span span { display: block; }
 /* TUN:BOSH — avtomatik, qo'lda o'zgartirmang (tun_yasa.py) */
 html[data-tema="tun"] header.bosh { background: #5C5E28; }
 html[data-tema="tun"] .qidir input { background: #222419; }
