@@ -1,0 +1,550 @@
+// THIjara — interfeys. Bitta universal kabinet: men berganlar va men olganlar, boşqaruvchi, subijara.
+(function () {
+  'use strict';
+  var H = window.Hisob, M = window.Model, Store = window.Store;
+  var B = null;                       // baza
+  var S = { bolim: 'bosh', yon: 'hammasi', shYon: 'berdim', ochiq: null, qidir: '' };
+
+  // ---------- yordamchilar ----------
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function fmt(t) { return (Number(t || 0) / 100).toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/ /g, ' '); }
+  function son(v) { var x = String(v == null ? '' : v).replace(/\s/g, '').replace(',', '.'); var n = parseFloat(x); return isNaN(n) ? 0 : n; }
+  function sana(s) { if (!s) return 'sanasiz'; var a = s.split('-'); return a[2] + '.' + a[1] + '.' + a[0]; }
+  function xabar(m) { var x = $('xabar'); x.textContent = m; x.hidden = false; clearTimeout(xabar.t); xabar.t = setTimeout(function () { x.hidden = true; }, 2600); }
+  function saqla(m) { return Store.saqla(B).then(function () { if (m) xabar(m); }, function (e) { xabar('Saqlab bo\'lmadi: ' + e.message); }); }
+  function shaxs(id) { return B.shaxslar.filter(function (s) { return s.id === id; })[0]; }
+  function obyekt(id) { return B.obyektlar.filter(function (o) { return o.id === id; })[0]; }
+  function shartnoma(id) { return B.shartnomalar.filter(function (s) { return s.id === id; })[0]; }
+  function ism(id) { if (id === 'men') return 'Men'; var s = shaxs(id); return s ? s.fio : 'öçirilgan şaxs'; }
+  function ue(x) { return '<bdi data-asl>' + esc(x) + '</bdi>'; }   // foydalanuvçi kiritgan matn: alifbo özgartirmaydi (ism, marka, manzil)
+  function onNom(o) { return ue(M.obyektNomi(o)); }
+  function turNom(o) { return esc((M.TURLAR[o.tur] || M.TURLAR.boshqa).nom); }
+  var HOLAT = { tolangan: ['Tölangan', 'yashil'], qisman: ['Qisman tölangan', 'sariq'], kutilmoqda: ['Kutilmoqda', ''], kechikkan: ['Kechikkan', 'qizil'], 'qisman-kechikkan': ['Qisman, kechikkan', 'qizil'] };
+  function pill(h) { var x = HOLAT[h] || [h, '']; return '<span class="pill ' + x[1] + '">' + x[0] + '</span>'; }
+  function yonOn(y) { return B.sozlama.yonalish[y] !== false; }
+  function faolYon(o) { return yonOn(M.yon(o)); }
+
+  // ---------- kommunal, jarima va boşqa hisoblar ----------
+  var HTUR = [['svet', 'Elektr energiya'], ['gaz', 'Gaz'], ['suv', 'Suv'], ['issiq', 'Issiqlik va issiq suv'], ['chiqindi', 'Çiqindi'], ['internet', 'Internet'], ['jarima', 'Jarima (YHXX)'], ['parkovka', 'Avtoturargoh'], ['soliq', 'Mol-mulk soliği'], ['boshqa', 'Boşqa']];
+  function htNom(t) { var x = HTUR.filter(function (h) { return h[0] === t; })[0]; return x ? x[1] : t; }
+  function hTolanmagan(ob) { return (B.hisoblar || []).filter(function (h) { return !h.tolandi && (!ob || h.obyektId === ob); }); }
+  function hZimma(h) {
+    if (h.zimma === 'ijarachi') { var sh = B.shartnomalar.filter(function (x) { return x.obyektId === h.obyektId && x.yonalish === 'berdim' && x.holat === 'faol'; })[0]; return 'ijarachi' + (sh ? ': ' + ism(sh.tomon) : ''); }
+    return h.zimma === 'ega' ? 'ega: ' + ism((obyekt(h.obyektId) || {}).egasi) : 'men';
+  }
+  function hJadval(L, obUstun) {
+    return '<table><tr><th>Sana</th>' + (obUstun ? '<th>Obyekt</th>' : '') + '<th>Turi</th><th>Kim tölaydi</th><th>Izoh</th><th class="n">Summa</th><th>Holati</th><th></th></tr>' + L.map(function (h) {
+      return '<tr><td>' + sana(h.sana) + '</td>' + (obUstun ? '<td><a href="#" data-act="obyektOch" data-id="' + h.obyektId + '">' + onNom(obyekt(h.obyektId) || {}) + '</a></td>' : '') + '<td>' + esc(htNom(h.tur)) + (h.davr ? ' <span class="izoh">(' + esc(h.davr) + ')</span>' : '') + '</td><td>' + esc(hZimma(h)) + '</td><td>' + ue(h.izoh || '') + '</td><td class="n">' + fmt(h.summa) + '</td><td>' + (h.tolandi ? '<span class="pill yashil">Tölangan ' + sana(h.tolandi) + '</span>' : (h.muddat && h.muddat < M.bugun() ? '<span class="pill qizil">Muddati ötgan</span>' : '<span class="pill sariq">Tölanmagan</span>')) + '</td><td style="white-space:nowrap">' + (h.tolandi ? '<button class="btn sm ghost" data-act="hisobQayt" data-id="' + h.id + '">Bekor qiliş</button>' : '<button class="btn sm" data-act="hisobTol" data-id="' + h.id + '">Tölandi</button>') + ' <button class="btn sm ghost" data-act="hisobTahrir" data-id="' + h.id + '">Tahrirlaş</button> <button class="btn sm xavf" data-act="hisobOchir" data-id="' + h.id + '">Öçiriş</button></td></tr>';
+    }).join('') + '</table>';
+  }
+  function hisobForma(h, obId) {
+    var o = obyekt(obId || h.obyektId), avto = o && o.tur === 'avto', ijarada = o && bandMi(o);
+    h = h || { sana: M.bugun(), tur: avto ? 'jarima' : 'svet', zimma: ijarada ? 'ijarachi' : 'men' };
+    och('<h1>' + (h.id ? 'Hisobni tahrirlaş' : 'Kommunal, jarima yoki boşqa hisob') + ' — ' + onNom(o) + '</h1><div class="ustun2">' + sel('tur', 'Turi', HTUR, h.tur) + fld('summa', 'Summa', h.summa ? h.summa / 100 : '', 'text', ' inputmode="decimal"') + fld('sana', 'Hisob (qaror) sanasi', h.sana, 'date') + fld('muddat', 'Tölaş muddati (ixtiyoriy)', h.muddat, 'date') + fld('davr', 'Davr (masalan: noyabr 2026) yoki qaror raqami', h.davr) +
+      sel('zimma', 'Kim tölaydi', [['ijarachi', 'Ijarachi'], ['men', 'Men'], ['ega', 'Obyekt egasi']], h.zimma) + '</div>' + fld('izoh', 'Izoh (hisoblagiç körsatkiçi, jarima joyi va h.k.)', h.izoh) +
+      '<div class="tugmalar"><button class="btn ghost" data-act="yop">Bekor qiliş</button><button class="btn" data-act="hisobSaqla" data-id="' + (h.id || '') + '" data-ob="' + o.id + '">Saqlaş</button></div>');
+  }
+
+  // ---------- navigatsiya ----------
+  var BOLIM = [['bosh', 'Bosh sahifa'], ['obyektlar', 'Obyektlar'], ['shartnomalar', 'Şartnomalar'], ['shaxslar', 'Şaxslar'], ['hisobotlar', 'Hisobotlar'], ['sozlama', 'Sozlamalar']];
+  function nav() { $('nav').innerHTML = BOLIM.map(function (b) { return '<button data-act="bolim" data-v="' + b[0] + '"' + (S.bolim === b[0] ? ' class="on"' : '') + '>' + b[1] + '</button>'; }).join(''); }
+  function chiz() {
+    nav();
+    var f = { bosh: bosh, obyektlar: obyektlar, obyekt: obyektKarta, shartnomalar: shartnomalar, shartnoma: shartnomaKarta, shaxslar: shaxslar, shaxs: shaxsKarta, hisobotlar: hisobotlar, sozlama: sozlama }[S.bolim] || bosh;
+    $('ilova').innerHTML = f();
+  }
+  function ot(bolim, ochiq) { S.bolim = bolim; S.ochiq = ochiq || null; chiz(); window.scrollTo(0, 0); }
+
+  // ---------- bosh sahifa ----------
+  function bosh() {
+    var x = M.xulosa(B), h = '<h1>' + (B.sozlama.ism ? esc(B.sozlama.ism) + ' — bugungi holat' : 'Bugungi holat') + '</h1>';
+    h += '<div class="kartalar">' +
+      karta('Menga qarzlar (muddati ötgan)', fmt(x.kirimQarz), x.kirimKech.length + ' ta şartnoma', x.kirimQarz ? 'qizil' : '') +
+      karta('Bu oy kutilgan kirim', fmt(x.buOyKutilgan), 'jadval bo\'yiça', '') +
+      karta('Bu oy tushgan kirim', fmt(x.buOyTushgan), 'kelgan tölovlar', 'yashil') +
+      karta('Men tölashim kerak', fmt(x.chiqimQarz), x.chiqim.length + ' ta (7 kun ichida va kechikkan)', x.chiqimQarz ? 'qizil' : '') + '</div>';
+    if (!B.obyektlar.length) h += '<div class="panel"><div class="bosh">Hali obyekt yöq. Avval ijaraga beradigan yoki olgan obyektingizni qöşing (avtomobil, kvartira, bino, texnika…), keyin şartnoma tuzing. <button class="btn sm" data-act="obyektYangi">Obyekt qöşiş</button></div></div>';
+    h += royxat('Muddati ötgan tölovlar — kim qança berişi kerak', x.kirimKech, true);
+    var ht = hTolanmagan(), htI = ht.filter(function (q) { return q.zimma === 'ijarachi'; }), htM = ht.filter(function (q) { return q.zimma !== 'ijarachi'; });
+    if (ht.length) h += '<div class="panel"><h2>Tölanmagan kommunal va jarimalar — ijarachilar ' + fmt(htI.reduce(function (a, q) { return a + q.summa; }, 0)) + ', men va egalar ' + fmt(htM.reduce(function (a, q) { return a + q.summa; }, 0)) + '</h2>' + hJadval(ht, true) + '</div>';
+    h += royxat('7 kun ichida tölanadiganlar', x.kirimBugun, false);
+    if (x.chiqim.length) h += royxat('Men tölashim kerak (men olganlar)', x.chiqim, true);
+    if (x.muddatlar.length) h += '<div class="panel"><h2>Sug\'urta va texnik körik muddatlari (30 kun ichida)</h2><table><tr><th>Obyekt</th><th>Nima</th><th>Muddati</th><th></th></tr>' + x.muddatlar.map(function (m) { return '<tr class="bos" data-act="obyektOch" data-id="' + m.ob.id + '"><td>' + onNom(m.ob) + '</td><td>' + m.nom + '</td><td>' + sana(m.sana) + '</td><td>' + (m.otgan ? '<span class="pill qizil">Muddati ötgan</span>' : '<span class="pill sariq">Yaqinlaşmoqda</span>') + '</td></tr>'; }).join('') + '</table></div>';
+    if (x.tugash.length) h += '<div class="panel"><h2>30 kun ichida tugaydigan şartnomalar</h2><table><tr><th>Şartnoma</th><th>Obyekt</th><th>Tomon</th><th>Tugaşi</th></tr>' + x.tugash.map(function (t) { return '<tr class="bos" data-act="shOch" data-id="' + t.sh.id + '"><td>' + ue(t.sh.raqam) + '</td><td>' + onNom(t.ob) + '</td><td>' + (t.tomon ? ue(t.tomon.fio) : 'şaxs yöq') + '</td><td>' + sana(t.sana) + '</td></tr>'; }).join('') + '</table></div>';
+    return h;
+  }
+  function karta(i, s, q, cls) { return '<div class="karta ' + cls + '"><div class="i">' + i + '</div><div class="s">' + s + '</div><div class="i">' + q + '</div></div>'; }
+  function royxat(t, arr, qarz) {
+    if (!arr.length) return '<div class="panel"><h2>' + t + '</h2><div class="bosh">Hozircha yöq.</div></div>';
+    return '<div class="panel"><h2>' + t + '</h2><table><tr><th>Şartnoma</th><th>Obyekt</th><th>Tomon</th><th>Telefon</th><th>Keyingi tölov</th><th class="n">' + (qarz ? 'Qarz' : 'Summa') + '</th><th class="n">Kechikiş</th><th></th></tr>' +
+      arr.map(function (q) {
+        var k = q.h.keyingi, kech = q.h.qatorlar.reduce(function (a, r) { return Math.max(a, r.holat.indexOf('kechikkan') >= 0 ? r.kechikish : 0); }, 0);
+        return '<tr class="bos" data-act="shOch" data-id="' + q.sh.id + '"><td>' + ue(q.sh.raqam) + '</td><td>' + onNom(q.ob) + '</td><td>' + (q.tomon ? ue(q.tomon.fio) : 'şaxs yöq') + '</td><td>' + esc(q.tomon && q.tomon.tel || '') + '</td><td>' + (k ? sana(k.sana) : 'tölangan') + '</td><td class="n"><b>' + fmt(qarz ? q.h.qarz : (k ? k.summa - k.tolandi : 0)) + '</b></td><td class="n">' + kech + ' kun</td><td style="white-space:nowrap"><button class="btn sm" data-act="tolovYangi" data-id="' + q.sh.id + '">Tölov</button> <button class="btn sm ghost" data-act="eslatmaMatn" data-id="' + q.sh.id + '">Eslatma</button></td></tr>';
+      }).join('') + '</table></div>';
+  }
+
+  // ---------- obyektlar ----------
+  function yonTablar(joriy, act) {
+    var t = [['hammasi', 'Hammasi']].concat(Object.keys(M.YONALISH).filter(yonOn).map(function (k) { return [k, M.YONALISH[k]]; }));
+    return '<div class="tablar">' + t.map(function (x) { return '<button data-act="' + act + '" data-v="' + x[0] + '"' + (joriy === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>';
+  }
+  function bandMi(o) { return B.shartnomalar.filter(function (sh) { return sh.holat === 'faol' && sh.obyektId === o.id && sh.yonalish === 'berdim'; })[0]; }
+  function obyektlar() {
+    var q = S.qidir.toLowerCase();
+    var L = B.obyektlar.filter(function (o) { return faolYon(o) && (S.yon === 'hammasi' || M.yon(o) === S.yon) && (!q || JSON.stringify([o.nom, o.f, ism(o.egasi)]).toLowerCase().indexOf(q) >= 0); });
+    var h = '<div class="yuqori"><h1>Obyektlar</h1><input style="max-width:260px" placeholder="Qidiriş: raqam, manzil, ega…" data-inp="qidir" value="' + esc(S.qidir) + '"><button class="btn" data-act="obyektYangi">+ Obyekt</button></div>' + yonTablar(S.yon, 'yonTab');
+    if (!L.length) return h + '<div class="panel"><div class="bosh">Obyekt topilmadi.</div></div>';
+    return h + '<div class="panel"><table><tr><th>Obyekt</th><th>Turi</th><th>Egasi</th><th>Holati</th><th>Kimda</th></tr>' + L.map(function (o) {
+      var sh = bandMi(o), bolak = o.ota ? ' <span class="izoh">(' + onNom(obyekt(o.ota)) + ' bölagi)</span>' : '';
+      return '<tr class="bos" data-act="obyektOch" data-id="' + o.id + '"><td>' + ((o.rasmlar || [])[0] ? '<img class="miniat" src="' + o.rasmlar[0] + '" alt="">' : '') + '<b>' + onNom(o) + '</b>' + bolak + '</td><td>' + turNom(o) + '</td><td>' + ue(ism(o.egasi)) + '</td><td>' + (sh ? '<span class="pill yashil">Ijarada</span>' : '<span class="pill">Böş</span>') + '</td><td>' + (sh ? ue(ism(sh.tomon)) : 'hech kimda emas') + '</td></tr>';
+    }).join('') + '</table></div>';
+  }
+  function obyektKarta() {
+    var o = obyekt(S.ochiq); if (!o) return '<div class="bosh">Obyekt topilmadi.</div>';
+    var t = M.TURLAR[o.tur] || M.TURLAR.boshqa, f = o.f || {}, fo = M.obyektFoyda(B, o.id);
+    var h = '<button class="orqaga" data-act="bolim" data-v="obyektlar">← Obyektlar</button><div class="yuqori"><h1>' + onNom(o) + '</h1><button class="btn" data-act="shYangi" data-ob="' + o.id + '">+ Şartnoma</button><button class="btn ghost" data-act="obyektTahrir" data-id="' + o.id + '">Tahrirlaş</button><button class="btn ghost" data-act="bolakYangi" data-id="' + o.id + '">+ Bölak (subijara)</button><button class="btn xavf" data-act="obyektOchir" data-id="' + o.id + '">Öçiriş</button></div>';
+    h += '<div class="panel"><div class="malumot"><div><span>Turi</span>' + esc(t.nom) + '</div><div><span>Egasi</span>' + ue(ism(o.egasi)) + (o.egasi !== 'men' ? ' (komissiya ' + (o.komissiya || 0) + '%)' : '') + '</div>' +
+      t.m.map(function (m) { return '<div><span>' + m[1] + '</span>' + (f[m[0]] ? ue(m[2] === 'date' ? sana(f[m[0]]) : f[m[0]]) : '<span class="izoh">kiritilmagan</span>') + '</div>'; }).join('') +
+      '<div><span>Qiymati</span>' + fmt(H.T(o.narx || 0)) + '</div>' + (o.ota ? '<div><span>Asosiy obyekt</span>' + onNom(obyekt(o.ota)) + '</div>' : '') + (o.izoh ? '<div><span>Izoh</span>' + ue(o.izoh) + '</div>' : '') + '</div></div>';
+    if ((o.rasmlar || []).length) h += '<div class="panel" style="padding:10px 16px"><div class="rasmlar">' + o.rasmlar.map(function (r, i) { return '<span class="rasmq"><img src="' + r + '" data-act="rasm" alt=""><button class="rasmx" data-act="obRasmOchir" data-id="' + o.id + '" data-i="' + i + '">×</button></span>'; }).join('') + '</div></div>';
+    h += '<div class="kartalar">' + karta('Kirim (tölovlar)', fmt(fo.kirim), 'men berganlar bo\'yiça', 'yashil') + karta('Chiqim (ijara haqi)', fmt(fo.chiqim), 'men olganlar bo\'yiça', '') + karta('Xarajatlar', fmt(fo.xarajat), 'ta\'mir, sug\'urta va boşqa', '') + karta('Natija', fmt(fo.foyda), 'kirim − chiqim − xarajat', fo.foyda < 0 ? 'qizil' : 'yashil') + '</div>';
+    var shl = B.shartnomalar.filter(function (sh) { return sh.obyektId === o.id; });
+    h += '<div class="panel"><h2>Şartnomalar</h2>' + (shl.length ? shJadval(shl) : '<div class="bosh">Şartnoma yöq.</div>') + '</div>';
+    var bol = B.obyektlar.filter(function (x) { return x.ota === o.id; });
+    if (bol.length) h += '<div class="panel"><h2>Bölaklar (subijara)</h2><table><tr><th>Bölak</th><th>Holati</th><th>Kimda</th></tr>' + bol.map(function (x) { var sh = bandMi(x); return '<tr class="bos" data-act="obyektOch" data-id="' + x.id + '"><td>' + onNom(x) + '</td><td>' + (sh ? '<span class="pill yashil">Ijarada</span>' : '<span class="pill">Böş</span>') + '</td><td>' + (sh ? ue(ism(sh.tomon)) : 'hech kimda emas') + '</td></tr>'; }).join('') + '</table></div>';
+    var hl = (B.hisoblar || []).filter(function (x) { return x.obyektId === o.id; }).sort(function (a, b) { return a.sana < b.sana ? 1 : -1; });
+    h += '<div class="panel"><div class="qator" style="padding:0 16px"><h2 class="grow">Kommunal, jarimalar va boşqa hisoblar' + (hTolanmagan(o.id).length ? ' — tölanmagan ' + fmt(hTolanmagan(o.id).reduce(function (a, q) { return a + q.summa; }, 0)) : '') + '</h2><button class="btn sm ghost" data-act="hisobYangi" data-id="' + o.id + '">+ Hisob</button></div>' + (hl.length ? hJadval(hl, false) : '<div class="bosh">Kiritilmagan. Svet, gaz, suv hisoblari yoki YHXX jarimasini qöşsangiz, kim tölaşi kerakligi bilan bosh sahifada çiqib turadi.</div>') + '</div>';
+    var xl = B.xarajatlar.filter(function (x) { return x.obyektId === o.id; });
+    h += '<div class="panel"><div class="qator" style="padding:0 16px"><h2 class="grow">Xarajatlar</h2><button class="btn sm ghost" data-act="xarajatYangi" data-id="' + o.id + '">+ Xarajat</button></div>' + (xl.length ? '<table><tr><th>Sana</th><th>Turi</th><th>Izoh</th><th class="n">Summa</th><th></th></tr>' + xl.map(function (x) { return '<tr><td>' + sana(x.sana) + '</td><td>' + esc(x.tur) + (x.egaHisobidan ? ' <span class="pill">ega hisobidan</span>' : '') + '</td><td>' + ue(x.izoh || '') + '</td><td class="n">' + fmt(x.summa) + '</td><td><button class="btn sm xavf" data-act="xarajatOchir" data-id="' + x.id + '">Öçiriş</button></td></tr>'; }).join('') + '</table>' : '<div class="bosh">Xarajat kiritilmagan.</div>') + '</div>';
+    return h;
+  }
+
+  // ---------- shartnomalar ----------
+  function shJadval(L) {
+    return '<table><tr><th>Raqam</th><th>Obyekt</th><th>' + 'Tomon</th><th>Turi</th><th class="n">Oylik</th><th>Keyingi tölov</th><th class="n">Qarz</th><th>Holati</th></tr>' + L.map(function (sh) {
+      var h = M.holat(sh), k = h.keyingi, ob = obyekt(sh.obyektId);
+      var hol = sh.holat !== 'faol' ? '<span class="pill">' + (sh.holat === 'yakunlangan' ? 'Yakunlangan' : 'Bekor qilingan') + '</span>' : (h.qarz ? '<span class="pill qizil">Qarzdor</span>' : '<span class="pill yashil">Faol</span>');
+      return '<tr class="bos" data-act="shOch" data-id="' + sh.id + '"><td>' + ue(sh.raqam) + '<div class="izoh">' + (sh.yonalish === 'berdim' ? 'men berdim' : 'men oldim') + '</div></td><td>' + onNom(ob) + '</td><td>' + ue(ism(sh.tomon)) + '</td><td>' + (sh.tur === 'vikup' ? 'Vikup' : 'Ijara') + '</td><td class="n">' + fmt(sh.jadval && sh.jadval[0] ? sh.jadval[0].summa : 0) + '</td><td>' + (k ? sana(k.sana) : 'hammasi tölangan') + '</td><td class="n">' + fmt(h.qarz) + '</td><td>' + hol + '</td></tr>';
+    }).join('') + '</table>';
+  }
+  function shartnomalar() {
+    var q = S.qidir.toLowerCase();
+    var L = B.shartnomalar.filter(function (sh) { var ob = obyekt(sh.obyektId); return sh.yonalish === S.shYon && (!ob || faolYon(ob)) && (S.yon === 'hammasi' || (ob && M.yon(ob) === S.yon)) && (!q || JSON.stringify([sh.raqam, ism(sh.tomon), ob && ob.f, ob && ob.nom]).toLowerCase().indexOf(q) >= 0); });
+    L.sort(function (a, b) { return (a.holat === 'faol' ? 0 : 1) - (b.holat === 'faol' ? 0 : 1) || (a.raqam < b.raqam ? 1 : -1); });
+    var h = '<div class="yuqori"><h1>Şartnomalar</h1><input style="max-width:260px" placeholder="Qidiriş: raqam, ism, davlat raqami…" data-inp="qidir" value="' + esc(S.qidir) + '"><button class="btn" data-act="shYangi">+ Şartnoma</button></div>';
+    h += '<div class="tablar"><button data-act="shYon" data-v="berdim"' + (S.shYon === 'berdim' ? ' class="on"' : '') + '>Men berganlar</button><button data-act="shYon" data-v="oldim"' + (S.shYon === 'oldim' ? ' class="on"' : '') + '>Men olganlar</button></div>' + yonTablar(S.yon, 'yonTab');
+    return h + '<div class="panel">' + (L.length ? shJadval(L) : '<div class="bosh">Şartnoma topilmadi.</div>') + '</div>';
+  }
+  function shartnomaKarta() {
+    var sh = shartnoma(S.ochiq); if (!sh) return '<div class="bosh">Şartnoma topilmadi.</div>';
+    var ob = obyekt(sh.obyektId), h0 = M.holat(sh), g = sh.garov || {};
+    var h = '<button class="orqaga" data-act="bolim" data-v="shartnomalar">← Şartnomalar</button><div class="yuqori"><h1>' + ue(sh.raqam) + ' — <a href="#" data-act="obyektOch" data-id="' + (ob ? ob.id : '') + '">' + onNom(ob) + '</a></h1>';
+    if (sh.holat === 'faol') h += '<button class="btn" data-act="tolovYangi" data-id="' + sh.id + '">+ Tölov</button><button class="btn ghost" data-act="dalYangi" data-id="' + sh.id + '">+ Dalolatnoma</button><button class="btn ghost" data-act="shYakun" data-id="' + sh.id + '">Yakunlaş</button>' + (sh.tur !== 'vikup' ? '<button class="btn ghost" data-act="shUzayt" data-id="' + sh.id + '">Uzaytiriş</button>' : (h0.qolganJami > 0 ? '<button class="btn ghost" data-act="chegirma" data-id="' + sh.id + '">Chegirma</button>' : ''));
+    else h += '<button class="btn ghost" data-act="shQayta" data-id="' + sh.id + '">Qayta faollaştiriş</button>';
+    if (sh.tur === 'vikup' && h0.qolganJami <= 0) h += '<button class="btn" data-act="wordEgalik" data-id="' + sh.id + '">Egalikka ötkaziş dalolatnomasi</button>';
+    h += '<button class="btn ghost" data-act="shTahrir" data-id="' + sh.id + '">Tahrirlaş</button><button class="btn ghost" data-act="wordSh" data-id="' + sh.id + '">Şartnoma (Word)</button><button class="btn ghost" data-act="wordAkt" data-id="' + sh.id + '">Soliştiriş dalolatnomasi</button><button class="btn ghost" data-act="chop">Chop etiş</button><button class="btn xavf" data-act="shOchir" data-id="' + sh.id + '">Öçiriş</button></div>';
+    h += '<div class="panel"><div class="malumot"><div><span>Yönaliş</span>' + (sh.yonalish === 'berdim' ? 'Men ijaraga berdim' : 'Men ijaraga oldim') + '</div><div><span>' + (sh.yonalish === 'berdim' ? 'Ijarachi' : 'Ijaraga beruvçi') + '</span><a href="#" data-act="shaxsOch" data-id="' + esc(sh.tomon) + '">' + ue(ism(sh.tomon)) + '</a>' + (shaxs(sh.tomon) && shaxs(sh.tomon).tel ? ', ' + esc(shaxs(sh.tomon).tel) : '') + '</div>' +
+      '<div><span>Turi</span>' + (sh.tur === 'vikup' ? 'Vikup (ijara keyin egalikka ötadi)' : 'Ijara') + '</div><div><span>Şartnoma sanasi</span>' + sana(sh.sana) + '</div><div><span>Tölov kuni</span>har oyning ' + (sh.tolovKuni || 1) + '-sanasi</div><div><span>Muddat</span>' + (sh.oylar || 0) + ' oy</div>' +
+      (sh.tur === 'vikup' ? '<div><span>Narxi</span>' + fmt(H.T(sh.narx)) + '</div><div><span>Boşlang\'ich tölov</span>' + fmt(H.T(sh.boshlangich)) + '</div><div><span>Ustama</span>' + (sh.ustamaTuri === 'summa' ? fmt(H.T(sh.ustamaSumma)) : (sh.ustamaFoiz || 0) + '%') + '</div>' : '') +
+      '<div><span>Jami jadval bo\'yiça</span>' + fmt((sh.jadval || []).reduce(function (a, r) { return a + r.summa; }, 0)) + '</div><div><span>Tölangan</span>' + fmt((sh.tolovlar || []).reduce(function (a, t) { return a + t.summa; }, 0)) + '</div><div><span>Qolgan</span><b>' + fmt(h0.qolganJami) + '</b></div><div><span>Muddati ötgan qarz</span><b style="color:var(--late)">' + fmt(h0.qarz) + '</b></div>' + (h0.avans ? '<div><span>Ortiqça tölangan (avans)</span>' + fmt(h0.avans) + '</div>' : '') + ((sh.chegirmalar || []).length ? '<div><span>Chegirma (beruvçi ixtiyori bilan)</span>' + fmt(sh.chegirmalar.reduce(function (a, c) { return a + c.summa; }, 0)) + '</div>' : '') +
+      (ob && ob.egasi !== 'men' && sh.yonalish === 'berdim' ? '<div><span>Ko\'rinish</span>Ega ijarachini ' + (sh.korinish && sh.korinish.egaIjarachini === false ? 'körmaydi' : 'köradi') + ', ijarachi egani ' + (sh.korinish && sh.korinish.ijarachiEgani ? 'köradi' : 'körmaydi') + '</div>' : '') + (sh.izoh ? '<div><span>Izoh</span>' + ue(sh.izoh) + '</div>' : '') + '</div></div>';
+    h += '<div class="panel"><h2>Tölov jadvali</h2><table><tr><th>#</th><th>Sana</th><th class="n">Summa</th><th class="n">Tölandi</th><th class="n">Qoldi</th><th>Holati</th><th class="n">Kechikiş</th></tr>' + h0.qatorlar.map(function (r) { return '<tr><td>' + r.n + '</td><td>' + sana(r.sana) + '</td><td class="n">' + fmt(r.summa) + '</td><td class="n">' + fmt(r.tolandi) + '</td><td class="n">' + fmt(r.summa - r.tolandi) + '</td><td>' + pill(r.holat) + '</td><td class="n">' + (r.kechikish || 0) + ' kun</td></tr>'; }).join('') + '</table></div>';
+    var tl = (sh.tolovlar || []).slice().sort(function (a, b) { return a.sana < b.sana ? 1 : -1; });
+    h += '<div class="panel"><h2>Tölovlar</h2>' + (tl.length ? '<table><tr><th>Sana</th><th>Usul</th><th>Izoh</th><th class="n">Summa</th><th></th></tr>' + tl.map(function (t) { return '<tr><td>' + sana(t.sana) + '</td><td>' + esc({ naqd: 'naqd', karta: 'karta', bank: 'bank ötkazmasi', click: 'elektron hamyon', boshqa: 'boşqa' }[t.usul] || t.usul || '') + '</td><td>' + ue(t.izoh || '') + '</td><td class="n">' + fmt(t.summa) + '</td><td style="white-space:nowrap"><button class="btn sm ghost" data-act="wordKv" data-sh="' + sh.id + '" data-id="' + t.id + '">Kvitansiya</button> <button class="btn sm xavf" data-act="tolovOchir" data-sh="' + sh.id + '" data-id="' + t.id + '">Öçiriş</button></td></tr>'; }).join('') + '</table>' : '<div class="bosh">Hali tölov kelmagan.</div>') + '</div>';
+    h += '<div class="panel"><div class="qator" style="padding:0 16px"><h2 class="grow">Garov puli (zalog)</h2><button class="btn sm ghost" data-act="garovAmal" data-id="' + sh.id + '" data-v="ushlandi">Uşlab qoliş</button><button class="btn sm ghost" data-act="garovAmal" data-id="' + sh.id + '" data-v="qaytarildi">Qaytariş</button></div><div class="malumot"><div><span>Olingan</span>' + fmt(g.summa || 0) + '</div><div><span>Uşlab qolingan</span>' + fmt((g.ushlandi || []).reduce(function (a, x) { return a + x.summa; }, 0)) + '</div><div><span>Qaytarilgan</span>' + fmt((g.qaytarildi || []).reduce(function (a, x) { return a + x.summa; }, 0)) + '</div><div><span>Qoldiq</span><b>' + fmt(M.garovQoldiq(sh)) + '</b></div></div>' +
+      ((g.ushlandi || []).length ? '<div class="bosh">' + g.ushlandi.map(function (x) { return sana(x.sana) + ' — ' + fmt(x.summa) + ': ' + esc(x.sabab || ''); }).join('<br>') + '</div>' : '') + '</div>';
+    var dl = sh.dalolatnomalar || [];
+    h += '<div class="panel"><h2>Topşiriş-qabul dalolatnomalari</h2>' + (dl.length ? dl.map(function (d) { return '<div style="padding:8px 16px;border-bottom:1px solid #eeeee2"><b>' + (d.tur === 'qaytarildi' ? 'Qaytarib olindi' : 'Topşirildi') + '</b> — ' + sana(d.sana) + (d.km ? ', yurgan masofa: ' + esc(d.km) + ' km' : '') + (d.hisoblagich ? ', hisoblagiç: ' + esc(d.hisoblagich) : '') + (d.izoh ? '<div class="izoh">' + ue(d.izoh) + '</div>' : '') + '<div class="rasmlar">' + (d.rasmlar || []).map(function (r, i) { return '<img src="' + r + '" data-act="rasm" data-sh="' + sh.id + '" data-d="' + d.id + '" data-i="' + i + '" alt="">'; }).join('') + '</div><button class="btn sm ghost" style="margin-top:6px" data-act="wordDal" data-sh="' + sh.id + '" data-id="' + d.id + '">Dalolatnoma (Word)</button> <button class="btn sm xavf" style="margin-top:6px" data-act="dalOchir" data-sh="' + sh.id + '" data-id="' + d.id + '">Öçiriş</button></div>'; }).join('') : '<div class="bosh">Dalolatnoma yöq. Obyektni berişda va qaytarib olişda holatini rasmlar bilan qayd eting — nizo çiqsa, dalil böladi.</div>') + '</div>';
+    return h;
+  }
+
+  // ---------- shaxslar ----------
+  function shaxslar() {
+    var q = S.qidir.toLowerCase(), L = B.shaxslar.filter(function (s) { return !q || JSON.stringify(s).toLowerCase().indexOf(q) >= 0; });
+    var h = '<div class="yuqori"><h1>Şaxslar</h1><input style="max-width:260px" placeholder="Qidiriş: ism, telefon…" data-inp="qidir" value="' + esc(S.qidir) + '"><button class="btn" data-act="shaxsYangi">+ Şaxs</button></div>';
+    if (!L.length) return h + '<div class="panel"><div class="bosh">Hali hech kim kiritilmagan. Ijarachilar, ijaraga beruvçilar va siz boşqaradigan obyektlarning egalari şu yerda turadi.</div></div>';
+    return h + '<div class="panel"><table><tr><th>F.I.Ş. / nomi</th><th>Telefon</th><th>Kimligi</th><th class="n">Menga qarzi</th></tr>' + L.map(function (s) {
+      var rol = [], qarz = 0;
+      B.shartnomalar.forEach(function (sh) { if (sh.tomon !== s.id) return; rol.push(sh.yonalish === 'berdim' ? 'ijarachi' : 'ijaraga beruvçi'); if (sh.yonalish === 'berdim' && sh.holat === 'faol') qarz += M.holat(sh).qarz; });
+      if (B.obyektlar.some(function (o) { return o.egasi === s.id; })) rol.push('ega (men boşqaraman)');
+      rol = rol.filter(function (x, i) { return rol.indexOf(x) === i; });
+      return '<tr class="bos" data-act="shaxsOch" data-id="' + s.id + '"><td><b>' + ue(s.fio) + '</b></td><td>' + esc(s.tel || '') + '</td><td>' + (rol.join(', ') || 'bog\'lanmagan') + '</td><td class="n">' + fmt(qarz) + '</td></tr>';
+    }).join('') + '</table></div>';
+  }
+  function shaxsKarta() {
+    var s = shaxs(S.ochiq); if (!s) return '<div class="bosh">Şaxs topilmadi.</div>';
+    var h = '<button class="orqaga" data-act="bolim" data-v="shaxslar">← Şaxslar</button><div class="yuqori"><h1>' + ue(s.fio) + '</h1><button class="btn ghost" data-act="shaxsTahrir" data-id="' + s.id + '">Tahrirlaş</button><button class="btn xavf" data-act="shaxsOchir" data-id="' + s.id + '">Öçiriş</button></div>';
+    h += '<div class="panel"><div class="malumot"><div><span>Telefon</span>' + esc(s.tel || 'kiritilmagan') + '</div><div><span>Qöşimça telefon</span>' + esc(s.tel2 || 'kiritilmagan') + '</div><div><span>JŞŞIR / STIR</span>' + esc(s.pinfl || 'kiritilmagan') + '</div><div><span>Pasport</span>' + esc(s.pasport || 'kiritilmagan') + '</div><div><span>Manzil</span>' + ue(s.manzil || 'kiritilmagan') + '</div>' + (s.izoh ? '<div><span>Iç izoh (faqat sizga körinadi)</span>' + esc(s.izoh) + '</div>' : '') + '</div></div>';
+    var shl = B.shartnomalar.filter(function (sh) { return sh.tomon === s.id; });
+    h += '<div class="panel"><h2>Şartnomalar</h2>' + (shl.length ? shJadval(shl) : '<div class="bosh">Şartnoma yöq.</div>') + '</div>';
+    if (B.obyektlar.some(function (o) { return o.egasi === s.id; })) h += egaBlok(s.id);
+    return h;
+  }
+  function egaBlok(egaId) {
+    var r = M.egaHisobot(B, egaId), ot = (B.otkazmalar || []).filter(function (x) { return x.shaxsId === egaId; });
+    return '<div class="panel"><div class="qator" style="padding:0 16px"><h2 class="grow">Boşqaruv hisoboti — ' + ue(ism(egaId)) + ' obyektlari (' + r.obyektlar.length + ' ta)</h2><button class="btn sm ghost" data-act="otkazmaYangi" data-id="' + egaId + '">+ Egaga ötkazma</button></div>' +
+      '<div class="malumot"><div><span>Ijarachilardan yig\'ildi</span>' + fmt(r.tushum) + '</div><div><span>Mening komissiyam</span>' + fmt(r.komissiya) + '</div><div><span>Ega hisobidan xarajatlar</span>' + fmt(r.xarajat) + '</div><div><span>Egaga ötkazildi</span>' + fmt(r.otkazildi) + '</div><div><span>Egaga berilişi kerak</span><b>' + fmt(r.qoldiq) + '</b></div></div>' +
+      (ot.length ? '<table><tr><th>Ötkazma sanasi</th><th>Izoh</th><th class="n">Summa</th><th></th></tr>' + ot.map(function (x) { return '<tr><td>' + sana(x.sana) + '</td><td>' + ue(x.izoh || '') + '</td><td class="n">' + fmt(x.summa) + '</td><td><button class="btn sm xavf" data-act="otkazmaOchir" data-id="' + x.id + '">Öçiriş</button></td></tr>'; }).join('') + '</table>' : '') + '</div>';
+  }
+
+  // ---------- hisobotlar ----------
+  function hisobotlar() {
+    var h = '<div class="yuqori"><h1>Hisobotlar</h1><button class="btn ghost" data-act="excel">Excel\'ga çiqariş</button></div>', egalar = B.shaxslar.filter(function (s) { return B.obyektlar.some(function (o) { return o.egasi === s.id; }); });
+    // Oylar bo'yiça pul oqimi: kutilgan va haqiqiy kirim/çiqim (2 oy oldin — 9 oy keyin)
+    var bug = M.bugun(), oylar = [];
+    for (var oi = -2; oi <= 9; oi++) { var d0 = new Date(Number(bug.slice(0, 4)), Number(bug.slice(5, 7)) - 1 + oi, 1); oylar.push(d0.getFullYear() + '-' + String(d0.getMonth() + 1).padStart(2, '0')); }
+    var OQ = {}; oylar.forEach(function (m) { OQ[m] = { kk: 0, tk: 0, kc: 0, tc: 0 }; });
+    B.shartnomalar.forEach(function (sh) {
+      if (sh.holat === 'bekor') return; var ber = sh.yonalish === 'berdim';
+      (sh.jadval || []).forEach(function (r) { var m = (r.sana || '').slice(0, 7); if (OQ[m]) OQ[m][ber ? 'kk' : 'kc'] += r.summa; });
+      (sh.tolovlar || []).forEach(function (t) { var m = (t.sana || '').slice(0, 7); if (OQ[m]) OQ[m][ber ? 'tk' : 'tc'] += t.summa; });
+    });
+    var OYN = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
+    h += '<div class="panel"><h2>Oylar böyiça pul oqimi</h2><table><tr><th>Oy</th><th class="n">Kutilgan kirim</th><th class="n">Tuşgan kirim</th><th class="n">Kutilgan çiqim</th><th class="n">Tölangan çiqim</th><th class="n">Kutilgan sof natija</th></tr>' + oylar.map(function (m) {
+      var o = OQ[m], joriy = m === bug.slice(0, 7);
+      return '<tr' + (joriy ? ' style="background:#eef4f5;font-weight:600"' : '') + '><td>' + OYN[Number(m.slice(5)) - 1] + ' ' + m.slice(0, 4) + '</td><td class="n">' + fmt(o.kk) + '</td><td class="n">' + fmt(o.tk) + '</td><td class="n">' + fmt(o.kc) + '</td><td class="n">' + fmt(o.tc) + '</td><td class="n"><b style="color:' + (o.kk - o.kc < 0 ? 'var(--late)' : 'inherit') + '">' + fmt(o.kk - o.kc) + '</b></td></tr>';
+    }).join('') + '</table><div class="bosh">Kutilgan summalar — şartnomalar jadvali bo\'yiça, tuşgan va tölangan — haqiqatda kiritilgan tölovlar bo\'yiça.</div></div>';
+    var sub = M.subijara(B);
+    h += '<div class="panel"><h2>Subijara foydasi (oylik)</h2>' + (sub.length ? '<table><tr><th>Asosiy obyekt</th><th class="n">Bölaklar</th><th class="n">Ijarada</th><th class="n">Böş</th><th class="n">Men tölayman</th><th class="n">Menga tölaşadi</th><th class="n">Farqi</th></tr>' + sub.map(function (x) { return '<tr class="bos" data-act="obyektOch" data-id="' + x.ota.id + '"><td>' + onNom(x.ota) + '</td><td class="n">' + x.bolalar + '</td><td class="n">' + x.band + '</td><td class="n">' + x.bosh + '</td><td class="n">' + fmt(x.chiqim) + '</td><td class="n">' + fmt(x.kirim) + '</td><td class="n"><b style="color:' + (x.foyda < 0 ? 'var(--late)' : 'var(--ok)') + '">' + fmt(x.foyda) + '</b></td></tr>'; }).join('') + '</table><div class="bosh">Farq musbat bo\'lsa — öz qismingiz tekinga tuşadi va ustiga foyda qoladi.</div>' : '<div class="bosh">Subijara yöq. Olgan obyektingizni bölaklarga ajratib berganingizda (obyekt kartasida «+ Bölak») şu yerda hisob çiqadi.</div>') + '</div>';
+    h += '<div class="panel"><h2>Boşqaruvdagi obyektlar egalari bilan hisob</h2>' + (egalar.length ? '<table><tr><th>Ega</th><th class="n">Obyektlar</th><th class="n">Yig\'ildi</th><th class="n">Komissiya</th><th class="n">Xarajat</th><th class="n">Ötkazildi</th><th class="n">Berilişi kerak</th></tr>' + egalar.map(function (s) { var r = M.egaHisobot(B, s.id); return '<tr class="bos" data-act="shaxsOch" data-id="' + s.id + '"><td>' + ue(s.fio) + '</td><td class="n">' + r.obyektlar.length + '</td><td class="n">' + fmt(r.tushum) + '</td><td class="n">' + fmt(r.komissiya) + '</td><td class="n">' + fmt(r.xarajat) + '</td><td class="n">' + fmt(r.otkazildi) + '</td><td class="n"><b>' + fmt(r.qoldiq) + '</b></td></tr>'; }).join('') + '</table>' : '<div class="bosh">Boşqa odamlarning obyektlarini boşqarmayapsiz. Obyekt qöşişda «Egasi» qatorida boşqa şaxsni tanlasangiz, şu hisobot çiqadi.</div>') + '</div>';
+    var obs = B.obyektlar.filter(faolYon);
+    h += '<div class="panel"><h2>Obyektlar bo\'yiça natija</h2>' + (obs.length ? '<table><tr><th>Obyekt</th><th class="n">Kirim</th><th class="n">Chiqim</th><th class="n">Xarajat</th><th class="n">Natija</th></tr>' + obs.map(function (o) { var r = M.obyektFoyda(B, o.id); return '<tr class="bos" data-act="obyektOch" data-id="' + o.id + '"><td>' + onNom(o) + '</td><td class="n">' + fmt(r.kirim) + '</td><td class="n">' + fmt(r.chiqim) + '</td><td class="n">' + fmt(r.xarajat) + '</td><td class="n"><b>' + fmt(r.foyda) + '</b></td></tr>'; }).join('') + '</table>' : '<div class="bosh">Obyekt yöq.</div>') + '</div>';
+    return h;
+  }
+
+  // ---------- sozlamalar ----------
+  function sozlama() {
+    var s = B.sozlama;
+    return '<h1>Sozlamalar</h1><div class="panel" style="padding:14px 16px"><label class="m"><span>Interfeys tili</span><select data-til>' + [['uz', 'Özbekça — yangi lotin'], ['lotin', 'Oʻzbekcha — lotin'], ['kiril', 'Ўзбекча — кирилл'], ['ru', 'Русский']].map(function (t) { return '<option value="' + t[0] + '"' + ((window.THtil || 'uz') === t[0] ? ' selected' : '') + ' data-asl>' + t[1] + '</option>'; }).join('') + '</select></label></div><div class="panel" style="padding:14px 16px"><label class="m"><span>Ismingiz yoki korxona nomi (bosh sahifada körinadi)</span><input data-soz="ism" value="' + esc(s.ism) + '"></label>' +
+      '<div class="izoh" style="margin:10px 0 4px">Mening rekvizitlarim — Word şartnoma va dalolatnomalarda «Ijaraga beruvçi» yoki «Ijarachi» sifatida yoziladi:</div><div class="ustun2">' + [['fio', 'F.I.Ş. yoki korxona nomi'], ['pinfl', 'JŞŞIR yoki STIR'], ['pasport', 'Pasport seriya va raqami'], ['manzil', 'Manzil'], ['tel', 'Telefon'], ['shahar', 'Şartnoma tuziladigan şahar']].map(function (q) { return '<label class="m"><span>' + q[1] + '</span><input data-men="' + q[0] + '" value="' + esc((s.men || {})[q[0]] || (q[0] === 'shahar' ? 'Toshkent' : '')) + '"></label>'; }).join('') + '</div>' +
+      '<label class="m"><span>Vikupda standart yaxlitlaş qadami</span><select data-soz="qadam">' + [1, 10, 100, 1000, 10000].map(function (q) { return '<option value="' + q + '"' + (Number(s.qadam) === q ? ' selected' : '') + '>' + q.toLocaleString('ru-RU').replace(/ /g, ' ') + '</option>'; }).join('') + '</select></label>' +
+      '<div class="izoh" style="margin:6px 0">Qaysi yönalişlar bilan işlaysiz? Keraksizlari yaşiriladi (ma\'lumotlar öçmaydi).</div>' + Object.keys(M.YONALISH).map(function (k) { return '<label class="ch"><input type="checkbox" data-yon="' + k + '"' + (yonOn(k) ? ' checked' : '') + '> ' + M.YONALISH[k] + '</label>'; }).join('') + '</div>' +
+      '<div class="panel" style="padding:14px 16px"><h2 style="margin:0 0 6px">Zaxira nusxa</h2><div class="izoh" style="margin-bottom:10px">Barça ma\'lumot ' + (Store.turi === 'fayl' ? 'kompyuteringizda' : 'şu qurilmada') + ' saqlanadi. Telefon almaşsa yoki kompyuter buzilsa yöqolmasligi uchun vaqti-vaqti bilan zaxira oling.</div><div class="qator"><button class="btn" data-act="zaxiraOl">Zaxira nusxa oliş</button><button class="btn ghost" data-act="qollanma">Foydalanuvçi qöllanmasi</button><label class="btn ghost" style="display:inline-block">Zaxiradan tiklaş<input type="file" accept=".json,application/json" data-fayl="tiklash" hidden></label></div>' + (B.saqlandi ? '<div class="izoh" style="margin-top:8px">Oxirgi saqlaş: ' + sana(B.saqlandi.slice(0, 10)) + ' ' + B.saqlandi.slice(11, 16) + '</div>' : '') + '</div>';
+  }
+
+  // ---------- modal oynalar ----------
+  function och(html) { $('oyna').innerHTML = html; $('modal').hidden = false; var f = $('oyna').querySelector('input,select,textarea'); if (f) f.focus(); }
+  function yop() { $('modal').hidden = true; $('oyna').innerHTML = ''; }
+  function fld(nom, lab, val, typ, extra) { return '<label class="m"><span>' + lab + '</span><input name="' + nom + '" type="' + (typ || 'text') + '" value="' + esc(val == null ? '' : val) + '"' + (extra || '') + '></label>'; }
+  function sel(nom, lab, opts, val, extra) { return '<label class="m"><span>' + lab + '</span><select name="' + nom + '"' + (extra || '') + '>' + opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(val) ? ' selected' : '') + (o[2] ? ' data-asl' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label>'; }
+  function qiymat(nom) { var e = $('oyna').querySelector('[name="' + nom + '"]'); return e ? (e.type === 'checkbox' ? e.checked : e.value.trim()) : ''; }
+  function tasdiq(matn, ok) { och('<h1>Tasdiqlang</h1><p>' + matn + '</p><div class="tugmalar"><button class="btn ghost" data-act="yop">Bekor qiliş</button><button class="btn xavf" data-act="tasdiqOk">Ha, öçiriş</button></div>'); tasdiq.ok = ok; }
+  function shaxsOpts(bosh) { return [['', bosh || 'tanlang…']].concat(B.shaxslar.slice().sort(function (a, b) { return a.fio < b.fio ? -1 : 1; }).map(function (s) { return [s.id, s.fio + (s.tel ? ' — ' + s.tel : ''), 1]; })).concat([['__yangi', '+ Yangi şaxs qöşiş']]); }
+
+  function obyektForma(o, ota) {
+    o = o || { tur: ota ? ota.tur : 'avto', egasi: ota ? ota.egasi : 'men', f: {}, ota: ota ? ota.id : null };
+    var h = '<h1>' + (o.id ? 'Obyektni tahrirlaş' : ota ? 'Yangi bölak: ' + onNom(ota) : 'Yangi obyekt') + '</h1><div class="ustun2">' + turSel(o.tur) + fld('nom', 'Qisqa nomi (ixtiyoriy)', o.nom, 'text', ' placeholder="masalan: Cobalt oq, 3-xona"') + '</div><div class="ustun2" id="turMaydon">' + turMaydon(o.tur, o.f) + '</div>';
+    h += '<div class="ustun2">' + sel('egasi', 'Egasi', [['men', 'Men (öz obyektim)']].concat(shaxsOpts('').slice(1)), o.egasi, ' data-act="formaEga"') + '<span id="komQ"' + (o.egasi === 'men' ? ' hidden' : '') + '>' + fld('komissiya', 'Mening komissiyam (boşqaruv haqi), %', o.komissiya || '', 'text', ' inputmode="decimal"') + '</span>' + fld('narx', 'Qiymati (ixtiyoriy)', o.narx || '', 'text', ' inputmode="decimal"') + '</div>' + fld('izoh', 'Izoh', o.izoh) + '<label class="m"><span>Rasmlar (' + ((o.rasmlar || []).length ? 'hozir ' + o.rasmlar.length + ' ta, yangilari qöşiladi' : '8 tagaça') + ')</span><input type="file" accept="image/*" multiple name="rasmlar"></label>';
+    h += '<div class="tugmalar"><button class="btn ghost" data-act="yop">Bekor qiliş</button><button class="btn" data-act="obyektSaqla" data-id="' + (o.id || '') + '" data-ota="' + (o.ota || '') + '">Saqlaş</button></div>';
+    och(h);
+  }
+  function turSel(val) {
+    return '<label class="m"><span>Turi</span><select name="tur" data-act="formaTur">' + Object.keys(M.YONALISH).filter(yonOn).map(function (y) {
+      return '<optgroup label="' + esc(M.YONALISH[y]) + '">' + Object.keys(M.TURLAR).filter(function (k) { return M.TURLAR[k].yon === y; }).map(function (k) { return '<option value="' + k + '"' + (k === val ? ' selected' : '') + '>' + esc(M.TURLAR[k].nom) + '</option>'; }).join('') + '</optgroup>';
+    }).join('') + '</select></label>';
+  }
+  function turMaydon(tur, f) { f = f || {}; return (M.TURLAR[tur] || M.TURLAR.boshqa).m.map(function (m) { return fld('f_' + m[0], m[1], f[m[0]], m[2] === 'date' ? 'date' : 'text', m[2] === 'num' ? ' inputmode="decimal"' : ''); }).join(''); }
+
+  function shaxsForma(s, qaytish) {
+    s = s || {};
+    och('<h1>' + (s.id ? 'Şaxsni tahrirlaş' : 'Yangi şaxs') + '</h1><div class="ustun2">' + fld('fio', 'F.I.Ş. yoki korxona nomi', s.fio) + fld('tel', 'Telefon', s.tel, 'tel') + fld('tel2', 'Qöşimça telefon', s.tel2, 'tel') + fld('pinfl', 'JŞŞIR yoki STIR', s.pinfl, 'text', ' inputmode="numeric"') + fld('pasport', 'Pasport seriya va raqami', s.pasport) + fld('manzil', 'Manzil', s.manzil) + '</div>' + fld('izoh', 'Iç izoh (faqat sizga körinadi)', s.izoh) +
+      '<div class="tugmalar"><button class="btn ghost" data-act="yop">Bekor qiliş</button><button class="btn" data-act="shaxsSaqla" data-id="' + (s.id || '') + '">Saqlaş</button></div>');
+    shaxsForma.qaytish = qaytish || null;
+  }
+
+  function shForma(sh, obId) {
+    var yangi = !sh;
+    sh = sh || { yonalish: 'berdim', tur: 'ijara', sana: M.bugun(), boshSana: M.bugun(), tolovKuni: Number(M.bugun().slice(8)), oylar: 12, qadam: B.sozlama.qadam, ustamaFoiz: 25, ustamaTuri: 'foiz', qoldiq: 'oxirgi', obyektId: obId || '', korinish: { egaIjarachini: true, ijarachiEgani: false } };
+    var obs = B.obyektlar.filter(faolYon).map(function (o) { return [o.id, M.obyektNomi(o) + ' — ' + (M.TURLAR[o.tur] || {}).nom + (o.egasi !== 'men' ? ' (egasi: ' + ism(o.egasi) + ')' : ''), 1]; });
+    if (!obs.length) { xabar('Avval obyekt qöşing'); return obyektForma(); }
+    var tolangan = !yangi && (sh.tolovlar || []).length;
+    var h = '<h1>' + (yangi ? 'Yangi şartnoma' : 'Şartnomani tahrirlaş: ' + ue(sh.raqam)) + '</h1>' + (tolangan ? '<div class="ogoh">Bu şartnoma bo\'yiça tölovlar bor. Jadvalni özgartirsangiz, tölovlar yangi jadvalga qaytadan taqsimlanadi.</div>' : '') +
+      '<div class="ustun2">' + sel('yonalish', 'Yönaliş', [['berdim', 'Men ijaraga beraman'], ['oldim', 'Men ijaraga olaman']], sh.yonalish) + sel('obyektId', 'Obyekt', [['', 'tanlang…']].concat(obs), sh.obyektId) +
+      sel('tomon', sh.yonalish === 'oldim' ? 'Ijaraga beruvçi' : 'Ijarachi', shaxsOpts(), sh.tomon) + sel('tur', 'Turi', [['ijara', 'Ijara (oddiy)'], ['vikup', 'Vikup (ijara keyin egalikka ötadi)']], sh.tur, ' data-act="shQayt"') +
+      fld('sana', 'Şartnoma sanasi', sh.sana, 'date') + fld('boshSana', 'Ijara boşlanadigan sana', sh.boshSana, 'date') + fld('oylar', 'Muddati (' + ({ oy: 'oy', hafta: 'hafta', kun: 'kun' }[sh.tur === 'vikup' ? 'oy' : (sh.davr || 'oy')]) + ')', sh.oylar, 'number', ' min="1" max="3650" data-act="shQayt"') + fld('tolovKuni', 'Tölov kuni (oyning nechanchi sanasi)', sh.tolovKuni, 'number', ' min="1" max="31" data-act="shQayt"') + '</div>' +
+      '<div id="ijMaydon" class="ustun2"' + (sh.tur === 'vikup' ? ' hidden' : '') + '>' + sel('davr', 'Ijara davri', [['oy', 'Oylik'], ['hafta', 'Haftalik'], ['kun', 'Kunlik']], sh.davr || 'oy', ' data-act="shQayt"') + fld('oylik', 'Bir davr uchun ijara haqi', sh.oylik, 'text', ' inputmode="decimal" data-act="shQayt"') + '<label class="ch"><input type="checkbox" name="oldindan"' + (sh.oldindan ? ' checked' : '') + ' data-act="shQayt"> Har davr uchun tölov davr boşida (oldindan) olinadi</label><label class="ch" id="birMartaQ"><input type="checkbox" name="birMarta"' + (sh.birMarta !== false ? ' checked' : '') + ' data-act="shQayt"> Butun muddat uchun bir martada, boşlanişida tölanadi</label></div>' +
+      '<div id="vkMaydon"' + (sh.tur === 'vikup' ? '' : ' hidden') + '><div class="ustun3">' + fld('narx', 'Narxi (tan narxi)', sh.narx, 'text', ' inputmode="decimal" data-act="shQayt"') + fld('boshlangich', 'Boşlang\'ich tölov', sh.boshlangich, 'text', ' inputmode="decimal" data-act="shQayt"') + sel('ustamaTuri', 'Ustama (foyda) qanday belgilanadi', [['foiz', 'Qoldiqqa nisbatan, %'], ['summa', 'Aniq summa']], sh.ustamaTuri, ' data-act="shQayt"') +
+      fld('ustama', 'Ustama', sh.ustamaTuri === 'summa' ? sh.ustamaSumma : sh.ustamaFoiz, 'text', ' inputmode="decimal" data-act="shQayt"') + sel('qadam', 'Yaxlitlaş', [1, 10, 100, 1000, 10000].map(function (q) { return [q, q === 1 ? 'yaxlitlanmaydi' : q.toLocaleString('ru-RU').replace(/ /g, ' ') + ' gacha']; }), sh.qadam, ' data-act="shQayt"') + sel('qoldiq', 'Qoldiq qaysi oyga', [['oxirgi', 'Oxirgi oyga'], ['birinchi', 'Birinchi oyga']], sh.qoldiq, ' data-act="shQayt"') + '</div></div>' +
+      '<div class="oldindan" id="korish"></div><div class="ustun2">' + fld('garov', 'Garov puli (zalog)', sh.garov ? sh.garov.summa / 100 : '', 'text', ' inputmode="decimal"') + fld('izoh', 'Izoh', sh.izoh) + '</div>' +
+      '<div id="korMaydon"><div class="izoh">Boşqa egasining obyekti bo\'lsa — kim nimani köradi:</div><label class="ch"><input type="checkbox" name="egaIjarachini"' + (sh.korinish && sh.korinish.egaIjarachini !== false ? ' checked' : '') + '> Ega ijarachining ismi va telefonini köradi</label><label class="ch"><input type="checkbox" name="ijarachiEgani"' + (sh.korinish && sh.korinish.ijarachiEgani ? ' checked' : '') + '> Ijarachi egani köradi</label></div>' +
+      '<div class="tugmalar"><button class="btn ghost" data-act="yop">Bekor qiliş</button><button class="btn" data-act="shSaqla" data-id="' + (sh.id || '') + '">Saqlaş</button></div>';
+    och(h); shKorish();
+  }
+  function shFormaParam() {
+    var tur = qiymat('tur'), p = { tur: tur, oylar: Math.max(1, parseInt(qiymat('oylar'), 10) || 1), tolovKuni: Math.min(31, Math.max(1, parseInt(qiymat('tolovKuni'), 10) || 1)), boshSana: qiymat('boshSana') || M.bugun() };
+    if (tur === 'vikup') { p.narx = son(qiymat('narx')); p.boshlangich = son(qiymat('boshlangich')); p.ustamaTuri = qiymat('ustamaTuri'); var u = son(qiymat('ustama')); if (p.ustamaTuri === 'summa') p.ustamaSumma = u; else p.ustamaFoiz = u; p.qadam = Number(qiymat('qadam')) || 1; p.qoldiq = qiymat('qoldiq'); }
+    else { p.davr = qiymat('davr') || 'oy'; p.oylik = son(qiymat('oylik')); p.oldindan = qiymat('oldindan'); p.birMarta = p.davr !== 'oy' && qiymat('birMarta'); }
+    return p;
+  }
+  function shKorish() {
+    var tur = qiymat('tur'); $('ijMaydon').hidden = tur === 'vikup'; $('vkMaydon').hidden = tur !== 'vikup';
+    var dv = tur === 'vikup' ? 'oy' : (qiymat('davr') || 'oy'), lm = $('oyna').querySelector('[name="oylar"]').previousElementSibling, lk = $('oyna').querySelector('[name="tolovKuni"]').closest('label');
+    lm.textContent = 'Muddati (' + { oy: 'oy', hafta: 'hafta', kun: 'kun' }[dv] + ')'; lk.hidden = dv !== 'oy'; $('birMartaQ').hidden = dv === 'oy';
+    var ob = obyekt(qiymat('obyektId')); $('korMaydon').hidden = !(ob && ob.egasi !== 'men' && qiymat('yonalish') === 'berdim');
+    var k = $('korish'), p = shFormaParam(), j;
+    try { j = M.jadvalQur(p); } catch (e) { k.innerHTML = '<div class="ogoh">' + esc(e.message) + '</div>'; return; }
+    var q = j.qatorlar, birxil = q.length > 1 && q.slice(0, -1).every(function (r) { return r.summa === q[0].summa; });
+    k.innerHTML = '<b>Jadval:</b> ' + (tur === 'vikup' ? 'qoldiq ' + fmt(j.qoldiq) + ' + ustama ' + fmt(j.ustama) + ' = <b>' + fmt(j.jami) + '</b>; ' : 'jami <b>' + fmt(j.jami) + '</b>; ') +
+      (dv !== 'oy' && q.length === 1 ? 'bir martada tölanadi' : birxil && q[q.length - 1].summa !== q[0].summa ? (q.length - 1) + ' oy ' + fmt(q[0].summa) + ' dan, ' + q.length + '-oy ' + fmt(q[q.length - 1].summa) : q.length + ' ta tölov ' + fmt(q[0].summa) + ' dan') +
+      (j.tugash ? '; ijara ' + sana(j.tugash) + ' da tugaydi' : '') + (q.length === 1 ? '; tölov sanasi ' + sana(q[0].sana) + '.' : '; birinchi tölov ' + sana(q[0].sana) + ', oxirgisi ' + sana(q[q.length - 1].sana) + '.') + (j.ogohlantirish || []).map(function (w) { return '<div class="ogoh">' + esc(w) + '</div>'; }).join('');
+  }
+
+  function tolovForma(sh) {
+    var h = M.holat(sh), k = h.keyingi, kutilgan = k ? k.summa - k.tolandi : 0;
+    och('<h1>Tölov qabul qiliş — ' + ue(sh.raqam) + '</h1><div class="izoh" style="margin-bottom:10px">' + ue(ism(sh.tomon)) + ', ' + onNom(obyekt(sh.obyektId)) + '. Muddati ötgan qarz: <b>' + fmt(h.qarz) + '</b>' + (k ? ', keyingi tölov ' + sana(k.sana) + ' — ' + fmt(kutilgan) : '') + '. Kam yoki köp tölansa ham bo\'ladi: summa eng eski tölanmagan oydan boşlab taqsimlanadi.</div>' +
+      '<div class="ustun2">' + fld('sana', 'Sana', M.bugun(), 'date') + fld('summa', 'Summa', ((h.qarz || kutilgan) / 100) || '', 'text', ' inputmode="decimal"') + sel('usul', 'Usul', [['naqd', 'Naqd'], ['karta', 'Karta'], ['bank', 'Bank ötkazmasi'], ['click', 'Elektron hamyon (QR, ilova)'], ['boshqa', 'Boşqa']], 'naqd') + fld('izoh', 'Izoh', '') + '</div>' +
+      '<div class="tugmalar"><button class="btn ghost" data-act="yop">Bekor qiliş</button><button class="btn" data-act="tolovSaqla" data-id="' + sh.id + '">Qabul qiliş</button></div>');
+  }
+  function dalForma(sh) {
+    var avto = (obyekt(sh.obyektId) || {}).tur === 'avto';
+    och('<h1>Topşiriş-qabul dalolatnomasi</h1><div class="ustun2">' + sel('tur', 'Nima bo\'ldi', [['topshirildi', 'Obyekt topşirildi'], ['qaytarildi', 'Obyekt qaytarib olindi']], 'topshirildi') + fld('sana', 'Sana', M.bugun(), 'date') + (avto ? fld('km', 'Yurgan masofa (km)', '', 'text', ' inputmode="numeric"') : fld('hisoblagich', 'Hisoblagiçlar körsatkiçi (svet, gaz, suv)', '')) + '</div>' + fld('izoh', 'Holati, kamçiliklar, topşirilgan narsalar (kalit, hujjat…)', '') +
+      '<label class="m"><span>Rasmlar</span><input type="file" accept="image/*" multiple name="rasmlar" capture="environment"></label><div class="tugmalar"><button class="btn ghost" data-act="yop">Bekor qiliş</button><button class="btn" data-act="dalSaqla" data-id="' + sh.id + '">Saqlaş</button></div>');
+  }
+  function rasmKichrayt(file) {
+    return new Promise(function (ok) {
+      var r = new FileReader(); r.onload = function () { var img = new Image(); img.onload = function () { var k = Math.min(1, 1280 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); ok(c.toDataURL('image/jpeg', 0.72)); }; img.onerror = function () { ok(null); }; img.src = r.result; }; r.readAsDataURL(file);
+    });
+  }
+
+  // ---------- Word hujjatlar ----------
+  function HJ() { return window.THtil === 'ru' && window.HujjatRu ? window.HujjatRu : window.Hujjat; }
+  function menShaxs() { var m = B.sozlama.men || {}; return { fio: m.fio || B.sozlama.ism || '', pinfl: m.pinfl, pasport: m.pasport, manzil: m.manzil, tel: m.tel }; }
+  function hujjatMalumot(sh) { var men = menShaxs(), t = shaxs(sh.tomon) || {}; return { M: Object.assign({ T: H.T }, M), sh: sh, ob: obyekt(sh.obyektId) || { f: {} }, beruvchi: sh.yonalish === 'berdim' ? men : t, oluvchi: sh.yonalish === 'berdim' ? t : men, shahar: (B.sozlama.men || {}).shahar || 'Toshkent' }; }
+  function faylNom(s) { return String(s).replace(/[ö]/g, 'o').replace(/[ğ]/g, 'g').replace(/[ş]/g, 'sh').replace(/[ç]/g, 'ch').replace(/[^A-Za-z0-9 ._-]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function wordBer(nom, baytlar, rekvizitsiz) {
+    if (!rekvizitsiz && !(B.sozlama.men || {}).fio && !B.sozlama.ism) xabar('Sozlamalarda öz rekvizitlaringizni kiriting — hozir hujjatda bo\'ş joy qoldi');
+    if (window.thBaza && window.thBaza.hujjat) return window.thBaza.hujjat(nom, baytlar).then(function (yol) { xabar('Saqlandi va ochildi: ' + yol); }, function (e) { xabar('Hujjatni saqlab bo\'lmadi: ' + e.message); });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([baytlar], { type: 'application/octet-stream' })); a.download = nom; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+
+  // ---------- ijarachiga eslatma xabari (Telegram / SMS) ----------
+  function eslatmaMatni(sh) {
+    var h = M.holat(sh), t = shaxs(sh.tomon) || {}, ob = obyekt(sh.obyektId), men = menShaxs(), k = h.keyingi;
+    var ism = (t.fio || '').split(/\s+/)[1] || t.fio || '';
+    var m = 'Assalomu alaykum' + (ism ? ', ' + ism : '') + '!\n' + M.obyektNomi(ob) + ' bo\'yicha ' + sh.raqam + '-sonli ijara shartnomasi.\n';
+    if (h.qarz > 0) m += 'Muddati o\'tgan to\'lov: ' + fmt(h.qarz) + ' so\'m.\n';
+    if (k && (!h.qarz || k.sana >= M.bugun())) m += 'Navbatdagi to\'lov: ' + sana(k.sana) + ' — ' + fmt(k.summa - k.tolandi) + ' so\'m.\n';
+    m += 'Iltimos, to\'lovni o\'z vaqtida amalga oshiring.' + (men.fio ? '\nHurmat bilan, ' + men.fio + (men.tel ? ', ' + men.tel : '') : '');
+    if (window.THtil === 'ru') {
+      m = 'Здравствуйте' + (ism ? ', ' + ism : '') + '!\nДоговор аренды № ' + sh.raqam + ' — ' + M.obyektNomi(ob) + '.\n';
+      if (h.qarz > 0) m += 'Просроченный платёж: ' + fmt(h.qarz) + ' сум.\n';
+      if (k && (!h.qarz || k.sana >= M.bugun())) m += 'Следующий платёж: ' + sana(k.sana) + ' — ' + fmt(k.summa - k.tolandi) + ' сум.\n';
+      m += 'Пожалуйста, оплатите вовремя.' + (men.fio ? '\nС уважением, ' + men.fio + (men.tel ? ', ' + men.tel : '') : '');
+    } else if (window.THyozuv) m = window.THyozuv(m);
+    return m;
+  }
+  function tashqi(url) { if (window.thBaza && window.thBaza.tashqi) window.thBaza.tashqi(url); else window.open(url, '_blank'); }
+
+  // ---------- amallar ----------
+  var AMAL = {
+    bolim: function (e) { S.qidir = ''; ot(e.dataset.v); },
+    yop: yop,
+    yonTab: function (e) { S.yon = e.dataset.v; chiz(); },
+    shYon: function (e) { S.shYon = e.dataset.v; chiz(); },
+    yangiMenyu: function () { och('<h1>Nima qöşamiz?</h1><div class="qator"><button class="btn" data-act="shYangi">Şartnoma</button><button class="btn ghost" data-act="obyektYangi">Obyekt</button><button class="btn ghost" data-act="shaxsYangi">Şaxs</button></div><div class="tugmalar"><button class="btn ghost" data-act="yop">Yopiş</button></div>'); },
+    obyektYangi: function () { obyektForma(); },
+    obyektTahrir: function (e) { obyektForma(obyekt(e.dataset.id)); },
+    bolakYangi: function (e) { obyektForma(null, obyekt(e.dataset.id)); },
+    obyektOch: function (e) { yop(); ot('obyekt', e.dataset.id); },
+    formaTur: function () { $('turMaydon').innerHTML = turMaydon(qiymat('tur'), {}); },
+    formaEga: function (e) { if (e.value === '__yangi') return shaxsForma(null, 'obyekt'); $('komQ').hidden = e.value === 'men'; },
+    obyektSaqla: function (e) {
+      var o = e.dataset.id ? obyekt(e.dataset.id) : { id: M.id(), yaratildi: M.bugun(), ota: e.dataset.ota || null }, tur = qiymat('tur'), f = {};
+      (M.TURLAR[tur] || M.TURLAR.boshqa).m.forEach(function (m) { var v = qiymat('f_' + m[0]); if (v) f[m[0]] = m[0] === 'davlatRaqam' ? v.toUpperCase().replace(/\s+/g, ' ') : v; });
+      o.tur = tur; o.nom = qiymat('nom'); o.f = f; o.egasi = qiymat('egasi') || 'men'; o.komissiya = son(qiymat('komissiya')); o.narx = son(qiymat('narx')); o.izoh = qiymat('izoh');
+      if (!o.nom && !f.davlatRaqam && !f.manzil && !f.model) { xabar('Nomini yoki asosiy ma\'lumotini (raqam, manzil, model) kiriting'); return; }
+      if (f.davlatRaqam && B.obyektlar.some(function (x) { return x.id !== o.id && x.f && x.f.davlatRaqam === f.davlatRaqam; })) { xabar('Bu davlat raqamli avtomobil allaqaçon bor'); return; }
+      var fl = Array.prototype.slice.call(($('oyna').querySelector('[name="rasmlar"]') || {}).files || []);
+      Promise.all(fl.slice(0, 8).map(rasmKichrayt)).then(function (r) {
+        o.rasmlar = (o.rasmlar || []).concat(r.filter(Boolean)).slice(0, 8);
+        if (!e.dataset.id) B.obyektlar.push(o);
+        saqla('Saqlandi'); yop(); ot('obyekt', o.id);
+      });
+    },
+    obyektOchir: function (e) {
+      var id = e.dataset.id, n = B.shartnomalar.filter(function (s) { return s.obyektId === id; }).length;
+      if (n) { xabar('Bu obyektda ' + n + ' ta şartnoma bor — avval ularni öçiring'); return; }
+      tasdiq('Obyekt öçirilsinmi? Uning xarajatlari ham öçadi.', function () { B.obyektlar = B.obyektlar.filter(function (o) { return o.id !== id; }); B.obyektlar.forEach(function (o) { if (o.ota === id) o.ota = null; }); B.xarajatlar = B.xarajatlar.filter(function (x) { return x.obyektId !== id; }); B.hisoblar = (B.hisoblar || []).filter(function (x) { return x.obyektId !== id; }); saqla('Öçirildi'); yop(); ot('obyektlar'); });
+    },
+    xarajatYangi: function (e) { och('<h1>Xarajat qöşiş</h1><div class="ustun2">' + fld('sana', 'Sana', M.bugun(), 'date') + fld('summa', 'Summa', '', 'text', ' inputmode="decimal"') + sel('tur', 'Turi', [['Ta\'mir', 'Ta\'mir'], ['Sug\'urta', 'Sug\'urta'], ['Texnik körik', 'Texnik körik'], ['Kommunal', 'Kommunal'], ['Soliq', 'Soliq'], ['Jarima', 'Jarima'], ['Boşqa', 'Boşqa']], 'Ta\'mir') + fld('izoh', 'Izoh', '') + '</div><label class="ch"><input type="checkbox" name="egaHisobidan"> Ega hisobidan (boşqaruvdagi obyekt — egaga beriladigan summadan ayriladi)</label><div class="tugmalar"><button class="btn ghost" data-act="yop">Bekor qiliş</button><button class="btn" data-act="xarajatSaqla" data-id="' + e.dataset.id + '">Saqlaş</button></div>'); },
+    xarajatSaqla: function (e) { var s = son(qiymat('summa')); if (!s) { xabar('Summani kiriting'); return; } B.xarajatlar.push({ id: M.id(), obyektId: e.dataset.id, sana: qiymat('sana'), summa: H.T(s), tur: qiymat('tur'), izoh: qiymat('izoh'), egaHisobidan: qiymat('egaHisobidan') }); saqla('Xarajat qöşildi'); yop(); chiz(); },
+    xarajatOchir: function (e) { var id = e.dataset.id; tasdiq('Xarajat öçirilsinmi?', function () { B.xarajatlar = B.xarajatlar.filter(function (x) { return x.id !== id; }); saqla('Öçirildi'); yop(); chiz(); }); },
+
+    shaxsYangi: function () { shaxsForma(); },
+    shaxsTahrir: function (e) { shaxsForma(shaxs(e.dataset.id)); },
+    shaxsOch: function (e) { yop(); ot('shaxs', e.dataset.id); },
+    shaxsSaqla: function (e) {
+      var fio = qiymat('fio'); if (!fio) { xabar('F.I.Ş. ni kiriting'); return; }
+      var s = e.dataset.id ? shaxs(e.dataset.id) : { id: M.id() };
+      ['fio', 'tel', 'tel2', 'pinfl', 'pasport', 'manzil', 'izoh'].forEach(function (k) { s[k] = qiymat(k); });
+      if (!e.dataset.id) B.shaxslar.push(s);
+      saqla('Saqlandi'); var q = shaxsForma.qaytish; shaxsForma.qaytish = null;
+      if (q === 'sh') { var d = shForma.qoralama; shForma.qoralama = null; d.tomon = s.id; shForma(d.id ? d : null, d.obyektId); if (!d.id) setTimeout(function () { $('oyna').querySelector('[name="tomon"]').value = s.id; ['yonalish', 'tur', 'oylar', 'tolovKuni', 'boshSana', 'sana', 'oylik', 'narx', 'boshlangich', 'ustama'].forEach(function (k) { var el = $('oyna').querySelector('[name="' + k + '"]'); if (el && d[k] != null) el.value = d[k]; }); shKorish(); }); return; }
+      if (q === 'obyekt') { obyektForma(); $('oyna').querySelector('[name="egasi"]').value = s.id; $('komQ').hidden = false; return; }
+      yop(); ot('shaxs', s.id);
+    },
+    shaxsOchir: function (e) {
+      var id = e.dataset.id; if (B.shartnomalar.some(function (s) { return s.tomon === id; }) || B.obyektlar.some(function (o) { return o.egasi === id; })) { xabar('Bu şaxsning şartnomalari yoki obyektlari bor — avval ularni öçiring'); return; }
+      tasdiq('Şaxs öçirilsinmi?', function () { B.shaxslar = B.shaxslar.filter(function (s) { return s.id !== id; }); saqla('Öçirildi'); yop(); ot('shaxslar'); });
+    },
+    otkazmaYangi: function (e) { var r = M.egaHisobot(B, e.dataset.id); och('<h1>Egaga ötkazma — ' + ue(ism(e.dataset.id)) + '</h1><div class="ustun2">' + fld('sana', 'Sana', M.bugun(), 'date') + fld('summa', 'Summa', r.qoldiq > 0 ? r.qoldiq / 100 : '', 'text', ' inputmode="decimal"') + '</div>' + fld('izoh', 'Izoh', '') + '<div class="tugmalar"><button class="btn ghost" data-act="yop">Bekor qiliş</button><button class="btn" data-act="otkazmaSaqla" data-id="' + e.dataset.id + '">Saqlaş</button></div>'); },
+    otkazmaSaqla: function (e) { var s = son(qiymat('summa')); if (!s) { xabar('Summani kiriting'); return; } B.otkazmalar.push({ id: M.id(), shaxsId: e.dataset.id, sana: qiymat('sana'), summa: H.T(s), izoh: qiymat('izoh') }); saqla('Ötkazma qöşildi'); yop(); chiz(); },
+    otkazmaOchir: function (e) { var id = e.dataset.id; tasdiq('Ötkazma öçirilsinmi?', function () { B.otkazmalar = B.otkazmalar.filter(function (x) { return x.id !== id; }); saqla('Öçirildi'); yop(); chiz(); }); },
+
+    shYangi: function (e) { shForma(null, e.dataset.ob || ''); },
+    shTahrir: function (e) { shForma(shartnoma(e.dataset.id)); },
+    shOch: function (e) { yop(); ot('shartnoma', e.dataset.id); },
+    shQayt: function () { shKorish(); },
+    shSaqla: function (e) {
+      if (qiymat('tomon') === '__yangi') { shForma.qoralama = Object.assign({ id: e.dataset.id || null }, shFormaParam(), { yonalish: qiymat('yonalish'), obyektId: qiymat('obyektId'), sana: qiymat('sana'), ustama: qiymat('ustama') }); shaxsForma(null, 'sh'); return; }
+      var obId = qiymat('obyektId'), tomon = qiymat('tomon'); if (!obId) { xabar('Obyektni tanlang'); return; } if (!tomon) { xabar((qiymat('yonalish') === 'oldim' ? 'Ijaraga beruvçini' : 'Ijarachini') + ' tanlang'); return; }
+      var p = shFormaParam(), j; try { j = M.jadvalQur(p); } catch (x) { xabar(x.message); return; }
+      if (p.tur === 'ijara' && !p.oylik) { xabar('Oylik ijara haqini kiriting'); return; } if (p.tur === 'vikup' && !p.narx) { xabar('Narxini kiriting'); return; }
+      var sh = e.dataset.id ? shartnoma(e.dataset.id) : { id: M.id(), raqam: 'IJ-' + String(B.keyingiRaqam++).padStart(4, '0'), holat: 'faol', tolovlar: [], dalolatnomalar: [], garov: { summa: 0, ushlandi: [], qaytarildi: [] } };
+      var band = qiymat('yonalish') === 'berdim' && B.shartnomalar.filter(function (x) { return x.id !== sh.id && x.holat === 'faol' && x.obyektId === obId && x.yonalish === 'berdim'; })[0];
+      Object.assign(sh, p, { yonalish: qiymat('yonalish'), obyektId: obId, tomon: tomon, sana: qiymat('sana'), izoh: qiymat('izoh'), korinish: { egaIjarachini: qiymat('egaIjarachini'), ijarachiEgani: qiymat('ijarachiEgani') }, jadval: j.qatorlar, tugashSana: j.tugash || null });
+      delete sh.penyaFoiz; delete sh.penyaImtiyoz; delete sh.penyaChegara;
+      sh.garov = sh.garov || { ushlandi: [], qaytarildi: [] }; sh.garov.summa = H.T(son(qiymat('garov')));
+      if (!e.dataset.id) B.shartnomalar.push(sh);
+      saqla(band ? 'Saqlandi. Diqqat: bu obyekt ' + band.raqam + ' bo\'yiça ham ijarada turibdi' : 'Saqlandi'); yop(); ot('shartnoma', sh.id);
+    },
+    shYakun: function (e) { var sh = shartnoma(e.dataset.id), h = M.holat(sh); och('<h1>Şartnomani yakunlaş</h1><p>' + (h.qolganJami ? 'Jadval bo\'yiça hali <b>' + fmt(h.qolganJami) + '</b> tölanmagan. ' : 'Jadval to\'liq tölangan. ') + (M.garovQoldiq(sh) ? 'Garovdan <b>' + fmt(M.garovQoldiq(sh)) + '</b> qaytarilmagan.' : '') + '</p><div class="tugmalar"><button class="btn ghost" data-act="yop">Bekor qiliş</button><button class="btn" data-act="shYakunOk" data-id="' + sh.id + '">Yakunlaş</button></div>'); },
+    shYakunOk: function (e) { var sh = shartnoma(e.dataset.id); sh.holat = 'yakunlangan'; sh.yakunSana = M.bugun(); saqla('Yakunlandi'); yop(); chiz(); },
+    shQayta: function (e) { var sh = shartnoma(e.dataset.id); sh.holat = 'faol'; saqla('Faollaştirildi'); chiz(); },
+    shOchir: function (e) { var id = e.dataset.id, sh = shartnoma(id); tasdiq('<b>' + ue(sh.raqam) + '</b> şartnomasi va uning ' + (sh.tolovlar || []).length + ' ta tölovi öçirilsinmi? Buni qaytarib bo\'lmaydi.', function () { B.shartnomalar = B.shartnomalar.filter(function (s) { return s.id !== id; }); saqla('Öçirildi'); yop(); ot('shartnomalar'); }); },
+    tolovYangi: function (e) { tolovForma(shartnoma(e.dataset.id)); },
+    tolovSaqla: function (e) { var sh = shartnoma(e.dataset.id), s = son(qiymat('summa')); if (!s || s < 0) { xabar('Summani kiriting'); return; } sh.tolovlar.push({ id: M.id(), sana: qiymat('sana') || M.bugun(), summa: H.T(s), usul: qiymat('usul'), izoh: qiymat('izoh')}); saqla('Tölov qabul qilindi: ' + fmt(H.T(s))); yop(); chiz(); },
+    tolovOchir: function (e) { var sh = shartnoma(e.dataset.sh), id = e.dataset.id; tasdiq('Tölov öçirilsinmi?', function () { sh.tolovlar = sh.tolovlar.filter(function (t) { return t.id !== id; }); saqla('Öçirildi'); yop(); chiz(); }); },
+    garovAmal: function (e) { var t = e.dataset.v; och('<h1>Garov: ' + (t === 'ushlandi' ? 'uşlab qoliş' : 'qaytariş') + '</h1><div class="ustun2">' + fld('sana', 'Sana', M.bugun(), 'date') + fld('summa', 'Summa', M.garovQoldiq(shartnoma(e.dataset.id)) / 100 || '', 'text', ' inputmode="decimal"') + '</div>' + (t === 'ushlandi' ? fld('sabab', 'Sababi (ta\'mir, jarima, qarz…)', '') : '') + '<div class="tugmalar"><button class="btn ghost" data-act="yop">Bekor qiliş</button><button class="btn" data-act="garovSaqla" data-id="' + e.dataset.id + '" data-v="' + t + '">Saqlaş</button></div>'); },
+    garovSaqla: function (e) { var sh = shartnoma(e.dataset.id), s = son(qiymat('summa')); if (!s) { xabar('Summani kiriting'); return; } if (H.T(s) > M.garovQoldiq(sh)) { xabar('Garov qoldig\'idan köp: ' + fmt(M.garovQoldiq(sh))); return; } sh.garov[e.dataset.v] = sh.garov[e.dataset.v] || []; sh.garov[e.dataset.v].push({ sana: qiymat('sana'), summa: H.T(s), sabab: qiymat('sabab') }); saqla('Saqlandi'); yop(); chiz(); },
+    dalYangi: function (e) { dalForma(shartnoma(e.dataset.id)); },
+    dalSaqla: function (e) {
+      var sh = shartnoma(e.dataset.id), inp = $('oyna').querySelector('[name="rasmlar"]'), fl = Array.prototype.slice.call(inp.files || []), d = { id: M.id(), tur: qiymat('tur'), sana: qiymat('sana'), km: qiymat('km'), hisoblagich: qiymat('hisoblagich'), izoh: qiymat('izoh'), rasmlar: [] };
+      Promise.all(fl.slice(0, 12).map(rasmKichrayt)).then(function (r) { d.rasmlar = r.filter(Boolean); sh.dalolatnomalar = sh.dalolatnomalar || []; sh.dalolatnomalar.push(d); saqla('Dalolatnoma saqlandi'); yop(); chiz(); });
+    },
+    dalOchir: function (e) { var sh = shartnoma(e.dataset.sh), id = e.dataset.id; tasdiq('Dalolatnoma va uning rasmlari öçirilsinmi?', function () { sh.dalolatnomalar = sh.dalolatnomalar.filter(function (d) { return d.id !== id; }); saqla('Öçirildi'); yop(); chiz(); }); },
+    rasm: function (e) { och('<img src="' + e.getAttribute('src') + '" style="width:100%;border-radius:8px" alt=""><div class="tugmalar"><button class="btn ghost" data-act="yop">Yopiş</button></div>'); },
+    hisobYangi: function (e) { hisobForma(null, e.dataset.id); },
+    hisobTahrir: function (e) { hisobForma(B.hisoblar.filter(function (x) { return x.id === e.dataset.id; })[0]); },
+    hisobSaqla: function (e) {
+      var s = son(qiymat('summa')); if (!s) { xabar('Summani kiriting'); return; }
+      B.hisoblar = B.hisoblar || [];
+      var h = e.dataset.id ? B.hisoblar.filter(function (x) { return x.id === e.dataset.id; })[0] : { id: M.id(), obyektId: e.dataset.ob, tolandi: null };
+      Object.assign(h, { tur: qiymat('tur'), summa: H.T(s), sana: qiymat('sana') || M.bugun(), muddat: qiymat('muddat'), davr: qiymat('davr'), zimma: qiymat('zimma'), izoh: qiymat('izoh') });
+      if (!e.dataset.id) B.hisoblar.push(h);
+      saqla('Saqlandi'); yop(); chiz();
+    },
+    hisobTol: function (e) { var h = B.hisoblar.filter(function (x) { return x.id === e.dataset.id; })[0]; h.tolandi = M.bugun(); saqla('Tölangan deb belgilandi'); chiz(); },
+    hisobQayt: function (e) { var h = B.hisoblar.filter(function (x) { return x.id === e.dataset.id; })[0]; h.tolandi = null; saqla('Tölanmagan holatga qaytarildi'); chiz(); },
+    hisobOchir: function (e) { var id = e.dataset.id; tasdiq('Hisob öçirilsinmi?', function () { B.hisoblar = B.hisoblar.filter(function (x) { return x.id !== id; }); saqla('Öçirildi'); yop(); chiz(); }); },
+    eslatmaMatn: function (e) {
+      var sh = shartnoma(e.dataset.id), t = shaxs(sh.tomon) || {};
+      och('<h1>Eslatma xabari — ' + ue(t.fio || '') + '</h1><div class="izoh" style="margin-bottom:8px">Matnni özgartiriş mumkin. Yuborişni özingiz tanlaysiz.</div><textarea id="esMatn" rows="7" style="width:100%">' + esc(eslatmaMatni(sh)) + '</textarea><div class="tugmalar"><button class="btn ghost" data-act="yop">Yopiş</button><button class="btn ghost" data-act="esNusxa">Nusxalaş</button>' + (t.tel ? '<button class="btn ghost" data-act="esSms" data-tel="' + esc(t.tel) + '">SMS</button>' : '') + '<button class="btn" data-act="esTg">Telegram\'da yuboriş</button></div>');
+    },
+    esNusxa: function () { var m = $('esMatn').value; (navigator.clipboard ? navigator.clipboard.writeText(m) : Promise.reject()).then(function () { xabar('Nusxalandi'); }, function () { $('esMatn').select(); document.execCommand('copy'); xabar('Nusxalandi'); }); },
+    esTg: function () { tashqi('tg://msg?text=' + encodeURIComponent($('esMatn').value)); },
+    esSms: function (e) { tashqi('sms:' + e.dataset.tel.replace(/[^+\d]/g, '') + '?body=' + encodeURIComponent($('esMatn').value)); },
+    excel: function () {
+      var S2 = function (t) { return Math.round(t) / 100; }, bugun = M.bugun();
+      var sh = [['Raqam', 'Yönaliş', 'Turi', 'Obyekt', 'Obyekt turi', 'Tomon', 'Telefon', 'Şartnoma sanasi', 'Boşlanişi', 'Tugaşi', 'Holati', 'Jadval jami', 'Tölangan', 'Qolgan', 'Muddati ötgan qarz']];
+      B.shartnomalar.forEach(function (x) { var hh = M.holat(x), ob = obyekt(x.obyektId) || {}, t = shaxs(x.tomon) || {}, jam = (x.jadval || []).reduce(function (a, r) { return a + r.summa; }, 0), tol = (x.tolovlar || []).reduce(function (a, r) { return a + r.summa; }, 0);
+        sh.push([x.raqam, x.yonalish === 'berdim' ? 'men berdim' : 'men oldim', x.tur === 'vikup' ? 'vikup' : 'ijara', M.obyektNomi(ob), (M.TURLAR[ob.tur] || {}).nom || '', t.fio || '', t.tel || '', sana(x.sana), sana(x.boshSana), x.tugashSana ? sana(x.tugashSana) : '', x.holat, S2(jam), S2(tol), S2(hh.qolganJami), S2(hh.qarz)]); });
+      var tl = [['Sana', 'Şartnoma', 'Obyekt', 'Tomon', 'Yönaliş', 'Usul', 'Izoh', 'Summa']];
+      B.shartnomalar.forEach(function (x) { (x.tolovlar || []).forEach(function (t) { tl.push([sana(t.sana), x.raqam, M.obyektNomi(obyekt(x.obyektId)), ism(x.tomon), (x.yonalish === 'berdim' ? 'kirim' : 'çiqim'), t.usul || '', t.izoh || '', S2(t.summa)]); }); });
+      var ob = [['Obyekt', 'Turi', 'Yönaliş', 'Egasi', 'Holati', 'Kirim', 'Çiqim', 'Xarajat', 'Natija']];
+      B.obyektlar.forEach(function (o) { var r = M.obyektFoyda(B, o.id); ob.push([M.obyektNomi(o), (M.TURLAR[o.tur] || {}).nom || '', M.YONALISH[M.yon(o)], ism(o.egasi), bandMi(o) ? 'ijarada' : 'böş', S2(r.kirim), S2(r.chiqim), S2(r.xarajat), S2(r.foyda)]); });
+      var hs = [['Sana', 'Obyekt', 'Turi', 'Davr / qaror', 'Kim tölaydi', 'Summa', 'Tölangan sana']];
+      (B.hisoblar || []).forEach(function (h) { hs.push([sana(h.sana), M.obyektNomi(obyekt(h.obyektId)), htNom(h.tur), h.davr || '', hZimma(h), S2(h.summa), h.tolandi ? sana(h.tolandi) : 'tölanmagan']); });
+      var tr = window.THtil === 'ru' && window.THtarjima ? window.THtarjima : function (x) { return x; };
+      var r = function (a) { return a.map(function (q) { return q.map(function (c) { return typeof c === 'string' ? tr(c).replace(/ö/g, 'o\'').replace(/ğ/g, 'g\'').replace(/ş/g, 'sh').replace(/ç/g, 'ch').replace(/Ö/g, 'O\'').replace(/Ş/g, 'Sh').replace(/Ç/g, 'Ch') : c; }); }); };
+      wordBer('THIjara hisobot ' + bugun + '.xlsx', Hujjat.xlsx([
+        { nom: tr('Şartnomalar'), ustunlar: [10, 12, 8, 28, 22, 28, 16, 13, 13, 13, 12, 15, 15, 15, 15], qatorlar: r(sh) },
+        { nom: tr('Tölovlar'), ustunlar: [12, 10, 28, 28, 10, 12, 30, 15], qatorlar: r(tl) },
+        { nom: tr('Obyektlar'), ustunlar: [30, 26, 20, 24, 10, 15, 15, 15, 15], qatorlar: r(ob) },
+        { nom: tr('Kommunal va jarimalar'), ustunlar: [12, 28, 22, 18, 30, 15, 14], qatorlar: r(hs) }
+      ]), true);
+    },
+    wordKv: function (e) {
+      var sh = shartnoma(e.dataset.sh), d = hujjatMalumot(sh), L = (sh.tolovlar || []).slice().sort(function (a, b) { return a.sana < b.sana ? -1 : a.sana > b.sana ? 1 : 0; });
+      d.t = L.filter(function (x) { return x.id === e.dataset.id; })[0]; d.tartib = L.indexOf(d.t) + 1;
+      var oldin = L.slice(0, d.tartib).reduce(function (a, x) { return a + x.summa; }, 0);
+      d.qoldiq = Math.max(0, (sh.jadval || []).reduce(function (a, r) { return a + r.summa; }, 0) - oldin);
+      wordBer(faylNom(sh.raqam + ' kvitansiya ' + d.tartib + ' ' + d.t.sana) + '.docx', HJ().kvitansiya(d));
+    },
+    wordAkt: function (e) {
+      var sh = shartnoma(e.dataset.id), d = hujjatMalumot(sh), bugun = M.bugun(), Q = [];
+      (sh.jadval || []).forEach(function (r) { if (r.sana <= bugun) Q.push({ sana: r.sana, mazmun: (sh.tur === 'vikup' ? 'Jadval bo\'yicha to\'lov' : 'Ijara haqi') + ' (' + r.n + '-to\'lov)', hisoblandi: r.summa }); });
+      (sh.tolovlar || []).forEach(function (t) { Q.push({ sana: t.sana, mazmun: 'To\'lov qabul qilindi', tolandi: t.summa }); });
+      Q.sort(function (a, b) { return a.sana < b.sana ? -1 : a.sana > b.sana ? 1 : (a.hisoblandi ? -1 : 1); });
+      d.qatorlar = Q; d.sana = bugun;
+      wordBer(faylNom(sh.raqam + ' solishtirish dalolatnomasi ' + bugun) + '.docx', HJ().akt(d));
+    },
+    shUzayt: function (e) { var sh = shartnoma(e.dataset.id), dv = sh.davr || 'oy'; och('<h1>Şartnomani uzaytiriş — ' + ue(sh.raqam) + '</h1><p class="izoh">Hozir ' + (sh.tugashSana ? sana(sh.tugashSana) + ' da tugaydi' : 'tugaş sanasi belgilanmagan') + '. Qöşimça tölovlar jadval oxiriga qöşiladi, avvalgi tölovlar özgarmaydi.</p><div class="ustun2">' + fld('n', 'Qança ' + { oy: 'oyga', hafta: 'haftaga', kun: 'kunga' }[dv] + ' uzaytiriladi', '', 'number', ' min="1"') + fld('narx', 'Bir ' + { oy: 'oy', hafta: 'hafta', kun: 'kun' }[dv] + ' uchun narx', sh.oylik, 'text', ' inputmode="decimal"') + '</div><div class="tugmalar"><button class="btn ghost" data-act="yop">Bekor qiliş</button><button class="btn" data-act="shUzaytOk" data-id="' + sh.id + '">Uzaytiriş</button></div>'); },
+    shUzaytOk: function (e) {
+      var sh = shartnoma(e.dataset.id), n = parseInt(qiymat('n'), 10), narx = son(qiymat('narx'));
+      if (!n || n < 1) { xabar('Muddatni kiriting'); return; } if (!narx) { xabar('Narxni kiriting'); return; }
+      var bosh = sh.tugashSana || ((sh.jadval || []).slice(-1)[0] || {}).sana || M.bugun();
+      var j = M.jadvalQur(Object.assign({}, sh, { boshSana: bosh, oylar: n, oylik: narx, tur: 'ijara' })), k = (sh.jadval || []).length;
+      j.qatorlar.forEach(function (r, i) { sh.jadval.push({ n: k + i + 1, sana: r.sana, summa: r.summa }); });
+      sh.oylar = (sh.oylar || 0) + n; sh.tugashSana = j.tugash; sh.oylik = narx;
+      (sh.uzaytirishlar = sh.uzaytirishlar || []).push({ sana: M.bugun(), n: n, narx: narx, eskiTugash: bosh, yangiTugash: j.tugash });
+      if (sh.holat !== 'faol') sh.holat = 'faol';
+      saqla('Uzaytirildi: ' + sana(j.tugash) + ' gaça'); yop(); chiz();
+    },
+    obRasmOchir: function (e) { var o = obyekt(e.dataset.id), i = Number(e.dataset.i); tasdiq('Rasm öçirilsinmi?', function () { o.rasmlar.splice(i, 1); saqla('Öçirildi'); yop(); chiz(); }); },
+    chegirma: function (e) { var sh = shartnoma(e.dataset.id), q = M.holat(sh).qolganJami; och('<h1>Chegirma — ' + ue(sh.raqam) + '</h1><p class="izoh">Qolgan summa ' + fmt(q) + '. Chegirma beruvçining öz ixtiyori bilan beriladi (masalan, muddatidan oldin tölaganda). Summa jadvalning oxirgi tölovlaridan ayriladi.</p><div class="ustun2">' + fld('summa', 'Chegirma summasi', '', 'text', ' inputmode="decimal"') + fld('izoh', 'Sababi', 'Muddatidan oldin tölagani uchun') + '</div><div class="tugmalar"><button class="btn ghost" data-act="yop">Bekor qiliş</button><button class="btn" data-act="chegirmaOk" data-id="' + sh.id + '">Chegirma beriş</button></div>'); },
+    chegirmaOk: function (e) {
+      var sh = shartnoma(e.dataset.id), v = H.T(son(qiymat('summa'))), q = M.holat(sh).qolganJami;
+      if (!v || v < 0) { xabar('Summani kiriting'); return; } if (v > q) { xabar('Qolgan summadan köp: ' + fmt(q)); return; }
+      var qol = v; for (var i = sh.jadval.length - 1; i >= 0 && qol > 0; i--) { var r = sh.jadval[i], tol = M.holat(sh).qatorlar[i].tolandi, bosh = r.summa - tol, ol = Math.min(bosh, qol); r.summa -= ol; qol -= ol; }
+      sh.jadval = sh.jadval.filter(function (r) { return r.summa > 0; }).map(function (r, i) { r.n = i + 1; return r; });
+      if (sh.jadval.length) sh.tugashSana = sh.jadval[sh.jadval.length - 1].sana;
+      (sh.chegirmalar = sh.chegirmalar || []).push({ sana: M.bugun(), summa: v, izoh: qiymat('izoh') });
+      saqla('Chegirma berildi: ' + fmt(v)); yop(); chiz();
+    },
+    wordEgalik: function (e) { var sh = shartnoma(e.dataset.id), d = hujjatMalumot(sh); d.sana = M.bugun(); d.jami = (sh.tolovlar || []).reduce(function (a, t) { return a + t.summa; }, 0) + H.T(sh.boshlangich || 0); wordBer(faylNom(sh.raqam + ' egalikka otkazish ' + M.obyektNomi(d.ob)) + '.docx', HJ().egalik(d)); },
+    qollanma: function () { wordBer(window.THtil === 'ru' ? 'THIjara rukovodstvo.docx' : 'THIjara qollanma.docx', HJ().qollanma(), true); },
+    chop: function () { window.print(); },
+    wordSh: function (e) { var sh = shartnoma(e.dataset.id), d = hujjatMalumot(sh); wordBer(faylNom(sh.raqam + ' shartnoma ' + (d.oluvchi.fio || '') + ' ' + M.obyektNomi(d.ob)) + '.docx', HJ().shartnoma(d)); },
+    wordDal: function (e) { var sh = shartnoma(e.dataset.sh), d = hujjatMalumot(sh); d.dal = (sh.dalolatnomalar || []).filter(function (x) { return x.id === e.dataset.id; })[0]; wordBer(faylNom(sh.raqam + ' dalolatnoma ' + d.dal.sana + ' ' + M.obyektNomi(d.ob)) + '.docx', HJ().dalolatnoma(d)); },
+    tasdiqOk: function () { var f = tasdiq.ok; tasdiq.ok = null; if (f) f(); },
+    zaxiraOl: function () { var a = document.createElement('a'), b = new Blob([Store.eksport(B)], { type: 'application/json' }); a.href = URL.createObjectURL(b); a.download = 'THIjara-zaxira-' + M.bugun() + '.json'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000); xabar('Zaxira fayli yuklab olindi'); }
+  };
+
+  document.addEventListener('click', function (ev) {
+    var e = ev.target.closest('[data-act]'); if (!e) { if (ev.target.id === 'modal') yop(); return; }
+    if (e.tagName === 'SELECT' || (e.tagName === 'INPUT' && e.type !== 'button')) return;
+    if (e.tagName === 'A' || e.tagName === 'BUTTON' || e.tagName === 'TR' || e.tagName === 'IMG') ev.preventDefault();
+    var f = AMAL[e.dataset.act]; if (f) f(e);
+  });
+  document.addEventListener('change', function (ev) {
+    var e = ev.target;
+    if (e.dataset.act && AMAL[e.dataset.act] && (e.tagName === 'SELECT' || e.tagName === 'INPUT')) AMAL[e.dataset.act](e);
+    if (e.name === 'tomon' && e.value === '__yangi') AMAL.shSaqla({ dataset: { id: ($('oyna').querySelector('[data-act="shSaqla"]') || {}).dataset.id } });
+    if (e.name === 'obyektId' || e.name === 'yonalish') shKorish();
+    if (e.hasAttribute('data-til')) { try { localStorage.setItem('thijaraTil', e.value); if (e.value === 'uz') localStorage.removeItem('thAlifbo'); else localStorage.setItem('thAlifbo', 'eski'); } catch (x) {} location.reload(); return; }
+    if (e.dataset.men) { B.sozlama.men = B.sozlama.men || {}; B.sozlama.men[e.dataset.men] = e.value.trim(); saqla('Saqlandi'); }
+    if (e.dataset.soz) { B.sozlama[e.dataset.soz] = e.dataset.soz === 'qadam' ? Number(e.value) : e.value; saqla('Saqlandi'); }
+    if (e.dataset.yon) { B.sozlama.yonalish[e.dataset.yon] = e.checked; saqla('Saqlandi'); S.yon = 'hammasi'; }
+    if (e.dataset.fayl === 'tiklash' && e.files[0]) {
+      var r = new FileReader(); r.onload = function () { try { var nb = Store.import(r.result); tasdiq('Hozirgi ma\'lumotlar zaxira fayldagilar bilan almaştiriladi. Davom etamizmi?', function () { B = nb; saqla('Zaxiradan tiklandi'); yop(); ot('bosh'); }); $('oyna').querySelector('[data-act="tasdiqOk"]').textContent = 'Ha, tiklaş'; } catch (x) { xabar(x.message); } }; r.readAsText(e.files[0]);
+    }
+  });
+  document.addEventListener('input', function (ev) {
+    var e = ev.target;
+    if (e.dataset.inp === 'qidir') { S.qidir = e.value; var p = e.selectionStart; chiz(); var n = document.querySelector('[data-inp="qidir"]'); if (n) { n.focus(); n.setSelectionRange(p, p); } }
+    if (e.dataset.act === 'shQayt') shKorish();
+  });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !$('modal').hidden) yop(); });
+
+  Store.yukla().then(function (b) {
+    B = b; chiz();
+    var x = M.xulosa(B), bugun = M.bugun();
+    if (window.thBaza && window.thBaza.eslatma && B.eslatildi !== bugun && (x.kirimKech.length || x.chiqimQarz || x.muddatlar.some(function (m) { return m.otgan; }))) {
+      var q = []; if (x.kirimKech.length) q.push(x.kirimKech.length + ' ta ijarachida qarz: ' + fmt(x.kirimQarz)); if (x.chiqimQarz) q.push('Siz tölashingiz kerak: ' + fmt(x.chiqimQarz)); var mo = x.muddatlar.filter(function (m) { return m.otgan; }).length; if (mo) q.push(mo + ' ta sug\'urta yoki texnik körik muddati ötgan');
+      window.thBaza.eslatma('THIjara — bugungi eslatma', q.join('\n')); B.eslatildi = bugun; saqla();
+    }
+  }, function (e) { $('ilova').innerHTML = '<div class="bosh">Ma\'lumotlarni öqib bo\'lmadi: ' + esc(e.message) + '</div>'; });
+  if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) navigator.serviceWorker.register('sw.js').catch(function () {});
+})();
