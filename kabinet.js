@@ -160,7 +160,7 @@
   function chiz0() {
     var HK = /[?&]h=1/.test(location.search);   // hamkor sifatida kelgan (bosh sahifa «Men mutaxassisman»)
     K.textContent = ''; if (A) A.textContent = ''; if (B) B.textContent = '';
-    if (!men || !QOBIQ) K.appendChild(el('h1', '', men ? 'Kabinetim' : (HK ? 'Xizmatingizni taklif qiling' : 'Kiriş'), men ? 'Мой кабинет' : (HK ? 'Предложите свои услуги' : 'Вход')));
+    if (!men || !QOBIQ) K.appendChild(el('h1', '', men ? 'Kabinetim' : (HK ? 'Xizmatlaringizni taklif qiling' : 'Kiriş'), men ? 'Мой кабинет' : (HK ? 'Предложите свои услуги' : 'Вход')));
     if (!API) { K.appendChild(el('p', 'izoh', 'Kiriş tez orada işga tuşadi. Hozirça savollaringizni Telegram orqali yozing.', 'Вход скоро заработает. Пока пишите свои вопросы в Telegram.'));
       var a = el('a', 'tugma asosiy'); a.href = 'https://t.me/TheHisobchiAloqaBot?start=sayt'; a.target = '_blank'; a.rel = 'noopener'; a.appendChild(el('span', '', 'Telegram orqali yoziş', 'Написать в Telegram')); K.appendChild(a); return; }
     if (xabar) K.appendChild(el('div', 'hol xt', xabar[0], xabar[1]));
@@ -201,8 +201,8 @@
     if (!mutBor && QOBIQ) { adminChiz(); return; }   // katalog xizmati öçiq — anketa körinmaydi (yoqiş «Xizmatlarim»da)
     if (!mutBor) {
       var mq = el('div', 'qut mut'), mc = el('div'); mc.appendChild(el('h2', '', 'Xizmat körsatasizmi?', 'Оказываете услуги?'));
-      mc.appendChild(el('p', 'eslat', 'Xizmatingizni bepul taklif qiling — mijozlar sizga Telegram orqali töğridan-töğri yozadi.', 'Разместите услугу в разделе «Услуги» бесплатно — клиенты напишут вам напрямую в Telegram.'));
-      var mb = el('button', 'tugma asosiy', 'Xizmatni taklif qiliş', 'Предложить услугу'); mb.type = 'button'; mb.addEventListener('click', function () { mutOch = true; chiz(); });
+      mc.appendChild(el('p', 'eslat', 'Xizmatlaringizni bepul taklif qiling — mijozlar sizga Telegram orqali töğridan-töğri yozadi.', 'Разместите услугу в разделе «Услуги» бесплатно — клиенты напишут вам напрямую в Telegram.'));
+      var mb = el('button', 'tugma asosiy', 'Xizmatlaringizni taklif qiling', 'Предложить услугу'); mb.type = 'button'; mb.addEventListener('click', function () { mutOch = true; chiz(); });
       mq.appendChild(mc); mq.appendChild(mb); K.appendChild(mq);
       var pc = el('div', 'past'), cb = el('button', 'kich', 'Çiqiş', 'Выйти'); cb.type = 'button'; cb.addEventListener('click', function () { belgi(''); men = null; arizalar = null; xabar = null; mutOch = false; chiz(); }); pc.appendChild(cb); K.appendChild(pc);
       return;

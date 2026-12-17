@@ -420,7 +420,7 @@ async function adminYol({ yol, req, url, tana, db, javob, men, admin, tgYoz, ega
       await jurnalYoz(db, men.id, 'hujjat_tasdiq', h.id, `${nomTozala(h.nom)} (${raqam(h.id)})`);
       const g = (!h.gal_gacha || h.gal_gacha <= hz) ? await galUzayt(db, { ...h, tek: 1 }, hz) : h.gal_gacha;
       if (h.tg_id) await tgYoz(h.tg_id, g
-        ? `✅ Hujjatlaringiz tasdiqlandi. Tasdiq belgisi yondi: ${sana(g)} gacha. Katalogda nomingiz yonida belgi ko'rinadi.\n\n✅ Документы проверены. Отметка «Проверено» включена до ${sana(g)}.`
+        ? `✅ Hujjatlaringiz tasdiqlandi. Tasdiq belgisi yondi: ${sana(g)} gacha. «Xizmatlar» bo'limida nomingiz yonida belgi ko'rinadi.\n\n✅ Документы проверены. Отметка «Проверено» включена до ${sana(g)}.`
         : `✅ Hujjatlaringiz tasdiqlandi. Tasdiq belgisi hamyonda ${som(await galNarx(db, hz))} so'm bo'lganda o'zi yonadi.\n\n✅ Документы проверены. Отметка включится, когда на кошельке будет ${som(GAL_NARX)} сум.`);
       return javob({ ok: true, yondi: !!g });
     }

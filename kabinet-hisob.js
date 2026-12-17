@@ -156,7 +156,7 @@
     window.thKatalogYoq = !!(kat && kat.yoq);
     KAT.hidden = !window.thKatalogYoq;
     if (!KAT.querySelector('.kab-bepul')) {
-      var bp = el('div', 'kab-bepul'); bp.appendChild(el('b', '', 'Xizmat taklif qiliş va mijozlar bilan yoziş — bepul', 'Предложение услуг и переписка с клиентами — бесплатно'));
+      var bp = el('div', 'kab-bepul'); bp.appendChild(el('b', '', 'Xizmatlarni taklif qiliş va mijozlar bilan yozişiş — bepul', 'Предложение услуг и переписка с клиентами — бесплатно'));
       bp.appendChild(el('span', '', 'E’lon 30 kun körinadi, keyin bot orqali bir tugma bilan yana 30 kunga uzaytirasiz. Ixtiyoriy: tasdiq belgisi — nomingiz yonida belgi va röyxatda yuqorida turiş («Obuna va tölovlar» bölimida).', 'Объявление видно 30 дней, затем продлевается одной кнопкой в боте ещё на 30 дней. По желанию: отметка «Проверено» — значок рядом с названием и место выше в списке (раздел «Подписки и оплата»).'));
       KAT.appendChild(bp);
     }

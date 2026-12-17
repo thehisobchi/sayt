@@ -292,12 +292,12 @@ export async function muddatlar(env, hozir = Math.floor(Date.now() / 1000)) {
   await galJadval(db);
   const e = await db.prepare("SELECT * FROM hamkor WHERE holat = 'tasdiq' AND egasi = 0 AND yangilash <= ? AND yangilash > ? AND NOT (tek = 1 AND COALESCE(gal_gacha, 0) > ?)").bind(hozir - ELON_MUDDAT + ELON_OGOH, hozir - ELON_MUDDAT, hozir + ELON_OGOH).all();
   for (const h of e.results || []) { if (ogohBor(h, 'y')) continue;
-    await yoz(h, `E'loningiz «${h.nom || ''}» 3 kundan keyin thehisobchi.uz katalogidan yashiriladi. Yana 30 kun ko'rinib turishi uchun pastdagi tugmani bosing — bepul.\n\nВаше объявление «${h.nom || ''}» через 3 дня будет скрыто из каталога thehisobchi.uz. Чтобы продлить ещё на 30 дней, нажмите кнопку ниже — бесплатно.`, faolTugma(h));
+    await yoz(h, `E'loningiz «${h.nom || ''}» 3 kundan keyin thehisobchi.uz saytidagi «Xizmatlar» bo'limidan yashiriladi. Yana 30 kun ko'rinib turishi uchun pastdagi tugmani bosing — bepul.\n\nВаше объявление «${h.nom || ''}» через 3 дня будет скрыто из раздела «Услуги» thehisobchi.uz. Чтобы продлить ещё на 30 дней, нажмите кнопку ниже — бесплатно.`, faolTugma(h));
     await db.prepare('UPDATE hamkor SET ogoh = ? WHERE id = ?').bind(ogohQosh(h, 'y'), h.id).run(); n.ogoh++; }
   // 1b) e'lon yashirildi (muddati so'nggi 7 kunda tugagan): bir marta xabar va tugma
   const x = await db.prepare("SELECT * FROM hamkor WHERE holat = 'tasdiq' AND egasi = 0 AND yangilash <= ? AND yangilash > ? AND NOT (tek = 1 AND COALESCE(gal_gacha, 0) > ?)").bind(hozir - ELON_MUDDAT, hozir - ELON_MUDDAT - 7 * 86400, hozir).all();
   for (const h of x.results || []) { if (ogohBor(h, 'x')) continue;
-    await yoz(h, `E'loningiz «${h.nom || ''}» thehisobchi.uz katalogidan yashirildi. Qaytarish uchun pastdagi tugmani bosing — bepul, bir zumda.\n\nВаше объявление «${h.nom || ''}» скрыто из каталога thehisobchi.uz. Чтобы вернуть его, нажмите кнопку ниже — бесплатно.`, faolTugma(h));
+    await yoz(h, `E'loningiz «${h.nom || ''}» thehisobchi.uz saytidagi «Xizmatlar» bo'limidan yashirildi. Qaytarish uchun pastdagi tugmani bosing — bepul, bir zumda.\n\nВаше объявление «${h.nom || ''}» скрыто из раздела «Услуги» thehisobchi.uz. Чтобы вернуть его, нажмите кнопку ниже — бесплатно.`, faolTugma(h));
     await db.prepare('UPDATE hamkor SET ogoh = ? WHERE id = ?').bind(ogohQosh(h, 'x'), h.id).run(); n.ogoh++; }
   // 1c) tasdiq belgisi: muddati tugaganlarni hamyondan uzaytirish va eslatmalar (galochka.js)
   Object.assign(n, { galochka: await galochkaCron(db, yoz, hozir) });
@@ -505,7 +505,7 @@ export default {
           if (h) await db.prepare('UPDATE hamkor SET yangilash = ?, ogoh = ? WHERE id = ?').bind(hozir, String(h.ogoh || '').split(',').filter((x) => x && x !== 'y' && x !== 'x').join(',') || null, h.id).run();
           const gacha = new Date((hozir + ELON_MUDDAT + 5 * 3600) * 1000).toISOString().slice(0, 10).split('-').reverse().join('.');
           await tgApi(env, 'answerCallbackQuery', { callback_query_id: c.id, text: h ? '✅' : 'Faollashtirib bo‘lmadi / Не удалось' });
-          if (h && c.message) await tgApi(env, 'editMessageText', { chat_id: c.message.chat.id, message_id: c.message.message_id, text: `✅ E'loningiz «${h.nom || ''}» faollashtirildi: ${gacha} gacha katalogda ko'rinadi.\n\n✅ Объявление «${h.nom || ''}» продлено: видно в каталоге до ${gacha}.` });
+          if (h && c.message) await tgApi(env, 'editMessageText', { chat_id: c.message.chat.id, message_id: c.message.message_id, text: `✅ E'loningiz «${h.nom || ''}» faollashtirildi: ${gacha} gacha «Xizmatlar» bo'limida ko'rinadi.\n\n✅ Объявление «${h.nom || ''}» продлено: видно в разделе «Услуги» до ${gacha}.` });
           return new Response('ok');
         }
         if (u.message && u.message.chat && u.message.chat.type === 'private' && u.message.from && !(await arizaBot(ac, u.message))) {

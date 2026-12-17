@@ -152,7 +152,7 @@
     r1.appendChild(havola('', TG, 'Bizga yozing', 'Напишите нам')); p.appendChild(r1);
     var r2 = el('p'); r2.appendChild(el('span', '', 'Xizmat körsatasizmi?', 'Оказываете услуги?')); r2.appendChild(document.createTextNode(' '));
     var qa = el('a', ''); qa.href = '/kabinet.html?h=1&til=' + (document.documentElement.getAttribute('data-til') || 'yn');   // kabinet faqat ildizda; til saqlanadi
-    qa.appendChild(el('span', '', 'Xizmatingizni bepul taklif qiling', 'Предложите свои услуги бесплатно')); r2.appendChild(qa); p.appendChild(r2);
+    qa.appendChild(el('span', '', 'Xizmatlaringizni bepul taklif qiling', 'Предложите свои услуги бесплатно')); r2.appendChild(qa); p.appendChild(r2);
     K.appendChild(p);
   })();
 })();
