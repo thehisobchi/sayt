@@ -73,7 +73,7 @@ const NOM = { 'oylik-kalkulyator.html': ['Oylik kalkulyatori', 'Калькуля
 export async function sbSavol(env, db, sayt, chat, matn, ru, yoz, sahifaUrl, olish = fetch) {
   const mut = { text: ru ? '👩‍💼 Спросить специалиста' : yangi('👩‍💼 Mutaxassisdan so‘rash'), url: 'https://t.me/TheHisobchiAloqaBot' };
   if (!env.GEMINI_KEY) return false;
-  if (!(await limit(db, chat))) return yoz(ru ? `На сегодня лимит вопросов (${SAVOL_KUN}) исчерпан. Задайте вопрос специалисту — это бесплатно.` : yangi(`Bugungi savollar chegarasi (${SAVOL_KUN} ta) tugadi. Savolingizni mutaxassisga yozing — bu bepul.`), { inline_keyboard: [[mut]] });
+  if (!(await limit(db, chat))) return yoz(ru ? `Сегодня вы уже задали ${SAVOL_KUN} вопросов — это дневная норма. Завтра можно снова, а сейчас напишите специалисту — это бесплатно.` : yangi(`Bugun ${SAVOL_KUN} ta savol berdingiz — bu kunlik me'yor. Ertaga yana so'rashingiz mumkin, hozir esa savolingizni mutaxassisga yozing — bu bepul.`), { inline_keyboard: [[mut]] });
   const bilim = await bilimOl(sayt, olish);
   if (!bilim || !bilim.length) return false;
   const yozmoqda = () => olish(`https://api.telegram.org/bot${env.SAYT_BOT_TOKEN}/sendChatAction`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: chat, action: 'typing' }) }).catch(() => {});

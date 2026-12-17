@@ -398,8 +398,8 @@
   function tarifOgoh() {   // chegaraga yaqinlaşsa — oldindan, oçiq; töldi — ma'lumot saqlanadi
     var h = hisobOl(), t = h && h.tarif; if (!t || t.vip || !t.limit) return '';
     var n = obyektSoni(); if (n < t.limit * .8) return '';
-    return '<div class="panel tf-ogoh' + (n >= t.limit ? ' tola' : '') + '"><b>' + (n >= t.limit ? 'Bepul chegara töldi: ' + n + ' / ' + t.limit + ' obyekt' : 'Bepul chegaraga oz qoldi: ' + n + ' / ' + t.limit + ' obyekt') + '</b>' +
-      '<p>' + (n >= t.limit ? 'Barça ma’lumotlaringiz saqlanadi va işlayveradi. Kengaytirilgan tarif tayyor bölişi bilan kabinetingizda xabar beramiz.' : 'Bepul tarifda ' + t.limit + ' tagaça obyekt bor. Chegara töldi degani ma’lumotlar öçadi degani emas.') + '</p></div>';
+    return '<div class="panel tf-ogoh' + (n >= t.limit ? ' tola' : '') + '"><b>' + (n >= t.limit ? 'Bepul tarif töldi: ' + n + ' / ' + t.limit + ' obyekt' : 'Bepul tarif tölişiga oz qoldi: ' + n + ' / ' + t.limit + ' obyekt') + '</b>' +
+      '<p>' + (n >= t.limit ? 'Barça ma’lumotlaringiz saqlanadi va işlayveradi. Köproq obyekt uçun obuna tayyor bölişi bilan kabinetingizda xabar beramiz.' : 'Bepul tarifda ' + t.limit + ' tagaça obyekt bor, köprog‘i — obuna bilan. Ma’lumotlaringiz heç qaçon öçmaydi.') + '</p></div>';
   }
   function hisobChiz() {
     var J = $('hisobJoy'); if (!J) return; var h = hisobOl();

@@ -52,7 +52,7 @@
   var USUL = el('div'); USUL.id = 'kab-usul'; BOL.asosiy.appendChild(USUL);
   // Xizmatlarim
   BOL.xizmatlar.appendChild(el('h2', 'hs-h', 'Xizmatlarim', 'Мои сервисы'));
-  BOL.xizmatlar.appendChild(el('p', 'hs-iz', 'Hammasi bepul. Ba’zi xizmatlarda bepul chegara bor — u har birining ostida oçiq yozilgan va qançasi işlatilgani körinib turadi. Keraklisini yoqing — u yuqori burçakdagi menyuda ham turadi.', 'Всё бесплатно. У некоторых сервисов есть бесплатный лимит — он открыто указан под каждым, и видно, сколько уже использовано. Включите нужное — оно появится и в меню в правом верхнем углу.'));
+  BOL.xizmatlar.appendChild(el('p', 'hs-iz', 'Barça xizmatlardan bepul tarifda foydalanasiz. Ba’zilarining bepul tarifi ma’lum miqdorgaça (masalan, THIjara’da 10 tagaça obyekt) — u har birining ostida yozilgan va qançasi işlatilgani körinib turadi. Köprog‘i obuna bilan oçiladi. Keraklisini yoqing — u yuqori burçakdagi menyuda ham turadi.', 'Все сервисы доступны на бесплатном тарифе. У некоторых бесплатный тариф ограничен количеством (например, в THIjara до 10 объектов) — это указано под каждым, и видно, сколько использовано. Больше — по подписке. Включите нужное — оно появится и в меню в правом верхнем углу.'));
   var XR = el('div', 'hs-xr'); BOL.xizmatlar.appendChild(XR);
   var KAT = el('div', 'hs-kat'); BOL.xizmatlar.appendChild(KAT);
   // Obuna va to'lovlar
@@ -90,8 +90,8 @@
       var f = t.ishlatildi / t.limit, o = el('span', 'hs-tf-o'), i = document.createElement('i'); i.style.width = Math.min(100, Math.round(f * 100)) + '%'; o.appendChild(i); w.appendChild(o);
       var b = t.birlik || ['', ''];
       w.appendChild(el('span', 'hs-tf-s', t.ishlatildi + ' / ' + t.limit + ' ' + b[0], t.ishlatildi + ' / ' + t.limit + ' ' + b[1]));
-      if (f >= 1) { w.classList.add('tola'); w.appendChild(el('span', 'hs-tf-s', 'Bepul chegara töldi — ma’lumotlaringiz saqlanadi, heç narsa öçmaydi', 'Бесплатный лимит исчерпан — ваши данные сохранятся, ничего не удаляется')); }
-      else if (f >= .8) { w.classList.add('yaqin'); w.appendChild(el('span', 'hs-tf-s', 'Bepul chegaraga oz qoldi', 'Бесплатный лимит почти исчерпан')); }
+      if (f >= 1) { w.classList.add('tola'); w.appendChild(el('span', 'hs-tf-s', 'Bepul tarif töldi. Köprog‘i obuna bilan oçiladi — ma’lumotlaringiz saqlanadi, heç narsa öçmaydi', 'Бесплатный тариф заполнен. Больше — по подписке; данные сохраняются, ничего не удаляется')); }
+      else if (f >= .8) { w.classList.add('yaqin'); w.appendChild(el('span', 'hs-tf-s', 'Bepul tarif tölişiga oz qoldi', 'Бесплатный тариф почти заполнен')); }
     } else if (t.izoh) w.appendChild(el('span', 'hs-tf-s', t.izoh[0], t.izoh[1]));
     return w;
   }
@@ -99,7 +99,7 @@
     TRF.textContent = ''; var p = prof || {};
     if (p.vip || (men && men.vip)) {
       var v = el('div', 'hs-vipk'), h3 = el('h3'); h3.appendChild(vipBelgi()); h3.appendChild(el('span', '', 'THE HISOBCHI egasi', 'Владелец THE HISOBCHI')); v.appendChild(h3);
-      v.appendChild(el('p', 'hy-izoh', 'Hisobingizda barça imkoniyatlar yoqilgan va heç qanday chegara yöq. Tasdiq belgisi saytda, kabinetda va barça TH dasturlarida doim körinadi.', 'В вашем аккаунте включены все возможности и нет никаких лимитов. Отметка «Проверено» всегда видна на сайте, в кабинете и во всех программах TH.'));
+      v.appendChild(el('p', 'hy-izoh', 'Hisobingizda barça imkoniyatlar oçiq, obuna talab qilinmaydi. Tasdiq belgisi saytda, kabinetda va barça TH dasturlarida doim körinadi.', 'В вашем аккаунте открыты все возможности, подписка не требуется. Отметка «Проверено» всегда видна на сайте, в кабинете и во всех программах TH.'));
       var ul = el('ul'); [['Barça xizmat va dasturlar — çeklanmagan', 'Все сервисы и программы — без ограничений'], ['Tasdiq belgisi — doimiy', 'Отметка «Проверено» — постоянно'], ['Jamoa: xodim qöşiş va ruxsat beriş', 'Команда: добавление сотрудников и права'], ['Boşqaruv: mutaxassislar, murojaatlar, hamyonlar, jurnal', 'Управление: специалисты, обращения, кошельки, журнал']].forEach(function (a) { ul.appendChild(el('li', '', a[0], a[1])); });
       v.appendChild(ul); TRF.appendChild(v);
       var hq = el('div', 'qut'); hq.appendChild(el('h2', '', 'Hamyonlar', 'Кошельки'));
@@ -110,7 +110,7 @@
       return;
     }
     var q = el('div', 'qut'); q.appendChild(el('h2', '', 'Bepul tarif', 'Бесплатный тариф'));
-    q.appendChild(el('p', 'hy-izoh', 'Barça xizmatlar bepul. Ba’zilarida bepul chegara bor — u oldindan şu yerda yozilgan va qançasi işlatilgani körinib turadi. Chegaraga yaqinlaşganda oldindan ogohlantiramiz. Chegara töldi degani ma’lumotlaringiz öçadi degani emas: hammasi saqlanadi.', 'Все сервисы бесплатны. У некоторых есть бесплатный лимит — он заранее указан здесь, и видно, сколько использовано. Мы заранее предупредим, когда лимит будет близок. Исчерпанный лимит не означает удаление данных: всё сохраняется.'));
+    q.appendChild(el('p', 'hy-izoh', 'Barça xizmatlardan bepul tarifda foydalanasiz. Ba’zilarining bepul tarifi ma’lum miqdorgaça — u şu yerda oldindan yozilgan va qançasi işlatilgani körinib turadi. Köprog‘i kerak bölsa — obuna. Bepul tarif tölişiga yaqin qolganda oldindan ogohlantiramiz. Ma’lumotlaringiz heç qaçon öçmaydi.', 'Все сервисы доступны на бесплатном тарифе. У некоторых он ограничен количеством — это заранее указано здесь, и видно, сколько использовано. Нужно больше — подписка. Мы заранее предупредим, когда бесплатный тариф будет почти заполнен. Ваши данные никогда не удаляются.'));
     var g = el('div', 'hs-tarif');
     (xiz || []).forEach(function (x) { var r = el('div', 'hs-tr'); r.appendChild(ikon(x)); var m = el('div', 'hs-xm'); m.appendChild(el('b', '', x.nom, x.nom_ru)); m.appendChild(tarifEl(x)); r.appendChild(m); g.appendChild(r); });
     q.appendChild(g); TRF.appendChild(q);
