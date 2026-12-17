@@ -4,6 +4,7 @@
 //   dastur /hisob/qurilma/boshla dan kod oladi va brauzerda kabinetni oçadi -> foydalanuvçi kabinetda «Ruxsat beriş»ni bosadi ->
 //   dastur /hisob/qurilma/holat ni söraydi va bir martalik qurilma belgisini oladi. Belgi bazada faqat xeşi bilan saqlanadi.
 // Qurilmaga hisob ma'lumotidan boşqa hech narsa berilmaydi: mijozlar va şartnomalar ma'lumoti qurilmaning özida qoladi.
+import { xodimRuxsat } from './galochka.js';
 const enc = new TextEncoder();
 const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
 const xesh = async (s) => hex(await crypto.subtle.digest('SHA-256', enc.encode(String(s))));
@@ -20,14 +21,36 @@ export const XIZMATLAR = {
   vositalar: { nom: 'Kalkulyator va namunalar', nom_ru: 'Калькуляторы и шаблоны', izoh: 'Soliq, oylik va xodimlar böyiça hisob-kitoblar', izoh_ru: 'Расчёты по налогам, зарплате и сотрудникам', havola: '/vositalar.html', ik: 'vositalar' },
   thijara: { nom: 'THIjara', nom_ru: 'THIjara', izoh: 'Ijara hisobi: şartnoma, jadval, tölovlar', izoh_ru: 'Учёт аренды: договоры, график, платежи', havola: '/thijara/', ik: 'thijara', dastur: true },
   thoffice: { nom: 'THOffice', nom_ru: 'THOffice', izoh: 'Word, Excel, PowerPoint va PDF', izoh_ru: 'Word, Excel, PowerPoint и PDF', havola: '/office.html', ik: 'thoffice', dastur: true },
+  thtax: { nom: 'THTax', nom_ru: 'THTax', izoh: 'Buxgalteriya va soliq hisobotlari (THE HISOBCHI jamoasi uçun)', izoh_ru: 'Бухгалтерия и налоговая отчётность (для команды THE HISOBCHI)', havola: '', ik: 'thtax', dastur: true, faqat: 'thtax' },
 };
+// Bepul tarif (Bratan, 2026-12-17): hamma xizmat bepul, ba'zilarida chegara bor — u oldindan oçiq yoziladi, işlatilgani körinib turadi,
+// chegaraga yaqinlaşganda oldindan ogohlantiriladi. Chegaradan oşsa ham heç narsa öçmaydi. Raqamlarni faqat şu yerda özgartiriş kifoya.
+export const TARIF = {
+  katalog: { limit: 1, birlik: ['e’lon', 'объявление'], izoh: ['Bitta e’lon — bepul, 30 kunda bir bosişda uzaytiriladi', 'Одно объявление — бесплатно, продлевается в один клик раз в 30 дней'] },
+  kalendar: { limit: 1, birlik: ['korxona', 'компания'], izoh: ['Bitta korxona uçun eslatmalar — bepul', 'Напоминания для одной компании — бесплатно'] },
+  vositalar: { limit: null, izoh: ['Çeklanmagan, bepul', 'Без ограничений, бесплатно'] },
+  thijara: { limit: 10, birlik: ['obyekt', 'объект'], izoh: ['10 tagaça obyekt — bepul', 'До 10 объектов — бесплатно'] },
+  thoffice: { limit: null, izoh: ['Çeklanmagan, bepul', 'Без ограничений, бесплатно'] },
+  thtax: { limit: null, izoh: ['THE HISOBCHI jamoasi uçun', 'Для команды THE HISOBCHI'] },
+};
+async function foydalanishJadval(db) { await db.prepare('CREATE TABLE IF NOT EXISTS foydalanish (hamkor_id INTEGER NOT NULL, k TEXT NOT NULL, son INTEGER NOT NULL, vaqt INTEGER NOT NULL, PRIMARY KEY (hamkor_id, k))').run(); }
+// sayt egasi (thehisobchi@gmail.com) — hamma joyda VIP: tasdiq belgisi, barça imkoniyat yoqilgan, chegara yöq
+let EGA = (h) => !!(h && h.egasi);
 async function tanlovJadval(db) { await db.prepare('CREATE TABLE IF NOT EXISTS xizmat_tanlov (hamkor_id INTEGER NOT NULL, k TEXT NOT NULL, yoq INTEGER NOT NULL, PRIMARY KEY (hamkor_id, k))').run(); }
 const katalogBor = (h) => !h.yashir && ((h.holat && h.holat !== 'qoralama') || JSON.parse(h.xizmatlar || '[]').length > 0);
 async function xizmatlarim(db, h) {
-  await tanlovJadval(db);
+  await tanlovJadval(db); await foydalanishJadval(db);
   const r = await db.prepare('SELECT k, yoq FROM xizmat_tanlov WHERE hamkor_id = ?').bind(h.id).all(), t = {};
   (r.results || []).forEach((x) => { t[x.k] = !!x.yoq; });
-  return Object.keys(XIZMATLAR).map((k) => ({ k, ...XIZMATLAR[k], yoq: k === 'katalog' ? (k in t ? t[k] && !h.yashir : katalogBor(h)) : (k in t ? t[k] : true) }));
+  const f = await db.prepare('SELECT k, son FROM foydalanish WHERE hamkor_id = ?').bind(h.id).all(), fs = {};
+  (f.results || []).forEach((x) => { fs[x.k] = x.son; });
+  const vip = EGA(h), rx = vip ? null : await xodimRuxsat(db, h);
+  const ishlatildi = { katalog: katalogBor(h) ? 1 : 0, ...fs };
+  return Object.keys(XIZMATLAR).filter((k) => !XIZMATLAR[k].faqat || vip || (rx || []).includes(XIZMATLAR[k].faqat)).map((k) => {
+    const tf = TARIF[k] || {};
+    return { k, ...XIZMATLAR[k], yoq: k === 'katalog' ? (k in t ? t[k] && !h.yashir : katalogBor(h)) : (k in t ? t[k] : true),
+      tarif: { limit: vip ? null : (tf.limit ?? null), ishlatildi: ishlatildi[k] ?? null, birlik: tf.birlik || null, izoh: vip ? ['VIP — çeklanmagan', 'VIP — без ограничений'] : (tf.izoh || null), vip } };
+  });
 }
 function profil(h) {
   return { ...hisobKoz(h), rasm: h.rasm || '', harf: (String(h.ism || h.nom || h.email || h.tg_user || 'T').replace(/^@/, '').trim()[0] || 'T').toUpperCase() };
@@ -51,7 +74,7 @@ function qisqaIsm(h) {   // salomlaşiş uçun: odam ismi bölsa — birinçi s�
 function ism(h) { return (h.ism || '').trim() || (h.nom || '').trim() || h.email || (h.tg_user ? '@' + h.tg_user : 'THE HISOBCHI hisobi'); }
 export function hisobKoz(h) {
   return { id: h.id, ism: ism(h), qisqa: qisqaIsm(h), rasm: h.rasm || '', email: h.email || '', telegram: h.tg_user ? '@' + h.tg_user : (h.tg_id ? 'ulangan' : ''), google: !!h.google_sub,
-    hamkor: h.holat && h.holat !== 'qoralama' ? h.holat : '', galochka: !!(h.tek && h.gal_gacha && h.gal_gacha > Date.now() / 1000) };
+    hamkor: h.holat && h.holat !== 'qoralama' ? h.holat : '', galochka: EGA(h) || !!(h.tek && h.gal_gacha && h.gal_gacha > Date.now() / 1000), vip: EGA(h) };
 }
 // Qurilma belgisini tekshiriş (Authorization: Bearer q_…). «Hammasidan çiqiş» (h.chiq) dan oldin ulangan qurilmalar ham yopiladi.
 export async function qurilmaKim(db, belgi) {
@@ -68,6 +91,7 @@ export async function qurilmaKim(db, belgi) {
 // Kabinet sessiyasi kerak: /hisob/qurilma/malumot, /hisob/qurilma/tasdiq, /hisob/qurilmalar, /hisob/qurilma/ochir, /hisob/dasturlar.
 export async function hisobYol({ yol, req, url, tana, db, javob, kimWeb, chegara, sayt, admin, google }) {
   if (!yol.startsWith('/hisob/')) return null;
+  if (admin) EGA = admin;
   await hisobJadval(db);
   const hz = Math.floor(Date.now() / 1000), sirsiz = { 'cache-control': 'no-store' };
   // ---- dastur: kod olish
@@ -104,7 +128,19 @@ export async function hisobYol({ yol, req, url, tana, db, javob, kimWeb, chegara
   const qb = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
   if (yol === '/hisob/men' && req.method === 'GET' && qb.startsWith('q_')) {
     const k = await qurilmaKim(db, qb); if (!k) return javob({ xato: 'kirilmagan' }, 401, sirsiz);
-    return javob({ hisob: hisobKoz(k.h), qurilma: { id: k.q.id, dastur: k.q.dastur, nom: k.q.nom } }, 200, sirsiz);
+    await foydalanishJadval(db);
+    const tf = TARIF[k.q.dastur] || {}, vip = EGA(k.h), fz = await db.prepare('SELECT son FROM foydalanish WHERE hamkor_id = ? AND k = ?').bind(k.h.id, k.q.dastur).first();
+    return javob({ hisob: hisobKoz(k.h), qurilma: { id: k.q.id, dastur: k.q.dastur, nom: k.q.nom },
+      tarif: { limit: vip ? null : (tf.limit ?? null), ishlatildi: fz ? fz.son : null, birlik: tf.birlik || null, izoh: vip ? ['VIP — çeklanmagan', 'VIP — без ограничений'] : (tf.izoh || null), vip } }, 200, sirsiz);
+  }
+  if (yol === '/hisob/foydalanish' && req.method === 'POST' && qb.startsWith('q_')) {   // dastur faqat sonni yuboradi (masalan, obyektlar soni) — ma'lumotning özi emas
+    const k = await qurilmaKim(db, qb); if (!k) return javob({ xato: 'kirilmagan' }, 401, sirsiz);
+    const x = TARIF[k.q.dastur] ? k.q.dastur : ''; if (!x) return javob({ xato: 'dastur' }, 400);
+    const son = Math.max(0, Math.min(100000, Math.floor(Number(tana.son) || 0)));
+    await foydalanishJadval(db);
+    await db.prepare('INSERT INTO foydalanish (hamkor_id, k, son, vaqt) VALUES (?, ?, ?, ?) ON CONFLICT(hamkor_id, k) DO UPDATE SET son = excluded.son, vaqt = excluded.vaqt').bind(k.h.id, x, son, hz).run();
+    const tf = TARIF[x], vip = EGA(k.h);
+    return javob({ ok: true, tarif: { limit: vip ? null : tf.limit, ishlatildi: son, birlik: tf.birlik || null, izoh: vip ? ['VIP — çeklanmagan', 'VIP — без ограничений'] : tf.izoh, vip } }, 200, sirsiz);
   }
   if (yol === '/hisob/chiqish' && req.method === 'POST' && qb.startsWith('q_')) {
     const k = await qurilmaKim(db, qb); if (k) await db.prepare("UPDATE qurilma SET holat = 'yopilgan', tok = NULL WHERE id = ?").bind(k.q.id).run();

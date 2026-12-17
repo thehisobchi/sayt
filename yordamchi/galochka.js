@@ -71,11 +71,17 @@ export const RUXSATLAR = {
   pul: ['Hamyonga pul kiritiş va tuzatiş', 'Вносить и корректировать деньги на кошельках'],
   bonus: ['Bonus tarqatiş', 'Начислять бонусы'],
   jurnal: ['Jurnalni köriş', 'Просматривать журнал'],
+  murojaat: ['Mijozlar murojaatlariga javob beriş (operator paneli)', 'Отвечать на обращения клиентов (панель оператора)'],
+  thtax: ['THTax dasturi bilan işlaş (buxgalter)', 'Работать в программе THTax (бухгалтер)'],
 };
 export async function xodimRuxsat(db, men) {
   if (!men) return []; await galJadval(db);
   const r = await db.prepare('SELECT ruxsatlar FROM xodim WHERE hamkor_id = ?').bind(men.id).first();
   try { return r ? JSON.parse(r.ruxsatlar).filter((k) => RUXSATLAR[k]) : []; } catch (e) { return []; }
+}
+async function operatorQoy(db, id, v) {   // «operator» ustuni operator paneli birinçi oçilganda qöşiladi — bu yerda ham bölmasa qöşamiz
+  const q = () => db.prepare('UPDATE hamkor SET operator = ? WHERE id = ? AND COALESCE(egasi, 0) = 0').bind(v, id).run();
+  try { await q(); } catch (e) { try { await db.prepare('ALTER TABLE hamkor ADD COLUMN operator INTEGER').run(); } catch (x) {} await q(); }
 }
 export const raqam = (id) => 'TH-' + String(id).padStart(4, '0');
 const raqamOqi = (s) => { const m = /^\s*(?:TH)?[-\s]*0*(\d{1,7})\s*$/i.exec(String(s || '')); return m ? Number(m[1]) : 0; };
@@ -272,22 +278,24 @@ async function adminYol({ yol, req, url, tana, db, javob, men, admin, tgYoz, ega
   // ---- xodimlar (faqat egasi)
   if (yol === '/admin/xodimlar' && req.method === 'GET') {
     if (!ega) return yoq();
-    const r = await db.prepare('SELECT x.hamkor_id, x.ruxsatlar, x.vaqt, h.nom, h.email, h.tg_user FROM xodim x JOIN hamkor h ON h.id = x.hamkor_id ORDER BY x.vaqt').all();
-    return javob({ ruxsatlar: RUXSATLAR, xodimlar: (r.results || []).map((x) => ({ id: x.hamkor_id, raqam: raqam(x.hamkor_id), nom: nomTozala(x.nom) || x.email || (x.tg_user ? '@' + x.tg_user : '—'), ruxsatlar: JSON.parse(x.ruxsatlar || '[]'), vaqt: x.vaqt * 1000 })) }, 200, { 'cache-control': 'no-store' });
+    const r = await db.prepare('SELECT x.hamkor_id, x.ruxsatlar, x.vaqt, h.nom, h.ism, h.email, h.tg_user FROM xodim x JOIN hamkor h ON h.id = x.hamkor_id ORDER BY x.vaqt').all();
+    return javob({ ruxsatlar: RUXSATLAR, xodimlar: (r.results || []).map((x) => ({ id: x.hamkor_id, raqam: raqam(x.hamkor_id), nom: (x.ism || '').trim() || nomTozala(x.nom) || x.email || (x.tg_user ? '@' + x.tg_user : '—'), ruxsatlar: JSON.parse(x.ruxsatlar || '[]'), vaqt: x.vaqt * 1000 })) }, 200, { 'cache-control': 'no-store' });
   }
   if (yol === '/admin/xodim' && req.method === 'POST') {
     if (!ega) return yoq();
-    const id = raqamOqi(tana.raqam); const h = id ? await db.prepare('SELECT id, nom, egasi FROM hamkor WHERE id = ?').bind(id).first() : null;
+    const id = raqamOqi(tana.raqam); const h = id ? await db.prepare('SELECT id, nom, ism, egasi FROM hamkor WHERE id = ?').bind(id).first() : null;
     if (!h || h.egasi) return javob({ xato: 'topilmadi' }, 404);
     const rl = [...new Set((Array.isArray(tana.ruxsatlar) ? tana.ruxsatlar : []).filter((k) => RUXSATLAR[k]))];
     if (!rl.length) return javob({ xato: 'ruxsat-tanlanmagan' }, 400);
     await db.prepare('INSERT INTO xodim (hamkor_id, ruxsatlar, qoshdi, vaqt) VALUES (?, ?, ?, ?) ON CONFLICT(hamkor_id) DO UPDATE SET ruxsatlar = excluded.ruxsatlar').bind(h.id, JSON.stringify(rl), men.id, hz).run();
+    await operatorQoy(db, h.id, rl.includes('murojaat') ? 1 : 0);   // operator paneli — «murojaat» ruxsati bilan
     await jurnalYoz(db, men.id, 'xodim', h.id, `${nomTozala(h.nom) || raqam(h.id)} (${raqam(h.id)})`);
-    return javob({ ok: true, nom: nomTozala(h.nom) || raqam(h.id) });
+    return javob({ ok: true, nom: (h.ism || '').trim() || nomTozala(h.nom) || raqam(h.id) });
   }
   if (yol === '/admin/xodim/ochir' && req.method === 'POST') {
     if (!ega) return yoq();
     const id = raqamOqi(tana.raqam || tana.id); await db.prepare('DELETE FROM xodim WHERE hamkor_id = ?').bind(id).run();
+    await operatorQoy(db, id, 0);
     await jurnalYoz(db, men.id, 'xodim_ochirildi', id, `${raqam(id)}`);
     return javob({ ok: true });
   }

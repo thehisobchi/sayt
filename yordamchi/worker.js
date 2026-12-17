@@ -353,6 +353,7 @@ const koz = (h, env) => ({   // kabinet egasiga ko'rsatiladigan ko'rinish
   id: h.id, email: h.email || '', ism: h.ism || '', rasm: h.rasm || '', google: !!h.google_sub, telegram: !!h.tg_id, tg_user: h.tg_user || '', hb: !!h.hb_chat,
   nom: h.nom || '', shahar: h.shahar || '', shahar_ru: h.shahar_ru || '', tur: h.tur || '', tur_ru: h.tur_ru || '', tavsif: h.tavsif || '', izohlar: izohOqi(h), narxlar: narxOqi(h), telefon: h.telefon || '', tarjima: tjOqi(h), sabab: h.sabab || '',
   muddat: h.yangilash ? (h.yangilash + ELON_MUDDAT) * 1000 : 0, operator: !!h.operator || !!h.egasi, xizmatlar: JSON.parse(h.xizmatlar || '[]'), holat: h.holat, egasi: !!h.egasi || (!!h.email && h.email === String(env.ADMIN_EMAIL || '').toLowerCase()),
+  vip: !!h.egasi || (!!h.email && h.email === String(env.ADMIN_EMAIL || '').toLowerCase()),   // sayt egasi — hamma joyda VIP
 });
 
 export default {
