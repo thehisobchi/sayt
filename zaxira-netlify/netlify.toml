@@ -1,0 +1,12 @@
+# THE HISOBCHI — zaxira yo'l (Netlify), 2026-12-17.
+# Ba'zi internet provayderlari api.thehisobchi.uz ga ulanishni uzganda sayt va TH dasturlari shu manzil orqali ishlaydi:
+# so'rov o'zgarmasdan asosiy serverga uzatiladi, javob ham o'zgarmasdan qaytadi. Bu yerda hech narsa saqlanmaydi.
+[build]
+  publish = "."
+  command = "echo zaxira"
+
+[[redirects]]
+  from = "/*"
+  to = "https://api.thehisobchi.uz/:splat"
+  status = 200
+  force = true
