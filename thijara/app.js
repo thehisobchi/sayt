@@ -12,7 +12,7 @@
   function son(v) { var x = String(v == null ? '' : v).replace(/\s/g, '').replace(',', '.'); var n = parseFloat(x); return isNaN(n) ? 0 : n; }
   function sana(s) { if (!s) return 'sanasiz'; var a = s.split('-'); return a[2] + '.' + a[1] + '.' + a[0]; }
   function xabar(m) { var x = $('xabar'); x.textContent = m; x.hidden = false; clearTimeout(xabar.t); xabar.t = setTimeout(function () { x.hidden = true; }, 2600); }
-  function saqla(m) { return Store.saqla(B).then(function () { if (m) xabar(m); }, function (e) { xabar('Saqlab bo\'lmadi: ' + e.message); }); }
+  function saqla(m) { return Store.saqla(B).then(function () { if (m) xabar(m); try { var h = hisobOl(); if (h && h.belgi) tarifYubor(h.belgi, h.tarif); } catch (e) {} }, function (e) { xabar('Saqlab bo\'lmadi: ' + e.message); }); }
   function shaxs(id) { return B.shaxslar.filter(function (s) { return s.id === id; })[0]; }
   function obyekt(id) { return B.obyektlar.filter(function (o) { return o.id === id; })[0]; }
   function shartnoma(id) { return B.shartnomalar.filter(function (s) { return s.id === id; })[0]; }
@@ -50,6 +50,7 @@
   var BOLIM = [['bosh', 'Bosh sahifa'], ['obyektlar', 'Obyektlar'], ['shartnomalar', 'Şartnomalar'], ['shaxslar', 'Şaxslar'], ['hisobotlar', 'Hisobotlar'], ['sozlama', 'Sozlamalar']];
   function nav() { $('nav').innerHTML = BOLIM.map(function (b) { return '<button data-act="bolim" data-v="' + b[0] + '"' + (S.bolim === b[0] ? ' class="on"' : '') + '>' + b[1] + '</button>'; }).join(''); }
   function chiz() {
+    if (!B) { darvoza(); return; }
     nav();
     var f = { bosh: bosh, obyektlar: obyektlar, obyekt: obyektKarta, shartnomalar: shartnomalar, shartnoma: shartnomaKarta, shaxslar: shaxslar, shaxs: shaxsKarta, hisobotlar: hisobotlar, sozlama: sozlama }[S.bolim] || bosh;
     $('ilova').innerHTML = f();
@@ -64,6 +65,7 @@
       karta('Bu oy kutilgan kirim', fmt(x.buOyKutilgan), 'jadval bo\'yiça', '') +
       karta('Bu oy tushgan kirim', fmt(x.buOyTushgan), 'kelgan tölovlar', 'yashil') +
       karta('Men tölashim kerak', fmt(x.chiqimQarz), x.chiqim.length + ' ta (7 kun ichida va kechikkan)', x.chiqimQarz ? 'qizil' : '') + '</div>';
+    h += tarifOgoh();
     if (!B.obyektlar.length) h += '<div class="panel"><div class="bosh">Hali obyekt yöq. Avval ijaraga beradigan yoki olgan obyektingizni qöşing (avtomobil, kvartira, bino, texnika…), keyin şartnoma tuzing. <button class="btn sm" data-act="obyektYangi">Obyekt qöşiş</button></div></div>';
     h += royxat('Muddati ötgan tölovlar — kim qança berişi kerak', x.kirimKech, true);
     var ht = hTolanmagan(), htI = ht.filter(function (q) { return q.zimma === 'ijarachi'; }), htM = ht.filter(function (q) { return q.zimma !== 'ijarachi'; });
@@ -352,7 +354,24 @@
     return urin(0).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j._kod = r.status; return j; }); });
   }
   function hisobOl() { try { return JSON.parse(localStorage.getItem('thHisob') || 'null'); } catch (e) { return null; } }
-  function hisobQoy(v) { try { if (v) localStorage.setItem('thHisob', JSON.stringify(v)); else localStorage.removeItem('thHisob'); } catch (e) {} hisobChiz(); }
+  function hisobQoy(v) { try { if (v) localStorage.setItem('thHisob', JSON.stringify(v)); else localStorage.removeItem('thHisob'); } catch (e) {} hisobChiz();
+    var nid = (v && v.belgi && v.hisob && Number(v.hisob.id)) || 0; if (BOSHLANDI && nid !== Store.hisob) location.reload(); }   // hisob almaşdi — boşqa odamning ma'lumoti bir lahza ham körinmasin
+  // ---- Hisoblar böyiça (2026-12-17): kirilmagan bölsa — kiriş oynasi; har hisobning bazasi alohida
+  var BOSHLANDI = false;
+  function darvoza() {
+    var J = $('ilova'); if (!J) return;
+    J.innerHTML = '<div class="panel darvoza"><h1>THIjara\'ga xuş kelibsiz</h1><p>Ma\'lumotlaringizni körish uçun THE HISOBCHI hisobingizga kiring. Bitta kompyuterda bir neçta kişi işlasa, har kim faqat öz obyekt va şartnomalarini köradi.</p>' +
+      '<div class="tugmalar"><button class="btn" data-act="hisobKir"' + (KIRMOQDA ? ' disabled' : '') + '>' + (KIRMOQDA ? 'Kutilmoqda…' : 'THE HISOBCHI hisobi bilan kiriş') + '</button></div>' +
+      '<p class="izoh">Ma\'lumotlar şu qurilmada saqlanadi, hisobga yuborilmaydi.</p></div>';
+  }
+  function eskiTekshir() {   // hisoblarga ajratilmagan eski umumiy baza — bir marta, egasi biriktiradi
+    if (B.eskiRad || B.obyektlar.length || B.shartnomalar.length) return;
+    Store.eskiBaza().then(function (e) {
+      if (!e || !(e.obyekt || e.shartnoma || e.shaxs)) return;
+      och('<h1>Avvalgi ma\'lumotlar</h1><p>Bu qurilmada hali hech bir hisobga biriktirilmagan ma\'lumotlar bor: ' + e.obyekt + ' ta obyekt, ' + e.shartnoma + ' ta şartnoma, ' + e.shaxs + ' ta şaxs.</p><p>Ular sizniki bölsa — hisobingizga biriktiring. Şundan keyin ular faqat sizning hisobingizda körinadi. Boşqa odamniki bölsa — «Meniki emas»ni bosing, u öz hisobi bilan kirib, özi biriktiradi.</p>' +
+        '<div class="tugmalar"><button class="btn ghost" data-act="eskiRad">Meniki emas</button><button class="btn" data-act="eskiOl">Menga biriktiriş</button></div>');
+    }).catch(function () {});
+  }
   var SAYTDA = /(^|\.)thehisobchi\.uz$/.test(location.hostname), KIRMOQDA = false, HMENYU = false;
   function saytBelgi() { try { return SAYTDA ? localStorage.getItem('thKab') || '' : ''; } catch (e) { return ''; } }
   var RANG = ['#696A30', '#2E6B5A', '#8A5A2E', '#3F6476', '#7A4E6B', '#4E6B2E'];
@@ -363,6 +382,25 @@
       (p.rasm ? '<img alt="" referrerpolicy="no-referrer" src="' + esc(p.rasm.replace(/=s\d+-c$/, '=s' + (o * 2) + '-c')) + '">' : '') + '</span>';
   }
   document.addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'IMG' && t.parentNode && t.parentNode.classList && t.parentNode.classList.contains('hsr')) t.remove(); }, true);   // profil rasmi yuklanmasa — bosh harf qoladi
+  // Bepul tarif (THE HISOBCHI hisobi): hisobga faqat obyektlar SONI yuboriladi — obyektning özi emas. VIP (sayt egasi) — çeklovsiz.
+  function obyektSoni() { return B.obyektlar.length; }
+  function tarifYubor(belgi, t) {
+    var n = obyektSoni(); if (!belgi || (t && t.ishlatildi === n)) return;
+    apiSor('/hisob/foydalanish', { son: n }, belgi).then(function (j) { if (j.ok && j.tarif) { var h = hisobOl(); if (h && h.belgi === belgi) hisobQoy({ belgi: belgi, hisob: h.hisob, tarif: j.tarif }); } }).catch(function () {});
+  }
+  function tarifHtml() {   // menyu va bosh sahifa uçun
+    var h = hisobOl(), t = h && h.tarif; if (!t) return '';
+    if (t.vip) return '<div class="hsm-vip"><span class="vipb">VIP</span> Barça imkoniyatlar yoqilgan, çeklovsiz</div>';
+    if (!t.limit) return '';
+    var n = obyektSoni(), f = Math.min(1, n / t.limit);
+    return '<div class="hsm-tf' + (n >= t.limit ? ' tola' : f >= .8 ? ' yaqin' : '') + '"><span>Bepul tarif: ' + n + ' / ' + t.limit + ' obyekt</span><i style="width:' + Math.round(f * 100) + '%"></i></div>';
+  }
+  function tarifOgoh() {   // chegaraga yaqinlaşsa — oldindan, oçiq; töldi — ma'lumot saqlanadi
+    var h = hisobOl(), t = h && h.tarif; if (!t || t.vip || !t.limit) return '';
+    var n = obyektSoni(); if (n < t.limit * .8) return '';
+    return '<div class="panel tf-ogoh' + (n >= t.limit ? ' tola' : '') + '"><b>' + (n >= t.limit ? 'Bepul chegara töldi: ' + n + ' / ' + t.limit + ' obyekt' : 'Bepul chegaraga oz qoldi: ' + n + ' / ' + t.limit + ' obyekt') + '</b>' +
+      '<p>' + (n >= t.limit ? 'Barça ma’lumotlaringiz saqlanadi va işlayveradi. Kengaytirilgan tarif tayyor bölişi bilan kabinetingizda xabar beramiz.' : 'Bepul tarifda ' + t.limit + ' tagaça obyekt bor. Chegara töldi degani ma’lumotlar öçadi degani emas.') + '</p></div>';
+  }
   function hisobChiz() {
     var J = $('hisobJoy'); if (!J) return; var h = hisobOl();
     if (!h || !h.belgi) { J.innerHTML = '<button class="hskir" data-act="hisobKir"' + (KIRMOQDA ? ' disabled' : '') + '>' + (KIRMOQDA ? 'Kutilmoqda…' : 'Kiriş') + '</button>' + (KIRMOQDA ? '<div class="hsm hsm-kut"><p>Brauzerda THE HISOBCHI oçildi. Hisobingizga kiring — dastur özi davom etadi.</p><p class="hsm-iz">Brauzer oçilmagan yoki sahifa yopilib ketgan bölsa, «Qayta oçiş»ni bosing.</p><div class="qator"><button class="btn" data-act="hisobQayta">Qayta oçiş</button><button class="btn ghost" data-act="hisobBekor">Bekor qiliş</button></div></div>' : ''); return; }
@@ -370,6 +408,7 @@
     J.innerHTML = '<button class="hsb" data-act="hisobMenyu" aria-label="THE HISOBCHI hisobi" aria-expanded="' + HMENYU + '">' + avatar(h, 32) + '</button>' + (HMENYU ?
       '<div class="hsm">' + (p.email ? '<div class="hsm-e"><bdi data-asl>' + esc(p.email) + '</bdi></div>' : '') + avatar(h, 68) +
       '<div class="hsm-s">' + ((p.qisqa || p.ism) ? 'Salom, ' + ue(p.qisqa || (p.ism || '').split(' ')[0]) + '!' : 'Salom!') + '</div>' +
+      tarifHtml() +
       '<button class="hsm-k" data-act="hisobKabinet">THE HISOBCHI kabineti</button>' +
       '<p class="hsm-iz">Ma\'lumotlaringiz şu qurilmada saqlanadi, hisobga yuborilmaydi.</p>' +
       '<button class="hsm-c" data-act="hisobChiq">Çiqiş</button></div>' : '');
@@ -414,7 +453,10 @@
     if (!h || !h.belgi) { if (birinchi || SAYTDA) saytdanUla(true); return; }
     if (SAYTDA && !saytBelgi()) { hisobChiqish(true); return; }   // saytdan çiqilgan — brauzer ilovasidan ham (Google kabi)
     apiSor('/hisob/men', null, h.belgi).then(function (j) {
-      if (j._kod === 200 && j.hisob) { if (JSON.stringify(j.hisob) !== JSON.stringify(h.hisob)) hisobQoy({ belgi: h.belgi, hisob: j.hisob }); }
+      if (j._kod === 200 && j.hisob) {
+        if (JSON.stringify(j.hisob) !== JSON.stringify(h.hisob) || JSON.stringify(j.tarif) !== JSON.stringify(h.tarif)) hisobQoy({ belgi: h.belgi, hisob: j.hisob, tarif: j.tarif || null });
+        tarifYubor(h.belgi, j.tarif);
+      }
       else if (j._kod === 401) hisobQoy(null);
     }).catch(function () { setTimeout(function () { hisobOxirgi = 0; hisobYangila(false); }, 20000); });   // internet provayderi ulanişni uzsa — 20 soniyadan söng yana
   }
@@ -607,6 +649,8 @@
     hisobBekor: function () { if (window.thBaza && window.thBaza.hisobBekor) window.thBaza.hisobBekor(); KIRMOQDA = false; hisobChiz(); },
     hisobKabinet: function () { HMENYU = false; hisobChiz(); if (SAYTDA) location.href = '/kabinet.html'; else tashqi('https://thehisobchi.uz/kabinet.html'); },
     hisobChiq: function () { HMENYU = false; hisobChiqish(false); },
+    eskiOl: function () { Store.eskiOl().then(function (r) { if (r && r.ok) location.reload(); else { yop(); xabar(r && r.xato === 'band' ? 'Hisobingizda allaqaçon ma\'lumot bor' : 'Biriktirib bölmadi'); } }).catch(function (e) { xabar('Biriktirib bölmadi: ' + e.message); }); },
+    eskiRad: function () { B.eskiRad = 1; saqla(); yop(); },
     chop: function () { window.print(); },
     wordSh: function (e) { var sh = shartnoma(e.dataset.id), d = hujjatMalumot(sh); wordBer(faylNom(sh.raqam + ' shartnoma ' + (d.oluvchi.fio || '') + ' ' + M.obyektNomi(d.ob)) + '.docx', HJ().shartnoma(d)); },
     wordDal: function (e) { var sh = shartnoma(e.dataset.sh), d = hujjatMalumot(sh); d.dal = (sh.dalolatnomalar || []).filter(function (x) { return x.id === e.dataset.id; })[0]; wordBer(faylNom(sh.raqam + ' dalolatnoma ' + d.dal.sana + ' ' + M.obyektNomi(d.ob)) + '.docx', HJ().dalolatnoma(d)); },
@@ -640,8 +684,9 @@
   });
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !$('modal').hidden) yop(); });
 
-  Store.yukla().then(function (b) {
-    B = b; chiz();
+  (function () { var h = hisobOl(); Store.hisob = (h && h.belgi && h.hisob && Number(h.hisob.id)) || 0; BOSHLANDI = true; })();
+  if (!Store.hisob) darvoza(); else Store.yukla().then(function (b) {
+    B = b; chiz(); eskiTekshir();
     var x = M.xulosa(B), bugun = M.bugun();
     if (window.thBaza && window.thBaza.eslatma && B.eslatildi !== bugun && (x.kirimKech.length || x.chiqimQarz || x.muddatlar.some(function (m) { return m.otgan; }))) {
       var q = []; if (x.kirimKech.length) q.push(x.kirimKech.length + ' ta ijarachida qarz: ' + fmt(x.kirimQarz)); if (x.chiqimQarz) q.push('Siz tölashingiz kerak: ' + fmt(x.chiqimQarz)); var mo = x.muddatlar.filter(function (m) { return m.otgan; }).length; if (mo) q.push(mo + ' ta sug\'urta yoki texnik körik muddati ötgan');

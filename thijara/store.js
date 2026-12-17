@@ -17,8 +17,10 @@
   var desk = root.thBaza;   // Electron preload (bo'lsa)
   var Store = {
     turi: desk ? 'fayl' : 'brauzer',
+    hisob: 0,   // joriy THE HISOBCHI hisobi (id) — har hisobning bazasi alohida
     yukla: function () {
-      var p = desk ? desk.yukla() : idbOl('baza');
+      var id = Store.hisob; if (!id) return Promise.reject(new Error('Hisobga kirilmagan'));
+      var p = desk ? desk.yukla(id) : idbOl('baza-' + id);
       return Promise.resolve(p).then(function (t) {
         if (!t) return BOSH();
         var b = typeof t === 'string' ? JSON.parse(t) : t, d = BOSH();
@@ -27,7 +29,17 @@
         return b;
       });
     },
-    saqla: function (b) { b.saqlandi = new Date().toISOString(); var j = JSON.stringify(b); return desk ? desk.saqla(j) : idbYoz('baza', j); },
+    saqla: function (b) { var id = Store.hisob; if (!id) return Promise.reject(new Error('Hisobga kirilmagan')); b.saqlandi = new Date().toISOString(); var j = JSON.stringify(b); return desk ? desk.saqla(j, id) : idbYoz('baza-' + id, j); },
+    // eski (hisoblarga ajratilmagan) umumiy baza
+    eskiBaza: function () {
+      if (desk) return Promise.resolve(desk.eskiBaza ? desk.eskiBaza() : null);
+      return idbOl('baza').then(function (t) { if (!t) return null; try { var b = typeof t === 'string' ? JSON.parse(t) : t; return { obyekt: (b.obyektlar || []).length, shartnoma: (b.shartnomalar || []).length, shaxs: (b.shaxslar || []).length }; } catch (e) { return null; } });
+    },
+    eskiOl: function () {
+      var id = Store.hisob; if (!id) return Promise.reject(new Error('Hisobga kirilmagan'));
+      if (desk) return Promise.resolve(desk.eskiOl(id));
+      return idbOl('baza').then(function (t) { if (!t) return { xato: 'yoq' }; return idbOl('baza-' + id).then(function (bor) { if (bor) return { xato: 'band' }; return idbYoz('baza-' + id, t).then(function () { return idbYoz('baza-eski-' + id + '-' + Date.now(), t); }).then(function () { return idb(); }).then(function (db) { return new Promise(function (ok) { var tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').delete('baza'); tx.oncomplete = function () { ok({ ok: true }); }; }); }); }); });
+    },
     yangi: BOSH,
     // Zaxira nusxa: foydalanuvchi o'zi faylga oladi va qaytadan tiklaydi
     eksport: function (b) { return JSON.stringify(b, null, 1); },
