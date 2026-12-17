@@ -282,12 +282,15 @@
   function el(tag, cls, uz, r) { var e = document.createElement(tag); if (cls) e.className = cls; if (uz != null) { e.textContent = ru() && r != null ? r : uz; if (r != null) { e.setAttribute('data-uz', uz); e.setAttribute('data-ru', r); } } return e; }
   function sor(yol, tana) {
     var o = { method: tana ? 'POST' : 'GET', headers: { authorization: 'Bearer ' + ol('thKab') } }; if (tana) { o.headers['content-type'] = 'application/json'; o.body = JSON.stringify(tana); }
-    function urin(i) { return fetch(API[i] + yol, o).catch(function (e) { if (i + 1 < API.length) return urin(i + 1); throw e; }); }
+    var nav = [API[0], API[0], API[1]];   // tarmoq bir lahza uzilsa — yana asosiy, keyin zaxira
+    function urin(i) { return fetch(nav[i] + yol, o).catch(function (e) { if (i + 1 >= nav.length) throw e; return new Promise(function (r) { setTimeout(r, i === 0 ? 1500 : 0); }).then(function () { return urin(i + 1); }); }); }
     return urin(0).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j._kod = r.status; return j; }); });
   }
+  var ketmoqda = false; window.addEventListener('pagehide', function () { ketmoqda = true; }); window.addEventListener('beforeunload', function () { ketmoqda = true; });
   function xatoYoz(joy, x) {   // kiriş yoki profil yuklanmasa — sababini sayt egasi köradi (şaxsiy ma'lumot yuborilmaydi)
+    if (ketmoqda) return;   // sahifadan çiqilayotganda uzilgan sörovlar — xato emas
     var t = JSON.stringify({ joy: joy + ' ' + location.pathname, xato: String(x).slice(0, 400) });
-    API.forEach(function (a) { try { fetch(a + '/hisob/xato', { method: 'POST', headers: { 'content-type': 'application/json' }, body: t, keepalive: true }).catch(function () {}); } catch (e) {} });
+    API.forEach(function (a) { try { if (!(navigator.sendBeacon && navigator.sendBeacon(a + '/hisob/xato', new Blob([t], { type: 'text/plain' })))) fetch(a + '/hisob/xato', { method: 'POST', body: t, keepalive: true }).catch(function () {}); } catch (e) {} });
   }
   window.thXatoYoz = xatoYoz;
   var RANG = ['#696A30', '#2E6B5A', '#8A5A2E', '#3F6476', '#7A4E6B', '#4E6B2E'];

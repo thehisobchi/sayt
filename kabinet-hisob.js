@@ -212,7 +212,7 @@
   var oxirgiId;
   // server yoki tarmoq javob bermasa — böş sahifa emas, tuşunarli xabar (kabinet.js özi qayta urinadi)
   document.addEventListener('th-men-xato', function () {
-    if (men) return; D.hidden = false; D.textContent = '';
+    if (men) return; H.hidden = true; D.hidden = false; D.textContent = '';
     var q = el('div', 'qut hs-dk'); q.appendChild(el('h2', '', 'Serverga ulanib bölmadi', 'Не удалось подключиться к серверу'));
     q.appendChild(el('p', 'hy-izoh', 'Internet aloqasini tekşiring. Sahifa bir necha soniyada özi qayta urinadi.', 'Проверьте интернет. Страница сама повторит попытку через несколько секунд.'));
     var b = el('button', 'tugma asosiy', 'Qayta urinish', 'Повторить'); b.type = 'button'; b.addEventListener('click', function () { location.reload(); }); q.appendChild(b);
@@ -235,5 +235,5 @@
     if (!m && belgi() && oxirgiId === undefined) return;   // sahifa endi oçildi, hisob tekşirilmoqda — kiriş formasi miltillamasin
     if (m && id === oxirgiId) { men = m; NB.boshqaruv.hidden = !(men.egasi || men.operator || (men.xodim && men.xodim.length)); bolimTanla(); return; } oxirgiId = id; holatQoy(m); });
   if ((DASTUR || QAYT) && !belgi()) dasturChiz('kir');
-  if (belgi()) { K.hidden = true; if (!DASTUR && !QAYT) { H.hidden = false; boshChiz(); bolimTanla(); } }   // kirgan foydalanuvçi uçun darhol (miltillamasin)
+  if (belgi()) { K.hidden = true; if (DASTUR || QAYT) dasturChiz('jarayon'); else if (prof && prof.ism) { H.hidden = false; boshChiz(); bolimTanla(); } }   // kirgan foydalanuvçi uçun darhol (miltillamasin)
 })();

@@ -342,7 +342,8 @@
   var API = ['https://api.thehisobchi.uz', 'https://kabinet.thehisobchi.workers.dev'];
   function apiSor(yol, tana, belgi) {
     var o = { method: tana ? 'POST' : 'GET', headers: {} }; if (tana) { o.headers['content-type'] = 'application/json'; o.body = JSON.stringify(tana); } if (belgi) o.headers.authorization = 'Bearer ' + belgi;
-    function urin(i) { return fetch(API[i] + yol, o).catch(function (e) { if (i + 1 < API.length) return urin(i + 1); throw e; }); }
+    var nav = [API[0], API[0], API[1]];   // tarmoq bir lahza uzilsa — yana asosiy, keyin zaxira
+    function urin(i) { return fetch(nav[i] + yol, o).catch(function (e) { if (i + 1 >= nav.length) throw e; return new Promise(function (r) { setTimeout(r, i === 0 ? 1500 : 0); }).then(function () { return urin(i + 1); }); }); }
     return urin(0).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j._kod = r.status; return j; }); });
   }
   function hisobOl() { try { return JSON.parse(localStorage.getItem('thHisob') || 'null'); } catch (e) { return null; } }
@@ -392,11 +393,28 @@
   setTimeout(ilovaChiz, 0);
   document.addEventListener('click', function (ev) { if (HMENYU && !ev.target.closest('#hisobJoy')) { HMENYU = false; hisobChiz(); } });
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && HMENYU) { HMENYU = false; hisobChiz(); } });
-  setTimeout(function () {   // dastur oçilganda: ism va rasm yangilanadi; kabinetdan çiqarilgan bölsa — kirilmagan holatga qaytadi (internet bölmasa — hech narsa özgarmaydi)
-    hisobChiz(); var h = hisobOl();
-    if (!h || !h.belgi) { saytdanUla(true); return; }
-    apiSor('/hisob/men', null, h.belgi).then(function (j) { if (j._kod === 200 && j.hisob) hisobQoy({ belgi: h.belgi, hisob: j.hisob }); else if (j._kod === 401) hisobQoy(null); }).catch(function () {});
-  }, 300);
+  // ism va rasm (Google'dagi) dastur oçilganda, keyin har 2 daqiqada va oynaga qaytilganda yangilanadi;
+  // kabinetdan çiqarilgan bölsa — kirilmagan holatga qaytadi (internet bölmasa — hech narsa özgarmaydi)
+  // çiqiş: dasturdagi belgi bekor qilinadi; sayt ichida (brauzer ilovasi) — saytdagi hisobdan ham, Google kabi bitta hisob
+  function hisobChiqish(jim) {
+    var h = hisobOl(); if (h && h.belgi) apiSor('/hisob/chiqish', {}, h.belgi).catch(function () {});
+    if (SAYTDA && !jim) { var b = saytBelgi(); if (b) apiSor('/hisob/chiqish', {}, b).catch(function () {}); try { localStorage.removeItem('thKab'); localStorage.removeItem('thMen'); } catch (e) {} }
+    hisobQoy(null); if (!jim) xabar('Hisobdan çiqildi');
+  }
+  var hisobOxirgi = 0;
+  function hisobYangila(birinchi) {
+    if (!birinchi && (document.hidden || KIRMOQDA || Date.now() - hisobOxirgi < 110000)) return;
+    hisobOxirgi = Date.now(); var h = hisobOl();
+    if (!h || !h.belgi) { if (birinchi || SAYTDA) saytdanUla(true); return; }
+    if (SAYTDA && !saytBelgi()) { hisobChiqish(true); return; }   // saytdan çiqilgan — brauzer ilovasidan ham (Google kabi)
+    apiSor('/hisob/men', null, h.belgi).then(function (j) {
+      if (j._kod === 200 && j.hisob) { if (JSON.stringify(j.hisob) !== JSON.stringify(h.hisob)) hisobQoy({ belgi: h.belgi, hisob: j.hisob }); }
+      else if (j._kod === 401) hisobQoy(null);
+    }).catch(function () {});
+  }
+  setTimeout(function () { hisobChiz(); hisobYangila(true); }, 300);
+  setInterval(function () { hisobYangila(false); }, 120000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) hisobYangila(false); });
 
   // ---------- amallar ----------
   var AMAL = {
@@ -582,7 +600,7 @@
     hisobQayta: function () { if (window.thBaza && window.thBaza.hisobBekor) window.thBaza.hisobBekor(); KIRMOQDA = false; setTimeout(AMAL.hisobKir, 300); },
     hisobBekor: function () { if (window.thBaza && window.thBaza.hisobBekor) window.thBaza.hisobBekor(); KIRMOQDA = false; hisobChiz(); },
     hisobKabinet: function () { HMENYU = false; hisobChiz(); if (SAYTDA) location.href = '/kabinet.html'; else tashqi('https://thehisobchi.uz/kabinet.html'); },
-    hisobChiq: function () { var h = hisobOl(); HMENYU = false; if (h && h.belgi) apiSor('/hisob/chiqish', {}, h.belgi).catch(function () {}); hisobQoy(null); xabar('Hisobdan çiqildi'); },
+    hisobChiq: function () { HMENYU = false; hisobChiqish(false); },
     chop: function () { window.print(); },
     wordSh: function (e) { var sh = shartnoma(e.dataset.id), d = hujjatMalumot(sh); wordBer(faylNom(sh.raqam + ' shartnoma ' + (d.oluvchi.fio || '') + ' ' + M.obyektNomi(d.ob)) + '.docx', HJ().shartnoma(d)); },
     wordDal: function (e) { var sh = shartnoma(e.dataset.sh), d = hujjatMalumot(sh); d.dal = (sh.dalolatnomalar || []).filter(function (x) { return x.id === e.dataset.id; })[0]; wordBer(faylNom(sh.raqam + ' dalolatnoma ' + d.dal.sana + ' ' + M.obyektNomi(d.ob)) + '.docx', HJ().dalolatnoma(d)); },
