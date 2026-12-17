@@ -342,6 +342,10 @@
   var API = ['https://api.thehisobchi.uz', 'https://kabinet.thehisobchi.workers.dev'];
   function apiSor(yol, tana, belgi) {
     var o = { method: tana ? 'POST' : 'GET', headers: {} }; if (tana) { o.headers['content-type'] = 'application/json'; o.body = JSON.stringify(tana); } if (belgi) o.headers.authorization = 'Bearer ' + belgi;
+    if (window.thBaza && window.thBaza.api) return window.thBaza.api(yol, o).then(function (r) {   // kompyuter dasturi: asosiy jarayon orqali
+      if (!r || r.xato) { if (yol !== '/hisob/xato') window.thBaza.api('/hisob/xato', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ joy: 'THIjara ' + yol, xato: String(r && r.xato) }) }); throw new Error(r && r.xato || 'tarmoq'); }
+      var j = r.j || {}; j._kod = r.kod; return j;
+    });
     var nav = [API[0], API[0], API[1]];   // tarmoq bir lahza uzilsa — yana asosiy, keyin zaxira
     function urin(i) { return fetch(nav[i] + yol, o).catch(function (e) { if (i + 1 >= nav.length) throw e; return new Promise(function (r) { setTimeout(r, i === 0 ? 1500 : 0); }).then(function () { return urin(i + 1); }); }); }
     return urin(0).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j._kod = r.status; return j; }); });
@@ -363,7 +367,7 @@
     var p = h.hisob || {};
     J.innerHTML = '<button class="hsb" data-act="hisobMenyu" aria-label="THE HISOBCHI hisobi" aria-expanded="' + HMENYU + '">' + avatar(h, 32) + '</button>' + (HMENYU ?
       '<div class="hsm">' + (p.email ? '<div class="hsm-e"><bdi data-asl>' + esc(p.email) + '</bdi></div>' : '') + avatar(h, 68) +
-      '<div class="hsm-s">Salom, ' + ue(p.qisqa || (p.ism || '').split(' ')[0]) + '!</div>' +
+      '<div class="hsm-s">' + ((p.qisqa || p.ism) ? 'Salom, ' + ue(p.qisqa || (p.ism || '').split(' ')[0]) + '!' : 'Salom!') + '</div>' +
       '<button class="hsm-k" data-act="hisobKabinet">THE HISOBCHI kabineti</button>' +
       '<p class="hsm-iz">Ma\'lumotlaringiz şu qurilmada saqlanadi, hisobga yuborilmaydi.</p>' +
       '<button class="hsm-c" data-act="hisobChiq">Çiqiş</button></div>' : '');
@@ -371,7 +375,7 @@
   function hisobKirdi(belgi, hisob) {
     KIRMOQDA = false; HMENYU = false;
     if (hisob) { hisobQoy({ belgi: belgi, hisob: hisob }); xabar('Hisobga kirdingiz'); return; }
-    apiSor('/hisob/men', null, belgi).then(function (j) { if (j.hisob) { hisobQoy({ belgi: belgi, hisob: j.hisob }); xabar('Hisobga kirdingiz'); } else hisobChiz(); }).catch(function () { hisobQoy({ belgi: belgi, hisob: {} }); });
+    apiSor('/hisob/men', null, belgi).then(function (j) { if (j.hisob) { hisobQoy({ belgi: belgi, hisob: j.hisob }); xabar('Hisobga kirdingiz'); } else hisobChiz(); }).catch(function () { hisobQoy({ belgi: belgi, hisob: {} }); setTimeout(function () { hisobOxirgi = 0; hisobYangila(false); }, 5000); });
   }
   function saytdanUla(jim) {   // brauzer ilovasi: saytda kirgan hisob bilan
     var b = saytBelgi(); if (!b) return false;
@@ -410,7 +414,7 @@
     apiSor('/hisob/men', null, h.belgi).then(function (j) {
       if (j._kod === 200 && j.hisob) { if (JSON.stringify(j.hisob) !== JSON.stringify(h.hisob)) hisobQoy({ belgi: h.belgi, hisob: j.hisob }); }
       else if (j._kod === 401) hisobQoy(null);
-    }).catch(function () {});
+    }).catch(function () { setTimeout(function () { hisobOxirgi = 0; hisobYangila(false); }, 20000); });   // internet provayderi ulanişni uzsa — 20 soniyadan söng yana
   }
   setTimeout(function () { hisobChiz(); hisobYangila(true); }, 300);
   setInterval(function () { hisobYangila(false); }, 120000);

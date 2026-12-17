@@ -345,7 +345,7 @@
       if (j._kod === 401) { qoy('thKab', ''); qoy('thMen', ''); chiz(); return; }
       if (!j.profil) { xatoYoz('profil', 'status ' + j._kod + ' ' + (j.xato || '')); return; }
       var y = j.profil; y.xizmatlar = j.xizmatlar || []; y.t = Date.now(); qoy('thMen', JSON.stringify(y)); var och = !!M; chiz(); if (och) menyu();
-    }).catch(function (e) { xatoYoz('profil', e && e.message || e); });
+    }).catch(function (e) { xatoYoz('profil', e && e.message || e); setTimeout(function () { yangila(true); }, 20000); });   // ulaniş uzilsa — 20 soniyadan söng yana
   }
   window.thHisobYangila = function () { yangila(true); };   // kabinet kirgandan, çiqqandan yoki xizmat özgargandan keyin çaqiradi
   window.addEventListener('storage', function (e) { if (e.key === 'thKab' || e.key === 'thMen') { chiz(); if (e.key === 'thKab') yangila(true); } });
