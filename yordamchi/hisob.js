@@ -9,10 +9,29 @@ const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, 
 const xesh = async (s) => hex(await crypto.subtle.digest('SHA-256', enc.encode(String(s))));
 const KOD_MUDDAT = 600;                              // kod 10 daqiqa amal qiladi
 export const DASTURLAR = {                           // hisobga ulanadigan dasturlar (yangisi qöşilsa — şu yerga bitta qator)
-  thijara: { nom: 'THIjara', izoh: 'Ijara hisobi', izoh_ru: 'Учёт аренды', havola: '/ijara.html' },
+  thijara: { nom: 'THIjara', izoh: 'Ijara hisobi', izoh_ru: 'Учёт аренды', havola: '/ijara.html' },   // dastur sahifasi
   thtax: { nom: 'THTax', izoh: 'Buxgalteriya va soliq hisobotlari', izoh_ru: 'Бухгалтерия и налоговая отчётность', havola: '' },
   thoffice: { nom: 'THOffice', izoh: 'Word, Excel, PowerPoint va PDF', izoh_ru: 'Word, Excel, PowerPoint и PDF', havola: '/office.html' },
 };
+// Kabinetdagi «Xizmatlarim»: har biri yoqiladi yoki öçiriladi (yoqilganlari yuqori burchakdagi menyuda ham turadi). Yangi xizmat yoki obuna — şu yerga bitta qator.
+export const XIZMATLAR = {
+  katalog: { nom: 'Katalogda xizmat joylaştiriş', nom_ru: 'Размещение услуг в каталоге', izoh: 'Mutaxassis sifatida katalogda körinasiz, mijozlar sizga Telegram orqali yozadi', izoh_ru: 'Вы видны в каталоге как специалист, клиенты пишут вам в Telegram', havola: '/kabinet.html#xizmatlar', ik: 'katalog' },
+  kalendar: { nom: 'Soliq kalendari', nom_ru: 'Налоговый календарь', izoh: 'Hisobot va tölov muddatlari, Telegram orqali eslatma', izoh_ru: 'Сроки отчётов и платежей, напоминание в Telegram', havola: '/kalendar.html', ik: 'kalendar' },
+  vositalar: { nom: 'Kalkulyator va namunalar', nom_ru: 'Калькуляторы и шаблоны', izoh: 'Soliq, oylik va xodimlar böyiça hisob-kitoblar', izoh_ru: 'Расчёты по налогам, зарплате и сотрудникам', havola: '/vositalar.html', ik: 'vositalar' },
+  thijara: { nom: 'THIjara', nom_ru: 'THIjara', izoh: 'Ijara hisobi: şartnoma, jadval, tölovlar', izoh_ru: 'Учёт аренды: договоры, график, платежи', havola: '/thijara/', ik: 'thijara', dastur: true },
+  thoffice: { nom: 'THOffice', nom_ru: 'THOffice', izoh: 'Word, Excel, PowerPoint va PDF', izoh_ru: 'Word, Excel, PowerPoint и PDF', havola: '/office.html', ik: 'thoffice', dastur: true },
+};
+async function tanlovJadval(db) { await db.prepare('CREATE TABLE IF NOT EXISTS xizmat_tanlov (hamkor_id INTEGER NOT NULL, k TEXT NOT NULL, yoq INTEGER NOT NULL, PRIMARY KEY (hamkor_id, k))').run(); }
+const katalogBor = (h) => !h.yashir && ((h.holat && h.holat !== 'qoralama') || JSON.parse(h.xizmatlar || '[]').length > 0);
+async function xizmatlarim(db, h) {
+  await tanlovJadval(db);
+  const r = await db.prepare('SELECT k, yoq FROM xizmat_tanlov WHERE hamkor_id = ?').bind(h.id).all(), t = {};
+  (r.results || []).forEach((x) => { t[x.k] = !!x.yoq; });
+  return Object.keys(XIZMATLAR).map((k) => ({ k, ...XIZMATLAR[k], yoq: k === 'katalog' ? (k in t ? t[k] && !h.yashir : katalogBor(h)) : (k in t ? t[k] : true) }));
+}
+function profil(h) {
+  return { ...hisobKoz(h), rasm: h.rasm || '', harf: (String(h.ism || h.nom || h.email || h.tg_user || 'T').replace(/^@/, '').trim()[0] || 'T').toUpperCase() };
+}
 const HARF = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';     // adaştiriladigan belgilar (0/O, 1/I) yöq
 function kodYasa() { const b = new Uint8Array(8); crypto.getRandomValues(b); let s = ''; for (let i = 0; i < 8; i++) s += HARF[b[i] % HARF.length]; return s.slice(0, 4) + '-' + s.slice(4); }
 function sirYasa(n = 32) { const b = new Uint8Array(n); crypto.getRandomValues(b); return hex(b); }
@@ -25,9 +44,9 @@ export async function hisobJadval(db) {
     yaratildi INTEGER NOT NULL, ulandi INTEGER, oxirgi INTEGER)`).run();
   await db.prepare('CREATE INDEX IF NOT EXISTS qurilma_h ON qurilma (hamkor_id)').run();
 }
-function ism(h) { return (h.nom || '').trim() || h.email || (h.tg_user ? '@' + h.tg_user : 'THE HISOBCHI hisobi'); }
+function ism(h) { return (h.ism || '').trim() || (h.nom || '').trim() || h.email || (h.tg_user ? '@' + h.tg_user : 'THE HISOBCHI hisobi'); }
 export function hisobKoz(h) {
-  return { id: h.id, ism: ism(h), email: h.email || '', telegram: h.tg_user ? '@' + h.tg_user : (h.tg_id ? 'ulangan' : ''), google: !!h.google_sub,
+  return { id: h.id, ism: ism(h), rasm: h.rasm || '', email: h.email || '', telegram: h.tg_user ? '@' + h.tg_user : (h.tg_id ? 'ulangan' : ''), google: !!h.google_sub,
     hamkor: h.holat && h.holat !== 'qoralama' ? h.holat : '', galochka: !!(h.tek && h.gal_gacha && h.gal_gacha > Date.now() / 1000) };
 }
 // Qurilma belgisini tekshiriş (Authorization: Bearer q_…). «Hammasidan çiqiş» (h.chiq) dan oldin ulangan qurilmalar ham yopiladi.
@@ -81,6 +100,23 @@ export async function hisobYol({ yol, req, url, tana, db, javob, kimWeb, chegara
   }
   // ---- kabinet (sayt sessiyasi)
   const men = await kimWeb(); if (!men) return javob({ xato: 'kirilmagan' }, 401, sirsiz);
+  // ---- profil: ism, pochta va rasm Google (yoki Telegram) profilidan; xizmatlar ro'yxati — yuqori burçakdagi menyu va kabinet uçun
+  if (yol === '/hisob/profil' && req.method === 'GET') return javob({ profil: profil(men), xizmatlar: await xizmatlarim(db, men) }, 200, sirsiz);
+  if (yol === '/hisob/xizmat' && req.method === 'POST') {
+    const k = XIZMATLAR[tana.k] ? tana.k : ''; if (!k) return javob({ xato: 'xizmat' }, 400);
+    const yoq = tana.yoq ? 1 : 0; await tanlovJadval(db);
+    await db.prepare('INSERT INTO xizmat_tanlov (hamkor_id, k, yoq) VALUES (?, ?, ?) ON CONFLICT (hamkor_id, k) DO UPDATE SET yoq = excluded.yoq').bind(men.id, k, yoq).run();
+    if (k === 'katalog') { await db.prepare('UPDATE hamkor SET yashir = ? WHERE id = ?').bind(yoq ? 0 : 1, men.id).run(); men.yashir = yoq ? 0 : 1; }   // öçirilsa karta katalogdan yaşiriladi, ma'lumotlar saqlanadi
+    return javob({ ok: true, xizmatlar: await xizmatlarim(db, men) }, 200, sirsiz);
+  }
+  // ---- dastur kirişi: foydalanuvçi saytda kirgan — kompyuter dasturi (127.0.0.1 orqali) yoki telefon ilovasi belgini darhol oladi, «Ruxsat beriş» oynasisiz
+  if (yol === '/hisob/dastur/belgi' && req.method === 'POST') {
+    if (!(await chegara('hd', 30, 3600))) return javob({ xato: 'kop' }, 429);
+    const dastur = DASTURLAR[tana.dastur] ? tana.dastur : ''; if (!dastur) return javob({ xato: 'dastur' }, 400);
+    const tok = 'q_' + sirYasa();
+    await db.prepare("INSERT INTO qurilma (hamkor_id, dastur, nom, tok, holat, yaratildi, ulandi, oxirgi) VALUES (?, ?, ?, ?, 'faol', ?, ?, ?)").bind(men.id, dastur, qisq(tana.nom, 60) || DASTURLAR[dastur].nom, await xesh(tok), hz, hz, hz).run();
+    return javob({ belgi: tok, hisob: hisobKoz(men) }, 200, sirsiz);
+  }
   if (yol === '/hisob/qurilma/malumot' && req.method === 'GET') {
     const q = await db.prepare("SELECT * FROM qurilma WHERE kod = ? AND holat = 'kutmoqda'").bind(String(url.searchParams.get('kod') || '').toUpperCase()).first();
     if (!q || hz - q.yaratildi > KOD_MUDDAT) return javob({ xato: 'kod' }, 404, sirsiz);

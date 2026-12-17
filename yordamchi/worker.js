@@ -29,7 +29,9 @@ export async function telegramTekshir(d, botToken, hozir = Date.now() / 1000) {
   if (hozir - Number(d.auth_date) > 86400) return null;
   const qator = Object.keys(d).filter((k) => k !== 'hash' && d[k] != null).sort().map((k) => `${k}=${d[k]}`).join('\n');
   const imzo = hex(await hmac(await sha256(botToken), qator));
-  return teng(imzo, String(d.hash)) ? { id: String(d.id), user: d.username ? String(d.username) : '' } : null;
+  if (!teng(imzo, String(d.hash))) return null;
+  const rasm = /^https:\/\/t\.me\/i\/userpic\//.test(String(d.photo_url || '')) ? String(d.photo_url).slice(0, 400) : '';
+  return { id: String(d.id), user: d.username ? String(d.username) : '', ism: [d.first_name, d.last_name].filter(Boolean).join(' ').replace(/[<>\u0000-\u001f]/g, ' ').trim().slice(0, 80), rasm };
 }
 async function sessKalit(env) { return hmac(enc.encode(env.BOT_TOKEN), 'th-kabinet-sessiya-v1'); }
 export async function sessYasa(env, id, hozir = Date.now()) {
@@ -48,7 +50,8 @@ async function googleTekshir(credential, env) {
   const r = await fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(credential));
   if (!r.ok) return null; const j = await r.json();
   if (j.aud !== env.GOOGLE_CLIENT_ID || j.email_verified !== 'true' || !j.sub) return null;
-  return { sub: String(j.sub), email: String(j.email || '').toLowerCase() };
+  const rasm = /^https:\/\/[a-z0-9.-]+\.googleusercontent\.com\//.test(String(j.picture || '')) ? String(j.picture).slice(0, 400) : '';   // Google profil rasmi (faqat Google manzili)
+  return { sub: String(j.sub), email: String(j.email || '').toLowerCase(), ism: String(j.name || '').replace(/[<>\u0000-\u001f]/g, ' ').trim().slice(0, 80), rasm };
 }
 
 
@@ -326,7 +329,7 @@ let ustunTayyor = false;
 async function ustunlar(db) {
   if (ustunTayyor) return;
   const r = await db.prepare('PRAGMA table_info(hamkor)').all(); const bor = new Set((r.results || []).map((c) => c.name));
-  for (const u of ['tavsif', 'telefon', 'chiq', 'izohlar', 'tarjima', 'sabab', 'narxlar', 'yangilash', 'kirgan', 'ogoh', 'toxtat_izoh', 'hb_chat']) if (!bor.has(u)) await db.prepare(`ALTER TABLE hamkor ADD COLUMN ${u} ${['chiq', 'yangilash', 'kirgan'].includes(u) ? 'INTEGER' : 'TEXT'}`).run();
+  for (const u of ['tavsif', 'telefon', 'chiq', 'izohlar', 'tarjima', 'sabab', 'narxlar', 'yangilash', 'kirgan', 'ogoh', 'toxtat_izoh', 'hb_chat', 'ism', 'rasm', 'yashir']) if (!bor.has(u)) await db.prepare(`ALTER TABLE hamkor ADD COLUMN ${u} ${['chiq', 'yangilash', 'kirgan', 'yashir'].includes(u) ? 'INTEGER' : 'TEXT'}`).run();   // ism, rasm — Google/Telegram profilidan; yashir — kabinetda «Katalog» xizmati öçirilgan
   await db.prepare('CREATE TABLE IF NOT EXISTS sozlama (k TEXT PRIMARY KEY, v TEXT)').run();   // bepul arizalar soni yangi hamkorga shu yerdan beriladi
   // eski kabinetlar: e'lon muddati va oxirgi kirish hozirdan boshlanadi (birdan yashirinib qolmasin)
   await db.prepare("UPDATE hamkor SET yangilash = CAST(strftime('%s','now') AS INTEGER) WHERE yangilash IS NULL").run();
@@ -347,7 +350,7 @@ export async function chegara(db, env, req, nom, n, oyna) {
   return true;
 }
 const koz = (h, env) => ({   // kabinet egasiga ko'rsatiladigan ko'rinish
-  id: h.id, email: h.email || '', google: !!h.google_sub, telegram: !!h.tg_id, tg_user: h.tg_user || '', hb: !!h.hb_chat,
+  id: h.id, email: h.email || '', ism: h.ism || '', rasm: h.rasm || '', google: !!h.google_sub, telegram: !!h.tg_id, tg_user: h.tg_user || '', hb: !!h.hb_chat,
   nom: h.nom || '', shahar: h.shahar || '', shahar_ru: h.shahar_ru || '', tur: h.tur || '', tur_ru: h.tur_ru || '', tavsif: h.tavsif || '', izohlar: izohOqi(h), narxlar: narxOqi(h), telefon: h.telefon || '', tarjima: tjOqi(h), sabab: h.sabab || '',
   muddat: h.yangilash ? (h.yangilash + ELON_MUDDAT) * 1000 : 0, operator: !!h.operator || !!h.egasi, xizmatlar: JSON.parse(h.xizmatlar || '[]'), holat: h.holat, egasi: !!h.egasi || (!!h.email && h.email === String(env.ADMIN_EMAIL || '').toLowerCase()),
 });
@@ -390,7 +393,7 @@ export default {
       // ---- ochiq: bitta yo'nalishdagi tasdiqlangan hamkorlar (saytdagi katalog shu yerdan o'qiydi)
       if (yol === '/royxat' && req.method === 'GET') {
         const y = url.searchParams.get('y') || ''; if (!XIZMAT.includes(y)) return javob({ royxat: [] });
-        const r = await db.prepare("SELECT id, nom, shahar, shahar_ru, tur, tur_ru, tavsif, izohlar, narxlar, tarjima, telefon, xizmatlar, tg_user, hb_chat, tek, gal_gacha, yuqori, egasi FROM hamkor WHERE holat = 'tasdiq' AND tg_id IS NOT NULL AND xizmatlar LIKE ? AND (egasi = 1 OR yangilash > ? OR (tek = 1 AND gal_gacha > ?))").bind(`%"${y}"%`, Math.floor(Date.now() / 1000) - ELON_MUDDAT, Math.floor(Date.now() / 1000)).all();   // tasdiq belgisi faol bo'lsa e'lon 30 kunda yashirinmaydi
+        const r = await db.prepare("SELECT id, nom, shahar, shahar_ru, tur, tur_ru, tavsif, izohlar, narxlar, tarjima, telefon, xizmatlar, tg_user, hb_chat, tek, gal_gacha, yuqori, egasi FROM hamkor WHERE holat = 'tasdiq' AND tg_id IS NOT NULL AND COALESCE(yashir, 0) = 0 AND xizmatlar LIKE ? AND (egasi = 1 OR yangilash > ? OR (tek = 1 AND gal_gacha > ?))").bind(`%"${y}"%`, Math.floor(Date.now() / 1000) - ELON_MUDDAT, Math.floor(Date.now() / 1000)).all();   // tasdiq belgisi faol bo'lsa e'lon 30 kunda yashirinmaydi
         // telefon raqamining o'zi ro'yxatda berilmaydi (avtomatik yig'ib olinmasin) — «Raqamni ko'rsatish» bosilganda /tel dan olinadi
         return javob({ royxat: r.results.map((h) => ({ id: h.id, nom: nomTozala(h.nom), shahar: h.shahar, shahar_ru: h.shahar_ru, tur: h.tur, tur_ru: h.tur_ru, tavsif: ikkiOqi(h, y).uz, tavsif_ru: ikkiOqi(h, y).ru, izoh: izohOqi(h)[y] ? ikkiOqi(h, y).uz : '', izoh_ru: izohOqi(h)[y] ? ikkiOqi(h, y).ru : '', narx: narxOqi(h)[y] || 0, xizmatlar: JSON.parse(h.xizmatlar || '[]'), tg: h.hb_chat ? `https://t.me/${HB_USER(env)}?start=h${h.id}` : (h.tg_user ? 'https://t.me/' + h.tg_user : ''), tel: !!h.telefon, tek: !!h.tek, gal: galFaol(h) || h.egasi === 1,   // platformaning o'z kartasi (THE HISOBCHI) doim tasdiqlangan (Bratan, 2026-12-14)
  yuqori: !!h.yuqori, egasi: !!h.egasi })) }, 200, { 'cache-control': 'public, max-age=120' });
@@ -595,15 +598,17 @@ export default {
         if (!(await chegara(db, env, req, 'kir', 30, 600))) return javob({ xato: 'kop' }, 429);
         const g = await googleTekshir(tana.credential, env); if (!g) return javob({ xato: 'google' }, 401);
         let h = await db.prepare('SELECT * FROM hamkor WHERE google_sub = ?').bind(g.sub).first();
-        if (!h) { await db.prepare("INSERT INTO hamkor (google_sub, email, holat, xizmatlar, bepul) VALUES (?, ?, 'qoralama', '[]', " + BEPUL_SQL + ")").bind(g.sub, g.email).run(); h = await db.prepare('SELECT * FROM hamkor WHERE google_sub = ?').bind(g.sub).first(); }
+        if (!h) { await db.prepare("INSERT INTO hamkor (google_sub, email, ism, rasm, holat, xizmatlar, bepul) VALUES (?, ?, ?, ?, 'qoralama', '[]', " + BEPUL_SQL + ")").bind(g.sub, g.email, g.ism || null, g.rasm || null).run(); h = await db.prepare('SELECT * FROM hamkor WHERE google_sub = ?').bind(g.sub).first(); }
+        else if ((g.ism && g.ism !== h.ism) || (g.rasm && g.rasm !== h.rasm) || (g.email && g.email !== h.email)) { await db.prepare('UPDATE hamkor SET ism = ?, rasm = ?, email = ? WHERE id = ?').bind(g.ism || h.ism, g.rasm || h.rasm, g.email || h.email, h.id).run(); h = { ...h, ism: g.ism || h.ism, rasm: g.rasm || h.rasm, email: g.email || h.email }; }   // Google'da ism yoki rasm özgarsa — bizda ham
         return javob({ belgi: await sessYasa(env, h.id), men: koz(h, env) });
       }
       if (yol === '/kir/telegram' && req.method === 'POST') {
         if (!(await chegara(db, env, req, 'kir', 30, 600))) return javob({ xato: 'kop' }, 429);
         const t = await telegramTekshir(tana, env.BOT_TOKEN); if (!t) return javob({ xato: 'telegram' }, 401);
         let h = await db.prepare('SELECT * FROM hamkor WHERE tg_id = ?').bind(t.id).first();
-        if (!h) { await db.prepare("INSERT INTO hamkor (tg_id, tg_user, holat, xizmatlar, bepul) VALUES (?, ?, 'qoralama', '[]', " + BEPUL_SQL + ")").bind(t.id, t.user).run(); h = await db.prepare('SELECT * FROM hamkor WHERE tg_id = ?').bind(t.id).first(); }
-        else if (t.user && t.user !== h.tg_user) await db.prepare('UPDATE hamkor SET tg_user = ? WHERE id = ?').bind(t.user, h.id).run();
+        if (!h) { await db.prepare("INSERT INTO hamkor (tg_id, tg_user, ism, rasm, holat, xizmatlar, bepul) VALUES (?, ?, ?, ?, 'qoralama', '[]', " + BEPUL_SQL + ")").bind(t.id, t.user, t.ism || null, t.rasm || null).run(); h = await db.prepare('SELECT * FROM hamkor WHERE tg_id = ?').bind(t.id).first(); }
+        else { if (t.user && t.user !== h.tg_user) await db.prepare('UPDATE hamkor SET tg_user = ? WHERE id = ?').bind(t.user, h.id).run();
+          if (!h.google_sub && ((t.ism && t.ism !== h.ism) || (t.rasm && t.rasm !== h.rasm))) { await db.prepare('UPDATE hamkor SET ism = ?, rasm = ? WHERE id = ?').bind(t.ism || h.ism, t.rasm || h.rasm, h.id).run(); h = { ...h, ism: t.ism || h.ism, rasm: t.rasm || h.rasm }; } }   // Google ulangan bölsa — Google profili ustun
         return javob({ belgi: await sessYasa(env, h.id), men: koz({ ...h, tg_user: t.user || h.tg_user }, env) });
       }
       // ---- mijoz arizalari va hamkor hamyoni (ariza.js)
@@ -638,8 +643,8 @@ export default {
       if (yol === '/bogla/google' && req.method === 'POST') {
         const g = await googleTekshir(tana.credential, env); if (!g) return javob({ xato: 'google' }, 401);
         const b = await db.prepare('SELECT id FROM hamkor WHERE google_sub = ? AND id <> ?').bind(g.sub, men.id).first(); if (b) return javob({ xato: 'band' }, 409);
-        await db.prepare('UPDATE hamkor SET google_sub = ?, email = ? WHERE id = ?').bind(g.sub, g.email, men.id).run();
-        return javob({ men: koz({ ...men, google_sub: g.sub, email: g.email }, env) });
+        await db.prepare('UPDATE hamkor SET google_sub = ?, email = ?, ism = ?, rasm = ? WHERE id = ?').bind(g.sub, g.email, g.ism || men.ism || null, g.rasm || men.rasm || null, men.id).run();
+        return javob({ men: koz({ ...men, google_sub: g.sub, email: g.email, ism: g.ism || men.ism, rasm: g.rasm || men.rasm }, env) });
       }
       if (yol === '/bogla/telegram' && req.method === 'POST') {
         const t = await telegramTekshir(tana, env.BOT_TOKEN); if (!t) return javob({ xato: 'telegram' }, 401);

@@ -123,7 +123,8 @@
   // kabinet.js o'z qismini qayta chizganda bo'lim qayta joyiga qo'yiladi.
   (function () {
     var K = document.getElementById('kabinet'); if (!K || !window.MutationObserver) return;
-    function joyla() { var q = K.querySelector(':scope > .qut'); if (q && J.parentNode !== K) K.insertBefore(J, q); else if (q && J.nextSibling !== q) K.insertBefore(J, q); }
+    function joyla() { if (window.thHisobQobiq) return;   // yagona hisob kabinetida hamyon «Obuna va tölovlar» bölimida turadi
+      var q = K.querySelector(':scope > .qut'); if (q && J.parentNode !== K) K.insertBefore(J, q); else if (q && J.nextSibling !== q) K.insertBefore(J, q); }
     new MutationObserver(function () { if (J.firstChild) joyla(); }).observe(K, { childList: true });
     var eski = chiz; chiz = function () { eski(); if (J.firstChild) joyla(); };
   })();

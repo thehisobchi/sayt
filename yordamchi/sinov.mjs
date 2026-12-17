@@ -5,7 +5,7 @@ const d = { id: 777, first_name: 'Ali', username: 'ali_test', auth_date: Math.fl
 const qator = Object.keys(d).sort().map((k) => `${k}=${d[k]}`).join('\n');
 d.hash = createHmac('sha256', createHash('sha256').update(BOT).digest()).update(qator).digest('hex');
 const ok = [];
-ok.push(['tg to\'g\'ri', JSON.stringify(await telegramTekshir(d, BOT)) === '{"id":"777","user":"ali_test"}']);
+ok.push(['tg to\'g\'ri', JSON.stringify(await telegramTekshir(d, BOT)) === JSON.stringify({ id: '777', user: 'ali_test', ism: d.first_name || '', rasm: '' })]);
 ok.push(['tg buzilgan', (await telegramTekshir({ ...d, username: 'boshqa' }, BOT)) === null]);
 ok.push(['tg boshqa kalit', (await telegramTekshir(d, 'x:y')) === null]);
 ok.push(['tg eskirgan', (await telegramTekshir(d, BOT, Date.now() / 1000 + 90000)) === null]);

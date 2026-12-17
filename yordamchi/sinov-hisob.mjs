@@ -64,6 +64,28 @@ tek('hammasidan çiqiş: qurilma yopildi', (await api('/hisob/men', Q5)).s === 4
 tek('hammasidan çiqiş: kabinet sessiyasi ham yopildi', (await api('/men', A)).s === 401);
 tek('boşqa hisob ta\'sirlanmadi', (await api('/men', V)).s === 200);
 
+// 9) profil (Google ism va rasmi), xizmatlar va dastur kirişi (127.0.0.1 orqali, «Ruxsat beriş»siz)
+sql.exec(`INSERT INTO hamkor (id, google_sub, email, ism, rasm, nom, holat, xizmatlar) VALUES (7, 'g7', 'sardor@example.com', 'Sardor Karimov', 'https://lh3.googleusercontent.com/a/abc=s96-c', '', 'tasdiq', '["buxgalteriya"]')`);
+const S7 = await sessYasa(env, 7);
+const p7 = await api('/hisob/profil', S7);
+tek('profil: Google ismi, rasmi, bosh harfi', p7.s === 200 && p7.j.profil.ism === 'Sardor Karimov' && p7.j.profil.rasm.startsWith('https://lh3.') && p7.j.profil.harf === 'S');
+tek('profil: kirmagan — 401', (await api('/hisob/profil')).s === 401);
+const kt = (j) => j.xizmatlar.find((x) => x.k === 'katalog');
+tek('xizmatlar: katalog (hamkor) yoqilgan, dasturlar yoqilgan', kt(p7.j).yoq && p7.j.xizmatlar.find((x) => x.k === 'thijara').yoq);
+tek('yangi hisobda katalog öçiq', !kt((await api('/hisob/profil', V)).j).yoq);
+const x1 = await api('/hisob/xizmat', S7, { k: 'katalog', yoq: false });
+tek('katalog öçirildi — karta yaşirildi', !kt(x1.j).yoq && sql.prepare('SELECT yashir FROM hamkor WHERE id = 7').get().yashir === 1);
+const x2 = await api('/hisob/xizmat', S7, { k: 'katalog', yoq: true });
+tek('katalog qayta yoqildi', kt(x2.j).yoq && sql.prepare('SELECT yashir FROM hamkor WHERE id = 7').get().yashir === 0);
+await api('/hisob/xizmat', S7, { k: 'thoffice', yoq: false });
+tek('THOffice öçirildi (saqlandi)', !(await api('/hisob/profil', S7)).j.xizmatlar.find((x) => x.k === 'thoffice').yoq);
+tek('noma\'lum xizmat — 400', (await api('/hisob/xizmat', S7, { k: 'yoq', yoq: true })).s === 400);
+const d7 = await api('/hisob/dastur/belgi', S7, { dastur: 'thijara', nom: 'THIjara — Ish kompyuteri' });
+tek('dastur kirişi: belgi darhol', d7.s === 200 && /^q_[0-9a-f]{64}$/.test(d7.j.belgi) && d7.j.hisob.rasm.startsWith('https://lh3.'));
+tek('dastur kirişi: belgi işlaydi', (await api('/hisob/men', d7.j.belgi)).j.hisob.ism === 'Sardor Karimov');
+tek('dastur kirişi: kabinetsiz — 401', (await api('/hisob/dastur/belgi', null, { dastur: 'thijara' })).s === 401);
+tek('dastur kirişi: qurilmalar röyxatida', (await api('/hisob/qurilmalar', S7)).j.qurilmalar.length === 1);
+
 for (const [n, v] of ok) console.log(v ? 'OK  ' : 'XATO', n);
 console.log(ok.every((x) => x[1]) ? `HAMMASI O'TDI (${ok.length})` : 'XATOLAR BOR');
 process.exit(ok.every((x) => x[1]) ? 0 : 1);
