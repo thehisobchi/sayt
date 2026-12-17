@@ -1,0 +1,14 @@
+<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ulanish tekshiruvi — THE HISOBCHI</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;margin:24px;background:#fff;color:#111}td{padding:4px 10px;border-bottom:1px solid #ddd;vertical-align:top}.ok{color:#1b6e2a}.yo{color:#a3241b}</style></head>
+<body><h1 style="font-size:22px">Ulanish tekshiruvi</h1><table id="t"></table><p id="u" style="color:#666;font-size:13px"></p>
+<script>
+var A=['https://api.thehisobchi.uz','https://kabinet.thehisobchi.workers.dev'],T='';try{T=localStorage.getItem('thKab')||''}catch(e){}
+var t=document.getElementById('t'),log=[];document.getElementById('u').textContent=navigator.userAgent+' | belgi: '+(T?T.slice(0,4)+'… ('+T.length+')':'yo‘q')+' | SW: '+(navigator.serviceWorker&&navigator.serviceWorker.controller?'bor':'yo‘q');
+function q(n,f){var tr=t.insertRow(),a=tr.insertCell(),b=tr.insertCell();a.textContent=n;b.textContent='…';var s=performance.now();
+return f().then(function(r){return r.text().then(function(x){b.className=r.ok?'ok':'yo';b.textContent=r.status+' ('+Math.round(performance.now()-s)+' ms) '+x.slice(0,140);log.push(n+': '+r.status)})},function(e){b.className='yo';b.textContent='XATO: '+(e&&e.name)+' — '+(e&&e.message);log.push(n+': XATO '+(e&&e.message))})}
+var p=Promise.resolve();A.forEach(function(a){var h=a.replace('https://','');
+p=p.then(function(){return q(h+' oddiy',function(){return fetch(a+'/hisob/profil',{cache:'no-store'})})})
+.then(function(){return q(h+' belgi bilan',function(){return fetch(a+'/hisob/profil',{cache:'no-store',headers:{authorization:'Bearer '+T}})})})
+.then(function(){return q(h+' /men',function(){return fetch(a+'/men',{cache:'no-store',headers:{authorization:'Bearer '+T}})})});});
+p.then(function(){var b=JSON.stringify({joy:'tashxis',xato:log.join(' | ').slice(0,480)});A.forEach(function(a){try{navigator.sendBeacon(a+'/hisob/xato',new Blob([b],{type:'text/plain'}))}catch(e){}})});
+</script></body></html>
