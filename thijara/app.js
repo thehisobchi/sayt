@@ -362,7 +362,7 @@
     var p = h.hisob || {};
     J.innerHTML = '<button class="hsb" data-act="hisobMenyu" aria-label="THE HISOBCHI hisobi" aria-expanded="' + HMENYU + '">' + avatar(h, 32) + '</button>' + (HMENYU ?
       '<div class="hsm">' + (p.email ? '<div class="hsm-e"><bdi data-asl>' + esc(p.email) + '</bdi></div>' : '') + avatar(h, 68) +
-      '<div class="hsm-s">Salom, ' + ue((p.ism || '').split(' ')[0]) + '!</div>' +
+      '<div class="hsm-s">Salom, ' + ue(p.qisqa || (p.ism || '').split(' ')[0]) + '!</div>' +
       '<button class="hsm-k" data-act="hisobKabinet">THE HISOBCHI kabineti</button>' +
       '<p class="hsm-iz">Ma\'lumotlaringiz şu qurilmada saqlanadi, hisobga yuborilmaydi.</p>' +
       '<button class="hsm-c" data-act="hisobChiq">Çiqiş</button></div>' : '');

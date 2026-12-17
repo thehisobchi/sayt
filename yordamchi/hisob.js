@@ -46,7 +46,7 @@ export async function hisobJadval(db) {
 }
 function ism(h) { return (h.ism || '').trim() || (h.nom || '').trim() || h.email || (h.tg_user ? '@' + h.tg_user : 'THE HISOBCHI hisobi'); }
 export function hisobKoz(h) {
-  return { id: h.id, ism: ism(h), rasm: h.rasm || '', email: h.email || '', telegram: h.tg_user ? '@' + h.tg_user : (h.tg_id ? 'ulangan' : ''), google: !!h.google_sub,
+  return { id: h.id, ism: ism(h), qisqa: (h.ism || '').trim() ? (h.ism || '').trim().split(/\s+/)[0] : ism(h), rasm: h.rasm || '', email: h.email || '', telegram: h.tg_user ? '@' + h.tg_user : (h.tg_id ? 'ulangan' : ''), google: !!h.google_sub,
     hamkor: h.holat && h.holat !== 'qoralama' ? h.holat : '', galochka: !!(h.tek && h.gal_gacha && h.gal_gacha > Date.now() / 1000) };
 }
 // Qurilma belgisini tekshiriş (Authorization: Bearer q_…). «Hammasidan çiqiş» (h.chiq) dan oldin ulangan qurilmalar ham yopiladi.

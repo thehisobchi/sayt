@@ -35,7 +35,7 @@ tek('bazada belgining özi saqlanmaydi', !sql.prepare('SELECT tok FROM qurilma')
 const Q = h1.j.belgi;
 // 3) dastur hisobni köradi
 const mn = await api('/hisob/men', Q);
-tek('dastur: /hisob/men', mn.s === 200 && mn.j.hisob.id === 5 && mn.j.hisob.ism === 'ali@example.com' && mn.j.qurilma.dastur === 'thijara');
+tek('dastur: /hisob/men', mn.s === 200 && mn.j.hisob.id === 5 && mn.j.hisob.ism === 'ali@example.com' && mn.j.hisob.qisqa === 'ali@example.com' && mn.j.qurilma.dastur === 'thijara');
 tek('qurilma belgisi kabinetga kirmaydi', (await api('/men', Q)).s === 401);
 // 4) kabinet: qurilmalar ro'yxati, boşqa hisob körmaydi
 const r = await api('/hisob/qurilmalar', A);
@@ -68,7 +68,7 @@ tek('boşqa hisob ta\'sirlanmadi', (await api('/men', V)).s === 200);
 sql.exec(`INSERT INTO hamkor (id, google_sub, email, ism, rasm, nom, holat, xizmatlar) VALUES (7, 'g7', 'sardor@example.com', 'Sardor Karimov', 'https://lh3.googleusercontent.com/a/abc=s96-c', '', 'tasdiq', '["buxgalteriya"]')`);
 const S7 = await sessYasa(env, 7);
 const p7 = await api('/hisob/profil', S7);
-tek('profil: Google ismi, rasmi, bosh harfi', p7.s === 200 && p7.j.profil.ism === 'Sardor Karimov' && p7.j.profil.rasm.startsWith('https://lh3.') && p7.j.profil.harf === 'S');
+tek('profil: Google ismi, rasmi, bosh harfi', p7.s === 200 && p7.j.profil.ism === 'Sardor Karimov' && p7.j.profil.rasm.startsWith('https://lh3.') && p7.j.profil.harf === 'S' && p7.j.profil.qisqa === 'Sardor');
 tek('profil: kirmagan — 401', (await api('/hisob/profil')).s === 401);
 const kt = (j) => j.xizmatlar.find((x) => x.k === 'katalog');
 tek('xizmatlar: katalog (hamkor) yoqilgan, dasturlar yoqilgan', kt(p7.j).yoq && p7.j.xizmatlar.find((x) => x.k === 'thijara').yoq);

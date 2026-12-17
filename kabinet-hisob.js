@@ -74,10 +74,11 @@
     BOSH.textContent = ''; var p = prof || {};
     BOSH.appendChild(rasm(p, 88));
     var t = el('div', 'hs-bt');
-    var h = el('h1'), n = document.createElement('span'); h.appendChild(el('span', '', 'Xush kelibsiz, ', 'Добро пожаловать, ')); n.textContent = ((p.ism || '').split(' ')[0] || '') + '!'; h.appendChild(n);   // ism yozuvga ögirilmaydi
+    var h = el('h1'), n = document.createElement('span'); h.appendChild(el('span', '', 'Xush kelibsiz, ', 'Добро пожаловать, ')); n.textContent = (p.qisqa || (p.ism || '').split(' ')[0] || '') + '!'; h.appendChild(n);   // ism yozuvga ögirilmaydi
     t.appendChild(h);
     if (p.email) { var e = el('div', 'hs-em'); e.textContent = p.email; t.appendChild(e); }
     t.appendChild(el('p', 'hs-iz', 'Bitta hisob — sayt va barça TH dasturlari uçun. Ism va rasm Google hisobingizdan olinadi.', 'Один аккаунт — для сайта и всех программ TH. Имя и фото берутся из вашего аккаунта Google.'));
+    if (p.google && !p.rasm) t.appendChild(el('p', 'hs-iz', 'Google’dagi rasmingiz va ismingiz keyingi safar Google orqali kirganingizda özi qöyiladi.', 'Фото и имя из Google подставятся сами при следующем входе через Google.'));
     BOSH.appendChild(t);
   }
   function tezChiz() {
@@ -196,6 +197,7 @@
     if (!men) { H.hidden = true; if (K.parentNode !== H.parentNode) H.parentNode.insertBefore(K, H.nextSibling); K.hidden = false; dasturChiz('kir'); if (!DASTUR && !QAYT) D.hidden = true; return; }
     if (DASTUR || QAYT) { H.hidden = true; K.hidden = true; dasturDavom(); return; }
     H.hidden = false; D.hidden = true; K.hidden = false;
+    document.title = (ru() ? 'Мой кабинет' : 'Kabinetim') + ' — THE HISOBCHI';
     NB.boshqaruv.hidden = !(men.egasi || men.operator || (men.xodim && men.xodim.length));
     if (!prof || prof.id !== men.id) prof = { id: men.id, ism: men.ism || men.nom || (men.tg_user ? '@' + men.tg_user : men.email), email: men.email, rasm: men.rasm, harf: ((men.ism || men.nom || men.email || men.tg_user || 'T')[0] || 'T').toUpperCase() };
     xiz = xiz || prof.xizmatlar || null;

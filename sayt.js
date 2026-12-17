@@ -306,7 +306,7 @@
     M = el('div', 'hsa-m'); M.setAttribute('role', 'dialog');
     var e = el('div', 'hsa-e', p.email || ''); if (p.email) M.appendChild(e);
     var r = rasm(p, 72); r.classList.add('kat'); M.appendChild(r);
-    M.appendChild(el('div', 'hsa-s', 'Salom, ' + (p.ism || '').split(' ')[0] + '!', 'Здравствуйте, ' + (p.ism || '').split(' ')[0] + '!'));
+    var qs = p.qisqa || (p.ism || '').split(' ')[0]; var sl = el('div', 'hsa-s'); sl.appendChild(el('span', '', 'Salom, ', 'Здравствуйте, ')); var sn = document.createElement('span'); sn.textContent = qs + '!'; sl.appendChild(sn); M.appendChild(sl);   // ism yozuvga ögirilmaydi
     var k = el('a', 'hsa-k', 'Kabinetim', 'Мой кабинет'); k.href = '/kabinet.html'; M.appendChild(k);
     var xs = (p.xizmatlar || []).filter(function (x) { return x.yoq && x.k !== 'katalog'; });
     if (xs.length) {
