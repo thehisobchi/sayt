@@ -1337,7 +1337,8 @@ html[data-tema="tun"] .hsa-kir:hover { background: #fff !important; }
 }
 /* ofertalar: tahrir sanasi kichik (2026-12-17) */
 .vk .mt p.izoh{font-size:.8rem;opacity:.72;margin-top:.5rem}
-.hs-tug{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.hs-tug{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px}
+.hs-tug .tugma{margin-top:0;padding:11px 22px;font-size:15px}
 .hs-kod{font:600 1.75rem/1.2 ui-monospace,Consolas,monospace;letter-spacing:.14em;margin:.25rem 0 .5rem}
 .hs-dk .tugma:not(.asosiy) { background: transparent; color: inherit; box-shadow: inset 0 0 0 1.5px currentColor; }
 /* kabinet: bepul tarif, VIP, jamoa (2026-12-17) */
