@@ -138,6 +138,8 @@ export async function hisobYol({ yol, req, url, tana, db, javob, kimWeb, chegara
     if (!(await chegara('hd', 30, 3600))) return javob({ xato: 'kop' }, 429);
     const dastur = DASTURLAR[tana.dastur] ? tana.dastur : ''; if (!dastur) return javob({ xato: 'dastur' }, 400);
     const tok = 'q_' + sirYasa();
+    const qnom = qisq(tana.nom, 60) || DASTURLAR[dastur].nom;   // şu qurilmaning avvalgi kirişlari yopiladi — «Qurilmalar»da bir xil qator köpaymasin
+    await db.prepare("UPDATE qurilma SET holat = 'yopilgan', tok = NULL WHERE hamkor_id = ? AND dastur = ? AND nom = ? AND holat = 'faol'").bind(men.id, dastur, qnom).run();
     await db.prepare("INSERT INTO qurilma (hamkor_id, dastur, nom, tok, holat, yaratildi, ulandi, oxirgi) VALUES (?, ?, ?, ?, 'faol', ?, ?, ?)").bind(men.id, dastur, qisq(tana.nom, 60) || DASTURLAR[dastur].nom, await xesh(tok), hz, hz, hz).run();
     return javob({ belgi: tok, hisob: hisobKoz(men) }, 200, sirsiz);
   }
@@ -150,6 +152,7 @@ export async function hisobYol({ yol, req, url, tana, db, javob, kimWeb, chegara
     const q = await db.prepare("SELECT * FROM qurilma WHERE kod = ? AND holat = 'kutmoqda'").bind(String(tana.kod || '').toUpperCase()).first();
     if (!q || hz - q.yaratildi > KOD_MUDDAT) return javob({ xato: 'kod' }, 404, sirsiz);
     if (tana.rad) { await db.prepare("UPDATE qurilma SET holat = 'rad', kod = NULL WHERE id = ?").bind(q.id).run(); return javob({ ok: true, holat: 'rad' }); }
+    await db.prepare("UPDATE qurilma SET holat = 'yopilgan', tok = NULL WHERE hamkor_id = ? AND dastur = ? AND nom = ? AND holat = 'faol'").bind(men.id, q.dastur, q.nom).run();   // şu qurilmaning eski kirişi yopiladi
     await db.prepare("UPDATE qurilma SET hamkor_id = ?, holat = 'tasdiq', ulandi = ? WHERE id = ?").bind(men.id, hz, q.id).run();
     return javob({ ok: true, holat: 'tasdiq', dastur_nom: DASTURLAR[q.dastur].nom });
   }

@@ -1,0 +1,4 @@
+{
+  "rewrites": [{ "source": "/:yol*", "destination": "/api/p?yol=/:yol*" }],
+  "headers": [{ "source": "/(.*)", "headers": [{ "key": "x-content-type-options", "value": "nosniff" }] }]
+}
