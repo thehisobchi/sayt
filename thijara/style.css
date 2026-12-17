@@ -1,5 +1,5 @@
 @font-face{font-family:"Jost";src:url(Jost.ttf) format("truetype");font-weight:100 900;font-display:swap}
-:root{--bg:#f4f4ee;--panel:#fff;--ink:#23251a;--muted:#66684f;--line:#dcdccb;--accent:#2C6472;--accent-2:#1E4A56;--brand:#696a30;--soft:#ecedde;
+:root{--bg:#f4f4ee;--panel:#fff;--ink:#23251a;--muted:#66684f;--line:#dcdccb;--accent:#1F6F78;--accent-2:#155058;--brand:#696a30;--soft:#ecedde;
 --late:#a32828;--late-bg:#f8e3e3;--soon:#8a5a0a;--soon-bg:#f7ecd2;--ok:#3f6b1f;--ok-bg:#e4efd6}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%}
