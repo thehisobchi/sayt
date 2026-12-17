@@ -4,7 +4,7 @@
 //   dastur /hisob/qurilma/boshla dan kod oladi va brauzerda kabinetni oçadi -> foydalanuvçi kabinetda «Ruxsat beriş»ni bosadi ->
 //   dastur /hisob/qurilma/holat ni söraydi va bir martalik qurilma belgisini oladi. Belgi bazada faqat xeşi bilan saqlanadi.
 // Qurilmaga hisob ma'lumotidan boşqa hech narsa berilmaydi: mijozlar va şartnomalar ma'lumoti qurilmaning özida qoladi.
-import { xodimRuxsat } from './galochka.js';
+import { xodimRuxsat, raqam } from './galochka.js';
 const enc = new TextEncoder();
 const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
 const xesh = async (s) => hex(await crypto.subtle.digest('SHA-256', enc.encode(String(s))));
@@ -73,7 +73,7 @@ function qisqaIsm(h) {   // salomlaşiş uçun: odam ismi bölsa — birinçi s�
 }
 function ism(h) { return (h.ism || '').trim() || (h.nom || '').trim() || h.email || (h.tg_user ? '@' + h.tg_user : 'THE HISOBCHI hisobi'); }
 export function hisobKoz(h) {
-  return { id: h.id, ism: ism(h), qisqa: qisqaIsm(h), rasm: h.rasm || '', email: h.email || '', telegram: h.tg_user ? '@' + h.tg_user : (h.tg_id ? 'ulangan' : ''), google: !!h.google_sub,
+  return { id: h.id, raqam: raqam(h.id), ism: ism(h), qisqa: qisqaIsm(h), rasm: h.rasm || '', email: h.email || '', telegram: h.tg_user ? '@' + h.tg_user : (h.tg_id ? 'ulangan' : ''), google: !!h.google_sub,
     hamkor: h.holat && h.holat !== 'qoralama' ? h.holat : '', galochka: EGA(h) || !!(h.tek && h.gal_gacha && h.gal_gacha > Date.now() / 1000), vip: EGA(h) };
 }
 // Qurilma belgisini tekshiriş (Authorization: Bearer q_…). «Hammasidan çiqiş» (h.chiq) dan oldin ulangan qurilmalar ham yopiladi.

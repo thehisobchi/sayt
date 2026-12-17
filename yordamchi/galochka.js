@@ -83,8 +83,42 @@ async function operatorQoy(db, id, v) {   // «operator» ustuni operator paneli
   const q = () => db.prepare('UPDATE hamkor SET operator = ? WHERE id = ? AND COALESCE(egasi, 0) = 0').bind(v, id).run();
   try { await q(); } catch (e) { try { await db.prepare('ALTER TABLE hamkor ADD COLUMN operator INTEGER').run(); } catch (x) {} await q(); }
 }
-export const raqam = (id) => 'TH-' + String(id).padStart(4, '0');
-const raqamOqi = (s) => { const m = /^\s*(?:TH)?[-\s]*0*(\d{1,7})\s*$/i.exec(String(s || '')); return m ? Number(m[1]) : 0; };
+// ---- TH-raqamlar (2026-12-17). Ichki id hech qachon özgarmaydi (hamyon, jurnal, xodim — hammasi id ga bog'langan).
+// TH-raqam — alohida «ko'rinadigan» qatlam: hamkor.raqam böş bölsa TH-raqam = id; egasi istalgan kabinetga boşqa raqam bera oladi,
+// raqamlarni zaxiraga oladi (raqam_zaxira). Raqami özgartirilgan odamning eski raqami avtomatik zaxiraga tuşadi — eski raqamga
+// pul yoki xodim tayinlaş adaşib boşqa odamga ketmasin.
+const RQ = { m: new Map(), r: new Map(), z: new Map(), t: 0 };   // m: id→raqam, r: raqam→id (faqat maxsus), z: zaxira raqam→izoh
+let rqJadval = false;
+export async function raqamJadval(db) {
+  if (rqJadval) return;
+  const hk = new Set(((await db.prepare('PRAGMA table_info(hamkor)').all()).results || []).map((c) => c.name));
+  if (!hk.has('raqam')) { try { await db.prepare('ALTER TABLE hamkor ADD COLUMN raqam INTEGER').run(); } catch (e) {} }
+  await db.prepare('CREATE UNIQUE INDEX IF NOT EXISTS hamkor_raqam ON hamkor (raqam) WHERE raqam IS NOT NULL').run();
+  await db.prepare('CREATE TABLE IF NOT EXISTS raqam_zaxira (raqam INTEGER PRIMARY KEY, izoh TEXT, vaqt INTEGER NOT NULL)').run();
+  rqJadval = true;
+}
+export async function raqamYukla(db, majbur) {
+  const hz = Date.now(); if (!majbur && hz - RQ.t < 60000) return;
+  await raqamJadval(db);
+  // yangi kabinet id si kimningdir maxsus raqamiga yoki zaxiradagi raqamga tögri kelsa — unga keyingi böş raqam beriladi
+  const toq = (await db.prepare('SELECT id FROM hamkor WHERE raqam IS NULL AND (id IN (SELECT raqam FROM hamkor WHERE raqam IS NOT NULL) OR id IN (SELECT raqam FROM raqam_zaxira)) ORDER BY id').all()).results || [];
+  for (const x of toq) { const b = await boshRaqam(db, x.id); await db.prepare('UPDATE hamkor SET raqam = ? WHERE id = ?').bind(b, x.id).run(); }
+  const m = (await db.prepare('SELECT id, raqam FROM hamkor WHERE raqam IS NOT NULL').all()).results || [];
+  const z = (await db.prepare('SELECT raqam, izoh FROM raqam_zaxira').all()).results || [];
+  RQ.m = new Map(m.map((x) => [x.id, x.raqam])); RQ.r = new Map(m.map((x) => [x.raqam, x.id])); RQ.z = new Map(z.map((x) => [x.raqam, x.izoh || ''])); RQ.t = hz;
+}
+async function bandmi(db, n, kimdan) {   // n raqami kimgadir tegişlimi (kimdan — özi hisoblanmaydi)
+  const a = await db.prepare('SELECT id FROM hamkor WHERE raqam = ? OR (raqam IS NULL AND id = ?) LIMIT 1').bind(n, n).first();
+  if (a && a.id !== kimdan) return 'band';
+  if (await db.prepare('SELECT raqam FROM raqam_zaxira WHERE raqam = ?').bind(n).first()) return 'zaxira';
+  return '';
+}
+async function boshRaqam(db, dan) { let n = Math.max(1, dan | 0); while (await bandmi(db, n, -1)) n++; return n; }
+export const raqamSon = (id) => RQ.m.get(Number(id)) ?? Number(id);
+export const raqam = (id) => 'TH-' + String(raqamSon(id)).padStart(4, '0');
+const raqamNum = (s) => { const m = /^\s*(?:TH)?[-\s]*0*(\d{1,7})\s*$/i.exec(String(s || '')); return m ? Number(m[1]) : 0; };
+export const raqamId = (n) => { n = Number(n) || 0; if (!n) return 0; if (RQ.r.has(n)) return RQ.r.get(n); if (RQ.m.has(n) || RQ.z.has(n)) return 0; return n; };
+const raqamOqi = (s) => raqamId(raqamNum(s));
 export const OTKAZ_KUNLIK = 500000, OTKAZ_MIN = 1000, OTKAZ_KUTISH = 15 * 60;
 
 // hamyonga yozuv: summa (+ kirim, − chiqim), balans: 'asosiy' | 'bonus'; kim — kiritgan xodim (hamkor.id) yoki null (tizim)
@@ -158,9 +192,10 @@ async function bugunOtkaz(db, id) {
 }
 // ochiq ko'rinish: saytdagi narx yozuvlari shundan oladi
 export async function narxOchiq(db, hz = soniya()) { const h = await bhmHol(db, hz); return { narx: h.narx, bhm: h.bhm, sana: h.sana, foiz: h.foiz, kelgusi: h.kelgusi }; }
-export const GAL_YOLLAR = ['/narx', '/admin/bhm', '/hamyon', '/hamyon/avto', '/hamyon/qabul', '/hamyon/otkaz', '/admin/hamyonlar', '/admin/galochka', '/admin/hamyon', '/admin/bonus', '/admin/hamyon/tarix', '/admin/xodimlar', '/admin/xodim', '/admin/xodim/ochir', '/admin/jurnal'];
+export const GAL_YOLLAR = ['/narx', '/admin/bhm', '/hamyon', '/hamyon/avto', '/hamyon/qabul', '/hamyon/otkaz', '/admin/hamyonlar', '/admin/galochka', '/admin/hamyon', '/admin/bonus', '/admin/hamyon/tarix', '/admin/xodimlar', '/admin/xodim', '/admin/xodim/ochir', '/admin/jurnal', '/admin/raqamlar', '/admin/raqam/ber', '/admin/raqam/zaxira'];
 export async function galYol({ yol, req, url, tana, db, javob, men, admin, tgYoz, egagaYoz }) {
   if (!GAL_YOLLAR.includes(yol)) return null;
+  await raqamYukla(db);
   if (yol === '/narx' && req.method === 'GET') return javob(await narxOchiq(db), 200, { 'cache-control': 'public, max-age=600' });
   if (yol.startsWith('/admin/')) return adminYol({ yol, req, url, tana, db, javob, men, admin, tgYoz, egagaYoz: egagaYoz || (async () => {}) });
   if (yol === '/hamyon/qabul' || yol === '/hamyon/otkaz') return otkazYol({ yol, req, url, tana, db, javob, men, tgYoz });
@@ -275,6 +310,62 @@ async function adminYol({ yol, req, url, tana, db, javob, men, admin, tgYoz, ega
     await db.prepare("INSERT INTO sozlama (k, v) VALUES ('bhm', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(JSON.stringify(r)).run();
     return javob({ ok: true, ...(await bhmHol(db, hz)) });
   }
+  // ---- TH-raqamlar boşqaruvi (faqat egasi): nazorat, raqam beriş, zaxira
+  if (yol === '/admin/raqamlar' && req.method === 'GET') {
+    if (!ega) return yoq();
+    await raqamYukla(db, true);
+    const r = (await db.prepare('SELECT id, raqam, nom, ism, email, tg_user, egasi FROM hamkor').all()).results || [];
+    const odam = r.map((h) => ({ id: h.id, son: h.raqam ?? h.id, raqam: raqam(h.id), maxsus: h.raqam != null, nom: (h.ism || '').trim() || nomTozala(h.nom) || '', email: h.email || '', telegram: h.tg_user ? '@' + h.tg_user : '', egasi: !!h.egasi })).sort((a, b) => a.son - b.son);
+    const zx = ((await db.prepare('SELECT raqam, izoh, vaqt FROM raqam_zaxira ORDER BY raqam').all()).results || []).map((x) => ({ son: x.raqam, raqam: 'TH-' + String(x.raqam).padStart(4, '0'), izoh: x.izoh || '', vaqt: x.vaqt * 1000 }));
+    // böş raqamlar: kabinetlar orasidagi böşliqlar + oxirgi kabinetdan keyingi 10 ta (zaxiradagilar hisoblanmaydi)
+    const band = new Set(odam.map((x) => x.son).concat(zx.map((x) => x.son))), eng = Math.max(0, ...odam.map((x) => x.son)), bosh = [];
+    for (let n = 1, keyin = 0; bosh.length < 40 && keyin < 10; n++) { if (n > eng) keyin++; if (!band.has(n)) bosh.push(n); else if (n > eng) keyin--; }
+    return javob({ odamlar: odam, zaxira: zx, bosh, eng_katta: eng }, 200, { 'cache-control': 'no-store' });
+  }
+  if (yol === '/admin/raqam/ber' && req.method === 'POST') {
+    if (!ega) return yoq();
+    await raqamYukla(db, true);
+    const kim = String(tana.kim || '').trim(), yangi = raqamNum(tana.yangi);
+    if (!(yangi >= 1 && yangi <= 999999)) return javob({ xato: 'raqam-notogri' }, 400);
+    const id = /@/.test(kim) ? ((await db.prepare('SELECT id FROM hamkor WHERE lower(email) = lower(?)').bind(kim).first()) || {}).id : (Number(tana.id) || raqamOqi(kim));
+    const h = id ? await db.prepare('SELECT id, raqam, nom, ism FROM hamkor WHERE id = ?').bind(id).first() : null;
+    if (!h) return javob({ xato: 'topilmadi' }, 404);
+    const eski = h.raqam ?? h.id; if (eski === yangi) return javob({ ok: true, raqam: raqam(h.id) });
+    const b = await bandmi(db, yangi, h.id);
+    if (b === 'band') return javob({ xato: 'band' }, 409);
+    if (b === 'zaxira' && !tana.zaxiradan) return javob({ xato: 'zaxirada' }, 409);
+    await db.prepare('DELETE FROM raqam_zaxira WHERE raqam = ?').bind(yangi).run();
+    await db.prepare('UPDATE hamkor SET raqam = ? WHERE id = ?').bind(yangi === h.id ? null : yangi, h.id).run();
+    const nm = (h.ism || '').trim() || nomTozala(h.nom) || '';
+    const eskiS = 'TH-' + String(eski).padStart(4, '0'), yangiS = 'TH-' + String(yangi).padStart(4, '0');
+    // eski raqam zaxiraga — adaşib boşqa odamga pul ketmasin (egasi xohlasa böşatadi)
+    if (tana.eski_zaxira !== false) await db.prepare('INSERT OR IGNORE INTO raqam_zaxira (raqam, izoh, vaqt) VALUES (?, ?, ?)').bind(eski, `Eski raqam: ${nm || '—'} → ${yangiS}`, soniya()).run();
+    await jurnalYoz(db, men.id, 'raqam', h.id, `${nm} : ${eskiS} → ${yangiS}`);
+    await raqamYukla(db, true);
+    return javob({ ok: true, raqam: raqam(h.id), eski: eskiS });
+  }
+  if (yol === '/admin/raqam/zaxira' && req.method === 'POST') {
+    if (!ega) return yoq();
+    await raqamYukla(db, true);
+    if (tana.ochir != null) {
+      const n = raqamNum(tana.ochir); await db.prepare('DELETE FROM raqam_zaxira WHERE raqam = ?').bind(n).run();
+      await jurnalYoz(db, men.id, 'raqam_zaxira_ochirildi', null, 'TH-' + String(n).padStart(4, '0'));
+    } else {
+      const izoh = String(tana.izoh || '').trim().slice(0, 120), sonlar = [];
+      for (const q of String(tana.raqam || '').split(/[,;\s]+/).filter(Boolean)) {   // «12, 100-105» kabi ham bölişi mumkin
+        const d = /^(?:TH-?)?0*(\d{1,6})(?:\s*-\s*(?:TH-?)?0*(\d{1,6}))?$/i.exec(q); if (!d) return javob({ xato: 'raqam-notogri' }, 400);
+        const a = +d[1], b = d[2] ? +d[2] : a; if (!(a >= 1 && b >= a && b - a < 200)) return javob({ xato: 'raqam-notogri' }, 400);
+        for (let n = a; n <= b; n++) sonlar.push(n);
+      }
+      if (!sonlar.length) return javob({ xato: 'raqam-notogri' }, 400);
+      const band = [];
+      for (const n of sonlar) { const x = await bandmi(db, n, -1); if (x === 'band') band.push('TH-' + String(n).padStart(4, '0')); else if (!x) await db.prepare('INSERT INTO raqam_zaxira (raqam, izoh, vaqt) VALUES (?, ?, ?)').bind(n, izoh, soniya()).run(); }
+      await jurnalYoz(db, men.id, 'raqam_zaxira', null, `${sonlar.length > 1 ? sonlar[0] + '–' + sonlar[sonlar.length - 1] : sonlar[0]}${izoh ? ' — ' + izoh : ''}`);
+      if (band.length) { await raqamYukla(db, true); return javob({ ok: true, band }); }
+    }
+    await raqamYukla(db, true);
+    return javob({ ok: true });
+  }
   // ---- xodimlar (faqat egasi)
   if (yol === '/admin/xodimlar' && req.method === 'GET') {
     if (!ega) return yoq();
@@ -294,7 +385,7 @@ async function adminYol({ yol, req, url, tana, db, javob, men, admin, tgYoz, ega
   }
   if (yol === '/admin/xodim/ochir' && req.method === 'POST') {
     if (!ega) return yoq();
-    const id = raqamOqi(tana.raqam || tana.id); await db.prepare('DELETE FROM xodim WHERE hamkor_id = ?').bind(id).run();
+    const id = Number(tana.id) || raqamOqi(tana.raqam); await db.prepare('DELETE FROM xodim WHERE hamkor_id = ?').bind(id).run();
     await operatorQoy(db, id, 0);
     await jurnalYoz(db, men.id, 'xodim_ochirildi', id, `${raqam(id)}`);
     return javob({ ok: true });

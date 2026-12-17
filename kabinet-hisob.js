@@ -40,13 +40,13 @@
   var H = el('div', 'hs'); H.hidden = true; K.parentNode.insertBefore(H, K);
   var BOSH = el('div', 'hs-bosh'); H.appendChild(BOSH);
   var NAV = el('nav', 'hs-nav'); NAV.setAttribute('aria-label', 'Kabinet'); H.appendChild(NAV);
-  var BOL = {}, TAB = [['asosiy', 'Asosiy', 'Главная'], ['xizmatlar', 'Xizmatlarim', 'Мои сервисы'], ['obuna', 'Obuna va tölovlar', 'Подписки и оплата'], ['qurilmalar', 'Qurilmalar va xavfsizlik', 'Устройства и безопасность'], ['jamoa', 'Jamoa', 'Команда'], ['boshqaruv', 'Boşqaruv', 'Управление']];
+  var BOL = {}, TAB = [['asosiy', 'Asosiy', 'Главная'], ['xizmatlar', 'Xizmatlarim', 'Мои сервисы'], ['obuna', 'Obuna va tölovlar', 'Подписки и оплата'], ['qurilmalar', 'Qurilmalar va xavfsizlik', 'Устройства и безопасность'], ['jamoa', 'Jamoa', 'Команда'], ['raqamlar', 'TH-raqamlar', 'TH-номера'], ['boshqaruv', 'Boşqaruv', 'Управление']];
   var NB = {};
   TAB.forEach(function (t) {
     var b = el('a', 'hs-t', t[1], t[2]); b.href = '#' + t[0]; NB[t[0]] = b; NAV.appendChild(b);
     var s = el('section', 'hs-b'); s.setAttribute('data-b', t[0]); BOL[t[0]] = s; H.appendChild(s);
   });
-  NB.jamoa.hidden = true;
+  NB.jamoa.hidden = true; NB.raqamlar.hidden = true;
   // Asosiy
   var TEZ = el('div', 'hs-q'); BOL.asosiy.appendChild(TEZ);
   var USUL = el('div'); USUL.id = 'kab-usul'; BOL.asosiy.appendChild(USUL);
@@ -60,6 +60,7 @@
   var TRF = el('div'); BOL.obuna.appendChild(TRF);
   // Jamoa (faqat sayt egasi)
   var JM = el('div'); BOL.jamoa.appendChild(JM);
+  var RM = el('div'); BOL.raqamlar.appendChild(RM);
   // Qurilmalar
   BOL.qurilmalar.appendChild(el('h2', 'hs-h', 'Qurilmalar va xavfsizlik', 'Устройства и безопасность'));
   var QR = el('div'); BOL.qurilmalar.appendChild(QR);
@@ -123,7 +124,7 @@
     if (p.vip) h.appendChild(vipBelgi());
     t.appendChild(h);
     if (p.email) { var e = el('div', 'hs-em'); e.textContent = p.email; t.appendChild(e); }
-    if (p.id) { var rq = 'TH-' + String(p.id).padStart(4, '0'), rr = el('div', 'hs-em hs-raq'); rr.appendChild(el('span', '', 'TH-raqamingiz: ', 'Ваш TH-номер: ')); var rb = el('b'); rb.textContent = rq; rr.appendChild(rb); rr.title = ru() ? 'Этот номер нужен, чтобы вас добавили в команду' : 'Sizni jamoaga qöşişlari uçun şu raqam kerak böladi'; t.appendChild(rr); }
+    if (p.id) { var rq = p.raqam || ('TH-' + String(p.id).padStart(4, '0')), rr = el('div', 'hs-em hs-raq'); rr.appendChild(el('span', '', 'TH-raqamingiz: ', 'Ваш TH-номер: ')); var rb = el('b'); rb.textContent = rq; rr.appendChild(rb); rr.title = ru() ? 'Этот номер нужен, чтобы вас добавили в команду' : 'Sizni jamoaga qöşişlari uçun şu raqam kerak böladi'; t.appendChild(rr); }
     BOSH.appendChild(t);
   }
   function tezChiz() {
@@ -268,6 +269,95 @@
     f.appendChild(tq); JM.appendChild(f);
     var jl = el('p', 'hy-izoh'); var ja = el('a', '', 'Xodimlar harakatlari jurnali', 'Журнал действий сотрудников'); ja.href = '/boshqaruv.html#jurnal'; jl.appendChild(ja); JM.appendChild(jl);
   }
+  // ---- TH-raqamlar (faqat sayt egasi): band/böş raqamlar nazorati, istalgan kabinetga raqam beriş, zaxira
+  var RD = null, rx = null, rband = false, rf = { kim: '', yangi: '', eskiZ: true }, zf = { raqam: '', izoh: '' };
+  function rq(n) { return 'TH-' + String(n).padStart(4, '0'); }
+  function raqamOl() { sor('/admin/raqamlar').then(function (j) { if (j._kod === 200) { RD = j; raqamChiz(); } }).catch(function () {}); }
+  function rYubor(yol, tana, okM) {
+    if (rband) return; rband = true; raqamChiz();
+    sor(yol, tana).then(function (j) {
+      rband = false;
+      if (j.xato === 'zaxirada' && yol === '/admin/raqam/ber') {
+        if (confirm(ru() ? 'Этот номер в резерве. Всё равно назначить его этому кабинету?' : 'Bu raqam zaxirada turibdi. Baribir şu kabinetga berilsinmi?')) { tana.zaxiradan = true; return rYubor(yol, tana, okM); }
+        raqamChiz(); return;
+      }
+      rx = j.ok ? (j.band && j.band.length ? { uz: 'Zaxiraga olindi. Band bölgani uçun olinmadi: ' + j.band.join(', '), ru: 'Зарезервировано. Не взяты (уже заняты): ' + j.band.join(', ') } : { ok: 1, uz: okM[0].replace('{r}', j.raqam || '').replace('{e}', j.eski || ''), ru: okM[1].replace('{r}', j.raqam || '').replace('{e}', j.eski || '') })
+        : j.xato === 'band' ? { uz: 'Bu raqam boşqa kabinetda turibdi. Avval önikini özgartiring yoki boşqa raqam tanlang.', ru: 'Этот номер уже у другого кабинета. Сначала смените его там или выберите другой.' }
+        : j.xato === 'topilmadi' ? { uz: 'Bunday kabinet topilmadi. TH-raqami yoki poçtasini tekşiring.', ru: 'Кабинет не найден. Проверьте TH-номер или почту.' }
+        : j.xato === 'raqam-notogri' ? { uz: 'Raqam notögri. Masalan: TH-0002, 2 yoki 100-110.', ru: 'Неверный номер. Например: TH-0002, 2 или 100-110.' }
+        : { uz: 'Saqlab bölmadi. Qayta urinib köring.', ru: 'Не удалось сохранить. Попробуйте ещё раз.' };
+      if (j.ok && yol === '/admin/raqam/ber') { rf = { kim: '', yangi: '', eskiZ: true }; if (window.thHisobYangila) window.thHisobYangila(); }
+      if (j.ok && yol === '/admin/raqam/zaxira' && !tana.ochir) zf = { raqam: '', izoh: '' };
+      raqamOl(); raqamChiz();
+    }).catch(function () { rband = false; rx = { uz: 'Serverga ulanib bölmadi. Qayta urinib köring.', ru: 'Не удалось подключиться к серверу. Попробуйте ещё раз.' }; raqamChiz(); });
+  }
+  function maydon(nom, nomR, ph, qiy, oz) {
+    var lb = el('label', 'hs-jl'), i = document.createElement('input'); i.type = 'text'; i.placeholder = ph; i.value = qiy; i.autocomplete = 'off';
+    i.addEventListener('input', function () { oz(i.value); }); lb.appendChild(el('span', '', nom, nomR)); lb.appendChild(i); return lb;
+  }
+  function raqamChiz() {
+    RM.textContent = '';
+    RM.appendChild(el('h2', 'hs-h', 'TH-raqamlar', 'TH-номера'));
+    RM.appendChild(el('p', 'hs-iz', 'TH-raqam — kabinetning körinadigan raqami. Uni istalgan kabinetga berişingiz va raqamlarni zaxiraga olib qöyişingiz mumkin. Raqam özgarganda hisob, hamyon va tarix özgarmaydi — faqat raqam almaşadi. Eski raqam adaşib boşqa odamga berilmasligi uçun avtomatik zaxiraga tuşadi.', 'TH-номер — видимый номер кабинета. Его можно назначить любому кабинету, а номера — зарезервировать. При смене номера аккаунт, кошелёк и история не меняются — меняется только номер. Старый номер автоматически уходит в резерв, чтобы его по ошибке не выдали другому.'));
+    if (rx) RM.appendChild(el('div', 'hs-jx ' + (rx.ok ? 'ok' : 'x'), rx.uz, rx.ru));
+    if (!RD) { RM.appendChild(el('p', 'hs-bos', 'Yuklanmoqda…', 'Загрузка…')); return; }
+    // nazorat
+    var nz = el('div', 'qut'); nz.appendChild(el('h2', '', 'Nazorat', 'Контроль'));
+    var st = el('div', 'hs-rs');
+    [[RD.odamlar.length, 'kabinet', 'кабинетов'], [RD.zaxira.length, 'zaxirada', 'в резерве'], [RD.eng_katta ? rq(RD.eng_katta) : '—', 'oxirgi kabinet raqami', 'последний номер кабинета']].forEach(function (x) { var c = el('div', 'hs-rsk'), b = el('b'); b.textContent = x[0]; c.appendChild(b); c.appendChild(el('span', '', x[1], x[2])); st.appendChild(c); });
+    nz.appendChild(st);
+    nz.appendChild(el('b', 'hs-rsb', 'Böş raqamlar', 'Свободные номера'));
+    nz.appendChild(el('p', 'hy-izoh', 'Raqamni bosing — u pastdagi «Yangi raqam» maydoniga tuşadi.', 'Нажмите на номер — он подставится в поле «Новый номер» ниже.'));
+    var bs = el('div', 'hs-rch');
+    RD.bosh.forEach(function (n) { var c = el('button', 'hs-rc'); c.type = 'button'; c.textContent = rq(n); c.addEventListener('click', function () { rf.yangi = rq(n); raqamChiz(); var i = RM.querySelector('.hs-rf input[data-k=yangi]'); if (i) { i.focus(); i.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }); bs.appendChild(c); });
+    nz.appendChild(bs); RM.appendChild(nz);
+    // raqam beriş
+    var f = el('div', 'hs-jf hs-rf'); f.appendChild(el('h3', '', 'Kabinetga raqam beriş', 'Назначить номер кабинету'));
+    var g2 = el('div', 'hs-rg');
+    g2.appendChild(maydon('Kabinet (hozirgi TH-raqami yoki poçtasi)', 'Кабинет (текущий TH-номер или почта)', 'TH-0006 yoki ism@gmail.com', rf.kim, function (v) { rf.kim = v; }));
+    var ym = maydon('Yangi raqam', 'Новый номер', 'TH-0002', rf.yangi, function (v) { rf.yangi = v; }); ym.querySelector('input').setAttribute('data-k', 'yangi'); g2.appendChild(ym);
+    f.appendChild(g2);
+    var cl = el('label', 'hs-rck'), cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = rf.eskiZ; cb.addEventListener('change', function () { rf.eskiZ = cb.checked; });
+    cl.appendChild(cb); cl.appendChild(el('span', '', 'Eski raqamni zaxiraga olish (tavsiya etiladi)', 'Забрать старый номер в резерв (рекомендуется)')); f.appendChild(cl);
+    var tq = el('div', 'hs-tug'), sv = el('button', 'tugma asosiy', 'Raqamni beriş', 'Назначить номер'); sv.type = 'button'; sv.disabled = rband;
+    sv.addEventListener('click', function () {
+      if (!rf.kim.trim() || !rf.yangi.trim()) { rx = { uz: 'Kabinetni va yangi raqamni yozing.', ru: 'Укажите кабинет и новый номер.' }; raqamChiz(); return; }
+      rYubor('/admin/raqam/ber', { kim: rf.kim.trim(), yangi: rf.yangi.trim(), eski_zaxira: rf.eskiZ }, ['Tayyor: kabinet raqami endi {r} (eskisi {e}).', 'Готово: номер кабинета теперь {r} (был {e}).']);
+    });
+    tq.appendChild(sv); f.appendChild(tq); RM.appendChild(f);
+    // zaxira
+    var z = el('div', 'qut'); z.appendChild(el('h2', '', 'Zaxira', 'Резерв'));
+    z.appendChild(el('p', 'hy-izoh', 'Zaxiradagi raqam yangi kabinetlarga avtomatik berilmaydi. Uni faqat siz «Kabinetga raqam beriş» orqali berasiz.', 'Номер из резерва не выдаётся новым кабинетам автоматически. Его назначаете только вы через «Назначить номер кабинету».'));
+    var g3 = el('div', 'hs-rg');
+    g3.appendChild(maydon('Raqam yoki oraliq', 'Номер или диапазон', 'TH-0100 yoki 100-110', zf.raqam, function (v) { zf.raqam = v; }));
+    g3.appendChild(maydon('Izoh (kim uçun)', 'Заметка (для кого)', 'Masalan: hamkor uçun', zf.izoh, function (v) { zf.izoh = v; }));
+    z.appendChild(g3);
+    var tz = el('div', 'hs-tug'), zb = el('button', 'tugma', 'Zaxiraga olish', 'Зарезервировать'); zb.type = 'button'; zb.disabled = rband;
+    zb.addEventListener('click', function () { if (!zf.raqam.trim()) return; rYubor('/admin/raqam/zaxira', { raqam: zf.raqam.trim(), izoh: zf.izoh.trim() }, ['Zaxiraga olindi.', 'Зарезервировано.']); });
+    tz.appendChild(zb); z.appendChild(tz);
+    var zl = el('div', 'hs-jm');
+    if (!RD.zaxira.length) zl.appendChild(el('p', 'hs-bos', 'Zaxirada raqam yöq.', 'В резерве номеров нет.'));
+    RD.zaxira.forEach(function (x) {
+      var r = el('div', 'hs-jr'), m = el('div', 'hs-xm'), b = document.createElement('b'); b.textContent = x.raqam; m.appendChild(b); if (x.izoh) { var iz = el('span', 'hs-ri'); iz.textContent = x.izoh; m.appendChild(iz); } r.appendChild(m);
+      var oc = el('button', 'kich', 'Böşatiş', 'Освободить'); oc.type = 'button'; oc.disabled = rband;
+      oc.addEventListener('click', function () { if (!confirm(ru() ? x.raqam + ' снова станет свободным. Продолжить?' : x.raqam + ' yana böş raqamga aylanadi. Davom etilsinmi?')) return; rYubor('/admin/raqam/zaxira', { ochir: x.son }, [x.raqam + ' böşatildi.', x.raqam + ' освобождён.']); });
+      r.appendChild(oc); zl.appendChild(r);
+    });
+    z.appendChild(zl); RM.appendChild(z);
+    // barça kabinetlar
+    var k = el('div', 'qut'); k.appendChild(el('h2', '', 'Barça kabinetlar', 'Все кабинеты'));
+    var kl = el('div', 'hs-jm');
+    RD.odamlar.forEach(function (x) {
+      var r = el('div', 'hs-jr'), m = el('div', 'hs-xm'), b = document.createElement('b'); b.textContent = x.raqam + (x.nom ? ' · ' + x.nom : ''); m.appendChild(b);
+      var iz = el('span', 'hs-ri'); iz.textContent = x.email || x.telegram || '—'; m.appendChild(iz);
+      var qt = el('div', 'hs-tf'); if (x.egasi) qt.appendChild(el('span', 'hs-lv', 'Sayt egasi', 'Владелец сайта')); if (x.maxsus) qt.appendChild(el('span', 'hs-lv', 'Raqam qölda berilgan', 'Номер назначен вручную')); if (qt.firstChild) m.appendChild(qt);
+      r.appendChild(m);
+      var tz2 = el('button', 'kich', 'Raqamini özgartiriş', 'Сменить номер'); tz2.type = 'button';
+      tz2.addEventListener('click', function () { rf.kim = x.raqam; rx = null; raqamChiz(); var i = RM.querySelector('.hs-rf input[data-k=yangi]'); if (i) { i.focus(); i.scrollIntoView({ behavior: 'smooth', block: 'center' }); } });
+      r.appendChild(tz2); kl.appendChild(r);
+    });
+    k.appendChild(kl); RM.appendChild(k);
+  }
   function chiqish() {
     try { localStorage.removeItem('thKab'); localStorage.removeItem('thMen'); } catch (e) {}
     if (window.thKabChiq) window.thKabChiq(); else location.reload();
@@ -350,7 +440,7 @@
     H.hidden = false; D.hidden = true; K.hidden = false;
     document.title = (ru() ? 'Мой кабинет' : (document.documentElement.lang === 'uz-Cyrl' && window.thKir ? window.thKir('Kabinetim') : 'Kabinetim')) + ' — THE HISOBCHI';
     NB.boshqaruv.hidden = !(men.egasi || men.operator || (men.xodim && men.xodim.length));
-    NB.jamoa.hidden = !men.egasi; if (men.egasi) jamoaOl();
+    NB.jamoa.hidden = !men.egasi; NB.raqamlar.hidden = !men.egasi; if (men.egasi) { jamoaOl(); raqamOl(); }
     if (!prof || prof.id !== men.id) prof = { id: men.id, ism: men.ism || men.nom || (men.tg_user ? '@' + men.tg_user : men.email), email: men.email, rasm: men.rasm, harf: ((men.ism || men.nom || men.email || men.tg_user || 'T')[0] || 'T').toUpperCase() };
     xiz = xiz || prof.xizmatlar || null;
     boshChiz(); tezChiz(); xizChiz(); tarifChiz(); qurChiz(); bolimTanla();
@@ -382,7 +472,7 @@
   }
   document.addEventListener('th-men', function (e) { var m = e.detail || null; var id = m ? m.id : null;
     if (!m && belgi() && oxirgiId === undefined) return;   // sahifa endi oçildi, hisob tekşirilmoqda — kiriş formasi miltillamasin
-    if (m && id === oxirgiId) { men = m; NB.boshqaruv.hidden = !(men.egasi || men.operator || (men.xodim && men.xodim.length)); NB.jamoa.hidden = !men.egasi; bolimTanla(); return; } oxirgiId = id; holatQoy(m); });
+    if (m && id === oxirgiId) { men = m; NB.boshqaruv.hidden = !(men.egasi || men.operator || (men.xodim && men.xodim.length)); NB.jamoa.hidden = !men.egasi; NB.raqamlar.hidden = !men.egasi; bolimTanla(); return; } oxirgiId = id; holatQoy(m); });
   if (ILOVA && !belgi()) dasturChiz('kir');
   if (belgi()) { K.hidden = true; if (ILOVA) dasturChiz('jarayon'); else if (prof && prof.ism) { H.hidden = false; boshChiz(); bolimTanla(); } }   // kirgan foydalanuvçi uçun darhol (miltillamasin)
 })();

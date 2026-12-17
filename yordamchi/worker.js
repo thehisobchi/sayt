@@ -3,7 +3,7 @@
 // Parol saqlanmaydi: kirish faqat Google yoki Telegram orqali. Sessiya — imzolangan qisqa belgi (30 kun).
 import { opYol, mijozYozdi, opYozdi, xabarMazmuni, bahoQoy, opJadval } from './operator.js';
 import { arizaYol, arizaBot, arizaTugma, arizaTozalash } from './ariza.js';
-import { galYol, galJadval, galFaol, galochkaCron, nomTozala, GAL_YOLLAR, otkazTugma, xodimRuxsat, jurnalYoz, raqam } from './galochka.js';
+import { galYol, galJadval, galFaol, galochkaCron, nomTozala, GAL_YOLLAR, otkazTugma, xodimRuxsat, jurnalYoz, raqam, raqamYukla } from './galochka.js';
 import { kalYol, kalBot, kalTugma, kalEslat, kalAdmin } from './kalendar.js';
 import { korxonaYol } from './korxona.js';
 import { ktSinxron, ktChiqar, ktTugma, ktHolat, ktQosh } from './kontent.js';
@@ -350,7 +350,7 @@ export async function chegara(db, env, req, nom, n, oyna) {
   return true;
 }
 const koz = (h, env) => ({   // kabinet egasiga ko'rsatiladigan ko'rinish
-  id: h.id, email: h.email || '', ism: h.ism || '', rasm: h.rasm || '', google: !!h.google_sub, telegram: !!h.tg_id, tg_user: h.tg_user || '', hb: !!h.hb_chat,
+  id: h.id, raqam: raqam(h.id), email: h.email || '', ism: h.ism || '', rasm: h.rasm || '', google: !!h.google_sub, telegram: !!h.tg_id, tg_user: h.tg_user || '', hb: !!h.hb_chat,
   nom: h.nom || '', shahar: h.shahar || '', shahar_ru: h.shahar_ru || '', tur: h.tur || '', tur_ru: h.tur_ru || '', tavsif: h.tavsif || '', izohlar: izohOqi(h), narxlar: narxOqi(h), telefon: h.telefon || '', tarjima: tjOqi(h), sabab: h.sabab || '',
   muddat: h.yangilash ? (h.yangilash + ELON_MUDDAT) * 1000 : 0, operator: !!h.operator || !!h.egasi, xizmatlar: JSON.parse(h.xizmatlar || '[]'), holat: h.holat, egasi: !!h.egasi || (!!h.email && h.email === String(env.ADMIN_EMAIL || '').toLowerCase()),
   vip: !!h.egasi || (!!h.email && h.email === String(env.ADMIN_EMAIL || '').toLowerCase()),   // sayt egasi — hamma joyda VIP
@@ -373,6 +373,7 @@ export default {
       { const kj = await kalYol(req, url, db, javob); if (kj) return kj; }
       // ---- ochiq: korxona qidiruv (Soliq qo'mitasi 708-xizmati, kalit SOLIQ_KEY sirida)
       { const kq = await korxonaYol(req, url, env, javob); if (kq) return kq; }
+      if (/^\/(hisob|admin|men|hamkor|hamyon|kabinet)/.test(yol)) { try { await raqamYukla(db); } catch (e) {} }   // TH-raqamlar (maxsus va zaxira)
       // ---- THE HISOBCHI hisobi: dasturlarni hisobga ulash (qurilma kodi), qurilmalar ro'yxati (hisob.js)
       { const hs = await hisobYol({ yol, req, url, tana, db, javob, kimWeb: kim, sayt, admin, google: (c) => googleTekshir(c, env), chegara: (nom, n, oyna) => chegara(db, env, req, nom, n, oyna) }); if (hs) return hs; }
       // ---- kontent zavodi: rejani darhol o'qish (faqat yangi postlar egaga ko'rsatiladi) va holat ro'yxati
