@@ -315,7 +315,7 @@
     var e = el('div', 'hsa-e', p.email || ''); if (p.email) M.appendChild(e);
     var r = rasm(p, 72); r.classList.add('kat'); M.appendChild(r);
     var qs = p.qisqa || (p.ism || '').split(' ')[0]; var sl = el('div', 'hsa-s'); sl.appendChild(el('span', '', 'Salom, ', 'Здравствуйте, ')); var sn = document.createElement('span'); sn.textContent = qs + '!'; sl.appendChild(sn); M.appendChild(sl);
-    if (p.vip) { var vb = el('div', 'hsa-vip'); var vv = el('span', 'hs-vip', 'VIP', 'VIP'); vb.appendChild(vv); vb.appendChild(el('span', '', 'Barça imkoniyatlar yoqilgan', 'Все возможности включены')); M.appendChild(vb); };   // ism yozuvga ögirilmaydi
+    if (p.vip) { var vb = el('div', 'hsa-vip'); var vv = el('span', 'hs-vip'); vv.textContent = 'VIP'; vb.appendChild(vv); vb.appendChild(el('span', '', 'Barça imkoniyatlar yoqilgan', 'Все возможности включены')); M.appendChild(vb); };   // ism yozuvga ögirilmaydi
     var k = el('a', 'hsa-k', 'Kabinetim', 'Мой кабинет'); k.href = '/kabinet.html'; M.appendChild(k);
     var xs = (p.xizmatlar || []).filter(function (x) { return x.yoq && x.k !== 'katalog'; });
     if (xs.length) {

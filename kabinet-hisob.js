@@ -79,7 +79,7 @@
   var GAL = '<svg class="th-gal-k" viewBox="0 0 24 24" aria-hidden="true"><path fill="#1D9BF0" d="M12 1.5l2.6 2 3.2-.4 1.2 3 3 1.2-.4 3.2 2 2.6-2 2.6.4 3.2-3 1.2-1.2 3-3.2-.4-2.6 2-2.6-2-3.2.4-1.2-3-3-1.2.4-3.2-2-2.6 2-2.6-.4-3.2 3-1.2 1.2-3 3.2.4z"/><path d="M7.5 12.3l3 3 6-6.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var BELGILI = { katalog: 1, kalendar: 1, vositalar: 1, thijara: 1, thoffice: 1, thtax: 1 };
   function ikon(x) { var ik = el('span', 'hsa-i hsa-i-' + x.k); if (!BELGILI[x.k]) ik.textContent = x.nom.replace(/^TH/, '').slice(0, 1); ik.setAttribute('aria-hidden', 'true'); return ik; }
-  function vipBelgi() { var v = el('span', 'hs-vip', 'VIP', 'VIP'); v.title = ru() ? 'Владелец THE HISOBCHI: все возможности включены, без ограничений' : 'THE HISOBCHI egasi: barça imkoniyatlar yoqilgan, çeklovsiz'; return v; }
+  function vipBelgi() { var v = el('span', 'hs-vip'); v.textContent = 'VIP'; v.title = ru() ? 'Владелец THE HISOBCHI: все возможности включены, без ограничений' : 'THE HISOBCHI egasi: barça imkoniyatlar yoqilgan, çeklovsiz'; return v; }
   // bepul tarif: chegara oldindan oçiq, işlatilgani körinadi; 80% da ogohlantiradi, toʻlsa ham heç narsa öçmaydi
   function tarifEl(x) {
     var t = x.tarif || {}, w = el('div', 'hs-tf');
@@ -102,7 +102,7 @@
       var ul = el('ul'); [['Barça xizmat va dasturlar — çeklanmagan', 'Все сервисы и программы — без ограничений'], ['Tasdiq belgisi — doimiy', 'Отметка «Проверено» — постоянно'], ['Jamoa: xodim qöşiş va ruxsat beriş', 'Команда: добавление сотрудников и права'], ['Boşqaruv: mutaxassislar, murojaatlar, hamyonlar, jurnal', 'Управление: специалисты, обращения, кошельки, журнал']].forEach(function (a) { ul.appendChild(el('li', '', a[0], a[1])); });
       v.appendChild(ul); TRF.appendChild(v);
       var hq = el('div', 'qut'); hq.appendChild(el('h2', '', 'Hamyonlar', 'Кошельки'));
-      hq.appendChild(el('p', 'hy-izoh', 'Mutaxassislar hamyoniga pul kiritiş, bonus beriş, tasdiq belgisi tölovlari va barça amallar tarixi. Sizning hamyoningiz kerak emas — VIP hisobda heç narsa pullik emas.', 'Пополнение кошельков специалистов, бонусы, оплаты отметки «Проверено» и история всех операций. Ваш собственный кошелёк не нужен — в VIP-аккаунте ничего не платно.'));
+      hq.appendChild(el('p', 'hy-izoh', 'Mutaxassislar hamyoniga pul kiritiş, bonus beriş, tasdiq belgisi tölovlari va barça amallar tarixi. Sizga hamyon kerak emas — hisobingizda heç narsa pullik emas.', 'Пополнение кошельков специалистов, бонусы, оплаты отметки «Проверено» и история всех операций. Ваш собственный кошелёк не нужен — в вашем аккаунте ничего не платно.'));
       var ht = el('div', 'hs-tug'), ha = el('a', 'tugma asosiy', 'Hamyonlarni boşqariş', 'Управлять кошельками'); ha.href = '/boshqaruv.html#hamyonlar'; ht.appendChild(ha);
       var hj = el('a', 'tugma', 'Amallar jurnali', 'Журнал операций'); hj.href = '/boshqaruv.html#jurnal'; ht.appendChild(hj); hq.appendChild(ht); TRF.appendChild(hq);
       var hm0 = document.getElementById('kab-hamyon'); if (hm0) hm0.hidden = true;
