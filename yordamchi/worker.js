@@ -13,6 +13,7 @@ import { malOl, cbKuzat, malTugma } from './malumot.js';
 import { sbKeldi, sbSozla, sbSir, sbApi } from './saytbot.js';
 import { izohSozla } from './botizoh.js';
 import { hbKeldi, hbSozla, hbSir, hbApi, hbTozala, hbUlashHavola, HB_USER } from './hamkorbot.js';
+import { hisobYol } from './hisob.js';
 const enc = new TextEncoder();
 const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
 async function hmac(keyBytes, msg) {
@@ -354,7 +355,8 @@ const koz = (h, env) => ({   // kabinet egasiga ko'rsatiladigan ko'rinish
 export default {
   async fetch(req, env) {
     const url = new URL(req.url), yol = url.pathname, sayt = env.SAYT || 'https://thehisobchi.uz';
-    const cors = { 'Access-Control-Allow-Origin': sayt, 'Access-Control-Allow-Headers': 'content-type, authorization', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', Vary: 'Origin' };
+    // /hisob/ — TH dasturlari (kompyuter va telefon ilovalari) ham murojaat qiladi: kiriş belgi bilan, cookie yöq — har qanday manbadan ruxsat
+    const cors = { 'Access-Control-Allow-Origin': yol.startsWith('/hisob/') ? '*' : sayt, 'Access-Control-Allow-Headers': 'content-type, authorization', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', Vary: 'Origin' };
     const javob = (o, s = 200, q = {}) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', ...cors, ...q } });
     if (req.method === 'POST' && Number(req.headers.get('content-length') || 0) > 256 * 1024) return javob({ xato: 'katta' }, 413);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
@@ -367,6 +369,8 @@ export default {
       { const kj = await kalYol(req, url, db, javob); if (kj) return kj; }
       // ---- ochiq: korxona qidiruv (Soliq qo'mitasi 708-xizmati, kalit SOLIQ_KEY sirida)
       { const kq = await korxonaYol(req, url, env, javob); if (kq) return kq; }
+      // ---- THE HISOBCHI hisobi: dasturlarni hisobga ulash (qurilma kodi), qurilmalar ro'yxati (hisob.js)
+      { const hs = await hisobYol({ yol, req, url, tana, db, javob, kimWeb: kim, sayt, chegara: (nom, n, oyna) => chegara(db, env, req, nom, n, oyna) }); if (hs) return hs; }
       // ---- kontent zavodi: rejani darhol o'qish (faqat yangi postlar egaga ko'rsatiladi) va holat ro'yxati
       if (yol === '/kontent/yangila' && req.method === 'GET') {
         if (!env.ALOQA_TOKEN && !env.BOSHQARUV_TOKEN) return javob({ ok: false, xato: 'bot kaliti yo‘q' }, 503);

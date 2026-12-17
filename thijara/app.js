@@ -220,6 +220,7 @@
       '<div class="izoh" style="margin:10px 0 4px">Mening rekvizitlarim — Word şartnoma va dalolatnomalarda «Ijaraga beruvçi» yoki «Ijarachi» sifatida yoziladi:</div><div class="ustun2">' + [['fio', 'F.I.Ş. yoki korxona nomi'], ['pinfl', 'JŞŞIR yoki STIR'], ['pasport', 'Pasport seriya va raqami'], ['manzil', 'Manzil'], ['tel', 'Telefon'], ['shahar', 'Şartnoma tuziladigan şahar']].map(function (q) { return '<label class="m"><span>' + q[1] + '</span><input data-men="' + q[0] + '" value="' + esc((s.men || {})[q[0]] || (q[0] === 'shahar' ? 'Toshkent' : '')) + '"></label>'; }).join('') + '</div>' +
       '<label class="m"><span>Vikupda standart yaxlitlaş qadami</span><select data-soz="qadam">' + [1, 10, 100, 1000, 10000].map(function (q) { return '<option value="' + q + '"' + (Number(s.qadam) === q ? ' selected' : '') + '>' + q.toLocaleString('ru-RU').replace(/ /g, ' ') + '</option>'; }).join('') + '</select></label>' +
       '<div class="izoh" style="margin:6px 0">Qaysi yönalişlar bilan işlaysiz? Keraksizlari yaşiriladi (ma\'lumotlar öçmaydi).</div>' + Object.keys(M.YONALISH).map(function (k) { return '<label class="ch"><input type="checkbox" data-yon="' + k + '"' + (yonOn(k) ? ' checked' : '') + '> ' + M.YONALISH[k] + '</label>'; }).join('') + '</div>' +
+      hisobPanel() +
       '<div class="panel" style="padding:14px 16px"><h2 style="margin:0 0 6px">Zaxira nusxa</h2><div class="izoh" style="margin-bottom:10px">Barça ma\'lumot ' + (Store.turi === 'fayl' ? 'kompyuteringizda' : 'şu qurilmada') + ' saqlanadi. Telefon almaşsa yoki kompyuter buzilsa yöqolmasligi uchun vaqti-vaqti bilan zaxira oling.</div><div class="qator"><button class="btn" data-act="zaxiraOl">Zaxira nusxa oliş</button><button class="btn ghost" data-act="qollanma">Foydalanuvçi qöllanmasi</button><label class="btn ghost" style="display:inline-block">Zaxiradan tiklaş<input type="file" accept=".json,application/json" data-fayl="tiklash" hidden></label></div>' + (B.saqlandi ? '<div class="izoh" style="margin-top:8px">Oxirgi saqlaş: ' + sana(B.saqlandi.slice(0, 10)) + ' ' + B.saqlandi.slice(11, 16) + '</div>' : '') + '</div>';
   }
 
@@ -335,6 +336,35 @@
     return m;
   }
   function tashqi(url) { if (window.thBaza && window.thBaza.tashqi) window.thBaza.tashqi(url); else window.open(url, '_blank'); }
+
+  // ---------- THE HISOBCHI hisobi: dasturni hisobga ulash (qurilma kodi). Belgi bazaga emas, alohida saqlanadi (zaxiraga tushmaydi) ----------
+  var API = ['https://api.thehisobchi.uz', 'https://kabinet.thehisobchi.workers.dev'];
+  function apiSor(yol, tana, belgi) {
+    var o = { method: tana ? 'POST' : 'GET', headers: {} }; if (tana) { o.headers['content-type'] = 'application/json'; o.body = JSON.stringify(tana); } if (belgi) o.headers.authorization = 'Bearer ' + belgi;
+    function urin(i) { return fetch(API[i] + yol, o).catch(function (e) { if (i + 1 < API.length) return urin(i + 1); throw e; }); }
+    return urin(0).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j._kod = r.status; return j; }); });
+  }
+  function hisobOl() { try { return JSON.parse(localStorage.getItem('thHisob') || 'null'); } catch (e) { return null; } }
+  function hisobQoy(v) { try { if (v) localStorage.setItem('thHisob', JSON.stringify(v)); else localStorage.removeItem('thHisob'); } catch (e) {} }
+  var ULASH = null;   // { kod, sir, havola, boshlandi }
+  function hisobPanel() {
+    var h = hisobOl(), t = '<div class="panel" style="padding:14px 16px"><h2 style="margin:0 0 6px">THE HISOBCHI hisobi</h2>';
+    if (h && h.belgi) return t + '<div class="izoh" style="margin-bottom:10px">Dastur hisobingizga ulangan: <b>' + ue((h.hisob && h.hisob.ism) || '') + '</b>' + (h.hisob && h.hisob.email && h.hisob.email !== h.hisob.ism ? ' (' + ue(h.hisob.email) + ')' : '') + '. Ma\'lumotlaringiz şu qurilmada qoladi, hisobga faqat ulanganlik haqida xabar boradi.</div><div class="qator"><button class="btn ghost" data-act="hisobKabinet">Kabinetni oçiş</button><button class="btn ghost" data-act="hisobChiq">Hisobdan çiqiş</button></div></div>';
+    if (ULASH) return t + '<div class="izoh" style="margin-bottom:8px">Brauzerda THE HISOBCHI kabineti oçildi. U yerda kiring va «Ruxsat beriş» tugmasini bosing. Kabinetdagi kod şu bilan bir xil bölişi kerak:</div><div style="font-size:26px;font-weight:600;letter-spacing:3px;margin:4px 0 10px" data-asl>' + esc(ULASH.kod) + '</div><div class="qator"><button class="btn ghost" data-act="hisobHavola">Kabinetni qayta oçiş</button><button class="btn ghost" data-act="hisobBekor">Bekor qiliş</button></div></div>';
+    return t + '<div class="izoh" style="margin-bottom:10px">Bitta hisob — sayt va barça TH dasturlari uçun. Ulash ixtiyoriy: dastur hisobsiz ham töliq işlaydi. Ulanganda ma\'lumotlaringiz baribir şu qurilmada qoladi.</div><button class="btn" data-act="hisobUlash">Hisobga kiriş</button></div>';
+  }
+  function hisobKut() {
+    if (!ULASH) return;
+    if (Date.now() - ULASH.boshlandi > 10 * 60 * 1000) { ULASH = null; xabar('Kod muddati tugadi. Qayta urinib köring'); if (S.bolim === 'sozlama') chiz(); return; }
+    apiSor('/hisob/qurilma/holat', { sir: ULASH.sir }).then(function (j) {
+      if (!ULASH) return;
+      if (j.holat === 'faol' && j.belgi) { hisobQoy({ belgi: j.belgi, hisob: j.hisob }); ULASH = null; xabar('Hisobga ulandi'); if (S.bolim === 'sozlama') chiz(); return; }
+      if (j.holat === 'rad' || j.holat === 'muddat' || j.holat === 'yoq') { ULASH = null; xabar(j.holat === 'rad' ? 'Ulaş rad etildi' : 'Kod muddati tugadi. Qayta urinib köring'); if (S.bolim === 'sozlama') chiz(); return; }
+      setTimeout(hisobKut, 2500);
+    }).catch(function () { setTimeout(hisobKut, 5000); });
+  }
+  // dastur ochilganda: hisob nomi yangilanadi; kabinetdan uzilgan bo'lsa — ulanmagan holatga qaytadi (internet bo'lmasa — hech narsa o'zgarmaydi)
+  setTimeout(function () { var h = hisobOl(); if (!h || !h.belgi) return; apiSor('/hisob/men', null, h.belgi).then(function (j) { if (j._kod === 200 && j.hisob) hisobQoy({ belgi: h.belgi, hisob: j.hisob }); else if (j._kod === 401) { hisobQoy(null); if (S.bolim === 'sozlama') chiz(); } }).catch(function () {}); }, 1500);
 
   // ---------- amallar ----------
   var AMAL = {
@@ -505,6 +535,17 @@
     },
     wordEgalik: function (e) { var sh = shartnoma(e.dataset.id), d = hujjatMalumot(sh); d.sana = M.bugun(); d.jami = (sh.tolovlar || []).reduce(function (a, t) { return a + t.summa; }, 0) + H.T(sh.boshlangich || 0); wordBer(faylNom(sh.raqam + ' egalikka otkazish ' + M.obyektNomi(d.ob)) + '.docx', HJ().egalik(d)); },
     qollanma: function () { wordBer(window.THtil === 'ru' ? 'THIjara rukovodstvo.docx' : 'THIjara qollanma.docx', HJ().qollanma(), true); },
+    hisobUlash: function () {
+      var nomP = window.thBaza && window.thBaza.qurilmaNomi ? window.thBaza.qurilmaNomi() : Promise.resolve(/Android|iPhone|iPad/.test(navigator.userAgent) ? 'Telefon' : 'Brauzer');
+      Promise.resolve(nomP).then(function (nom) { return apiSor('/hisob/qurilma/boshla', { dastur: 'thijara', nom: 'THIjara — ' + (nom || 'qurilma') }); }).then(function (j) {
+        if (!j.kod) { xabar(j._kod === 429 ? 'Juda köp urinish. Birozdan söng qayta urinib köring' : 'Serverga ulanib bölmadi. Internetni tekşiring'); return; }
+        ULASH = { kod: j.kod, sir: j.sir, havola: j.havola, boshlandi: Date.now() }; tashqi(j.havola); chiz(); setTimeout(hisobKut, 3000);
+      }).catch(function () { xabar('Serverga ulanib bölmadi. Internetni tekşiring'); });
+    },
+    hisobHavola: function () { if (ULASH) tashqi(ULASH.havola); },
+    hisobBekor: function () { ULASH = null; chiz(); },
+    hisobKabinet: function () { tashqi('https://thehisobchi.uz/kabinet.html'); },
+    hisobChiq: function () { var h = hisobOl(); tasdiq('Dastur hisobdan uzilsinmi? Ma\'lumotlaringiz şu qurilmada qoladi.', function () { if (h && h.belgi) apiSor('/hisob/chiqish', {}, h.belgi).catch(function () {}); hisobQoy(null); yop(); chiz(); xabar('Hisobdan çiqildi'); }); setTimeout(function () { var b = $('oyna').querySelector('[data-act="tasdiqOk"]'); if (b) b.textContent = 'Ha, uziş'; }); },
     chop: function () { window.print(); },
     wordSh: function (e) { var sh = shartnoma(e.dataset.id), d = hujjatMalumot(sh); wordBer(faylNom(sh.raqam + ' shartnoma ' + (d.oluvchi.fio || '') + ' ' + M.obyektNomi(d.ob)) + '.docx', HJ().shartnoma(d)); },
     wordDal: function (e) { var sh = shartnoma(e.dataset.sh), d = hujjatMalumot(sh); d.dal = (sh.dalolatnomalar || []).filter(function (x) { return x.id === e.dataset.id; })[0]; wordBer(faylNom(sh.raqam + ' dalolatnoma ' + d.dal.sana + ' ' + M.obyektNomi(d.ob)) + '.docx', HJ().dalolatnoma(d)); },

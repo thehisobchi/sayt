@@ -1,0 +1,111 @@
+// THE HISOBCHI hisobi (2026-12-17): sayt, kabinet va barça TH dasturlari (THIjara, THTax, THOffice…) uçun bitta hisob.
+// Hisob — «hamkor» jadvalidagi qator (Google yoki Telegram orqali kiriş). Hamkor bo'liş — shu hisobdagi ixtiyoriy rol.
+// Kompyuter va telefon dasturlari parol kiritmaydi: «qurilma kodi» usuli —
+//   dastur /hisob/qurilma/boshla dan kod oladi va brauzerda kabinetni oçadi -> foydalanuvçi kabinetda «Ruxsat beriş»ni bosadi ->
+//   dastur /hisob/qurilma/holat ni söraydi va bir martalik qurilma belgisini oladi. Belgi bazada faqat xeşi bilan saqlanadi.
+// Qurilmaga hisob ma'lumotidan boşqa hech narsa berilmaydi: mijozlar va şartnomalar ma'lumoti qurilmaning özida qoladi.
+const enc = new TextEncoder();
+const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
+const xesh = async (s) => hex(await crypto.subtle.digest('SHA-256', enc.encode(String(s))));
+const KOD_MUDDAT = 600;                              // kod 10 daqiqa amal qiladi
+export const DASTURLAR = {                           // hisobga ulanadigan dasturlar (yangisi qöşilsa — şu yerga bitta qator)
+  thijara: { nom: 'THIjara', izoh: 'Ijara hisobi', izoh_ru: 'Учёт аренды', havola: '/ijara.html' },
+  thtax: { nom: 'THTax', izoh: 'Buxgalteriya va soliq hisobotlari', izoh_ru: 'Бухгалтерия и налоговая отчётность', havola: '' },
+  thoffice: { nom: 'THOffice', izoh: 'Word, Excel, PowerPoint va PDF', izoh_ru: 'Word, Excel, PowerPoint и PDF', havola: '/office.html' },
+};
+const HARF = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';     // adaştiriladigan belgilar (0/O, 1/I) yöq
+function kodYasa() { const b = new Uint8Array(8); crypto.getRandomValues(b); let s = ''; for (let i = 0; i < 8; i++) s += HARF[b[i] % HARF.length]; return s.slice(0, 4) + '-' + s.slice(4); }
+function sirYasa(n = 32) { const b = new Uint8Array(n); crypto.getRandomValues(b); return hex(b); }
+const qisq = (s, n) => String(s == null ? '' : s).replace(/[<>\u0000-\u001f]/g, ' ').trim().slice(0, n);
+
+export async function hisobJadval(db) {
+  await db.prepare(`CREATE TABLE IF NOT EXISTS qurilma (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, hamkor_id INTEGER, dastur TEXT NOT NULL, nom TEXT,
+    kod TEXT UNIQUE, sir TEXT UNIQUE, tok TEXT UNIQUE, holat TEXT NOT NULL DEFAULT 'kutmoqda',
+    yaratildi INTEGER NOT NULL, ulandi INTEGER, oxirgi INTEGER)`).run();
+  await db.prepare('CREATE INDEX IF NOT EXISTS qurilma_h ON qurilma (hamkor_id)').run();
+}
+function ism(h) { return (h.nom || '').trim() || h.email || (h.tg_user ? '@' + h.tg_user : 'THE HISOBCHI hisobi'); }
+export function hisobKoz(h) {
+  return { id: h.id, ism: ism(h), email: h.email || '', telegram: h.tg_user ? '@' + h.tg_user : (h.tg_id ? 'ulangan' : ''), google: !!h.google_sub,
+    hamkor: h.holat && h.holat !== 'qoralama' ? h.holat : '', galochka: !!(h.tek && h.gal_gacha && h.gal_gacha > Date.now() / 1000) };
+}
+// Qurilma belgisini tekshiriş (Authorization: Bearer q_…). «Hammasidan çiqiş» (h.chiq) dan oldin ulangan qurilmalar ham yopiladi.
+export async function qurilmaKim(db, belgi) {
+  belgi = String(belgi || ''); if (!/^q_[0-9a-f]{64}$/.test(belgi)) return null;
+  await hisobJadval(db);
+  const q = await db.prepare("SELECT * FROM qurilma WHERE tok = ? AND holat = 'faol'").bind(await xesh(belgi)).first(); if (!q) return null;
+  const h = await db.prepare('SELECT * FROM hamkor WHERE id = ?').bind(q.hamkor_id).first(); if (!h) return null;
+  if (h.chiq && (q.ulandi || 0) < h.chiq) { await db.prepare("UPDATE qurilma SET holat = 'yopilgan' WHERE id = ?").bind(q.id).run(); return null; }
+  const hz = Math.floor(Date.now() / 1000); if (!q.oxirgi || hz - q.oxirgi > 3600) await db.prepare('UPDATE qurilma SET oxirgi = ? WHERE id = ?').bind(hz, q.id).run();
+  return { h, q };
+}
+
+// Yo'llar. Ochiq (dasturlar uçun, CORS *): /hisob/qurilma/boshla, /hisob/qurilma/holat, /hisob/men (qurilma belgisi bilan), /hisob/chiqish.
+// Kabinet sessiyasi kerak: /hisob/qurilma/malumot, /hisob/qurilma/tasdiq, /hisob/qurilmalar, /hisob/qurilma/ochir, /hisob/dasturlar.
+export async function hisobYol({ yol, req, url, tana, db, javob, kimWeb, chegara, sayt }) {
+  if (!yol.startsWith('/hisob/')) return null;
+  await hisobJadval(db);
+  const hz = Math.floor(Date.now() / 1000), sirsiz = { 'cache-control': 'no-store' };
+  // ---- dastur: kod olish
+  if (yol === '/hisob/qurilma/boshla' && req.method === 'POST') {
+    if (!(await chegara('hq', 20, 3600))) return javob({ xato: 'kop' }, 429);
+    const dastur = DASTURLAR[tana.dastur] ? tana.dastur : ''; if (!dastur) return javob({ xato: 'dastur' }, 400);
+    const kod = kodYasa(), sir = sirYasa();
+    await db.prepare('INSERT INTO qurilma (dastur, nom, kod, sir, holat, yaratildi) VALUES (?, ?, ?, ?, \'kutmoqda\', ?)').bind(dastur, qisq(tana.nom, 60) || DASTURLAR[dastur].nom, kod, await xesh(sir), hz).run();
+    if (Math.random() < 0.05) await db.prepare("DELETE FROM qurilma WHERE holat IN ('kutmoqda', 'rad') AND yaratildi < ?").bind(hz - 86400).run();
+    return javob({ kod, sir, havola: `${sayt}/kabinet.html?ulash=${kod}`, muddat: KOD_MUDDAT }, 200, sirsiz);
+  }
+  // ---- dastur: ruxsat berildimi? (belgi faqat bir marta beriladi)
+  if (yol === '/hisob/qurilma/holat' && req.method === 'POST') {
+    if (!(await chegara('hh', 400, 3600))) return javob({ xato: 'kop' }, 429);
+    const q = await db.prepare('SELECT * FROM qurilma WHERE sir = ?').bind(await xesh(tana.sir || '')).first();
+    if (!q) return javob({ holat: 'yoq' }, 404, sirsiz);
+    if (q.holat === 'kutmoqda' && hz - q.yaratildi > KOD_MUDDAT) { await db.prepare("UPDATE qurilma SET holat = 'rad' WHERE id = ?").bind(q.id).run(); return javob({ holat: 'muddat' }, 200, sirsiz); }
+    if (q.holat === 'kutmoqda' || q.holat === 'rad') return javob({ holat: q.holat }, 200, sirsiz);
+    if (q.holat !== 'tasdiq') return javob({ holat: 'yoq' }, 404, sirsiz);
+    const tok = 'q_' + sirYasa();
+    await db.prepare("UPDATE qurilma SET tok = ?, sir = NULL, kod = NULL, holat = 'faol', oxirgi = ? WHERE id = ?").bind(await xesh(tok), hz, q.id).run();
+    const h = await db.prepare('SELECT * FROM hamkor WHERE id = ?').bind(q.hamkor_id).first();
+    return javob({ holat: 'faol', belgi: tok, hisob: h ? hisobKoz(h) : null }, 200, sirsiz);
+  }
+  // ---- dastur: hisob ma'lumoti va çiqiş (qurilma belgisi bilan)
+  const qb = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
+  if (yol === '/hisob/men' && req.method === 'GET' && qb.startsWith('q_')) {
+    const k = await qurilmaKim(db, qb); if (!k) return javob({ xato: 'kirilmagan' }, 401, sirsiz);
+    return javob({ hisob: hisobKoz(k.h), qurilma: { id: k.q.id, dastur: k.q.dastur, nom: k.q.nom } }, 200, sirsiz);
+  }
+  if (yol === '/hisob/chiqish' && req.method === 'POST' && qb.startsWith('q_')) {
+    const k = await qurilmaKim(db, qb); if (k) await db.prepare("UPDATE qurilma SET holat = 'yopilgan', tok = NULL WHERE id = ?").bind(k.q.id).run();
+    return javob({ ok: true }, 200, sirsiz);
+  }
+  // ---- kabinet (sayt sessiyasi)
+  const men = await kimWeb(); if (!men) return javob({ xato: 'kirilmagan' }, 401, sirsiz);
+  if (yol === '/hisob/qurilma/malumot' && req.method === 'GET') {
+    const q = await db.prepare("SELECT * FROM qurilma WHERE kod = ? AND holat = 'kutmoqda'").bind(String(url.searchParams.get('kod') || '').toUpperCase()).first();
+    if (!q || hz - q.yaratildi > KOD_MUDDAT) return javob({ xato: 'kod' }, 404, sirsiz);
+    return javob({ dastur: q.dastur, dastur_nom: DASTURLAR[q.dastur].nom, nom: q.nom }, 200, sirsiz);
+  }
+  if (yol === '/hisob/qurilma/tasdiq' && req.method === 'POST') {
+    const q = await db.prepare("SELECT * FROM qurilma WHERE kod = ? AND holat = 'kutmoqda'").bind(String(tana.kod || '').toUpperCase()).first();
+    if (!q || hz - q.yaratildi > KOD_MUDDAT) return javob({ xato: 'kod' }, 404, sirsiz);
+    if (tana.rad) { await db.prepare("UPDATE qurilma SET holat = 'rad', kod = NULL WHERE id = ?").bind(q.id).run(); return javob({ ok: true, holat: 'rad' }); }
+    await db.prepare("UPDATE qurilma SET hamkor_id = ?, holat = 'tasdiq', ulandi = ? WHERE id = ?").bind(men.id, hz, q.id).run();
+    return javob({ ok: true, holat: 'tasdiq', dastur_nom: DASTURLAR[q.dastur].nom });
+  }
+  if (yol === '/hisob/qurilmalar' && req.method === 'GET') {
+    const r = await db.prepare("SELECT id, dastur, nom, ulandi, oxirgi FROM qurilma WHERE hamkor_id = ? AND holat = 'faol' ORDER BY COALESCE(oxirgi, ulandi) DESC").bind(men.id).all();
+    const qur = r.results.filter((q) => !(men.chiq && (q.ulandi || 0) < men.chiq)).map((q) => ({ ...q, dastur_nom: (DASTURLAR[q.dastur] || {}).nom || q.dastur }));
+    return javob({ hisob: hisobKoz(men), qurilmalar: qur, dasturlar: Object.keys(DASTURLAR).map((k) => ({ k, ...DASTURLAR[k], ulangan: qur.some((q) => q.dastur === k) })) }, 200, sirsiz);
+  }
+  if (yol === '/hisob/qurilma/ochir' && req.method === 'POST') {
+    await db.prepare("UPDATE qurilma SET holat = 'yopilgan', tok = NULL WHERE id = ? AND hamkor_id = ?").bind(Number(tana.id || 0), men.id).run();
+    return javob({ ok: true });
+  }
+  if (yol === '/hisob/hammasidan' && req.method === 'POST') {   // barça qurilma va brauzerlardan çiqiş (şu brauzer ham)
+    await db.prepare('UPDATE hamkor SET chiq = ? WHERE id = ?').bind(hz, men.id).run();
+    await db.prepare("UPDATE qurilma SET holat = 'yopilgan', tok = NULL WHERE hamkor_id = ? AND holat = 'faol'").bind(men.id).run();
+    return javob({ ok: true });
+  }
+  return javob({ xato: 'yoq' }, 404);
+}

@@ -122,6 +122,10 @@
     'Oylar böyiça pul oqimi': 'Денежный поток по месяцам', 'Oy': 'Месяц', 'Kutilgan kirim': 'Ожидаемый приход', 'Tuşgan kirim': 'Поступило', 'Kutilgan çiqim': 'Ожидаемый расход', 'Tölangan çiqim': 'Оплачено расходов', 'Kutilgan sof natija': 'Ожидаемый итог',
     'Kutilgan summalar — şartnomalar jadvali böyiça, tuşgan va tölangan — haqiqatda kiritilgan tölovlar böyiça.': 'Ожидаемые суммы — по графикам договоров, поступившие и оплаченные — по фактически внесённым платежам.',
     'Foydalanuvçi qöllanmasi': 'Руководство пользователя',
+    'THE HISOBCHI hisobi': 'Аккаунт THE HISOBCHI', 'Hisobga kiriş': 'Войти в аккаунт', 'Kabinetni oçiş': 'Открыть кабинет', 'Hisobdan çiqiş': 'Выйти из аккаунта', 'Kabinetni qayta oçiş': 'Открыть кабинет ещё раз', 'Hisobga ulandi': 'Аккаунт подключён', 'Ulaş rad etildi': 'Подключение отклонено', 'Kod muddati tugadi. Qayta urinib köring': 'Срок кода истёк. Попробуйте ещё раз', 'Serverga ulanib bölmadi. Internetni tekşiring': 'Не удалось подключиться к серверу. Проверьте интернет', 'Juda köp urinish. Birozdan söng qayta urinib köring': 'Слишком много попыток. Попробуйте чуть позже', 'Hisobdan çiqildi': 'Вы вышли из аккаунта', 'Ha, uziş': 'Да, отключить',
+    'Bitta hisob — sayt va barça TH dasturlari uçun. Ulash ixtiyoriy: dastur hisobsiz ham töliq işlaydi. Ulanganda ma\'lumotlaringiz baribir şu qurilmada qoladi.': 'Один аккаунт — для сайта и всех программ TH. Подключение необязательно: программа полностью работает и без аккаунта. Ваши данные в любом случае остаются на этом устройстве.',
+    'Brauzerda THE HISOBCHI kabineti oçildi. U yerda kiring va «Ruxsat beriş» tugmasini bosing. Kabinetdagi kod şu bilan bir xil bölişi kerak:': 'В браузере открылся кабинет THE HISOBCHI. Войдите и нажмите «Разрешить». Код в кабинете должен совпадать с этим:',
+    'Dastur hisobdan uzilsinmi? Ma\'lumotlaringiz şu qurilmada qoladi.': 'Отключить программу от аккаунта? Ваши данные останутся на этом устройстве.',
     'Til': 'Язык', 'Interfeys tili': 'Язык интерфейса', 'Oçiş': 'Открыть'
   };
   // Qisman iboralar (matn içida almaştiriladi; uzunlari oldin)
@@ -148,6 +152,7 @@
     ['Yaxlitlaş qadami juda katta edi —', 'Шаг округления был слишком большим, уменьшен до'], ['sömga kiçraytirildi', 'сум'], ['Qoldiq tölov oddiy oylikning yarmidan kam (', 'Последний платёж меньше половины обычного ('],
     ['-oy', '-й мес.'], ['oy', 'мес.'], ['dan', ''], ['kun', 'дн.'], ['jami', 'итого'], ['qoldiq', 'остаток'],
     ['yanvar', 'январь'], ['fevral', 'февраль'], ['mart', 'март'], ['aprel', 'апрель'], ['may', 'май'], ['iyun', 'июнь'], ['iyul', 'июль'], ['avgust', 'август'], ['sentabr', 'сентябрь'], ['oktabr', 'октябрь'], ['noyabr', 'ноябрь'], ['dekabr', 'декабрь'],
+    ['Dastur hisobingizga ulangan:', 'Программа подключена к аккаунту:'], ['. Ma\'lumotlaringiz şu qurilmada qoladi, hisobga faqat ulanganlik haqida xabar boradi.', '. Данные остаются на этом устройстве, аккаунт знает только о подключении.'],
     ['ta', 'шт.']
   ];
   var DN = {}; Object.keys(D).forEach(function (k) { DN[N(k).trim()] = D[k]; });

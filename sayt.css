@@ -1255,6 +1255,18 @@ html[data-tema="tun"] .dl .bs5-pt { background: #C3C67F; color: #17180E; }
 html[data-tema="tun"] .kat-past p { color: #B3B09A; }
 html[data-tema="tun"] .kat-past a { color: #D3D691; }
 html[data-tema="tun"] .kat-past { border-color: #2F3124; }
+/* THE HISOBCHI hisobi — dasturlar va qurilmalar (kabinet-hisob.js, 2026-12-17) */
+.hs-ulash { margin: 0 0 18px; border-color: #696A30; }
+.hs h3 { font-size: 16px; font-weight: 600; margin: 18px 0 8px; }
+.hs-dast, .hs-qur { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.hs-dast li, .hs-qur li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 10px 14px; border: 1px solid #E3E0CC; border-radius: 12px; background: #FFFEF9; }
+.hs-dast li b, .hs-qur li b { font-weight: 600; }
+.hs-dast li span, .hs-qur li span { flex: 1 1 200px; font-size: 14px; color: #6B6C52; }
+.hs-dast li.ulangan { border-color: #9EB27A; }
+.hs-belgi { flex: 0 0 auto !important; font-size: 13px !important; color: #3F6B2A !important; font-weight: 600; }
+.hs-kod b { font-size: 18px; letter-spacing: 2px; margin-left: 4px; }
+.hs-tug { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.hs-hamma { margin-top: 16px; }
 /* TUN:BOSH — avtomatik, qo'lda o'zgartirmang (tun_yasa.py) */
 html[data-tema="tun"] header.bosh { background: #5C5E28; }
 html[data-tema="tun"] .qidir input { background: #222419; }
@@ -1471,6 +1483,11 @@ html[data-tema="tun"] .es-k:hover { box-shadow: 0 0 0 1px #3A3C2B, 0 22px 44px -
 html[data-tema="tun"] .es-k.es-asosiy:hover .es-o { background: #17180E; color: #B3B09A; }
 html[data-tema="tun"] .xz-tug .bs2-t1:hover { background: #5C5E28; }
 html[data-tema="tun"] .dl .bs5-p:hover { background: #222419; }
+html[data-tema="tun"] .hs-dast li { border: 1px solid #3A3C2B; background: #222419; }
+html[data-tema="tun"] .hs-qur li { border: 1px solid #3A3C2B; background: #222419; }
+html[data-tema="tun"] .hs-dast li span { color: #B3B09A; }
+html[data-tema="tun"] .hs-qur li span { color: #B3B09A; }
+html[data-tema="tun"] .hs-belgi { color: #B3B09A !important; }
 html[data-tema="tun"] { color-scheme: dark; --f: #17180E; --m: #ECE8D4; --ch: #3A3C2B; --z: #C3C67F; --zt: #D3D691; }
 html[data-tema="tun"] body { background: #17180E; color: #ECE8D4; }
 html[data-tema="tun"] .bs5-pt { background: #C3C67F; color: #17180E; }
