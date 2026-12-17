@@ -245,7 +245,7 @@
   document.addEventListener('th-men-xato', function () {
     if (men) return; H.hidden = true; D.hidden = false; D.textContent = '';
     var q = el('div', 'qut hs-dk'); q.appendChild(el('h2', '', 'Serverga ulanib bölmadi', 'Не удалось подключиться к серверу'));
-    q.appendChild(el('p', 'hy-izoh', 'Internet aloqasini tekşiring. Sahifa bir necha soniyada özi qayta urinadi.', 'Проверьте интернет. Страница сама повторит попытку через несколько секунд.'));
+    q.appendChild(el('p', 'hy-izoh', 'Internet provayderingiz THE HISOBCHI serveriga ulanişni vaqtinça uzib turibdi. Sahifani yopmang — u bir necha soniyada özi qayta urinadi.', 'Ваш интернет-провайдер временно обрывает соединение с сервером THE HISOBCHI. Не закрывайте страницу — она сама повторит попытку через несколько секунд.'));
     var b = el('button', 'tugma asosiy', 'Qayta urinish', 'Повторить'); b.type = 'button'; b.addEventListener('click', function () { location.reload(); }); q.appendChild(b);
     D.appendChild(q);
   });

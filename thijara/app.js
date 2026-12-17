@@ -339,15 +339,16 @@
   // ---------- THE HISOBCHI hisobi (Google kabi: yuqori öng burçakda profil rasmi). Belgi bazaga emas, alohida saqlanadi (zaxiraga tuşmaydi) ----------
   // Kiriş: kompyuterda — brauzer oçiladi, saytda kirgan bölsa dastur bir zumda kiradi (belgi faqat şu kompyuterdagi dasturga, 127.0.0.1 orqali qaytadi);
   // brauzer ilovasida (thehisobchi.uz/thijara) — saytdagi hisob özi ulanadi. Dastur hisobsiz ham töliq işlaydi, ma'lumotlar qurilmada qoladi.
-  var API = ['https://api.thehisobchi.uz', 'https://kabinet.thehisobchi.workers.dev'];
+  var API = ['https://api.thehisobchi.uz', 'https://thehisobchi-api.netlify.app'];   // asosiy va zaxira (Netlify)
   function apiSor(yol, tana, belgi) {
     var o = { method: tana ? 'POST' : 'GET', headers: {} }; if (tana) { o.headers['content-type'] = 'application/json'; o.body = JSON.stringify(tana); } if (belgi) o.headers.authorization = 'Bearer ' + belgi;
     if (window.thBaza && window.thBaza.api) return window.thBaza.api(yol, o).then(function (r) {   // kompyuter dasturi: asosiy jarayon orqali
       if (!r || r.xato) { if (yol !== '/hisob/xato') window.thBaza.api('/hisob/xato', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ joy: 'THIjara ' + yol, xato: String(r && r.xato) }) }); throw new Error(r && r.xato || 'tarmoq'); }
       var j = r.j || {}; j._kod = r.kod; return j;
     });
-    var nav = [API[0], API[0], API[1]];   // tarmoq bir lahza uzilsa — yana asosiy, keyin zaxira
-    function urin(i) { return fetch(nav[i] + yol, o).catch(function (e) { if (i + 1 >= nav.length) throw e; return new Promise(function (r) { setTimeout(r, i === 0 ? 1500 : 0); }).then(function () { return urin(i + 1); }); }); }
+    var ox = ''; try { ox = localStorage.getItem('thApiYol') || ''; } catch (e) {}
+    var nav = ox === API[1] ? [API[1], API[0]] : [API[0], API[1]]; nav.push(nav[0]);   // oxirgi ishlagan manzildan boshlanadi
+    function urin(i) { return fetch(nav[i] + yol, o).then(function (r) { try { localStorage.setItem('thApiYol', nav[i]); } catch (e) {} return r; }, function (e) { if (i + 1 >= nav.length) throw e; return new Promise(function (r) { setTimeout(r, i === 1 ? 1500 : 0); }).then(function () { return urin(i + 1); }); }); }
     return urin(0).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j._kod = r.status; return j; }); });
   }
   function hisobOl() { try { return JSON.parse(localStorage.getItem('thHisob') || 'null'); } catch (e) { return null; } }

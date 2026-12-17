@@ -274,7 +274,7 @@
 (function () {
   'use strict';
   var U = document.querySelector('.ust .ung') || document.querySelector('.ung'); if (!U || U.querySelector('.hsa')) return;
-  var API = ['https://api.thehisobchi.uz', 'https://kabinet.thehisobchi.workers.dev'];
+  var API = ['https://api.thehisobchi.uz', 'https://thehisobchi-api.netlify.app'];   // asosiy va zaxira (Netlify) — provayder asosiyni uzsa, zaxira ishlaydi
   function ol(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function qoy(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} }
   function men() { try { return JSON.parse(ol('thMen') || 'null'); } catch (e) { return null; } }
@@ -282,8 +282,8 @@
   function el(tag, cls, uz, r) { var e = document.createElement(tag); if (cls) e.className = cls; if (uz != null) { e.textContent = ru() && r != null ? r : uz; if (r != null) { e.setAttribute('data-uz', uz); e.setAttribute('data-ru', r); } } return e; }
   function sor(yol, tana) {
     var o = { method: tana ? 'POST' : 'GET', headers: { authorization: 'Bearer ' + ol('thKab') } }; if (tana) { o.headers['content-type'] = 'application/json'; o.body = JSON.stringify(tana); }
-    var nav = [API[0], API[0], API[1]];   // tarmoq bir lahza uzilsa — yana asosiy, keyin zaxira
-    function urin(i) { return fetch(nav[i] + yol, o).catch(function (e) { if (i + 1 >= nav.length) throw e; return new Promise(function (r) { setTimeout(r, i === 0 ? 1500 : 0); }).then(function () { return urin(i + 1); }); }); }
+    var ox = ol('thApiYol'), nav = (ox === API[1] ? [API[1], API[0]] : [API[0], API[1]]); nav.push(nav[0]);   // oxirgi ishlagan manzildan boshlanadi
+    function urin(i) { return fetch(nav[i] + yol, o).then(function (r) { qoy('thApiYol', nav[i]); return r; }, function (e) { if (i + 1 >= nav.length) throw e; return new Promise(function (r) { setTimeout(r, i === 1 ? 1500 : 0); }).then(function () { return urin(i + 1); }); }); }
     return urin(0).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j._kod = r.status; return j; }); });
   }
   var ketmoqda = false; window.addEventListener('pagehide', function () { ketmoqda = true; }); window.addEventListener('beforeunload', function () { ketmoqda = true; });
@@ -306,7 +306,7 @@
   function yop() { if (M) { M.remove(); M = null; } if (B) B.setAttribute('aria-expanded', 'false'); }
   function chiq() {
     var b = ol('thKab'); qoy('thKab', ''); qoy('thMen', ''); yop(); chiz();
-    if (b) fetch(API[0] + '/hisob/chiqish', { method: 'POST', headers: { authorization: 'Bearer ' + b } }).catch(function () {});
+    if (b) fetch(API[0] + '/hisob/chiqish', { method: 'POST', headers: { authorization: 'Bearer ' + b } }).catch(function () { return fetch(API[1] + '/hisob/chiqish', { method: 'POST', headers: { authorization: 'Bearer ' + b } }); }).catch(function () {});
     if (window.thKabChiq) window.thKabChiq();
   }
   function menyu() {
