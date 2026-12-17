@@ -1339,6 +1339,7 @@ html[data-tema="tun"] .hsa-kir:hover { background: #fff !important; }
 .vk .mt p.izoh{font-size:.8rem;opacity:.72;margin-top:.5rem}
 .hs-tug{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .hs-kod{font:600 1.75rem/1.2 ui-monospace,Consolas,monospace;letter-spacing:.14em;margin:.25rem 0 .5rem}
+.hs-dk .tugma:not(.asosiy) { background: transparent; color: inherit; box-shadow: inset 0 0 0 1.5px currentColor; }
 /* TUN:BOSH — avtomatik, qo'lda o'zgartirmang (tun_yasa.py) */
 html[data-tema="tun"] header.bosh { background: #5C5E28; }
 html[data-tema="tun"] .qidir input { background: #222419; }
