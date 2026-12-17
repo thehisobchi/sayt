@@ -274,11 +274,21 @@
       var oa = el('a', 'tugma asosiy', 'Röyxatni oçiş', 'Открыть список'); oa.href = 'boshqaruv.html'; q4.appendChild(oa);
       K.appendChild(q4);
     }
-    if (!men.egasi && men.xodim && men.xodim.length) {   // ---- THE HISOBCHI xodimi: sayt egasi bergan ruxsatlar bilan boshqaruv paneli
+    if (men.egasi) {   // ---- sayt egasi: hamyonlar va jurnal
+      var qh = el('div', 'qut'); qh.appendChild(el('h2', '', 'Hamyonlar va jurnal', 'Кошельки и журнал'));
+      qh.appendChild(el('p', '', 'Mutaxassislar hamyoniga pul kiritiş, bonus beriş va xodimlarning barça amallari jurnali.', 'Пополнение кошельков специалистов, бонусы и журнал всех действий сотрудников.'));
+      var t2 = el('div', 'hs-tug'), h1 = el('a', 'tugma asosiy', 'Hamyonlar', 'Кошельки'); h1.href = 'boshqaruv.html#hamyonlar'; t2.appendChild(h1);
+      var h2 = el('a', 'tugma', 'Jurnal', 'Журнал'); h2.href = 'boshqaruv.html#jurnal'; t2.appendChild(h2); qh.appendChild(t2); K.appendChild(qh);
+    }
+    if (!men.egasi && men.xodim && men.xodim.length) {   // ---- THE HISOBCHI xodimi: faqat sayt egasi bergan vazifalar
+      var VZ = { karta: ['Mutaxassis kartalarini tekşiriş', 'Проверка карточек специалистов', 'boshqaruv.html'], hujjat: ['Hujjatlarni tekşirib, tasdiq belgisi beriş', 'Проверка документов и отметка', 'boshqaruv.html'], belgi: ['Tasdiq belgisini olib taşlaş', 'Снятие отметки', 'boshqaruv.html'],
+        pul: ['Hamyonlarga pul kiritiş', 'Пополнение кошельков', 'boshqaruv.html#hamyonlar'], bonus: ['Bonus beriş', 'Начисление бонусов', 'boshqaruv.html#hamyonlar'], jurnal: ['Jurnalni köriş', 'Просмотр журнала', 'boshqaruv.html#jurnal'],
+        murojaat: ['Mijozlar murojaatlari', 'Обращения клиентов', 'operator.html'], thtax: ['THTax dasturi (buxgalter)', 'Программа THTax (бухгалтер)', '#xizmatlar'] };
       var qx = el('div', 'qut'); qx.appendChild(el('h2', '', 'THE HISOBCHI xodimi', 'Сотрудник THE HISOBCHI'));
-      qx.appendChild(el('p', '', 'Sizga boshqaruv panelida ' + men.xodim.length + ' ta vazifa berilgan.', 'Вам открыто задач в панели управления: ' + men.xodim.length + '.'));
-      var xa = el('a', 'tugma asosiy', 'Boşqaruv panelini oçiş', 'Открыть панель управления'); xa.href = 'boshqaruv.html'; qx.appendChild(xa);
-      K.appendChild(qx);
+      qx.appendChild(el('p', '', 'Sayt egasi sizga quyidagi vazifalarni bergan. Har bir amalingiz jurnalga yoziladi.', 'Владелец сайта поручил вам следующие задачи. Каждое ваше действие записывается в журнал.'));
+      var ul = el('div', 'hs-jm');
+      men.xodim.forEach(function (k) { var v = VZ[k]; if (!v || (k === 'murojaat' && men.operator)) return; var a = el('a', 'hs-jr'); a.href = v[2]; a.appendChild(el('b', '', v[0], v[1])); ul.appendChild(a); });
+      qx.appendChild(ul); K.appendChild(qx);
     }
     K = K0;
   }
