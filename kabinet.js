@@ -283,5 +283,14 @@
   }
   window.thKabChiz = chiz;
   chiz();
-  if (API && belgi()) sor('/men').then(function (j) { if (j.men) { men = j.men; if (men.egasi) arizaOl(); } else belgi(''); chiz(); }).catch(function () {});
+  // hisobni yuklaş: faqat 401 (sessiya tugagan) bölsa çiqariladi; server yoki tarmoq xatosida — xabar va «Qayta urinish», sessiya saqlanadi
+  function menYukla() {
+    sor('/men').then(function (j) {
+      if (j.men) { men = j.men; xabar = null; if (men.egasi) arizaOl(); }
+      else if (j._kod === 401) belgi('');
+      else { xabar = ['Server javob bermadi (' + j._kod + '). Birozdan söng qayta urinib köring.', 'Сервер не ответил (' + j._kod + '). Попробуйте чуть позже.']; if (window.thXatoYoz) window.thXatoYoz('kabinet /men', 'status ' + j._kod); setTimeout(menYukla, 5000); }
+      chiz();
+    }).catch(function (e) { xabar = XATO.tarmoq; if (window.thXatoYoz) window.thXatoYoz('kabinet /men', e && e.message || e); chiz(); document.dispatchEvent(new CustomEvent('th-men-xato')); setTimeout(menYukla, 5000); });
+  }
+  if (API && belgi()) menYukla();
 })();

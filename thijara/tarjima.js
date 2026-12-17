@@ -126,6 +126,7 @@
     'Bitta hisob — sayt va barça TH dasturlari uçun. Ulash ixtiyoriy: dastur hisobsiz ham töliq işlaydi. Ulanganda ma\'lumotlaringiz baribir şu qurilmada qoladi.': 'Один аккаунт — для сайта и всех программ TH. Подключение необязательно: программа полностью работает и без аккаунта. Ваши данные в любом случае остаются на этом устройстве.',
     'Brauzerda THE HISOBCHI kabineti oçildi. U yerda kiring va «Ruxsat beriş» tugmasini bosing. Kabinetdagi kod şu bilan bir xil bölişi kerak:': 'В браузере открылся кабинет THE HISOBCHI. Войдите и нажмите «Разрешить». Код в кабинете должен совпадать с этим:',
     'Dastur hisobdan uzilsinmi? Ma\'lumotlaringiz şu qurilmada qoladi.': 'Отключить программу от аккаунта? Ваши данные останутся на этом устройстве.',
+    'Qayta oçiş': 'Открыть снова', 'Brauzer oçilmagan yoki sahifa yopilib ketgan bölsa, «Qayta oçiş»ni bosing.': 'Если браузер не открылся или страница закрылась, нажмите «Открыть снова».',
     'Kiriş': 'Войти', 'Kutilmoqda…': 'Ожидание…', 'THE HISOBCHI kabineti': 'Кабинет THE HISOBCHI', 'Çiqiş': 'Выйти', 'Hisobga kirdingiz': 'Вы вошли в аккаунт', 'Kiriş vaqti tugadi. Qayta urinib köring': 'Время входа истекло. Попробуйте ещё раз',
     'Brauzerda THE HISOBCHI oçildi. Hisobingizga kiring — dastur özi davom etadi.': 'В браузере открылся THE HISOBCHI. Войдите в аккаунт — программа продолжит сама.',
     'Ma\'lumotlaringiz şu qurilmada saqlanadi, hisobga yuborilmaydi.': 'Ваши данные хранятся на этом устройстве и не отправляются в аккаунт.',

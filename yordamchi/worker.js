@@ -373,7 +373,7 @@ export default {
       // ---- ochiq: korxona qidiruv (Soliq qo'mitasi 708-xizmati, kalit SOLIQ_KEY sirida)
       { const kq = await korxonaYol(req, url, env, javob); if (kq) return kq; }
       // ---- THE HISOBCHI hisobi: dasturlarni hisobga ulash (qurilma kodi), qurilmalar ro'yxati (hisob.js)
-      { const hs = await hisobYol({ yol, req, url, tana, db, javob, kimWeb: kim, sayt, chegara: (nom, n, oyna) => chegara(db, env, req, nom, n, oyna) }); if (hs) return hs; }
+      { const hs = await hisobYol({ yol, req, url, tana, db, javob, kimWeb: kim, sayt, admin, google: (c) => googleTekshir(c, env), chegara: (nom, n, oyna) => chegara(db, env, req, nom, n, oyna) }); if (hs) return hs; }
       // ---- kontent zavodi: rejani darhol o'qish (faqat yangi postlar egaga ko'rsatiladi) va holat ro'yxati
       if (yol === '/kontent/yangila' && req.method === 'GET') {
         if (!env.ALOQA_TOKEN && !env.BOSHQARUV_TOKEN) return javob({ ok: false, xato: 'bot kaliti yo‘q' }, 503);

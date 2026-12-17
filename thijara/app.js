@@ -358,7 +358,7 @@
   }
   function hisobChiz() {
     var J = $('hisobJoy'); if (!J) return; var h = hisobOl();
-    if (!h || !h.belgi) { J.innerHTML = '<button class="hskir" data-act="hisobKir"' + (KIRMOQDA ? ' disabled' : '') + '>' + (KIRMOQDA ? 'Kutilmoqda…' : 'Kiriş') + '</button>' + (KIRMOQDA ? '<div class="hsm hsm-kut"><p>Brauzerda THE HISOBCHI oçildi. Hisobingizga kiring — dastur özi davom etadi.</p><button class="btn ghost" data-act="hisobBekor">Bekor qiliş</button></div>' : ''); return; }
+    if (!h || !h.belgi) { J.innerHTML = '<button class="hskir" data-act="hisobKir"' + (KIRMOQDA ? ' disabled' : '') + '>' + (KIRMOQDA ? 'Kutilmoqda…' : 'Kiriş') + '</button>' + (KIRMOQDA ? '<div class="hsm hsm-kut"><p>Brauzerda THE HISOBCHI oçildi. Hisobingizga kiring — dastur özi davom etadi.</p><p class="hsm-iz">Brauzer oçilmagan yoki sahifa yopilib ketgan bölsa, «Qayta oçiş»ni bosing.</p><div class="qator"><button class="btn" data-act="hisobQayta">Qayta oçiş</button><button class="btn ghost" data-act="hisobBekor">Bekor qiliş</button></div></div>' : ''); return; }
     var p = h.hisob || {};
     J.innerHTML = '<button class="hsb" data-act="hisobMenyu" aria-label="THE HISOBCHI hisobi" aria-expanded="' + HMENYU + '">' + avatar(h, 32) + '</button>' + (HMENYU ?
       '<div class="hsm">' + (p.email ? '<div class="hsm-e"><bdi data-asl>' + esc(p.email) + '</bdi></div>' : '') + avatar(h, 68) +
@@ -572,13 +572,14 @@
     hisobKir: function () {
       if (KIRMOQDA) return;
       if (window.thBaza && window.thBaza.hisobKir) {   // kompyuter dasturi
-        KIRMOQDA = true; hisobChiz();
-        window.thBaza.hisobKir().then(function (r) { if (r && r.belgi) hisobKirdi(r.belgi); else { KIRMOQDA = false; hisobChiz(); if (r && r.xato === 'muddat') xabar('Kiriş vaqti tugadi. Qayta urinib köring'); } }).catch(function () { KIRMOQDA = false; hisobChiz(); });
+        KIRMOQDA = true; hisobChiz(); var id = (AMAL._kid = (AMAL._kid || 0) + 1);
+        window.thBaza.hisobKir().then(function (r) { if (id !== AMAL._kid) return; if (r && r.belgi) hisobKirdi(r.belgi); else { KIRMOQDA = false; hisobChiz(); if (r && r.xato === 'muddat') xabar('Kiriş vaqti tugadi. Qayta urinib köring'); } }).catch(function () { KIRMOQDA = false; hisobChiz(); });
         return;
       }
       if (saytdanUla(false)) return;
       location.href = SAYTDA ? '/kabinet.html?qayt=thijara' : 'https://thehisobchi.uz/kabinet.html?qayt=thijara';
     },
+    hisobQayta: function () { if (window.thBaza && window.thBaza.hisobBekor) window.thBaza.hisobBekor(); KIRMOQDA = false; setTimeout(AMAL.hisobKir, 300); },
     hisobBekor: function () { if (window.thBaza && window.thBaza.hisobBekor) window.thBaza.hisobBekor(); KIRMOQDA = false; hisobChiz(); },
     hisobKabinet: function () { HMENYU = false; hisobChiz(); if (SAYTDA) location.href = '/kabinet.html'; else tashqi('https://thehisobchi.uz/kabinet.html'); },
     hisobChiq: function () { var h = hisobOl(); HMENYU = false; if (h && h.belgi) apiSor('/hisob/chiqish', {}, h.belgi).catch(function () {}); hisobQoy(null); xabar('Hisobdan çiqildi'); },

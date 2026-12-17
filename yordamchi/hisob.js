@@ -44,9 +44,13 @@ export async function hisobJadval(db) {
     yaratildi INTEGER NOT NULL, ulandi INTEGER, oxirgi INTEGER)`).run();
   await db.prepare('CREATE INDEX IF NOT EXISTS qurilma_h ON qurilma (hamkor_id)').run();
 }
+function qisqaIsm(h) {   // salomlaşiş uçun: odam ismi bölsa — birinçi sözi; korxona nomi (THE HISOBCHI, «ITECH» MÇJ…) bölinmaydi
+  const i = (h.ism || '').trim(); if (!i) return ism(h);
+  const s = i.split(/\s+/); return s.length > 1 && s[0] !== s[0].toUpperCase() ? s[0] : i;
+}
 function ism(h) { return (h.ism || '').trim() || (h.nom || '').trim() || h.email || (h.tg_user ? '@' + h.tg_user : 'THE HISOBCHI hisobi'); }
 export function hisobKoz(h) {
-  return { id: h.id, ism: ism(h), qisqa: (h.ism || '').trim() ? (h.ism || '').trim().split(/\s+/)[0] : ism(h), rasm: h.rasm || '', email: h.email || '', telegram: h.tg_user ? '@' + h.tg_user : (h.tg_id ? 'ulangan' : ''), google: !!h.google_sub,
+  return { id: h.id, ism: ism(h), qisqa: qisqaIsm(h), rasm: h.rasm || '', email: h.email || '', telegram: h.tg_user ? '@' + h.tg_user : (h.tg_id ? 'ulangan' : ''), google: !!h.google_sub,
     hamkor: h.holat && h.holat !== 'qoralama' ? h.holat : '', galochka: !!(h.tek && h.gal_gacha && h.gal_gacha > Date.now() / 1000) };
 }
 // Qurilma belgisini tekshiriş (Authorization: Bearer q_…). «Hammasidan çiqiş» (h.chiq) dan oldin ulangan qurilmalar ham yopiladi.
@@ -62,7 +66,7 @@ export async function qurilmaKim(db, belgi) {
 
 // Yo'llar. Ochiq (dasturlar uçun, CORS *): /hisob/qurilma/boshla, /hisob/qurilma/holat, /hisob/men (qurilma belgisi bilan), /hisob/chiqish.
 // Kabinet sessiyasi kerak: /hisob/qurilma/malumot, /hisob/qurilma/tasdiq, /hisob/qurilmalar, /hisob/qurilma/ochir, /hisob/dasturlar.
-export async function hisobYol({ yol, req, url, tana, db, javob, kimWeb, chegara, sayt }) {
+export async function hisobYol({ yol, req, url, tana, db, javob, kimWeb, chegara, sayt, admin, google }) {
   if (!yol.startsWith('/hisob/')) return null;
   await hisobJadval(db);
   const hz = Math.floor(Date.now() / 1000), sirsiz = { 'cache-control': 'no-store' };
@@ -88,6 +92,14 @@ export async function hisobYol({ yol, req, url, tana, db, javob, kimWeb, chegara
     const h = await db.prepare('SELECT * FROM hamkor WHERE id = ?').bind(q.hamkor_id).first();
     return javob({ holat: 'faol', belgi: tok, hisob: h ? hisobKoz(h) : null }, 200, sirsiz);
   }
+  // ---- brauzer xatolari (kiriş va profil yuklanmasa): sayt egasi körib, sababini topadi. Şaxsiy ma'lumot yozilmaydi.
+  if (yol === '/hisob/xato' && req.method === 'POST') {
+    if (!(await chegara('hx', 60, 3600))) return javob({ ok: true });
+    await db.prepare('CREATE TABLE IF NOT EXISTS xato_log (id INTEGER PRIMARY KEY AUTOINCREMENT, vaqt INTEGER, joy TEXT, xato TEXT, ua TEXT)').run();
+    await db.prepare('INSERT INTO xato_log (vaqt, joy, xato, ua) VALUES (?, ?, ?, ?)').bind(hz, qisq(tana.joy, 200), qisq(tana.xato, 500), qisq(req.headers.get('user-agent'), 200)).run();
+    if (Math.random() < 0.05) await db.prepare('DELETE FROM xato_log WHERE vaqt < ?').bind(hz - 30 * 86400).run();
+    return javob({ ok: true });
+  }
   // ---- dastur: hisob ma'lumoti va çiqiş (qurilma belgisi bilan)
   const qb = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
   if (yol === '/hisob/men' && req.method === 'GET' && qb.startsWith('q_')) {
@@ -101,6 +113,18 @@ export async function hisobYol({ yol, req, url, tana, db, javob, kimWeb, chegara
   // ---- kabinet (sayt sessiyasi)
   const men = await kimWeb(); if (!men) return javob({ xato: 'kirilmagan' }, 401, sirsiz);
   // ---- profil: ism, pochta va rasm Google (yoki Telegram) profilidan; xizmatlar ro'yxati — yuqori burçakdagi menyu va kabinet uçun
+  // ---- Google profilidan ism va rasmni yangilaş (kabinet oçilganda, kuniga bir marta jim): faqat şu hisobga ulangan Google hisobi bölsa
+  if (yol === '/hisob/google-yangila' && req.method === 'POST') {
+    const g = google ? await google(tana.credential) : null;
+    if (!g || !men.google_sub || g.sub !== men.google_sub) return javob({ ok: false }, 200, sirsiz);
+    if ((g.ism && g.ism !== men.ism) || (g.rasm && g.rasm !== men.rasm)) { await db.prepare('UPDATE hamkor SET ism = ?, rasm = ? WHERE id = ?').bind(g.ism || men.ism, g.rasm || men.rasm, men.id).run(); men.ism = g.ism || men.ism; men.rasm = g.rasm || men.rasm; }
+    return javob({ ok: true, profil: profil(men) }, 200, sirsiz);
+  }
+  if (yol === '/hisob/xatolar' && req.method === 'GET') {
+    if (!admin || !admin(men)) return javob({ xato: 'ruxsat' }, 403);
+    await db.prepare('CREATE TABLE IF NOT EXISTS xato_log (id INTEGER PRIMARY KEY AUTOINCREMENT, vaqt INTEGER, joy TEXT, xato TEXT, ua TEXT)').run();
+    return javob({ xatolar: (await db.prepare('SELECT * FROM xato_log ORDER BY id DESC LIMIT 100').all()).results }, 200, sirsiz);
+  }
   if (yol === '/hisob/profil' && req.method === 'GET') return javob({ profil: profil(men), xizmatlar: await xizmatlarim(db, men) }, 200, sirsiz);
   if (yol === '/hisob/xizmat' && req.method === 'POST') {
     const k = XIZMATLAR[tana.k] ? tana.k : ''; if (!k) return javob({ xato: 'xizmat' }, 400);

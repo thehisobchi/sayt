@@ -285,6 +285,11 @@
     function urin(i) { return fetch(API[i] + yol, o).catch(function (e) { if (i + 1 < API.length) return urin(i + 1); throw e; }); }
     return urin(0).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j._kod = r.status; return j; }); });
   }
+  function xatoYoz(joy, x) {   // kiriş yoki profil yuklanmasa — sababini sayt egasi köradi (şaxsiy ma'lumot yuborilmaydi)
+    var t = JSON.stringify({ joy: joy + ' ' + location.pathname, xato: String(x).slice(0, 400) });
+    API.forEach(function (a) { try { fetch(a + '/hisob/xato', { method: 'POST', headers: { 'content-type': 'application/json' }, body: t, keepalive: true }).catch(function () {}); } catch (e) {} });
+  }
+  window.thXatoYoz = xatoYoz;
   var RANG = ['#696A30', '#2E6B5A', '#8A5A2E', '#3F6476', '#7A4E6B', '#4E6B2E'];
   function rasm(p, o) {   // profil rasmi; yuklanmasa — ism bosh harfi rangli doirada
     var d = el('span', 'hsa-r'); d.style.width = d.style.height = o + 'px'; d.style.fontSize = Math.round(o * .44) + 'px';
@@ -323,21 +328,25 @@
     if (!ol('thKab')) { var a = el('a', 'hsa-kir', 'Kiriş', 'Войти'); a.href = '/kabinet.html'; if (/kabinet\.html$/.test(location.pathname)) a.hidden = true; W.appendChild(a); B = null; return; }
     B = el('button', 'hsa-b'); B.type = 'button'; B.setAttribute('aria-haspopup', 'dialog'); B.setAttribute('aria-expanded', 'false');
     B.setAttribute('aria-label', (ru() ? 'Аккаунт THE HISOBCHI' : 'THE HISOBCHI hisobi') + (p ? ': ' + p.ism : ''));
-    B.appendChild(rasm(p || { harf: '·' }, 32)); W.appendChild(B);
-    B.addEventListener('click', function (e) { e.stopPropagation(); if (M) yop(); else menyu(); });
+    if (p) B.appendChild(rasm(p, 32));
+    else { var bo = el('span', 'hsa-r hsa-bo'); bo.style.width = bo.style.height = '32px'; bo.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 19.5c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/></svg>'; B.appendChild(bo); }   // profil yuklanguncha — umumiy belgi
+    W.appendChild(B);
+    B.addEventListener('click', function (e) { e.stopPropagation(); if (!men()) { location.href = '/kabinet.html'; return; } if (M) yop(); else menyu(); });   // profil hali yuklanmagan bölsa — to'g'ri kabinetga
   }
   document.addEventListener('click', function (e) { if (M && !W.contains(e.target)) yop(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && M) { yop(); if (B) B.focus(); } });
   function yangila(majbur) {
     if (!ol('thKab')) return;
-    var p = men(); if (!majbur && p && Date.now() - (p.t || 0) < 10 * 60 * 1000) return;
+    var p = men(); if (!majbur && p && Date.now() - (p.t || 0) < 2 * 60 * 1000) return;   // Google'dagi ism va rasm 2 daqiqada bir tekşiriladi
     sor('/hisob/profil').then(function (j) {
       if (j._kod === 401) { qoy('thKab', ''); qoy('thMen', ''); chiz(); return; }
-      if (!j.profil) return;
+      if (!j.profil) { xatoYoz('profil', 'status ' + j._kod + ' ' + (j.xato || '')); return; }
       var y = j.profil; y.xizmatlar = j.xizmatlar || []; y.t = Date.now(); qoy('thMen', JSON.stringify(y)); var och = !!M; chiz(); if (och) menyu();
-    }).catch(function () {});
+    }).catch(function (e) { xatoYoz('profil', e && e.message || e); });
   }
   window.thHisobYangila = function () { yangila(true); };   // kabinet kirgandan, çiqqandan yoki xizmat özgargandan keyin çaqiradi
   window.addEventListener('storage', function (e) { if (e.key === 'thKab' || e.key === 'thMen') { chiz(); if (e.key === 'thKab') yangila(true); } });
   chiz(); yangila(false);
+  setInterval(function () { if (!document.hidden) yangila(false); }, 60 * 1000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) yangila(false); });
 })();

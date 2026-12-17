@@ -184,9 +184,14 @@
     var nom = (P.get('nom') || '').replace(/[<>\u0000-\u001f]/g, ' ').slice(0, 60);
     sor('/hisob/dastur/belgi', { dastur: DASTUR, nom: nom || DNOM[DASTUR] }).then(function (j) {
       if (!j.belgi) { dasturChiz('xato'); return; }
-      dasturChiz('tayyor');
       // belgi faqat şu kompyuterning özidagi dasturga boradi (127.0.0.1) — boşqa manzilga yuborib bölmaydi
-      location.replace('http://127.0.0.1:' + PORT + '/th-hisob?belgi=' + encodeURIComponent(j.belgi) + '&holat=' + encodeURIComponent(HOLAT));
+      var qayt = 'http://127.0.0.1:' + PORT + '/th-hisob?belgi=' + encodeURIComponent(j.belgi) + '&holat=' + encodeURIComponent(HOLAT);
+      dasturChiz('tayyor');
+      var q = D.querySelector('.qut'); q.textContent = '';   // brauzer özi ötmasa — bitta tugma bilan
+      q.appendChild(el('h2', '', (DNOM[DASTUR] || '') + '’ga kirilmoqda…', 'Вход в ' + (DNOM[DASTUR] || '') + '…'));
+      q.appendChild(el('p', 'hy-izoh', 'Agar dastur özi kirmasa, pastdagi tugmani bosing.', 'Если программа не вошла сама, нажмите кнопку ниже.'));
+      var a = el('a', 'tugma asosiy', 'Dasturga qaytiş', 'Вернуться в программу'); a.href = qayt; q.appendChild(a);
+      location.replace(qayt);
     }).catch(function () { dasturChiz('xato'); });
   }
 
@@ -200,11 +205,32 @@
     if (!prof || prof.id !== men.id) prof = { id: men.id, ism: men.ism || men.nom || (men.tg_user ? '@' + men.tg_user : men.email), email: men.email, rasm: men.rasm, harf: ((men.ism || men.nom || men.email || men.tg_user || 'T')[0] || 'T').toUpperCase() };
     xiz = xiz || prof.xizmatlar || null;
     boshChiz(); tezChiz(); xizChiz(); qurChiz(); bolimTanla();
-    profOl(); qurOl();
+    profOl().then(googleYangila); qurOl();
     var hm = document.getElementById('kab-hamyon'); if (hm && hm.parentNode !== BOL.obuna) BOL.obuna.appendChild(hm);
     if (window.thHisobYangila) window.thHisobYangila();
   }
   var oxirgiId;
+  // server yoki tarmoq javob bermasa — böş sahifa emas, tuşunarli xabar (kabinet.js özi qayta urinadi)
+  document.addEventListener('th-men-xato', function () {
+    if (men) return; D.hidden = false; D.textContent = '';
+    var q = el('div', 'qut hs-dk'); q.appendChild(el('h2', '', 'Serverga ulanib bölmadi', 'Не удалось подключиться к серверу'));
+    q.appendChild(el('p', 'hy-izoh', 'Internet aloqasini tekşiring. Sahifa bir necha soniyada özi qayta urinadi.', 'Проверьте интернет. Страница сама повторит попытку через несколько секунд.'));
+    var b = el('button', 'tugma asosiy', 'Qayta urinish', 'Повторить'); b.type = 'button'; b.addEventListener('click', function () { location.reload(); }); q.appendChild(b);
+    D.appendChild(q);
+  });
+  // Google'dagi ism va rasm: kabinet oçilganda kuniga bir marta jim yangilanadi (faqat şu hisobga ulangan Google hisobi bölsa)
+  function googleYangila() {
+    var S = window.TH_KABINET || {}; if (!S.google || !prof || !prof.google) return;
+    var k = 'thGoogleT'; try { if (Date.now() - Number(localStorage.getItem(k) || 0) < 24 * 3600 * 1000) return; localStorage.setItem(k, String(Date.now())); } catch (e) { return; }
+    function bosh() {
+      try {
+        window.google.accounts.id.initialize({ client_id: S.google, auto_select: true, cancel_on_tap_outside: true, use_fedcm_for_prompt: true,
+          callback: function (r) { sor('/hisob/google-yangila', { credential: r.credential }).then(function (j) { if (j.ok && j.profil) { prof = Object.assign(prof || {}, j.profil); profSaqla(); boshChiz(); } }).catch(function () {}); } });
+        window.google.accounts.id.prompt();
+      } catch (e) {}
+    }
+    if (window.google && window.google.accounts) bosh(); else { var sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true; sc.onload = bosh; document.head.appendChild(sc); }
+  }
   document.addEventListener('th-men', function (e) { var m = e.detail || null; var id = m ? m.id : null;
     if (!m && belgi() && oxirgiId === undefined) return;   // sahifa endi oçildi, hisob tekşirilmoqda — kiriş formasi miltillamasin
     if (m && id === oxirgiId) { men = m; NB.boshqaruv.hidden = !(men.egasi || men.operator || (men.xodim && men.xodim.length)); bolimTanla(); return; } oxirgiId = id; holatQoy(m); });
