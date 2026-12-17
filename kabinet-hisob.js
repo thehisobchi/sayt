@@ -197,7 +197,7 @@
     if (!men) { H.hidden = true; if (K.parentNode !== H.parentNode) H.parentNode.insertBefore(K, H.nextSibling); K.hidden = false; dasturChiz('kir'); if (!DASTUR && !QAYT) D.hidden = true; return; }
     if (DASTUR || QAYT) { H.hidden = true; K.hidden = true; dasturDavom(); return; }
     H.hidden = false; D.hidden = true; K.hidden = false;
-    document.title = (ru() ? 'Мой кабинет' : 'Kabinetim') + ' — THE HISOBCHI';
+    document.title = (ru() ? 'Мой кабинет' : (document.documentElement.lang === 'uz-Cyrl' && window.thKir ? window.thKir('Kabinetim') : 'Kabinetim')) + ' — THE HISOBCHI';
     NB.boshqaruv.hidden = !(men.egasi || men.operator || (men.xodim && men.xodim.length));
     if (!prof || prof.id !== men.id) prof = { id: men.id, ism: men.ism || men.nom || (men.tg_user ? '@' + men.tg_user : men.email), email: men.email, rasm: men.rasm, harf: ((men.ism || men.nom || men.email || men.tg_user || 'T')[0] || 'T').toUpperCase() };
     xiz = xiz || prof.xizmatlar || null;
