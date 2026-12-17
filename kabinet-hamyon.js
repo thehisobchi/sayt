@@ -42,7 +42,7 @@
     }
     w.appendChild(t); q.appendChild(w);
     var im = el('ul', 'hy-imt');
-    [['«Xizmatlar» bölimida nomingiz yonida tasdiq belgisi', 'Отметка рядом с названием в каталоге'], ['Röyxatda boşqalardan yuqorida turasiz', 'Вы выше других в списке'], ['E’loningiz 30 kunda yaşirinmaydi', 'Объявление не скрывается через 30 дней']].forEach(function (s) { im.appendChild(el('li', '', s[0], s[1])); });
+    [['«Xizmatlar» bölimida nomingiz yonida tasdiq belgisi', 'Отметка рядом с названием в разделе «Услуги»'], ['Röyxatda boşqalardan yuqorida turasiz', 'Вы выше других в списке'], ['E’loningiz 30 kunda yaşirinmaydi', 'Объявление не скрывается через 30 дней']].forEach(function (s) { im.appendChild(el('li', '', s[0], s[1])); });
     q.appendChild(im);
     if (g.tek || g.faol) {
       var l = el('label', 'hy-avto'), c = document.createElement('input'); c.type = 'checkbox'; c.checked = !!g.avto;
@@ -63,11 +63,11 @@
   var otk = { xabar: null, nom: '', raqam: '' };
   function otkazma(q) {
     var w = el('details', 'hy-otk'); if (otk.ochiq) w.open = true; w.addEventListener('toggle', function () { otk.ochiq = w.open; });
-    var sm = el('summary', '', 'Boşqa hamkorga pul ötkaziş', 'Перевести другому партнёру'); w.appendChild(sm);
+    var sm = el('summary', '', 'Boşqa mutaxassisga pul ötkaziş', 'Перевести другому специалисту'); w.appendChild(sm);
     w.appendChild(el('p', 'hy-izoh', 'Sizning raqamingiz: ' + D.raqam + '. Hamkasbingiz sizga pul ötkazmoqçi bölsa, şu raqamni ayting.', 'Ваш номер: ' + D.raqam + '. Если коллега хочет перевести вам деньги, сообщите этот номер.'));
     if (!D.telegram) { w.appendChild(el('p', 'xato', 'Ötkazma Telegram orqali tasdiqlanadi — avval kabinetingizga Telegram’ni ulang.', 'Перевод подтверждается в Telegram — сначала подключите Telegram к кабинету.')); q.appendChild(w); return; }
     var f = el('div', 'hy-otk-f');
-    var r = document.createElement('input'); r.type = 'text'; r.placeholder = 'TH-0000'; r.maxLength = 10; r.autocomplete = 'off'; r.value = otk.raqam; r.setAttribute('aria-label', til() === 'ru' ? 'Номер партнёра' : 'Hamkor raqami'); r.className = 'hy-otk-r';
+    var r = document.createElement('input'); r.type = 'text'; r.placeholder = 'TH-0000'; r.maxLength = 10; r.autocomplete = 'off'; r.value = otk.raqam; r.setAttribute('aria-label', til() === 'ru' ? 'Номер специалиста' : 'Hamkor raqami'); r.className = 'hy-otk-r';
     var n = el('span', 'hy-otk-nom'); if (otk.nom) n.textContent = '→ ' + otk.nom;
     var x = document.createElement('input'); x.type = 'text'; x.inputMode = 'numeric'; x.setAttribute('data-ph-uz', 'Summa, söm'); x.setAttribute('data-ph-ru', 'Сумма, сум'); x.placeholder = til() === 'ru' ? 'Сумма, сум' : 'Summa, söm'; x.setAttribute('aria-label', x.placeholder);
     var b = el('button', 'tg-a', 'Ötkaziş', 'Перевести'); b.type = 'button';
@@ -115,8 +115,8 @@
     var q = el('div', 'qut hy'); q.id = 'hamyon';
     q.appendChild(el('h2', '', 'Hamyon va tasdiq belgisi', 'Кошелёк и отметка «Проверено»'));
     balans(q); otkazma(q); holat(q); tarix(q);
-    q.appendChild(el('p', 'hy-izoh hy-oxir', 'Hamyonga tuşgan mablağ THE HISOBCHI xizmatlari uçun oldindan tölov hisoblanadi va faqat platforma içida — tasdiq belgisi va boşqa xizmatlarimiz uçun işlatiladi. Mablağ heç qanday şaklda qaytarilmaydi: naqd pulda ham, kartaga yoki hisob raqamiga ötkazma orqali ham. Boşqa hamkorga ötkazilmaydi. Şu sababli hamyonni kerakli summaga töldirişingizni tavsiya qilamiz.', 'Средства, поступившие на кошелёк, — предоплата за услуги THE HISOBCHI и используются только внутри платформы: для отметки «Проверено» и других наших услуг. Средства не возвращаются ни в какой форме — ни наличными, ни переводом на карту или банковский счёт — и не передаются другому партнёру. Поэтому рекомендуем пополнять кошелёк на нужную сумму.'));
-    var of = el('a', 'hy-of', 'Hamkorlar uçun ommaviy oferta', 'Публичная оферта для партнёров'); of.href = 'hamkor-oferta.html'; q.appendChild(of);
+    q.appendChild(el('p', 'hy-izoh hy-oxir', 'Hamyonga tuşgan mablağ THE HISOBCHI xizmatlari uçun oldindan tölov hisoblanadi va faqat platforma içida — tasdiq belgisi va boşqa xizmatlarimiz uçun işlatiladi. Mablağ heç qanday şaklda qaytarilmaydi: naqd pulda ham, kartaga yoki hisob raqamiga ötkazma orqali ham. Bonus balans boşqa mutaxassisga ötkazilmaydi. Şu sababli hamyonni kerakli summaga töldirişingizni tavsiya qilamiz.', 'Средства, поступившие на кошелёк, — предоплата за услуги THE HISOBCHI и используются только внутри платформы: для отметки «Проверено» и других наших услуг. Средства не возвращаются ни в какой форме — ни наличными, ни переводом на карту или банковский счёт. Бонусный баланс другому специалисту не передаётся. Поэтому рекомендуем пополнять кошелёк на нужную сумму.'));
+    var of = el('a', 'hy-of', 'Mutaxassislar uçun ommaviy oferta', 'Публичная оферта для специалистов'); of.href = 'hamkor-oferta.html'; q.appendChild(of);
     J.appendChild(q);
   }
   // bo'lim kabinetning o'zida, holat xabarlaridan keyin («Hisobim»dan oldin) turadi — hamkor uni pastda qidirmasin.

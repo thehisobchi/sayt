@@ -1335,6 +1335,10 @@ html[data-tema="tun"] .hsa-kir:hover { background: #fff !important; }
   .hs-t[aria-current="page"] { border-color: #C9CC9A; }
   .hsa-kir { height: 32px; padding: 0 13px; font-size: 13.5px; }
 }
+/* ofertalar: tahrir sanasi kichik (2026-12-17) */
+.vk .mt p.izoh{font-size:.8rem;opacity:.72;margin-top:.5rem}
+.hs-tug{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.hs-kod{font:600 1.75rem/1.2 ui-monospace,Consolas,monospace;letter-spacing:.14em;margin:.25rem 0 .5rem}
 /* TUN:BOSH — avtomatik, qo'lda o'zgartirmang (tun_yasa.py) */
 html[data-tema="tun"] header.bosh { background: #5C5E28; }
 html[data-tema="tun"] .qidir input { background: #222419; }

@@ -359,8 +359,9 @@
     var p = (h && h.hisob) || {}, s = p.email || p.ism || '', n = 0; for (var i = 0; i < s.length; i++) n += s.charCodeAt(i);
     var harf = esc(((p.ism || p.email || 'T').replace(/^@/, '')[0] || 'T').toUpperCase());
     return '<span class="hsr" style="width:' + o + 'px;height:' + o + 'px;font-size:' + Math.round(o * .44) + 'px;background:' + RANG[n % RANG.length] + '"><bdi data-asl>' + harf + '</bdi>' +
-      (p.rasm ? '<img alt="" referrerpolicy="no-referrer" src="' + esc(p.rasm.replace(/=s\d+-c$/, '=s' + (o * 2) + '-c')) + '" onerror="this.remove()">' : '') + '</span>';
+      (p.rasm ? '<img alt="" referrerpolicy="no-referrer" src="' + esc(p.rasm.replace(/=s\d+-c$/, '=s' + (o * 2) + '-c')) + '">' : '') + '</span>';
   }
+  document.addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'IMG' && t.parentNode && t.parentNode.classList && t.parentNode.classList.contains('hsr')) t.remove(); }, true);   // profil rasmi yuklanmasa — bosh harf qoladi
   function hisobChiz() {
     var J = $('hisobJoy'); if (!J) return; var h = hisobOl();
     if (!h || !h.belgi) { J.innerHTML = '<button class="hskir" data-act="hisobKir"' + (KIRMOQDA ? ' disabled' : '') + '>' + (KIRMOQDA ? 'Kutilmoqda…' : 'Kiriş') + '</button>' + (KIRMOQDA ? '<div class="hsm hsm-kut"><p>Brauzerda THE HISOBCHI oçildi. Hisobingizga kiring — dastur özi davom etadi.</p><p class="hsm-iz">Brauzer oçilmagan yoki sahifa yopilib ketgan bölsa, «Qayta oçiş»ni bosing.</p><div class="qator"><button class="btn" data-act="hisobQayta">Qayta oçiş</button><button class="btn ghost" data-act="hisobBekor">Bekor qiliş</button></div></div>' : ''); return; }

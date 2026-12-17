@@ -14,6 +14,9 @@
   var HOLAT = /^[A-Za-z0-9_-]{16,64}$/.test(P.get('holat') || '') ? P.get('holat') : '';
   var QAYT = { thijara: '/thijara/' }[P.get('qayt') || ''] || '';   // brauzer ilovasi (şu sayt ichida) — kirgandan keyin qaytadi
   var DNOM = { thijara: 'THIjara', thtax: 'THTax', thoffice: 'THOffice' };
+  // kod orqali ulaş (dastur o'zi 127.0.0.1 da kuta olmasa — masalan THOffice): kabinet.html?ulash=ABCD-EFGH
+  var ULASH = /^[A-Za-z0-9]{4}-[A-Za-z0-9]{4}$/.test(P.get('ulash') || '') ? P.get('ulash').toUpperCase() : '', ULNOM = '';
+  var ILOVA = !!(DASTUR || QAYT || ULASH);
 
   function ru() { return document.documentElement.lang === 'ru'; }
   function el(tag, cls, uz, r) { var e = document.createElement(tag); if (cls) e.className = cls; if (uz != null) { e.textContent = ru() && r != null ? r : uz; if (r != null) { e.setAttribute('data-uz', uz); e.setAttribute('data-ru', r); } } return e; }
@@ -167,11 +170,12 @@
 
   // ---- dastur kirişi (kompyuter dasturi yoki brauzer ilovasi)
   function dasturChiz(holat) {
-    D.textContent = ''; if (!DASTUR && !QAYT) return; D.hidden = false;
-    var nom = DNOM[DASTUR] || 'THIjara', q = el('div', 'qut hs-dk');
+    D.textContent = ''; if (!ILOVA) return; D.hidden = false;
+    var nom = DNOM[DASTUR] || ULNOM || 'Dastur', q = el('div', 'qut hs-dk');
     if (holat === 'kir') { q.appendChild(el('h2', '', nom + '’ga kiriş', 'Вход в ' + nom)); q.appendChild(el('p', 'hy-izoh', 'Pastda hisobingizga kiring — dastur özi davom etadi.', 'Войдите в аккаунт ниже — программа продолжит сама.')); }
     else if (holat === 'jarayon') q.appendChild(el('h2', '', nom + '’ga kirilmoqda…', 'Выполняется вход в ' + nom + '…'));
     else if (holat === 'tayyor') { q.appendChild(el('h2', '', '✓ ' + nom + '’ga kirdingiz', '✓ Вы вошли в ' + nom)); q.appendChild(el('p', 'hy-izoh', 'Dasturga qayting. Bu sahifani yopişingiz mumkin.', 'Вернитесь в программу. Эту страницу можно закрыть.')); }
+    else if (holat === 'bekor') { q.appendChild(el('h2', '', 'Ulaniş bekor qilindi', 'Подключение отменено')); q.appendChild(el('p', 'hy-izoh', 'Bu sahifani yopişingiz mumkin.', 'Эту страницу можно закрыть.')); }
     else { q.appendChild(el('h2', '', 'Kirib bölmadi', 'Не удалось войти')); q.appendChild(el('p', 'hy-izoh', 'Dasturda «Kiriş»ni qayta bosing.', 'Нажмите «Войти» в программе ещё раз.')); }
     D.appendChild(q);
   }
@@ -179,9 +183,36 @@
   function dasturDavom() {
     if (dasturBajarildi) return;
     if (QAYT) { dasturBajarildi = true; dasturChiz('jarayon'); location.replace(QAYT); return; }
+    if (ULASH) { dasturBajarildi = true; ulashDavom(); return; }
     if (!DASTUR || !PORT || !HOLAT) return;
-    dasturBajarildi = true; dasturChiz('jarayon');
+    dasturBajarildi = true;
     var nom = (P.get('nom') || '').replace(/[<>\u0000-\u001f]/g, ' ').slice(0, 60);
+    // Google kabi ruxsat: hisob kompyuterdagi dasturga faqat egasi «Ruxsat beriş»ni bossa ulanadi (begona havola orqali jim ulab bölmaydi)
+    D.textContent = ''; D.hidden = false;
+    var rq = el('div', 'qut hs-dk'), dn = DNOM[DASTUR];
+    rq.appendChild(el('h2', '', dn + ' hisobingizga ulanmoqçi', dn + ' хочет подключиться к вашему аккаунту'));
+    var ki = document.createElement('p'); ki.className = 'hy-izoh'; var kim = (men && (men.email || men.ism)) || (prof && (prof.email || prof.ism)) || ''; ki.textContent = kim + (kim && nom ? ' · ' : '') + (nom || ''); rq.appendChild(ki);
+    rq.appendChild(el('p', 'hy-izoh', 'Ruxsat bersangiz, ' + dn + ' şu kompyuterda ismingiz va rasmingizni körsatadi. Dastur ma’lumotlari hisobga yuborilmaydi. Istalgan payt «Qurilmalar va xavfsizlik» bölimida uzişingiz mumkin.', 'Если разрешите, ' + dn + ' покажет на этом компьютере ваше имя и фото. Данные программы в аккаунт не отправляются. Отключить можно в любой момент в разделе «Устройства и безопасность».'));
+    var tq = el('div', 'hs-tug'), ha = el('button', 'tugma asosiy', 'Ruxsat beriş', 'Разрешить'), yo = el('button', 'tugma', 'Bekor qiliş', 'Отмена');
+    ha.type = yo.type = 'button'; tq.appendChild(ha); tq.appendChild(yo); rq.appendChild(tq); D.appendChild(rq); ha.focus();
+    yo.addEventListener('click', function () { dasturChiz('bekor'); });
+    ha.addEventListener('click', function () { dasturChiz('jarayon'); dasturUla(nom); });
+  }
+  function ulashDavom() {
+    sor('/hisob/qurilma/malumot?kod=' + encodeURIComponent(ULASH)).then(function (j) {
+      if (j._kod !== 200 || !j.dastur_nom) { D.textContent = ''; var q = el('div', 'qut hs-dk'); q.appendChild(el('h2', '', 'Kod eskirgan yoki notöğri', 'Код устарел или неверен')); q.appendChild(el('p', 'hy-izoh', 'Dasturda «Kiriş»ni qayta bosing.', 'Нажмите «Войти» в программе ещё раз.')); D.appendChild(q); return; }
+      ULNOM = j.dastur_nom; D.textContent = ''; D.hidden = false;
+      var rq = el('div', 'qut hs-dk'), dn = j.dastur_nom;
+      rq.appendChild(el('h2', '', dn + ' hisobingizga ulanmoqçi', dn + ' хочет подключиться к вашему аккаунту'));
+      var ki = document.createElement('p'); ki.className = 'hy-izoh'; var kim = (men && (men.email || men.ism)) || ''; ki.textContent = kim + (kim ? ' · ' : '') + (j.nom || dn); rq.appendChild(ki);
+      var kd = el('p', 'hs-kod'); kd.textContent = ULASH; rq.appendChild(el('p', 'hy-izoh', 'Dasturdagi kod şu bilan bir xil ekanini tekşiring:', 'Убедитесь, что код в программе совпадает:')); rq.appendChild(kd);
+      var tq = el('div', 'hs-tug'), ha = el('button', 'tugma asosiy', 'Ruxsat beriş', 'Разрешить'), yo = el('button', 'tugma', 'Bekor qiliş', 'Отмена');
+      ha.type = yo.type = 'button'; tq.appendChild(ha); tq.appendChild(yo); rq.appendChild(tq); D.appendChild(rq);
+      function jav(rad) { ha.disabled = yo.disabled = true; sor('/hisob/qurilma/tasdiq', rad ? { kod: ULASH, rad: true } : { kod: ULASH }).then(function (r) { if (rad) return dasturChiz('bekor'); if (r.ok) dasturChiz('tayyor'); else dasturChiz('xato'); }).catch(function () { dasturChiz('xato'); }); }
+      ha.addEventListener('click', function () { jav(false); }); yo.addEventListener('click', function () { jav(true); });
+    }).catch(function () { dasturChiz('xato'); });
+  }
+  function dasturUla(nom) {
     sor('/hisob/dastur/belgi', { dastur: DASTUR, nom: nom || DNOM[DASTUR] }).then(function (j) {
       if (!j.belgi) { dasturChiz('xato'); return; }
       // belgi faqat şu kompyuterning özidagi dasturga boradi (127.0.0.1) — boşqa manzilga yuborib bölmaydi
@@ -197,8 +228,8 @@
 
   function holatQoy(m) {
     men = m;
-    if (!men) { H.hidden = true; if (K.parentNode !== H.parentNode) H.parentNode.insertBefore(K, H.nextSibling); K.hidden = false; dasturChiz('kir'); if (!DASTUR && !QAYT) D.hidden = true; return; }
-    if (DASTUR || QAYT) { H.hidden = true; K.hidden = true; dasturDavom(); return; }
+    if (!men) { H.hidden = true; if (K.parentNode !== H.parentNode) H.parentNode.insertBefore(K, H.nextSibling); K.hidden = false; dasturChiz('kir'); if (!ILOVA) D.hidden = true; return; }
+    if (ILOVA) { H.hidden = true; K.hidden = true; var hmy = document.getElementById('kab-hamyon'); if (hmy) hmy.hidden = true; dasturDavom(); return; }
     H.hidden = false; D.hidden = true; K.hidden = false;
     document.title = (ru() ? 'Мой кабинет' : (document.documentElement.lang === 'uz-Cyrl' && window.thKir ? window.thKir('Kabinetim') : 'Kabinetim')) + ' — THE HISOBCHI';
     NB.boshqaruv.hidden = !(men.egasi || men.operator || (men.xodim && men.xodim.length));
@@ -234,6 +265,6 @@
   document.addEventListener('th-men', function (e) { var m = e.detail || null; var id = m ? m.id : null;
     if (!m && belgi() && oxirgiId === undefined) return;   // sahifa endi oçildi, hisob tekşirilmoqda — kiriş formasi miltillamasin
     if (m && id === oxirgiId) { men = m; NB.boshqaruv.hidden = !(men.egasi || men.operator || (men.xodim && men.xodim.length)); bolimTanla(); return; } oxirgiId = id; holatQoy(m); });
-  if ((DASTUR || QAYT) && !belgi()) dasturChiz('kir');
-  if (belgi()) { K.hidden = true; if (DASTUR || QAYT) dasturChiz('jarayon'); else if (prof && prof.ism) { H.hidden = false; boshChiz(); bolimTanla(); } }   // kirgan foydalanuvçi uçun darhol (miltillamasin)
+  if (ILOVA && !belgi()) dasturChiz('kir');
+  if (belgi()) { K.hidden = true; if (ILOVA) dasturChiz('jarayon'); else if (prof && prof.ism) { H.hidden = false; boshChiz(); bolimTanla(); } }   // kirgan foydalanuvçi uçun darhol (miltillamasin)
 })();

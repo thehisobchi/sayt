@@ -20,9 +20,10 @@
   // ---- kirish tugmalari: maqsad 'kir' (kirish) yoki 'bogla' (ikkinchi usulni bog'lash / almashtirish)
   function googleTugma(joy, maqsad) {
     if (!S.google) return;
-    function qoy() { window.google.accounts.id.initialize({ client_id: S.google, callback: function (r) { kirdi(maqsad, 'google', { credential: r.credential }); } });
+    function ochilmadi() { if (joy.querySelector('.g-yoq')) return; var x = el('p', 'izoh g-yoq', 'Google orqali kiriş hozir oçilmadi (internet yoki brauzer kengaytmasi tösgan bölişi mumkin). Sahifani yangilang yoki Telegram orqali kiring.', 'Вход через Google сейчас не открылся (возможно, мешает интернет или расширение браузера). Обновите страницу или войдите через Telegram.'); joy.appendChild(x); if (window.thXatoYoz) window.thXatoYoz('google gsi', 'yuklanmadi'); }
+    function qoy() { if (!(window.google && window.google.accounts)) return ochilmadi(); window.google.accounts.id.initialize({ client_id: S.google, callback: function (r) { kirdi(maqsad, 'google', { credential: r.credential }); } });
       window.google.accounts.id.renderButton(joy, { theme: 'outline', size: 'large', shape: 'pill', text: maqsad === 'kir' ? 'signin_with' : 'continue_with', locale: til(), width: 300 }); }
-    if (window.google && window.google.accounts) qoy(); else yukla('https://accounts.google.com/gsi/client', qoy);
+    if (window.google && window.google.accounts) qoy(); else { var sc = yukla('https://accounts.google.com/gsi/client', qoy); sc.onerror = ochilmadi; }
   }
   // Telegram: bot orqali kirish — telefonda Telegram ilovasi o'zi ochiladi; botda «Start» bosilishi bilan sayt o'zi kiradi
   var tg = { kod: '', havola: '', vaqt: 0, maqsad: '', kutish: false, taymer: 0, olinmoqda: false };
@@ -130,7 +131,7 @@
       d.appendChild(el('span', '', '✓ Mijozlar sizga @TheHisobchiHamkorBot orqali yozadi. Javob beriş uçun mijoz xabariga «Ответить» qilib yozing.', '✓ Клиенты пишут вам через @TheHisobchiHamkorBot. Чтобы ответить, нажмите «Ответить» на сообщении клиента.'));
       return d;
     }
-    d.appendChild(el('span', '', 'Mijozlar sizga yoza olişi uçun hamkorlar botini ulang.', 'Подключите бот партнёров, чтобы клиенты могли вам писать.'));
+    d.appendChild(el('span', '', 'Mijozlar sizga yoza olişi uçun @TheHisobchiHamkorBot botini ulang.', 'Подключите бот @TheHisobchiHamkorBot, чтобы клиенты могли вам писать.'));
     var b = el('button', 'tugma asosiy kich-t', 'Botni ulaş', 'Подключить бот'); b.type = 'button';
     b.addEventListener('click', function () {
       var tgw = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData ? window.Telegram.WebApp : null;
@@ -175,7 +176,7 @@
         K.appendChild(bq);
       }
       K.appendChild(el('p', 'eslat', 'Parol kerak emas. Birinçi marta kirsangiz, hisobingiz özi oçiladi.', 'Пароль не нужен. При первом входе аккаунт создаётся сам.'));
-      var mx = el('a', 'eslat', 'Maxfiylik siyosati', 'Политика конфиденциальности'); mx.href = 'maxfiylik.html'; K.appendChild(mx); var hof = el('a', 'eslat', 'Hamkorlar uçun ommaviy oferta', 'Публичная оферта для партнёров'); hof.href = 'hamkor-oferta.html'; K.appendChild(el('br')); K.appendChild(hof); return;
+      var mx = el('a', 'eslat', 'Maxfiylik siyosati', 'Политика конфиденциальности'); mx.href = 'maxfiylik.html'; K.appendChild(mx); var hof = el('a', 'eslat', 'Mutaxassislar uçun ommaviy oferta', 'Публичная оферта для специалистов'); hof.href = 'hamkor-oferta.html'; K.appendChild(el('br')); K.appendChild(hof); return;
     }
     var mutBor = QOBIQ ? window.thKatalogYoq === true : (men.egasi || men.holat !== 'qoralama' || (men.xizmatlar && men.xizmatlar.length) || mutOch);
     var H = { qoralama: ['Ma’lumotlaringizni töldirib, yuboring.', 'Заполните данные и отправьте.'], kutmoqda: ['⏳ Anketangiz sayt egasiga körib çiqiş uçun yuborildi. Tasdiqlangaç, tanlagan xizmatlaringiz sahifasida paydo bölasiz.', '⏳ Анкета отправлена владельцу сайта на проверку. После подтверждения вы появитесь на страницах выбранных услуг.'],
@@ -200,7 +201,7 @@
     if (!mutBor && QOBIQ) { adminChiz(); return; }   // katalog xizmati öçiq — anketa körinmaydi (yoqiş «Xizmatlarim»da)
     if (!mutBor) {
       var mq = el('div', 'qut mut'), mc = el('div'); mc.appendChild(el('h2', '', 'Xizmat körsatasizmi?', 'Оказываете услуги?'));
-      mc.appendChild(el('p', 'eslat', 'Xizmatingizni bepul taklif qiling — mijozlar sizga Telegram orqali töğridan-töğri yozadi.', 'Разместите услугу в каталоге бесплатно — клиенты напишут вам напрямую в Telegram.'));
+      mc.appendChild(el('p', 'eslat', 'Xizmatingizni bepul taklif qiling — mijozlar sizga Telegram orqali töğridan-töğri yozadi.', 'Разместите услугу в разделе «Услуги» бесплатно — клиенты напишут вам напрямую в Telegram.'));
       var mb = el('button', 'tugma asosiy', 'Xizmatni taklif qiliş', 'Предложить услугу'); mb.type = 'button'; mb.addEventListener('click', function () { mutOch = true; chiz(); });
       mq.appendChild(mc); mq.appendChild(mb); K.appendChild(mq);
       var pc = el('div', 'past'), cb = el('button', 'kich', 'Çiqiş', 'Выйти'); cb.type = 'button'; cb.addEventListener('click', function () { belgi(''); men = null; arizalar = null; xabar = null; mutOch = false; chiz(); }); pc.appendChild(cb); K.appendChild(pc);
@@ -251,7 +252,7 @@
     if (QOBIQ) ch.hidden = true;   // çiqiş — yuqori burçakdagi menyuda va «Qurilmalar» bölimida
     sq.addEventListener('click', function () { band = true; xabar = null; sor('/men', { nom: men.nom, shahar: men.shahar, shahar_ru: men.shahar_ru, tur: men.tur, tur_ru: men.tur_ru, tavsif: men.tavsif || '', izohlar: men.izohlar || {}, narxlar: men.narxlar || {}, xizmatlar: men.xizmatlar }).then(function (j) { band = false; if (j.xato) return xato(j.xato); men = j.men; if (men.egasi) arizaOl(); chiz(); window.scrollTo(0, 0); }).catch(function () { xato('tarmoq'); }); });
     p.appendChild(ch); p.appendChild(sq); K.appendChild(p);
-    if (!men.egasi) { var ofq = el('p', 'of-roz'), ofa = el('a', '', 'Hamkorlar uçun ommaviy oferta', 'Публичной оферты для партнёров'); ofa.href = 'hamkor-oferta.html'; ofa.target = '_blank';
+    if (!men.egasi) { var ofq = el('p', 'of-roz'), ofa = el('a', '', 'Mutaxassislar uçun ommaviy oferta', 'Публичной оферты для специалистов'); ofa.href = 'hamkor-oferta.html'; ofa.target = '_blank';
       ofq.appendChild(el('span', '', '«Saqlaş va yuboriş»ni bosib, siz ', 'Нажимая «Сохранить и отправить», вы принимаете условия ')); ofq.appendChild(ofa); ofq.appendChild(el('span', '', ' şartlarini qabul qilasiz.', '.')); K.appendChild(ofq); }
     adminChiz();
   }
