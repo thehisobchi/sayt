@@ -129,6 +129,7 @@
     'Kiriş': 'Войти', 'Kutilmoqda…': 'Ожидание…', 'THE HISOBCHI kabineti': 'Кабинет THE HISOBCHI', 'Çiqiş': 'Выйти', 'Hisobga kirdingiz': 'Вы вошли в аккаунт', 'Kiriş vaqti tugadi. Qayta urinib köring': 'Время входа истекло. Попробуйте ещё раз',
     'Brauzerda THE HISOBCHI oçildi. Hisobingizga kiring — dastur özi davom etadi.': 'В браузере открылся THE HISOBCHI. Войдите в аккаунт — программа продолжит сама.',
     'Ma\'lumotlaringiz şu qurilmada saqlanadi, hisobga yuborilmaydi.': 'Ваши данные хранятся на этом устройстве и не отправляются в аккаунт.',
+    'Sayt boş sahifasi': 'Главная сайта', 'Kabinetim': 'Мой кабинет', 'Mutaxassislar': 'Специалисты', 'Soliq kalendari': 'Налоговый календарь', 'Kalkulyatorlar': 'Калькуляторы',
     'Til': 'Язык', 'Interfeys tili': 'Язык интерфейса', 'Oçiş': 'Открыть'
   };
   // Qisman iboralar (matn içida almaştiriladi; uzunlari oldin)

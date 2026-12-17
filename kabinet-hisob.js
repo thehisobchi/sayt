@@ -72,13 +72,11 @@
 
   function boshChiz() {
     BOSH.textContent = ''; var p = prof || {};
-    BOSH.appendChild(rasm(p, 88));
+    var av = rasm(p, 72); if (p.google && !p.rasm) av.title = ru() ? 'Фото из Google появится после следующего входа через Google' : 'Google’dagi rasmingiz keyingi kirişda özi qöyiladi'; BOSH.appendChild(av);
     var t = el('div', 'hs-bt');
     var h = el('h1'), n = document.createElement('span'); h.appendChild(el('span', '', 'Xush kelibsiz, ', 'Добро пожаловать, ')); n.textContent = (p.qisqa || (p.ism || '').split(' ')[0] || '') + '!'; h.appendChild(n);   // ism yozuvga ögirilmaydi
     t.appendChild(h);
     if (p.email) { var e = el('div', 'hs-em'); e.textContent = p.email; t.appendChild(e); }
-    t.appendChild(el('p', 'hs-iz', 'Bitta hisob — sayt va barça TH dasturlari uçun. Ism va rasm Google hisobingizdan olinadi.', 'Один аккаунт — для сайта и всех программ TH. Имя и фото берутся из вашего аккаунта Google.'));
-    if (p.google && !p.rasm) t.appendChild(el('p', 'hs-iz', 'Google’dagi rasmingiz va ismingiz keyingi safar Google orqali kirganingizda özi qöyiladi.', 'Фото и имя из Google подставятся сами при следующем входе через Google.'));
     BOSH.appendChild(t);
   }
   function tezChiz() {
@@ -110,7 +108,7 @@
     window.thKatalogYoq = !!(kat && kat.yoq);
     KAT.hidden = !window.thKatalogYoq;
     if (!KAT.querySelector('.kab-bepul')) {
-      var bp = el('div', 'kab-bepul'); bp.appendChild(el('b', '', 'Katalogga joylaştiriş va mijozlar bilan yoziş — bepul', 'Размещение в каталоге и переписка с клиентами — бесплатно'));
+      var bp = el('div', 'kab-bepul'); bp.appendChild(el('b', '', 'Xizmat taklif qiliş va mijozlar bilan yoziş — bepul', 'Предложение услуг и переписка с клиентами — бесплатно'));
       bp.appendChild(el('span', '', 'E’lon 30 kun körinadi, keyin bot orqali bir tugma bilan yana 30 kunga uzaytirasiz. Ixtiyoriy: tasdiq belgisi — nomingiz yonida belgi va röyxatda yuqorida turiş («Obuna va tölovlar» bölimida).', 'Объявление видно 30 дней, затем продлевается одной кнопкой в боте ещё на 30 дней. По желанию: отметка «Проверено» — значок рядом с названием и место выше в списке (раздел «Подписки и оплата»).'));
       KAT.appendChild(bp);
     }

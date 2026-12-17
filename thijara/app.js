@@ -377,6 +377,19 @@
     apiSor('/hisob/dastur/belgi', { dastur: 'thijara', nom: 'THIjara — ' + (/Android|iPhone|iPad/.test(navigator.userAgent) ? 'telefon' : 'brauzer') }, b).then(function (j) { if (j.belgi) hisobKirdi(j.belgi, j.hisob); else if (!jim) xabar('Serverga ulanib bölmadi. Internetni tekşiring'); }).catch(function () { if (!jim) xabar('Serverga ulanib bölmadi. Internetni tekşiring'); });
     return true;
   }
+  // Brauzerda (sayt ichida) oçilganda — Google kabi «ilovalar» tugmasi: saytning bosh sahifasi, kabinet va boşqa xizmatlarga qaytiş.
+  // Kompyuter dasturi va telefonga örnatilgan ilovada kerak emas (ular alohida oynada işlaydi).
+  var BRAUZERDA = !window.thBaza && !(window.matchMedia && matchMedia('(display-mode: standalone)').matches) && !navigator.standalone, IMENYU = false;
+  var SAYT = SAYTDA ? '' : 'https://thehisobchi.uz';
+  function ilovaChiz() {
+    var J = $('ilovaJoy'); if (!J) return; J.hidden = !BRAUZERDA; if (!BRAUZERDA) return;
+    var L = [['/', 'Sayt boş sahifasi', '⌂'], ['/kabinet.html', 'Kabinetim', '◉'], ['/xizmatlar.html', 'Mutaxassislar', 'M'], ['/kalendar.html', 'Soliq kalendari', 'S'], ['/vositalar.html', 'Kalkulyatorlar', 'K'], ['/office.html', 'THOffice', 'O']];
+    J.innerHTML = '<button class="hsb hsil" data-act="ilovaMenyu" aria-label="THE HISOBCHI xizmatlari" aria-expanded="' + IMENYU + '"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">' +
+      [5, 12, 19].map(function (y) { return [5, 12, 19].map(function (x) { return '<circle cx="' + x + '" cy="' + y + '" r="2.1" fill="currentColor"/>'; }).join(''); }).join('') + '</svg></button>' +
+      (IMENYU ? '<div class="hsm hsm-il"><div class="hsm-ilb">THE HISOBCHI</div><div class="hsm-g">' + L.map(function (x) { return '<a class="hsm-x" href="' + SAYT + x[0] + '"><span class="hsm-i">' + x[2] + '</span><span>' + x[1] + '</span></a>'; }).join('') + '</div></div>' : '');
+  }
+  document.addEventListener('click', function (ev) { if (IMENYU && !ev.target.closest('#ilovaJoy')) { IMENYU = false; ilovaChiz(); } });
+  setTimeout(ilovaChiz, 0);
   document.addEventListener('click', function (ev) { if (HMENYU && !ev.target.closest('#hisobJoy')) { HMENYU = false; hisobChiz(); } });
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && HMENYU) { HMENYU = false; hisobChiz(); } });
   setTimeout(function () {   // dastur oçilganda: ism va rasm yangilanadi; kabinetdan çiqarilgan bölsa — kirilmagan holatga qaytadi (internet bölmasa — hech narsa özgarmaydi)
@@ -554,7 +567,8 @@
     },
     wordEgalik: function (e) { var sh = shartnoma(e.dataset.id), d = hujjatMalumot(sh); d.sana = M.bugun(); d.jami = (sh.tolovlar || []).reduce(function (a, t) { return a + t.summa; }, 0) + H.T(sh.boshlangich || 0); wordBer(faylNom(sh.raqam + ' egalikka otkazish ' + M.obyektNomi(d.ob)) + '.docx', HJ().egalik(d)); },
     qollanma: function () { wordBer(window.THtil === 'ru' ? 'THIjara rukovodstvo.docx' : 'THIjara qollanma.docx', HJ().qollanma(), true); },
-    hisobMenyu: function () { HMENYU = !HMENYU; hisobChiz(); },
+    hisobMenyu: function () { HMENYU = !HMENYU; IMENYU = false; ilovaChiz(); hisobChiz(); },
+    ilovaMenyu: function () { IMENYU = !IMENYU; HMENYU = false; hisobChiz(); ilovaChiz(); },
     hisobKir: function () {
       if (KIRMOQDA) return;
       if (window.thBaza && window.thBaza.hisobKir) {   // kompyuter dasturi

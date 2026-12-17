@@ -42,7 +42,7 @@
     }
     w.appendChild(t); q.appendChild(w);
     var im = el('ul', 'hy-imt');
-    [['Katalogda nomingiz yonida tasdiq belgisi', 'Отметка рядом с названием в каталоге'], ['Röyxatda boşqalardan yuqorida turasiz', 'Вы выше других в списке'], ['E’loningiz 30 kunda yaşirinmaydi', 'Объявление не скрывается через 30 дней']].forEach(function (s) { im.appendChild(el('li', '', s[0], s[1])); });
+    [['«Xizmatlar» bölimida nomingiz yonida tasdiq belgisi', 'Отметка рядом с названием в каталоге'], ['Röyxatda boşqalardan yuqorida turasiz', 'Вы выше других в списке'], ['E’loningiz 30 kunda yaşirinmaydi', 'Объявление не скрывается через 30 дней']].forEach(function (s) { im.appendChild(el('li', '', s[0], s[1])); });
     q.appendChild(im);
     if (g.tek || g.faol) {
       var l = el('label', 'hy-avto'), c = document.createElement('input'); c.type = 'checkbox'; c.checked = !!g.avto;

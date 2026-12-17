@@ -15,7 +15,7 @@ export const DASTURLAR = {                           // hisobga ulanadigan dastu
 };
 // Kabinetdagi «Xizmatlarim»: har biri yoqiladi yoki öçiriladi (yoqilganlari yuqori burchakdagi menyuda ham turadi). Yangi xizmat yoki obuna — şu yerga bitta qator.
 export const XIZMATLAR = {
-  katalog: { nom: 'Katalogda xizmat joylaştiriş', nom_ru: 'Размещение услуг в каталоге', izoh: 'Mutaxassis sifatida katalogda körinasiz, mijozlar sizga Telegram orqali yozadi', izoh_ru: 'Вы видны в каталоге как специалист, клиенты пишут вам в Telegram', havola: '/kabinet.html#xizmatlar', ik: 'katalog' },
+  katalog: { nom: 'Xizmatingizni taklif qiliş', nom_ru: 'Предложить свои услуги', izoh: '«Xizmatlar» bölimida mutaxassis sifatida körinasiz, mijozlar sizga Telegram orqali yozadi', izoh_ru: 'Вы видны в разделе «Услуги» как специалист, клиенты пишут вам в Telegram', havola: '/kabinet.html#xizmatlar', ik: 'katalog' },
   kalendar: { nom: 'Soliq kalendari', nom_ru: 'Налоговый календарь', izoh: 'Hisobot va tölov muddatlari, Telegram orqali eslatma', izoh_ru: 'Сроки отчётов и платежей, напоминание в Telegram', havola: '/kalendar.html', ik: 'kalendar' },
   vositalar: { nom: 'Kalkulyator va namunalar', nom_ru: 'Калькуляторы и шаблоны', izoh: 'Soliq, oylik va xodimlar böyiça hisob-kitoblar', izoh_ru: 'Расчёты по налогам, зарплате и сотрудникам', havola: '/vositalar.html', ik: 'vositalar' },
   thijara: { nom: 'THIjara', nom_ru: 'THIjara', izoh: 'Ijara hisobi: şartnoma, jadval, tölovlar', izoh_ru: 'Учёт аренды: договоры, график, платежи', havola: '/thijara/', ik: 'thijara', dastur: true },
