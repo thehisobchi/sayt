@@ -65,7 +65,7 @@
     var u = new URLSearchParams({ oy: Y + '-' + (M < 10 ? '0' : '') + M, rejim: p.rejim, xodim: p.xodim, mulk: p.mulk });
     try { history.replaceState(null, '', 'kalendar.html?' + u.toString()); } catch (e) { /* shart emas */ }
     royxat.textContent = '';
-    if (!p.rejim) { royxat.appendChild(el('p', 'kl-bos', 'Muddatlarni körish uçun korxonangizning soliq rejimini tanlang.', 'Чтобы увидеть сроки, выберите налоговый режим вашей компании.')); return; }
+    if (!p.rejim) { royxat.appendChild(el('p', 'kl-bos', 'Muddatlarni köriş uçun korxonangizning soliq rejimini tanlang.', 'Чтобы увидеть сроки, выберите налоговый режим вашей компании.')); return; }
     royxat.appendChild(el('p', 'kl-bos', 'Yuklanmoqda…', 'Загрузка…'));
     window.thSor('/kalendar?' + u.toString(), { method: 'GET' }).then(function (r) { return r.json(); }).then(function (j) {
       royxat.textContent = '';

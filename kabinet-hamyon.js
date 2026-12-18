@@ -37,7 +37,7 @@
     else {
       t.appendChild(el('b', '', 'Tasdiq belgisi — oyiga ' + som(D.narx) + ' söm', 'Отметка «Проверено» — ' + som(D.narx) + ' сум в месяц'));
       t.appendChild(el('span', 'hy-bhm', 'Narx — BHMning ' + bf() + ' foizi, BHM özgarsa özi yangilanadi.', 'Цена — ' + bf() + '% БРВ, при изменении БРВ обновляется сама.'));
-      t.appendChild(el('span', '', 'Olish uçun YaTT yoki MÇJ guvohnomangizni yuboring — tekşirilgaç belgi yonadi.', 'Отправьте свидетельство ИП или ООО — после проверки отметка включится.'));
+      t.appendChild(el('span', '', 'Oliş uçun YaTT yoki MÇJ guvohnomangizni yuboring — tekşirilgaç belgi yonadi.', 'Отправьте свидетельство ИП или ООО — после проверки отметка включится.'));
       var h = el('a', 'kich', 'Hujjat yuboriş', 'Отправить документ'); h.href = ALOQA + 'galochka'; h.target = '_blank'; h.rel = 'noopener'; t.appendChild(h);
     }
     w.appendChild(t); q.appendChild(w);
@@ -58,7 +58,7 @@
     var b = el('div', 'hy-b bonus'); b.appendChild(el('span', '', 'Bonus', 'Бонус')); b.appendChild(el('b', '', som(D.bonus) + ' söm', som(D.bonus) + ' сум')); r.appendChild(b);
     var t = el('a', 'tg-a hy-tol', 'Hamyonni töldiriş', 'Пополнить кошелёк'); t.href = ALOQA + 'hamyon'; t.target = '_blank'; t.rel = 'noopener'; r.appendChild(t);
     q.appendChild(r);
-    q.appendChild(el('p', 'hy-izoh', 'Istalgan summani istalgan paytda tashlaşingiz mumkin — masalan, bugun 10 000, ertaga 5 000 söm. Avval bonus işlatiladi. Tuşgan mablağ qaytarilmaydi.', 'Пополняйте на любую сумму в любое время — например, сегодня 10 000, завтра 5 000 сум. Сначала расходуется бонус. Поступившие средства не возвращаются.'));
+    q.appendChild(el('p', 'hy-izoh', 'Istalgan summani istalgan paytda taşlaşingiz mumkin — masalan, bugun 10 000, ertaga 5 000 söm. Avval bonus işlatiladi. Tuşgan mablağ qaytarilmaydi.', 'Пополняйте на любую сумму в любое время — например, сегодня 10 000, завтра 5 000 сум. Сначала расходуется бонус. Поступившие средства не возвращаются.'));
   }
   var otk = { xabar: null, nom: '', raqam: '' };
   function otkazma(q) {

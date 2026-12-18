@@ -76,7 +76,7 @@
       var yo = el('div', 'tgyol');
       yo.appendChild(el('b', '', 'Telefoningiz kamerasi bilan skanerlang', 'Отсканируйте камерой телефона'));
       yo.appendChild(maqsad === 'tel' ? el('p', '', 'Telegram oçiladi: «Start», keyin «📱 Raqamni ulaşiş» ni bosing — raqam özi saqlanadi.', 'Откроется Telegram: нажмите «Start», затем «📱 Поделиться номером» — номер сохранится сам.') : el('p', '', 'Telegram oçiladi: «Start» ni bosing — bu sahifa özi kiradi.', 'Откроется Telegram: нажмите «Start» — эта страница войдёт сама.'));
-      yo.appendChild(el('p', 'eslat', 'Yoki shu kompyuterda oçing:', 'Или откройте на этом компьютере:'));
+      yo.appendChild(el('p', 'eslat', 'Yoki şu kompyuterda oçing:', 'Или откройте на этом компьютере:'));
       var l1 = el('a', 'kich t2', 'Telegram dasturida', 'В приложении Telegram'); l1.href = 'tg://resolve?domain=' + bot + '&start=' + start;
       var l2 = el('a', 'kich', 'Telegram Web’da', 'В Telegram Web'); l2.href = 'https://web.telegram.org/k/#?tgaddr=' + encodeURIComponent('tg://resolve?domain=' + bot + '&start=' + start); l2.target = '_blank'; l2.rel = 'noopener';
       var ly = el('div', 'tgl'); ly.appendChild(l1); ly.appendChild(l2); yo.appendChild(ly);

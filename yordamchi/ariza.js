@@ -247,7 +247,7 @@ export async function arizaTugma(c, q) {
     if (r.ok) {
       javobMatn = r.avval ? 'Bu arizani avval ochgansiz.' : (r.tur === 'bepul' ? 'Bepul ochildi.' : r.tur === 'balans' ? `Hamyondan ${r.tolov} so‘m yechildi.` : 'Ochildi.');
       if (q.message) await tgApi('editMessageText', { chat_id: q.message.chat.id, message_id: q.message.message_id, text: `${q.message.text || ''}\n\n✅ Mijoz: ${r.ariza.ism}, ${r.ariza.telefon}` });
-    } else javobMatn = { balans: `Hamyonda mablag‘ yetarli emas (${ARIZA_NARX} so‘m kerak). Kabinetda to‘ldiring.`, 'joy-yoq': 'Afsus, arizani allaqachon 3 ta mutaxassis ochgan.', yopilgan: 'Ariza yopilgan.', yonalish: 'Bu ariza sizning yo‘nalishingizga tegishli emas.', topilmadi: 'Ariza topilmadi.' }[r.xato] || 'Xato.';
+    } else javobMatn = { balans: `Hamyonda mablag‘ yetarli emas (${ARIZA_NARX} so‘m kerak). Hamyonni kabinetda to‘ldiring.`, 'joy-yoq': 'Afsus, arizani allaqachon 3 ta mutaxassis ochgan.', yopilgan: 'Ariza yopilgan.', yonalish: 'Bu ariza sizning yo‘nalishingizga tegishli emas.', topilmadi: 'Ariza topilmadi.' }[r.xato] || 'Xato.';
   }
   await tgApi('answerCallbackQuery', { callback_query_id: q.id, text: javobMatn, show_alert: true });
   return true;

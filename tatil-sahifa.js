@@ -88,7 +88,7 @@
     x1.appendChild(el('h3', '', 'Hisob', 'Расчёт')); x2.appendChild(el('h3', '', 'Natija', 'Итог'));
     if (holat.yon === 't') {
       var b = oqi(iB.value), n = son(iK.value);
-      if (!b || !n) { bos('Boşlanish kuni va ta’til kunlarini kiriting.', 'Введите дату начала и число дней отпуска.'); return; }
+      if (!b || !n) { bos('Boşlaniş kuni va ta’til kunlarini kiriting.', 'Введите дату начала и число дней отпуска.'); return; }
       if (n > 120) { bos('Ta’til kunlari juda köp — tekşirib qayta kiriting.', 'Слишком много дней отпуска — проверьте ввод.'); return; }
       var d = b, sanaldi = 0, bay = 0, yak = 0, tol = 0, oxir = b;
       while (sanaldi < n) {
@@ -129,7 +129,7 @@
   var a1 = el('a', 'tugma asosiy', 'Buxgalter topiş', 'Найти бухгалтера'); a1.href = 'hamkorlar.html?y=buxgalteriya'; b1.appendChild(a1);
   var b2 = el('div', 'kl-taklif kl-oq');
   b2.appendChild(el('h3', '', 'Kasallik varaqasi', 'Больничный'));
-  b2.appendChild(el('p', '', 'Yangi tartib böyiça nafaqa: iş beruvçi va Jamğarma ulushi.', 'Пособие по новым правилам: доли работодателя и Фонда.'));
+  b2.appendChild(el('p', '', 'Yangi tartib böyiça nafaqa: iş beruvçi va Jamğarma uluşi.', 'Пособие по новым правилам: доли работодателя и Фонда.'));
   var a2 = el('a', 'tugma', 'Hisoblaş', 'Рассчитать'); a2.href = 'kasallik-kalkulyator.html'; b2.appendChild(a2);
   past.appendChild(b1); past.appendChild(b2); K.appendChild(past);
   K.appendChild(el('p', 'kl-izoh', 'Hisob Mehnat kodeksining 217-, 234- va 257-moddalari böyiça: örtaça kunlik iş haqi olti kunlik iş haftasidan (25,3) kelib çiqadi, yakşanbalar tölanmaydi, ta’tilga tuşgan bayram kunlari ta’tilni uzaytiradi. Örtaça oylikka nimalar kirişi va hisob davridan çiqariladigan kunlar korxonangizdagi holatga bağliq — bu hisob möljal uçun.', 'Расчёт по статьям 217, 234 и 257 Трудового кодекса: средний дневной заработок исходя из шестидневки (25,3), воскресенья не оплачиваются, праздники внутри отпуска продлевают его. Состав средней зарплаты и исключаемые периоды зависят от ситуации на предприятии — расчёт ориентировочный.'));

@@ -17,7 +17,7 @@
   forma.appendChild(inp); forma.appendChild(btn);
   var natija = el('div', 'kx-n');
   K.appendChild(forma); K.appendChild(natija);
-  K.appendChild(el('p', 'kx-izoh', 'Ma’lumotlar Soliq qömitasining rasmiy ochiq manbasidan olinadi. Rahbar va xodimlarning şaxsiy aloqa ma’lumotlari körsatilmaydi.', 'Данные берутся из официального открытого источника Налогового комитета. Личные контакты руководителя и сотрудников не показываются.'));
+  K.appendChild(el('p', 'kx-izoh', 'Ma’lumotlar Soliq qömitasining rasmiy oçiq manbasidan olinadi. Rahbar va xodimlarning şaxsiy aloqa ma’lumotlari körsatilmaydi.', 'Данные берутся из официального открытого источника Налогового комитета. Личные контакты руководителя и сотрудников не показываются.'));
 
   function xabar(uz, ru) { natija.textContent = ''; natija.appendChild(el('p', 'kx-bos', uz, ru)); }
   function qator(dl, uz, ru, qiymat) {

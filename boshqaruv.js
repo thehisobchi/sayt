@@ -15,7 +15,7 @@
   var BOLIM = [['kutmoqda', 'Kutmoqda', 'Ожидают'], ['tasdiq', 'Tasdiqlangan', 'Подтверждённые'], ['toxtatilgan', 'Töxtatilgan', 'Приостановленные'], ['rad', 'Rad etilgan', 'Отклонённые'], ['hammasi', 'Hammasi', 'Все']];
   function yuklash() { sor('/admin/arizalar').then(function (j) { if (j._kod === 401) return chiqar('kirilmagan'); if (j._kod === 403) return chiqar('ruxsat'); royxat = (j.arizalar || []).filter(function (a) { return !men || a.id !== men.id; }); chiz(); }).catch(function () { xabar = 'tarmoq'; chiz(); }); }
   function chiqar(sabab) { cheklov = sabab; K.textContent = ''; var q = el('div', 'qut');
-    if (sabab === 'kirilmagan') { q.appendChild(el('p', 'eslat', 'Bu sahifani ochish uçun kabinetga kiring.', 'Чтобы открыть эту страницу, войдите в кабинет.')); var a = el('a', 'tugma asosiy', 'Kabinetga kiriş', 'Войти в кабинет'); a.href = 'kabinet.html'; q.appendChild(a); }
+    if (sabab === 'kirilmagan') { q.appendChild(el('p', 'eslat', 'Bu sahifani oçiş uçun kabinetga kiring.', 'Чтобы открыть эту страницу, войдите в кабинет.')); var a = el('a', 'tugma asosiy', 'Kabinetga kiriş', 'Войти в кабинет'); a.href = 'kabinet.html'; q.appendChild(a); }
     else q.appendChild(el('p', 'eslat', 'Bu sahifa faqat sayt egasi va THE HISOBCHI xodimlari uçun.', 'Эта страница только для владельца сайта и сотрудников THE HISOBCHI.'));
     K.appendChild(q); }
   function mos(a) {
@@ -86,7 +86,7 @@
   }
   function ruyxat() {
     var q = el('div', 'qut'), m = royxat.filter(mos);
-    if (!m.length) q.appendChild(el('p', 'eslat', izla ? 'Hech narsa topilmadi.' : 'Bu bölimda hozirça hech kim yöq.', izla ? 'Ничего не найдено.' : 'В этом разделе пока никого нет.'));
+    if (!m.length) q.appendChild(el('p', 'eslat', izla ? 'Hech narsa topilmadi.' : 'Bu bölimda hozirça heç kim yöq.', izla ? 'Ничего не найдено.' : 'В этом разделе пока никого нет.'));
     m.forEach(function (a) { q.appendChild(qator(a)); });
     return q;
   }

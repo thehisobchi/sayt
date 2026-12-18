@@ -9,7 +9,7 @@
   var TAYYOR = [
     ['Salomlaşiş', 'Assalomu alaykum! THE HISOBCHI, sizni eşitaman. Qanday yordam bera olamiz?'],
     ['Ma’lumot söraş', 'Iltimos, korxonangiz nomi va STIR raqamini yozib yuboring.'],
-    ['Ish vaqti', 'Ish vaqtimiz: duşanba – juma, 9:00 – 18:00. Xabaringizni qoldiring, albatta javob beramiz.'],
+    ['Ish vaqti', 'Iş vaqtimiz: duşanba – juma, 9:00 – 18:00. Xabaringizni qoldiring, albatta javob beramiz.'],
     ['Rahmat', 'Murojaatingiz uçun rahmat! Yana savollar bölsa, şu yerga yozing.']
   ];
 
@@ -143,7 +143,7 @@
 
   function royxatChiz() {
     if (!Q.qr) return; Q.qr.innerHTML = '';
-    if (!S.royxat.length) { Q.qr.appendChild(el('div', 'bosh-r', { navbat: 'Navbat böş. Yangi murojaat kelsa, ovozli signal beriladi.', meniki: 'Sizda ochiq suhbat yöq. «Navbat» bölimidan murojaatni qabul qiling.', hammasi: 'Ochiq suhbat yöq.', yopilgan: 'Yopilgan suhbatlar yöq.' }[S.tab])); return; }
+    if (!S.royxat.length) { Q.qr.appendChild(el('div', 'bosh-r', { navbat: 'Navbat böş. Yangi murojaat kelsa, ovozli signal beriladi.', meniki: 'Sizda oçiq suhbat yöq. «Navbat» bölimidan murojaatni qabul qiling.', hammasi: 'Oçiq suhbat yöq.', yopilgan: 'Yopilgan suhbatlar yöq.' }[S.tab])); return; }
     S.royxat.forEach(function (m) {
       var b = el('button', 'q' + (S.faol === m.id ? ' faol' : ''));
       var av = el('div', 'av', bosh(m.ism)); av.style.background = rang(m.id); b.appendChild(av);
@@ -384,7 +384,7 @@
     if (!Q.push) return; Q.push.innerHTML = '';
     var M = {
       kerak: ['Ilova yopiq bölsa ham yangi murojaatlar haqida telefon va kompyuterga xabar kelişi uçun bildirişnomalarni yoqing.', 'Yoqiş'],
-      ios: ['iPhone’da xabar olish uçun: pastdagi «Поделиться» (⬆) → «На экран «Домой»», söng ilovani şu belgidan oçing.', null],
+      ios: ['iPhone’da xabar oliş uçun: pastdagi «Поделиться» (⬆) → «На экран «Домой»», söng ilovani şu belgidan oçing.', null],
       taqiq: ['Bildirişnomalar brauzer sozlamasida taqiqlangan. Manzil satridagi qulf belgisini bosib, «Уведомления» ni «Разрешить» qiling.', null]
     }[PUSH];
     if (!M) return;

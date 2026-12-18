@@ -7,7 +7,7 @@
   // Yo'nalishlar — ma'lumot tuzilishi va hisob tartibi bir xil bo'lgan turlar guruhi (bepul chegara va ko'rinish shular bo'yicha).
   // Kalitlar (avto, turar, noturar, texnika) eski bazalar bilan mos qolishi uchun özgarmaydi.
   var YONALISH = { avto: 'Transport', turar: 'Turar joy', noturar: 'Noturar joy va yer', texnika: 'Texnika va buyumlar' };
-  var TRANSPORT = [['davlatRaqam', 'Davlat raqami'], ['marka', 'Marka va model'], ['yil', 'Ishlab çiqarilgan yili'], ['rang', 'Rangi'], ['texpasport', 'Texpasport raqami'], ['vin', 'Kuzov (VIN) raqami'], ['sugurta', 'Sug\'urta amal qilish muddati', 'date'], ['texKorik', 'Texnik körik muddati', 'date']];
+  var TRANSPORT = [['davlatRaqam', 'Davlat raqami'], ['marka', 'Marka va model'], ['yil', 'Işlab çiqarilgan yili'], ['rang', 'Rangi'], ['texpasport', 'Texpasport raqami'], ['vin', 'Kuzov (VIN) raqami'], ['sugurta', 'Sug\'urta amal qilish muddati', 'date'], ['texKorik', 'Texnik körik muddati', 'date']];
   var JOY = [['manzil', 'Manzil'], ['kadastr', 'Kadastr raqami'], ['maydon', 'Maydoni, m²', 'num']];
   var BUYUM = [['model', 'Model yoki tavsif'], ['seriya', 'Seriya / inventar raqami'], ['soni', 'Soni (dona, komplekt)', 'num']];
   var TURLAR = {
@@ -18,7 +18,7 @@
     kvartira: { nom: 'Kvartira', yon: 'turar', m: JOY.concat([['xonalar', 'Xonalar soni', 'num'], ['qavat', 'Qavati']]) },
     uy: { nom: 'Hovli uy', yon: 'turar', m: JOY.concat([['xonalar', 'Xonalar soni', 'num']]) },
     xona: { nom: 'Xona yoki yotoqxonada joy', yon: 'turar', m: [['manzil', 'Manzil'], ['joy', 'Xona / öringiz raqami'], ['maydon', 'Maydoni, m²', 'num']] },
-    dacha: { nom: 'Dacha, dam oliş uyi', yon: 'turar', m: JOY },
+    dacha: { nom: 'Daça, dam oliş uyi', yon: 'turar', m: JOY },
     ofis: { nom: 'Ofis', yon: 'noturar', m: JOY },
     dokon: { nom: 'Dökon, savdo joyi, rasta', yon: 'noturar', m: JOY.concat([['maqsad', 'Faoliyat turi']]) },
     ombor: { nom: 'Ombor, işlab çiqariş binosi', yon: 'noturar', m: JOY },

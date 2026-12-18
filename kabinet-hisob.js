@@ -52,7 +52,7 @@
   var USUL = el('div'); USUL.id = 'kab-usul'; BOL.asosiy.appendChild(USUL);
   // Xizmatlarim
   BOL.xizmatlar.appendChild(el('h2', 'hs-h', 'Xizmatlarim', 'Мои сервисы'));
-  BOL.xizmatlar.appendChild(el('p', 'hs-iz', 'Barça xizmatlardan bepul tarifda foydalanasiz. Ba’zilarining bepul tarifi ma’lum miqdorgaça (masalan, THIjara’da 10 tagaça obyekt) — u har birining ostida yozilgan va qançasi işlatilgani körinib turadi. Köprog‘i obuna bilan oçiladi. Keraklisini yoqing — u yuqori burçakdagi menyuda ham turadi.', 'Все сервисы доступны на бесплатном тарифе. У некоторых бесплатный тариф ограничен количеством (например, в THIjara до 10 объектов) — это указано под каждым, и видно, сколько использовано. Больше — по подписке. Включите нужное — оно появится и в меню в правом верхнем углу.'));
+  BOL.xizmatlar.appendChild(el('p', 'hs-iz', 'Barça xizmatlardan bepul tarifda foydalanasiz. Ba’zilarining bepul tarifi ma’lum miqdorgaça (masalan, THIjara’da 10 tagaça obyekt) — u har birining ostida yozilgan va qançasi işlatilgani körinib turadi. Köproği obuna bilan oçiladi. Keraklisini yoqing — u yuqori burçakdagi menyuda ham turadi.', 'Все сервисы доступны на бесплатном тарифе. У некоторых бесплатный тариф ограничен количеством (например, в THIjara до 10 объектов) — это указано под каждым, и видно, сколько использовано. Больше — по подписке. Включите нужное — оно появится и в меню в правом верхнем углу.'));
   var XR = el('div', 'hs-xr'); BOL.xizmatlar.appendChild(XR);
   var KAT = el('div', 'hs-kat'); BOL.xizmatlar.appendChild(KAT);
   // Obuna va to'lovlar
@@ -90,7 +90,7 @@
       var f = t.ishlatildi / t.limit, o = el('span', 'hs-tf-o'), i = document.createElement('i'); i.style.width = Math.min(100, Math.round(f * 100)) + '%'; o.appendChild(i); w.appendChild(o);
       var b = t.birlik || ['', ''];
       w.appendChild(el('span', 'hs-tf-s', t.ishlatildi + ' / ' + t.limit + ' ' + b[0], t.ishlatildi + ' / ' + t.limit + ' ' + b[1]));
-      if (f >= 1) { w.classList.add('tola'); w.appendChild(el('span', 'hs-tf-s', 'Bepul tarif töldi. Köprog‘i obuna bilan oçiladi — ma’lumotlaringiz saqlanadi, heç narsa öçmaydi', 'Бесплатный тариф заполнен. Больше — по подписке; данные сохраняются, ничего не удаляется')); }
+      if (f >= 1) { w.classList.add('tola'); w.appendChild(el('span', 'hs-tf-s', 'Bepul tarif töldi. Köproği obuna bilan oçiladi — ma’lumotlaringiz saqlanadi, heç narsa öçmaydi', 'Бесплатный тариф заполнен. Больше — по подписке; данные сохраняются, ничего не удаляется')); }
       else if (f >= .8) { w.classList.add('yaqin'); w.appendChild(el('span', 'hs-tf-s', 'Bepul tarif tölişiga oz qoldi', 'Бесплатный тариф почти заполнен')); }
     } else if (t.izoh) w.appendChild(el('span', 'hs-tf-s', t.izoh[0], t.izoh[1]));
     return w;
@@ -110,7 +110,7 @@
       return;
     }
     var q = el('div', 'qut'); q.appendChild(el('h2', '', 'Bepul tarif', 'Бесплатный тариф'));
-    q.appendChild(el('p', 'hy-izoh', 'Barça xizmatlardan bepul tarifda foydalanasiz. Ba’zilarining bepul tarifi ma’lum miqdorgaça — u şu yerda oldindan yozilgan va qançasi işlatilgani körinib turadi. Köprog‘i kerak bölsa — obuna. Bepul tarif tölişiga yaqin qolganda oldindan ogohlantiramiz. Ma’lumotlaringiz heç qaçon öçmaydi.', 'Все сервисы доступны на бесплатном тарифе. У некоторых он ограничен количеством — это заранее указано здесь, и видно, сколько использовано. Нужно больше — подписка. Мы заранее предупредим, когда бесплатный тариф будет почти заполнен. Ваши данные никогда не удаляются.'));
+    q.appendChild(el('p', 'hy-izoh', 'Barça xizmatlardan bepul tarifda foydalanasiz. Ba’zilarining bepul tarifi ma’lum miqdorgaça — u şu yerda oldindan yozilgan va qançasi işlatilgani körinib turadi. Köproği kerak bölsa — obuna. Bepul tarif tölişiga yaqin qolganda oldindan ogohlantiramiz. Ma’lumotlaringiz heç qaçon öçmaydi.', 'Все сервисы доступны на бесплатном тарифе. У некоторых он ограничен количеством — это заранее указано здесь, и видно, сколько использовано. Нужно больше — подписка. Мы заранее предупредим, когда бесплатный тариф будет почти заполнен. Ваши данные никогда не удаляются.'));
     var g = el('div', 'hs-tarif');
     (xiz || []).forEach(function (x) { var r = el('div', 'hs-tr'); r.appendChild(ikon(x)); var m = el('div', 'hs-xm'); m.appendChild(el('b', '', x.nom, x.nom_ru)); m.appendChild(tarifEl(x)); r.appendChild(m); g.appendChild(r); });
     q.appendChild(g); TRF.appendChild(q);
@@ -157,7 +157,7 @@
     KAT.hidden = !window.thKatalogYoq;
     if (!KAT.querySelector('.kab-bepul')) {
       var bp = el('div', 'kab-bepul'); bp.appendChild(el('b', '', 'Xizmatlarni taklif qiliş va mijozlar bilan yozişiş — bepul', 'Предложение услуг и переписка с клиентами — бесплатно'));
-      bp.appendChild(el('span', '', 'E’lon 30 kun körinadi, keyin bot orqali bir tugma bilan yana 30 kunga uzaytirasiz. Ixtiyoriy: tasdiq belgisi — nomingiz yonida belgi va röyxatda yuqorida turiş («Obuna va tölovlar» bölimida).', 'Объявление видно 30 дней, затем продлевается одной кнопкой в боте ещё на 30 дней. По желанию: отметка «Проверено» — значок рядом с названием и место выше в списке (раздел «Подписки и оплата»).'));
+      bp.appendChild(el('span', '', 'E’lon 30 kun körinadi, keyin uni bot orqali bir tugma bilan yana 30 kunga uzaytirişingiz mumkin. Ixtiyoriy: tasdiq belgisi — nomingiz yonida belgi va röyxatda yuqorida turiş («Obuna va tölovlar» bölimida).', 'Объявление видно 30 дней, затем продлевается одной кнопкой в боте ещё на 30 дней. По желанию: отметка «Проверено» — значок рядом с названием и место выше в списке (раздел «Подписки и оплата»).'));
       KAT.appendChild(bp);
     }
     if (K.parentNode !== KAT) KAT.appendChild(K);
@@ -174,7 +174,7 @@
     var q1 = el('div', 'qut'); q1.appendChild(el('h2', '', 'Ulangan dasturlar', 'Подключённые программы'));
     q1.appendChild(el('p', 'hy-izoh', 'Kompyuter va telefondagi TH dasturlari hisobingizga şu yerda körinadi. Dasturga faqat ismingiz, poçtangiz va rasmingiz beriladi — mijozlaringiz va hujjatlaringiz qurilmaning özida qoladi.', 'Программы TH на компьютере и телефоне, вошедшие в ваш аккаунт. Программе передаются только имя, почта и фото — ваши клиенты и документы остаются на устройстве.'));
     var l = (qur && qur.qurilmalar) || [];
-    if (!l.length) q1.appendChild(el('p', 'hs-bos', 'Hozirça hech qaysi dastur kirmagan.', 'Пока ни одна программа не вошла.'));
+    if (!l.length) q1.appendChild(el('p', 'hs-bos', 'Hozirça heç qaysi dastur kirmagan.', 'Пока ни одна программа не вошла.'));
     l.forEach(function (q) {
       var r = el('div', 'hs-q1'); var n = el('div', 'hs-q1n'), b = document.createElement('b'); b.textContent = q.nom || q.dastur_nom; n.appendChild(b);
       n.appendChild(el('span', '', q.dastur_nom + ' · kirgan ' + sana(q.ulandi) + (q.oxirgi ? ' · oxirgi faollik ' + sana(q.oxirgi) : ''), q.dastur_nom + ' · вход ' + sana(q.ulandi) + (q.oxirgi ? ' · активность ' + sana(q.oxirgi) : '')));
@@ -453,7 +453,7 @@
   document.addEventListener('th-men-xato', function () {
     if (men) return; H.hidden = true; D.hidden = false; D.textContent = '';
     var q = el('div', 'qut hs-dk'); q.appendChild(el('h2', '', 'Serverga ulanib bölmadi', 'Не удалось подключиться к серверу'));
-    q.appendChild(el('p', 'hy-izoh', 'Internet provayderingiz THE HISOBCHI serveriga ulanişni vaqtinça uzib turibdi. Sahifani yopmang — u bir necha soniyada özi qayta urinadi.', 'Ваш интернет-провайдер временно обрывает соединение с сервером THE HISOBCHI. Не закрывайте страницу — она сама повторит попытку через несколько секунд.'));
+    q.appendChild(el('p', 'hy-izoh', 'Internet provayderingiz THE HISOBCHI serveriga ulanişni vaqtinça uzib turibdi. Sahifani yopmang — u bir neça soniyada özi qayta urinadi.', 'Ваш интернет-провайдер временно обрывает соединение с сервером THE HISOBCHI. Не закрывайте страницу — она сама повторит попытку через несколько секунд.'));
     var b = el('button', 'tugma asosiy', 'Qayta urinish', 'Повторить'); b.type = 'button'; b.addEventListener('click', function () { location.reload(); }); q.appendChild(b);
     D.appendChild(q);
   });

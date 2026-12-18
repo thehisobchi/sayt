@@ -50,7 +50,7 @@
         amal('/admin/bhm', { sana: sn.value, qiymat: v }, sb, function (j) { bhmQiymat = { s: '', q: '' }; return { uz: '✓ BHM saqlandi. ' + sanaKor(sn.value) + ' dan belgi narxi: ' + som(Math.round(v * j.foiz / 100000) * 1000) + ' söm.', ru: '✓ БРВ сохранена. С ' + sanaKor(sn.value) + ' цена отметки: ' + som(Math.round(v * j.foiz / 100000) * 1000) + ' сум.' }; });
       });
       f.appendChild(sn); f.appendChild(qi); f.appendChild(sb); w.appendChild(f);
-      w.appendChild(el('p', 'kich-izoh', 'BHM farmon bilan özgarganda yangi miqdorni va kuçga kiriş sanasini kiriting. Şu kundan sayt, bot va hisob-kitob özi yangi narxga ötadi; avtomatik uzaytirishi yoqilgan hamkorlarga 10 kun oldin bot xabar beradi. Tölangan muddat eski narxda qoladi.', 'При изменении БРВ указом введите новый размер и дату вступления в силу. С этого дня сайт, бот и расчёты сами перейдут на новую цену; партнёрам с автопродлением бот сообщит за 10 дней. Оплаченный срок остаётся по старой цене.'));
+      w.appendChild(el('p', 'kich-izoh', 'BHM farmon bilan özgarganda yangi miqdorni va kuçga kiriş sanasini kiriting. Şu kundan sayt, bot va hisob-kitob özi yangi narxga ötadi; avtomatik uzaytirişi yoqilgan hamkorlarga 10 kun oldin bot xabar beradi. Tölangan muddat eski narxda qoladi.', 'При изменении БРВ указом введите новый размер и дату вступления в силу. С этого дня сайт, бот и расчёты сами перейдут на новую цену; партнёрам с автопродлением бот сообщит за 10 дней. Оплаченный срок остаётся по старой цене.'));
     }
     q.appendChild(w);
   }

@@ -13,7 +13,7 @@
   }
   function som(n) { return String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
   function sana(ms) { var d = new Date(ms); return ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
-  var HOLAT = { korikda: '🟡 Körib chiqish kerak', ochiq: '🟢 Hamkorlarga chiqdi', yopildi: '⚪ Yopildi', rad: '🔴 Rad etildi' };
+  var HOLAT = { korikda: '🟡 Körib çiqiş kerak', ochiq: '🟢 Hamkorlarga chiqdi', yopildi: '⚪ Yopildi', rad: '🔴 Rad etildi' };
   function yukla() { if (!belgi()) return; if (!HK.length) sor('/admin/arizalar').then(function (j) { HK = (j.arizalar || []).filter(function (h) { return h.holat === 'tasdiq' && !h.egasi; }); chiz(); }).catch(function () {}); sor('/admin/arizalar-m').then(function (j) { D = j._kod === 200 ? j : null; chiz(); }).catch(function () {}); }
   function amal(yol, tana, b) { b.disabled = true; sor(yol, tana).then(function (j) { xabar = j.ok ? (j.yuborildi != null ? 'Chiqarildi: ' + j.yuborildi + ' ta hamkorga xabar ketdi.' : 'Bajarildi.') : 'Xato: ' + (j.xato || j._kod); yukla(); }).catch(function () { b.disabled = false; }); }
   function chiz() {
@@ -22,8 +22,8 @@
     q.appendChild(el('h2', '', 'Mijozlar arizalari'));
     if (xabar) q.appendChild(el('p', 'ar-ok', xabar));
     var kut = D.arizalar.filter(function (a) { return a.holat === 'korikda'; }).length;
-    q.appendChild(el('p', 'kich-izoh', 'Körib chiqishni kutmoqda: ' + kut + ' ta. Chiqarilgan ariza shu yönalishdagi barcha tasdiqlangan hamkorlarga Telegram orqali boradi (mijoz raqamisiz).'));
-    if (!D.arizalar.length) q.appendChild(el('p', 'ar-bosh', 'Hozircha ariza yöq.'));
+    q.appendChild(el('p', 'kich-izoh', 'Körib çiqişni kutmoqda: ' + kut + ' ta. Çiqarilgan ariza şu yönalishdagi barça tasdiqlangan hamkorlarga Telegram orqali boradi (mijoz raqamisiz).'));
+    if (!D.arizalar.length) q.appendChild(el('p', 'ar-bosh', 'Hozirça ariza yöq.'));
     D.arizalar.forEach(function (a) {
       var k = el('div', 'ar-k' + (a.holat === 'korikda' ? ' kut' : ''));
       var t = el('div', 'ar-t'); t.appendChild(el('span', 'ar-y', '№' + a.id + ' · ' + ((Y[a.yonalish] || {}).nom || a.yonalish))); t.appendChild(el('span', '', HOLAT[a.holat] || a.holat)); t.appendChild(el('span', 'ar-v', sana(a.yaratildi)));
@@ -36,7 +36,7 @@
         var p = el('div', 'ar-p'), c = el('button', 'tugma asosiy', 'Hamkorlarga chiqarish'), r = el('button', 'kich', 'Rad etish');
         c.type = r.type = 'button';
         c.addEventListener('click', function () { amal('/admin/ariza/qaror', { id: a.id, qaror: 'chiqar' }, c); });
-        r.addEventListener('click', function () { var s = prompt('Rad etish sababi (mijozga körinmaydi):', 'Soxta yoki mavzuga aloqasiz'); if (s === null) return; amal('/admin/ariza/qaror', { id: a.id, qaror: 'rad', sabab: s }, r); });
+        r.addEventListener('click', function () { var s = prompt('Rad etiş sababi (mijozga körinmaydi):', 'Soxta yoki mavzuga aloqasiz'); if (s === null) return; amal('/admin/ariza/qaror', { id: a.id, qaror: 'rad', sabab: s }, r); });
         p.appendChild(c); p.appendChild(r); k.appendChild(p);
       }
       q.appendChild(k);
@@ -59,14 +59,14 @@
     }
     // har oy beriladigan bepul ochishlar
     q.appendChild(el('h3', '', 'Har oy beriladigan bepul arizalar'));
-    q.appendChild(el('p', 'kich-izoh', 'Har oyning 1-sanasida har bir hamkorning bepul ochishlari shu songa tiklanadi (ishlatilmagani keyingi oyga ötmaydi). Hozir: ' + (D.bepul != null ? D.bepul : 3) + ' ta.'));
+    q.appendChild(el('p', 'kich-izoh', 'Har oyning 1-sanasida har bir hamkorning bepul oçişlari şu songa tiklanadi (işlatilmagani keyingi oyga ötmaydi). Hozir: ' + (D.bepul != null ? D.bepul : 3) + ' ta.'));
     var bf = el('div', 'ar-p'), bi = el('input'), bb = el('button', 'kich t2', 'Saqlash'); bi.inputMode = 'numeric'; bi.size = 4; bi.value = D.bepul != null ? D.bepul : 3; bb.type = 'button';
     bb.addEventListener('click', function () { var n = Number(bi.value); if (!(n >= 0 && n <= 50)) return; amal('/admin/ariza/sozlama', { bepul: n }, bb); });
     bf.appendChild(bi); bf.appendChild(bb); q.appendChild(bf);
     // hamyonni qo'lda to'ldirish
-    q.appendChild(el('h3', '', 'Hamyonni töldirish (qölda)'));
-    q.appendChild(el('p', 'kich-izoh', 'Hamkor tölov qilgandan keyin uni tanlab, summani kiriting. Manfiy summa — tuzatish.'));
-    var f = el('div', 'ar-p'), id = el('select'), sm = el('input'), iz = el('input'), b = el('button', 'kich t2', 'Qöshish');
+    q.appendChild(el('h3', '', 'Hamyonni töldiriş (qölda)'));
+    q.appendChild(el('p', 'kich-izoh', 'Hamkor tölov qilgandan keyin uni tanlab, summani kiriting. Manfiy summa — tuzatiş.'));
+    var f = el('div', 'ar-p'), id = el('select'), sm = el('input'), iz = el('input'), b = el('button', 'kich t2', 'Qöşiş');
     id.appendChild(el('option', '', 'Hamkorni tanlang')).value = ''; HK.forEach(function (h) { var o = el('option', '', h.nom + ' · ' + (h.shahar || '') + ' · ID ' + h.id); o.value = h.id; id.appendChild(o); }); sm.placeholder = 'Summa, söm'; sm.inputMode = 'numeric'; sm.size = 12; iz.placeholder = 'Izoh (masalan: UzQR, 10.12)'; b.type = 'button';
     b.addEventListener('click', function () { var s = Number(String(sm.value).replace(/[^0-9-]/g, '')); if (!Number(id.value) || !s) return; if (!confirm(id.options[id.selectedIndex].textContent + ' hamyoniga ' + som(s) + ' söm qöshilsinmi?')) return; amal('/admin/hamyon', { id: Number(id.value), summa: s, izoh: iz.value }, b); });
     [id, sm, iz, b].forEach(function (x) { f.appendChild(x); }); q.appendChild(f);
