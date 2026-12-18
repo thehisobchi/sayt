@@ -4,7 +4,7 @@
 //   dastur /hisob/qurilma/boshla dan kod oladi va brauzerda kabinetni oçadi -> foydalanuvçi kabinetda «Ruxsat beriş»ni bosadi ->
 //   dastur /hisob/qurilma/holat ni söraydi va bir martalik qurilma belgisini oladi. Belgi bazada faqat xeşi bilan saqlanadi.
 // Qurilmaga hisob ma'lumotidan boşqa hech narsa berilmaydi: mijozlar va şartnomalar ma'lumoti qurilmaning özida qoladi.
-import { xodimRuxsat, raqam } from './galochka.js';
+import { xodimRuxsat, raqam, bhmHol } from './galochka.js';
 const enc = new TextEncoder();
 const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
 const xesh = async (s) => hex(await crypto.subtle.digest('SHA-256', enc.encode(String(s))));
@@ -31,9 +31,15 @@ export const TARIF = {
   vositalar: { limit: null, izoh: ['Çeklanmagan, bepul', 'Без ограничений, бесплатно'] },
   thijara: { limit: 10, birlik: ['obyekt', 'объект'], izoh: ['10 tagaça obyekt — bepul', 'До 10 объектов — бесплатно'] },
   thoffice: { limit: null, izoh: ['Çeklanmagan, bepul', 'Без ограничений, бесплатно'] },
-  // THTax hozirça faqat jamoa uçun: korxonalar soni yozib boriladi, çegara dastur hammaga oçilganda qöyiladi (taklif: 3 tagaça bepul)
-  thtax: { limit: null, birlik: ['korxona', 'организация'], izoh: ['THE HISOBCHI jamoasi uçun', 'Для команды THE HISOBCHI'] },
+  // THTax hozirça faqat jamoa uçun: korxonalar soni yozib boriladi, çegara dastur hammaga oçilganda qöyiladi.
+  // Narx (Bratan qarori, 2026-12-19): har oy, har bir korxona uçun; birinçi `bepul` ta korxona bepul; narx BHMning `foiz` foizi (1 000 so'mgaça yaxlitlanadi), BHM özgarsa özi yangilanadi.
+  thtax: { limit: null, bepul: 3, foiz: 3, birlik: ['korxona', 'организация'], izoh: ['THE HISOBCHI jamoasi uçun', 'Для команды THE HISOBCHI'] },
 };
+// BHMga bog'langan oylik narx: korxona (yoki boşqa birlik) boşiga, so'mda
+export async function birlikNarx(db, k) { const tf = TARIF[k] || {}; if (!tf.foiz) return null; const h = await bhmHol(db); return { narx: Math.round(h.bhm * tf.foiz / 100 / 1000) * 1000, bhm: h.bhm, foiz: tf.foiz, bepul: tf.bepul || 0 }; }
+async function tarifIzoh(db, k) { const tf = TARIF[k] || {}, iz = tf.izoh ? tf.izoh.slice() : null; if (!tf.foiz || !iz) return iz;
+  let n = null; try { n = await birlikNarx(db, k); } catch (e) { n = null; } if (!n) return iz; const f = (x) => String(x).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  return [iz[0] + `. Hammaga oçilganda: ${n.bepul} ta korxona bepul, keyingi har biri oyiga ${f(n.narx)} so'm (BHMning ${n.foiz} foizi)`, iz[1] + `. После открытия для всех: ${n.bepul} организации бесплатно, каждая следующая — ${f(n.narx)} сум в месяц (${n.foiz}% БРВ)`]; }
 async function foydalanishJadval(db) { await db.prepare('CREATE TABLE IF NOT EXISTS foydalanish (hamkor_id INTEGER NOT NULL, k TEXT NOT NULL, son INTEGER NOT NULL, vaqt INTEGER NOT NULL, PRIMARY KEY (hamkor_id, k))').run(); }
 // sayt egasi (thehisobchi@gmail.com) — hamma joyda VIP: tasdiq belgisi, barça imkoniyat yoqilgan, chegara yöq
 let EGA = (h) => !!(h && h.egasi);
@@ -47,10 +53,11 @@ async function xizmatlarim(db, h) {
   (f.results || []).forEach((x) => { fs[x.k] = x.son; });
   const vip = EGA(h), rx = vip ? null : await xodimRuxsat(db, h);
   const ishlatildi = { katalog: katalogBor(h) ? 1 : 0, ...fs };
+  const IZ = {}; for (const kk of Object.keys(TARIF)) IZ[kk] = await tarifIzoh(db, kk);
   return Object.keys(XIZMATLAR).filter((k) => !XIZMATLAR[k].faqat || vip || (rx || []).includes(XIZMATLAR[k].faqat)).map((k) => {
     const tf = TARIF[k] || {};
     return { k, ...XIZMATLAR[k], yoq: k === 'katalog' ? (k in t ? t[k] && !h.yashir : katalogBor(h)) : (k in t ? t[k] : true),
-      tarif: { limit: vip ? null : (tf.limit ?? null), ishlatildi: ishlatildi[k] ?? null, birlik: tf.birlik || null, izoh: vip ? ['VIP — çeklanmagan', 'VIP — без ограничений'] : (tf.izoh || null), vip } };
+      tarif: { limit: vip ? null : (tf.limit ?? null), ishlatildi: ishlatildi[k] ?? null, birlik: tf.birlik || null, izoh: vip ? ['VIP — çeklanmagan', 'VIP — без ограничений'] : (IZ[k] ?? null), vip } };
   });
 }
 function profil(h) {
@@ -132,7 +139,7 @@ export async function hisobYol({ yol, req, url, tana, db, javob, kimWeb, chegara
     await foydalanishJadval(db);
     const tf = TARIF[k.q.dastur] || {}, vip = EGA(k.h), fz = await db.prepare('SELECT son FROM foydalanish WHERE hamkor_id = ? AND k = ?').bind(k.h.id, k.q.dastur).first();
     return javob({ hisob: hisobKoz(k.h), qurilma: { id: k.q.id, dastur: k.q.dastur, nom: k.q.nom },
-      tarif: { limit: vip ? null : (tf.limit ?? null), ishlatildi: fz ? fz.son : null, birlik: tf.birlik || null, izoh: vip ? ['VIP — çeklanmagan', 'VIP — без ограничений'] : (tf.izoh || null), vip } }, 200, sirsiz);
+      tarif: { limit: vip ? null : (tf.limit ?? null), ishlatildi: fz ? fz.son : null, birlik: tf.birlik || null, izoh: vip ? ['VIP — çeklanmagan', 'VIP — без ограничений'] : (await tarifIzoh(db, k.q.dastur)), vip } }, 200, sirsiz);
   }
   if (yol === '/hisob/foydalanish' && req.method === 'POST' && qb.startsWith('q_')) {   // dastur faqat sonni yuboradi (masalan, obyektlar soni) — ma'lumotning özi emas
     const k = await qurilmaKim(db, qb); if (!k) return javob({ xato: 'kirilmagan' }, 401, sirsiz);
@@ -141,7 +148,7 @@ export async function hisobYol({ yol, req, url, tana, db, javob, kimWeb, chegara
     await foydalanishJadval(db);
     await db.prepare('INSERT INTO foydalanish (hamkor_id, k, son, vaqt) VALUES (?, ?, ?, ?) ON CONFLICT(hamkor_id, k) DO UPDATE SET son = excluded.son, vaqt = excluded.vaqt').bind(k.h.id, x, son, hz).run();
     const tf = TARIF[x], vip = EGA(k.h);
-    return javob({ ok: true, tarif: { limit: vip ? null : tf.limit, ishlatildi: son, birlik: tf.birlik || null, izoh: vip ? ['VIP — çeklanmagan', 'VIP — без ограничений'] : tf.izoh, vip } }, 200, sirsiz);
+    return javob({ ok: true, tarif: { limit: vip ? null : tf.limit, ishlatildi: son, birlik: tf.birlik || null, izoh: vip ? ['VIP — çeklanmagan', 'VIP — без ограничений'] : (await tarifIzoh(db, x)), vip } }, 200, sirsiz);
   }
   if (yol === '/hisob/chiqish' && req.method === 'POST' && qb.startsWith('q_')) {
     const k = await qurilmaKim(db, qb); if (k) await db.prepare("UPDATE qurilma SET holat = 'yopilgan', tok = NULL WHERE id = ?").bind(k.q.id).run();
