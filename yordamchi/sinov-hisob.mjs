@@ -58,6 +58,9 @@ const b4 = await api('/hisob/qurilma/boshla', null, { dastur: 'thijara' }); awai
 await api('/hisob/chiqish', Q4, {}); tek('dastur özi çiqdi', (await api('/hisob/men', Q4)).s === 401);
 const b5 = await api('/hisob/qurilma/boshla', null, { dastur: 'thijara' }); await api('/hisob/qurilma/tasdiq', A, { kod: b5.j.kod }); const Q5 = (await api('/hisob/qurilma/holat', null, { sir: b5.j.sir })).j.belgi;
 tek('ulanişdan keyin işlaydi', (await api('/hisob/men', Q5)).s === 200);
+{ const b6 = await api('/hisob/qurilma/boshla', null, { dastur: 'thtax' }); await api('/hisob/qurilma/tasdiq', A, { kod: b6.j.kod }); const Q6 = (await api('/hisob/qurilma/holat', null, { sir: b6.j.sir })).j.belgi;
+  const f6 = await api('/hisob/foydalanish', Q6, { son: 4 });
+  tek('THTax: korxonalar soni hisobga yoziladi (jamoa uçun çegarasiz)', f6.s === 200 && f6.j.tarif.limit === null && f6.j.tarif.ishlatildi === 4); }
 await new Promise((r2) => setTimeout(r2, 1100));
 await api('/hisob/hammasidan', A, {});
 tek('hammasidan çiqiş: qurilma yopildi', (await api('/hisob/men', Q5)).s === 401);

@@ -31,7 +31,8 @@ export const TARIF = {
   vositalar: { limit: null, izoh: ['Çeklanmagan, bepul', 'Без ограничений, бесплатно'] },
   thijara: { limit: 10, birlik: ['obyekt', 'объект'], izoh: ['10 tagaça obyekt — bepul', 'До 10 объектов — бесплатно'] },
   thoffice: { limit: null, izoh: ['Çeklanmagan, bepul', 'Без ограничений, бесплатно'] },
-  thtax: { limit: null, izoh: ['THE HISOBCHI jamoasi uçun', 'Для команды THE HISOBCHI'] },
+  // THTax hozirça faqat jamoa uçun: korxonalar soni yozib boriladi, çegara dastur hammaga oçilganda qöyiladi (taklif: 3 tagaça bepul)
+  thtax: { limit: null, birlik: ['korxona', 'организация'], izoh: ['THE HISOBCHI jamoasi uçun', 'Для команды THE HISOBCHI'] },
 };
 async function foydalanishJadval(db) { await db.prepare('CREATE TABLE IF NOT EXISTS foydalanish (hamkor_id INTEGER NOT NULL, k TEXT NOT NULL, son INTEGER NOT NULL, vaqt INTEGER NOT NULL, PRIMARY KEY (hamkor_id, k))').run(); }
 // sayt egasi (thehisobchi@gmail.com) — hamma joyda VIP: tasdiq belgisi, barça imkoniyat yoqilgan, chegara yöq

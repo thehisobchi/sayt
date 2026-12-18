@@ -92,7 +92,10 @@
       w.appendChild(el('span', 'hs-tf-s', t.ishlatildi + ' / ' + t.limit + ' ' + b[0], t.ishlatildi + ' / ' + t.limit + ' ' + b[1]));
       if (f >= 1) { w.classList.add('tola'); w.appendChild(el('span', 'hs-tf-s', 'Bepul tarif töldi. Köproği obuna bilan oçiladi — ma’lumotlaringiz saqlanadi, heç narsa öçmaydi', 'Бесплатный тариф заполнен. Больше — по подписке; данные сохраняются, ничего не удаляется')); }
       else if (f >= .8) { w.classList.add('yaqin'); w.appendChild(el('span', 'hs-tf-s', 'Bepul tarif tölişiga oz qoldi', 'Бесплатный тариф почти заполнен')); }
-    } else if (t.izoh) w.appendChild(el('span', 'hs-tf-s', t.izoh[0], t.izoh[1]));
+    } else {
+      if (t.limit == null && t.ishlatildi != null && t.birlik) w.appendChild(el('span', 'hs-tf-s', t.ishlatildi + ' ta ' + t.birlik[0], t.birlik[1] + ': ' + t.ishlatildi));   // çegarasiz, lekin qançasi işlatilgani körinadi
+      if (t.izoh) w.appendChild(el('span', 'hs-tf-s', t.izoh[0], t.izoh[1]));
+    }
     return w;
   }
   function tarifChiz() {
