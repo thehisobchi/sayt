@@ -1092,7 +1092,7 @@ html[data-tema="tun"] .gal-q { color: #B3B09A; }
 @media (max-width: 560px) { .hy-jami { grid-template-columns: 1fr 1fr 1fr; gap: 6px; } .hy-jami b { font-size: 13.5px; } .hy-tol { width: 100%; text-align: center; } }
 html[data-tema="tun"] .hy-b, html[data-tema="tun"] .hy-jami > div { background: #23251A; border-color: #3A3C2B; }
 html[data-tema="tun"] .hy-gal { border-color: #4A4D36; } html[data-tema="tun"] .hy-gal.faol { border-color: #1D9BF0; background: rgba(29,155,240,.10); }
-html[data-tema="tun"] .hy-izoh { color: #B3B09A; } html[data-tema="tun"] .hy-tar .kir strong { color: #7BD389 !important; } html[data-tema="tun"] .hy-tar .chiq strong { color: #F08A73; }
+html[data-tema="tun"] .hy-pul { background: rgba(255,255,255,.03); border-color: #4A4D36; } html[data-tema="tun"] .hy-xiz { background: transparent; border-color: #4A4D36; } html[data-tema="tun"] .hy-xiz.hy-on { border-color: #1D9BF0; } html[data-tema="tun"] .hy-narx { color: #7CC4F5; } html[data-tema="tun"] .hy-izoh { color: #B3B09A; } html[data-tema="tun"] .hy-tar .kir strong { color: #7BD389 !important; } html[data-tema="tun"] .hy-tar .chiq strong { color: #F08A73; }
 html[data-tema="tun"] .hy-b.bonus b, html[data-tema="tun"] .hy-jami .bonus b, html[data-tema="tun"] .hy-tar .bonus strong { color: #34D399; }
 @media (max-width: 560px) { .hy-b { flex: 1 1 calc(50% - 6px); padding: 12px 14px; } .hy-b b { font-size: 19px; } .hy-jami > div { padding: 8px 10px; } .hy-jami b { font-size: 13px; white-space: nowrap; } .hy-jami span { font-size: 12px; } }
 /* Sayt egasi paneli: hamyonlar va tasdiq belgilari (2026-12-13) */
@@ -1176,6 +1176,18 @@ html[data-tema="tun"] .hy-jami .chiq b { color: #F08A73; }
 .bh-bhm-k { color: var(--z); font-weight: 500; }
 .bh-bhm input[type="date"] { min-height: 44px; }
 .hy-bhm { opacity: .8; font-size: 13px; }
+/* Pullik xizmatlar (2026-12-18): nomi, narxi, nima uçunligi va yoqiş/öçiriş bir qatorda */
+.hy-pul { margin: 18px 0 4px; padding: 16px; border-radius: 14px; background: rgba(107,104,48,.05); border: 1px solid #DAD8C2; }
+.hy-pul-s { margin: 0; font-size: 17px; }
+.hy-xiz { display: flex; gap: 14px; align-items: flex-start; margin: 14px 0 0; padding: 14px; border-radius: 12px; border: 1px dashed #C9CFB0; background: #fff; }
+.hy-xiz.hy-on { border: 1px solid #8CCBF5; background: rgba(29,155,240,.06); }
+.hy-xiz:not(.hy-on) .hy-gal-ik { filter: grayscale(1); opacity: .5; }
+.hy-xiz-t { flex: 1; display: flex; flex-direction: column; gap: 5px; align-items: flex-start; font-size: 14px; line-height: 1.5; }
+.hy-xiz-b { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; } .hy-xiz-b b { font-size: 16px; }
+.hy-narx { font-weight: 700; color: #1D6FB8; white-space: nowrap; }
+.hy-xiz-n { opacity: .85; } .hy-xiz-h { font-weight: 600; }
+.hy-xiz > .tugma { flex: none; align-self: center; }
+@media (max-width: 560px) { .hy-xiz { flex-wrap: wrap; } .hy-xiz > .tugma { width: 100%; } }
 html[data-tema="tun"] .bh-bhm-k { color: #D3D691; }
 /* Bosh sahifa: shior ixcham (Bratan, 2026-12-13) — kompyuterda bir qator */
 .es h1 { font-size: clamp(32px, 3.5vw, 46px); line-height: 1.12; max-width: none; letter-spacing: -.024em; }
@@ -1609,6 +1621,7 @@ html[data-tema="tun"] .bs5-hm:focus-visible { outline: 3px solid #3A3C2B; }
 html[data-tema="tun"] .es-k:hover { box-shadow: 0 0 0 1px #3A3C2B, 0 22px 44px -22px rgba(47,48,22,.45); }
 html[data-tema="tun"] .es-k.es-asosiy:hover .es-o { background: #17180E; color: #B3B09A; }
 html[data-tema="tun"] .xz-tug .bs2-t1:hover { background: #5C5E28; }
+html[data-tema="tun"] .hy-pul { border: 1px solid #3A3C2B; }
 html[data-tema="tun"] .dl .bs5-p:hover { background: #222419; }
 html[data-tema="tun"] .hsa-m { background: #2A2C1F; }
 html[data-tema="tun"] .hsa-e { color: #B3B09A; }

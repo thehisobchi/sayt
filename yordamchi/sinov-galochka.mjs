@@ -37,8 +37,8 @@ await hamyonYoz(env.DB, 3, 15000, 'bonus', 'Mustaqillik bayrami', 'bonus', 1);
 tek('balanslar alohida: asosiy 40 000, bonus 15 000', H(3).balans === 40000 && H(3).bonus === 15000);
 tek('hujjati tekshirilmagan — belgi yonmaydi, pul yechilmaydi', (await galUzayt(env.DB, H(3), hz)) === false && H(3).balans === 40000);
 
-// 3) tekshirildi → yechish: avval bonus
-sql.prepare('UPDATE hamkor SET tek = 1 WHERE id = 3').run();
+// 3) tekshirildi → yechish: avval bonus (Bobur belgini özi yoqqan — rozilik)
+sql.prepare('UPDATE hamkor SET tek = 1, gal_rozi = 1 WHERE id = 3').run();
 const g = await galUzayt(env.DB, H(3), hz);
 tek('belgi 30 kunga yondi', g === hz + 30 * 86400 && H(3).gal_gacha === g);
 tek('avval bonus (15 000), keyin asosiy (29 000) yechildi', H(3).bonus === 0 && H(3).balans === 40000 - (GAL_NARX - 15000));
@@ -103,7 +103,9 @@ await api('/admin/hamyon', E, { id: 4, summa: 60000, izoh: 'Kartaga o‘tkazma 1
 tek('pul kiritildi, hamkorga xabar ketdi, kim kiritgani yozildi', H(4).balans === 60000 && yuborilgan.some((x) => x.b && x.b.chat_id === '800' && /60 000/.test(x.b.text)) && sql.prepare("SELECT kim FROM hamyon WHERE hamkor_id = 4 ORDER BY id DESC").get().kim === 1);
 tek('hujjat tasdiqlanmagan — pul tushsa ham belgi yonmaydi', !H(4).gal_gacha);
 const gb = (await api('/admin/galochka', E, { id: 4, amal: 'ber' })).j;
-tek('belgi berildi va darhol yondi (pul yetarli)', gb.yondi && H(4).tek === 1 && H(4).gal_gacha > hz && H(4).balans === 60000 - GAL_NARX);
+tek('hujjat tasdiqlandi, lekin mutaxassis belgini yoqmagan — pul yechilmaydi', !gb.yondi && H(4).tek === 1 && !H(4).gal_gacha && H(4).balans === 60000 && yuborilgan.some((x) => x.b && /Pullik xizmatlar/.test(x.b.text) && /hech narsa yechilmaydi/.test(x.b.text)));
+await api('/hamyon/avto', await sessYasa(env, 4), { yoq: true });
+tek('mutaxassis özi yoqgach — darhol yondi va bir marta yechildi', H(4).gal_rozi === 1 && H(4).gal_gacha > hz && H(4).balans === 60000 - GAL_NARX);
 tek('manfiy tuzatish balansdan oshmaydi', (await api('/admin/hamyon', E, { id: 4, summa: -999999 })).s === 400);
 await api('/admin/hamyon', E, { id: 4, summa: -1000, izoh: 'Xato kiritilgan' });
 tek('tuzatish yozuvi qo\'shildi (o\'chirilmadi)', H(4).balans === 60000 - GAL_NARX - 1000 && sql.prepare("SELECT COUNT(*) n FROM hamyon WHERE hamkor_id = 4").get().n === 3);
@@ -177,7 +179,7 @@ const kel = new Date((hz + 18000 + 5 * 86400) * 1000).toISOString().slice(0, 10)
 const bq = (await api('/admin/bhm', E, { sana: kel, qiymat: 471500 })).j;
 tek('BHM: egasi oldindan kiritadi, hozirgi narx o\'zgarmaydi, kelgusi 47 000 (yaxlitlangan)', bq.ok && bq.narx === 44000 && bq.kelgusi && bq.kelgusi.narx === 47000);
 tek('BHM: noto\'g\'ri qiymat rad etiladi', (await api('/admin/bhm', E, { sana: kel, qiymat: 5 })).s === 400 && (await api('/admin/bhm', E, { sana: '2027/01/01', qiymat: 470000 })).s === 400);
-sql.prepare("UPDATE hamkor SET tek = 1, gal_avto = 1, holat = 'tasdiq', gal_gacha = ?, balans = 200000, bonus = 0, gal_ogoh = NULL WHERE id = 3").run(hz + 20 * 86400);
+sql.prepare("UPDATE hamkor SET tek = 1, gal_rozi = 1, holat = 'tasdiq', gal_gacha = ?, balans = 200000, bonus = 0, gal_ogoh = NULL WHERE id = 3").run(hz + 20 * 86400);
 const bx = []; await galochkaCron(env.DB, async (h, m) => bx.push([h.id, m]), hz);
 const bx2 = []; await galochkaCron(env.DB, async (h, m) => bx2.push([h.id, m]), hz + 3600);
 tek('BHM o\'zgarishidan oldin avto-hamkorga bir marta xabar (yangi narx 47 000)', bx.some(([i, m]) => i === 3 && /47 000/.test(m) && /BHM/.test(m)) && !bx2.some(([, m]) => /BHM/.test(m)));
@@ -187,6 +189,18 @@ const b0 = H(3).balans; await galochkaCron(env.DB, async () => {}, kv + 7200);
 tek('kuchga kirgan kundan keyingi uzaytirishda yangi narx yechiladi', H(3).balans === b0 - 47000);
 tek('BHM: o\'tgan sanani o\'chirib bo\'lmaydi, jurnalga yozildi', (await api('/admin/bhm', E, { ochir: '2026-09-01' })).s === 400 && sql.prepare("SELECT COUNT(*) n FROM jurnal WHERE amal = 'bhm'").get().n === 1);
 tek('BHM: kelgusi qiymatni o\'chirish', (await api('/admin/bhm', E, { ochir: kel })).j.kelgusi === null);
+
+// 12) Bratan qoidasi (2026-12-18): rozilik bölmasa — hamyon töldirilsa ham, bonus berilsa ham, muddati tugasa ham pul yechilmaydi
+sql.prepare("UPDATE hamkor SET tek = 1, gal_rozi = 0, gal_gacha = NULL, balans = 0, bonus = 0, holat = 'tasdiq', gal_ogoh = NULL WHERE id = 2").run();
+await api('/admin/hamyon', E, { id: 2, summa: 100000, izoh: 'Sinov töldiriş' });
+await api('/admin/bonus', E, { idlar: [2], summa: 50000, sabab: 'Sinov bonus' });
+tek('rozilik yöq: töldiriş va bonusdan keyin pul yechilmadi, belgi yönmadi', H(2).balans === 100000 && H(2).bonus === 50000 && !H(2).gal_gacha);
+sql.prepare('UPDATE hamkor SET gal_gacha = ? WHERE id = 2').run(hz + 2 * 86400); yuborilgan.length = 0;
+await galochkaCron(env.DB, async (h, m) => { yuborilgan.push({ b: { chat_id: h.tg_id || h.id, text: m } }); }, hz);
+tek('rozilik yöq: tugaşidan 3 kun oldin «davom ettiriş uçun yoqing» xabari, pul yechilmadi', H(2).balans === 100000 && yuborilgan.some((x) => x.b && x.b.chat_id && /o'zi uzaytirilmaydi/.test(x.b.text)));
+sql.prepare('UPDATE hamkor SET gal_gacha = ? WHERE id = 2').run(hz - 60);
+await galochkaCron(env.DB, async (h, m) => { yuborilgan.push({ b: { chat_id: h.tg_id || h.id, text: m } }); }, hz);
+tek('rozilik yöq: muddat tugadi — uzaytirilmadi, pul yechilmadi', H(2).balans === 100000 && H(2).bonus === 50000);
 
 for (const [n, v] of ok) console.log(v ? 'OK  ' : 'XATO', n);
 console.log(ok.every((x) => x[1]) ? `HAMMASI O'TDI (${ok.length})` : 'XATO BOR');

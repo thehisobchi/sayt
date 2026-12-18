@@ -50,7 +50,7 @@
         amal('/admin/bhm', { sana: sn.value, qiymat: v }, sb, function (j) { bhmQiymat = { s: '', q: '' }; return { uz: '✓ BHM saqlandi. ' + sanaKor(sn.value) + ' dan belgi narxi: ' + som(Math.round(v * j.foiz / 100000) * 1000) + ' söm.', ru: '✓ БРВ сохранена. С ' + sanaKor(sn.value) + ' цена отметки: ' + som(Math.round(v * j.foiz / 100000) * 1000) + ' сум.' }; });
       });
       f.appendChild(sn); f.appendChild(qi); f.appendChild(sb); w.appendChild(f);
-      w.appendChild(el('p', 'kich-izoh', 'BHM farmon bilan özgarganda yangi miqdorni va kuçga kiriş sanasini kiriting. Şu kundan sayt, bot va hisob-kitob özi yangi narxga ötadi; avtomatik uzaytirişi yoqilgan hamkorlarga 10 kun oldin bot xabar beradi. Tölangan muddat eski narxda qoladi.', 'При изменении БРВ указом введите новый размер и дату вступления в силу. С этого дня сайт, бот и расчёты сами перейдут на новую цену; партнёрам с автопродлением бот сообщит за 10 дней. Оплаченный срок остаётся по старой цене.'));
+      w.appendChild(el('p', 'kich-izoh', 'BHM farmon bilan özgarganda yangi miqdorni va kuçga kiriş sanasini kiriting. Şu kundan sayt, bot va hisob-kitob özi yangi narxga ötadi; tasdiq belgisini yoqqan hamkorlarga 10 kun oldin bot xabar beradi. Tölangan muddat eski narxda qoladi.', 'При изменении БРВ указом введите новый размер и дату вступления в силу. С этого дня сайт, бот и расчёты сами перейдут на новую цену; партнёрам с автопродлением бот сообщит за 10 дней. Оплаченный срок остаётся по старой цене.'));
     }
     q.appendChild(w);
   }
@@ -81,8 +81,8 @@
     cb.addEventListener('change', function () { if (cb.checked) tanlangan[h.id] = 1; else delete tanlangan[h.id]; bonusKut = false; chiz(); });
     var nm = el('div', 'bh-nm'); nm.appendChild(el('b', '', h.nom)); var hl = HOLAT[h.holat];
     nm.appendChild(el('span', '', h.raqam + (h.shahar ? ' · ' + h.shahar : '') + (hl ? ' · ' + hl[0] : ''), h.raqam + (h.shahar ? ' · ' + h.shahar : '') + (hl ? ' · ' + hl[1] : '')));
-    var bg = h.faol ? el('span', 'bh-bel faol', '✓ ' + kun(h.gacha) + ' gaça' + (h.avto ? '' : ' · avto öçiq'), '✓ до ' + kun(h.gacha) + (h.avto ? '' : ' · автопродление выкл.'))
-      : h.tek ? el('span', 'bh-bel tek', 'Tekşirilgan, pul kutilmoqda', 'Проверен, ждёт оплату') : el('span', 'bh-bel', 'Belgisiz', 'Без отметки');
+    var bg = h.faol ? el('span', 'bh-bel faol', '✓ ' + kun(h.gacha) + ' gaça' + (h.avto ? '' : ' · uzaytirilmaydi (yoqmagan)'), '✓ до ' + kun(h.gacha) + (h.avto ? '' : ' · не продлевается (не включал)'))
+      : h.tek ? (h.avto ? el('span', 'bh-bel tek', 'Tekşirilgan, yoqqan — pul kutilmoqda', 'Проверен, включил — ждёт оплату') : el('span', 'bh-bel tek', 'Tekşirilgan, belgini yoqmagan', 'Проверен, отметку не включал')) : el('span', 'bh-bel', 'Belgisiz', 'Без отметки');
     var bl = el('div', 'bh-bal'); bl.appendChild(el('span', '', som(h.asosiy) + ' söm', som(h.asosiy) + ' сум')); if (h.bonus) bl.appendChild(el('span', 'bonus', '+ ' + som(h.bonus) + ' bonus', '+ ' + som(h.bonus) + ' бонус'));
     if (r('bonus')) bosh.appendChild(cb); else bosh.classList.add('bh-b-cbsiz');
     bosh.appendChild(nm); bosh.appendChild(bg); bosh.appendChild(bl); li.appendChild(bosh);

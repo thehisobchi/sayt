@@ -1,5 +1,5 @@
 /* THE HISOBCHI: hamkor kabinetidagi «Hamyon va tasdiq belgisi» bo'limi (2026-12-13). sayt.js dan OLDIN ulanadi.
-   Ikki balans: asosiy (hamkor tashlagan pul) va bonus (THE HISOBCHI sovg'asi). Tasdiq belgisi oyiga narx — hamyondan avtomatik.
+   Ikki balans: asosiy (hamkor tashlagan pul) va bonus (THE HISOBCHI sovg'asi). Pullik xizmat (tasdiq belgisi) faqat mutaxassis özi yoqsa yechiladi (2026-12-18).
    Tarix yillar bo'yicha (o'tgan yil bilan aralashib ketmasin). Matnlar sayt yozuvida (yangi alifbo), sayt.js boshqa yozuvga o'giradi. */
 (function () {
   'use strict';
@@ -29,28 +29,42 @@
   // keyingi uzaytirish narxi: BHM o'zgarishi sanasidan keyin tushsa — yangi narx (to'langan muddat eski narxda)
   function keyingi(gacha) { var k = D.narx_hol && D.narx_hol.kelgusi; return k && gacha >= k.vaqt ? k.narx : D.narx; }
   function bf() { return (D.narx_hol && D.narx_hol.foiz) || 10; }
-  function holat(q) {
-    var g = D.galochka, w = el('div', 'hy-gal' + (g.faol ? ' faol' : '')), ik = el('span', 'hy-gal-ik'); ik.innerHTML = GAL; w.appendChild(ik);
-    var t = el('div', 'hy-gal-t');
-    if (g.faol) { t.appendChild(el('b', '', 'Tasdiq belgisi faol', 'Отметка «Проверено» активна')); t.appendChild(el('span', '', kun(g.gacha) + ' gaça. Keyingi oy: ' + som(keyingi(g.gacha)) + ' söm.', 'До ' + kun(g.gacha) + '. Следующий месяц: ' + som(keyingi(g.gacha)) + ' сум.')); }
-    else if (g.tek) { t.appendChild(el('b', '', 'Hujjatlaringiz tasdiqlangan', 'Документы проверены')); t.appendChild(el('span', '', 'Belgi hamyonda ' + som(D.narx) + ' söm bölganda özi yonadi.', 'Отметка включится сама, когда на кошельке будет ' + som(D.narx) + ' сум.')); }
-    else {
-      t.appendChild(el('b', '', 'Tasdiq belgisi — oyiga ' + som(D.narx) + ' söm', 'Отметка «Проверено» — ' + som(D.narx) + ' сум в месяц'));
-      t.appendChild(el('span', 'hy-bhm', 'Narx — BHMning ' + bf() + ' foizi, BHM özgarsa özi yangilanadi.', 'Цена — ' + bf() + '% БРВ, при изменении БРВ обновляется сама.'));
-      t.appendChild(el('span', '', 'Oliş uçun YaTT yoki MÇJ guvohnomangizni yuboring — tekşirilgaç belgi yonadi.', 'Отправьте свидетельство ИП или ООО — после проверки отметка включится.'));
+  // Pullik xizmatlar (Bratan, 2026-12-18): hammasi bir joyda — nomi, narxi, nima uçunligi va yoqiş/öçiriş. Hech narsa mutaxassis özi yoqmaguncha yechilmaydi.
+  function pullik(q) {
+    var g = D.galochka, w = el('div', 'hy-pul');
+    w.appendChild(el('h3', 'hy-pul-s', 'Pullik xizmatlar', 'Платные услуги'));
+    w.appendChild(el('p', 'hy-izoh', 'Pul faqat siz özingiz yoqqan xizmat uçun yechiladi. Hamyonni töldiriş hech qaysi xizmatni yoqmaydi.', 'Деньги списываются только за услуги, которые вы включили сами. Пополнение кошелька ничего не включает.'));
+    var r = el('div', 'hy-xiz' + (g.avto ? ' hy-on' : '')), ik = el('span', 'hy-gal-ik'); ik.innerHTML = GAL; r.appendChild(ik);
+    var t = el('div', 'hy-xiz-t');
+    var b1 = el('div', 'hy-xiz-b'); b1.appendChild(el('b', '', 'Tasdiq belgisi', 'Отметка «Проверено»')); b1.appendChild(el('span', 'hy-narx', som(D.narx) + ' söm / 30 kun', som(D.narx) + ' сум / 30 дней')); t.appendChild(b1);
+    t.appendChild(el('span', 'hy-xiz-n', 'Nima beradi: «Xizmatlar» bölimida nomingiz yonida tasdiq belgisi, röyxatda boşqalardan yuqorida turasiz, e’loningiz 30 kunda yaşirinmaydi.', 'Что даёт: отметка рядом с названием в разделе «Услуги», вы выше других в списке, объявление не скрывается через 30 дней.'));
+    t.appendChild(el('span', 'hy-bhm', 'Narx — BHMning ' + bf() + ' foizi; BHM özgarsa, yangi narx keyingi 30 kundan qöllanadi.', 'Цена — ' + bf() + '% БРВ; при изменении БРВ новая цена действует со следующих 30 дней.'));
+    var hl;
+    if (g.faol) hl = [kun(g.gacha) + ' gaça tölangan. ' + (g.avto ? 'Keyin yana ' + som(keyingi(g.gacha)) + ' söm yechilib, 30 kunga uzayadi.' : 'Keyin uzaytirilmaydi — pul yechilmaydi.'), 'Оплачено до ' + kun(g.gacha) + '. ' + (g.avto ? 'Затем снова спишется ' + som(keyingi(g.gacha)) + ' сум и продлится на 30 дней.' : 'Дальше не продлевается — деньги не спишутся.')];
+    else if (g.avto && !g.tek) hl = ['Yoqilgan. Hujjatingiz tekşirilgaç, hamyondan ' + som(D.narx) + ' söm yechilib, belgi yonadi.', 'Включено. После проверки документа с кошелька спишется ' + som(D.narx) + ' сум и отметка включится.'];
+    else if (g.avto) hl = ['Yoqilgan, lekin hamyonda mablağ yetarli emas — töldirilsa belgi yonadi.', 'Включено, но на кошельке недостаточно средств — после пополнения отметка включится.'];
+    else hl = ['Öçirilgan. Pul yechilmaydi.', 'Выключено. Деньги не списываются.'];
+    t.appendChild(el('span', 'hy-xiz-h', hl[0], hl[1]));
+    if (!g.tek) {
+      t.appendChild(el('span', '', 'Belgi faqat YaTT yoki MÇJ guvohnomasi tekşirilgan mutaxassisga beriladi.', 'Отметка выдаётся только после проверки свидетельства ИП или ООО.'));
       var h = el('a', 'kich', 'Hujjat yuboriş', 'Отправить документ'); h.href = ALOQA + 'galochka'; h.target = '_blank'; h.rel = 'noopener'; t.appendChild(h);
     }
-    w.appendChild(t); q.appendChild(w);
-    var im = el('ul', 'hy-imt');
-    [['«Xizmatlar» bölimida nomingiz yonida tasdiq belgisi', 'Отметка рядом с названием в разделе «Услуги»'], ['Röyxatda boşqalardan yuqorida turasiz', 'Вы выше других в списке'], ['E’loningiz 30 kunda yaşirinmaydi', 'Объявление не скрывается через 30 дней']].forEach(function (s) { im.appendChild(el('li', '', s[0], s[1])); });
-    q.appendChild(im);
-    if (g.tek || g.faol) {
-      var l = el('label', 'hy-avto'), c = document.createElement('input'); c.type = 'checkbox'; c.checked = !!g.avto;
-      c.addEventListener('change', function () { if (band) return; band = true; c.disabled = true; sor('/hamyon/avto', { yoq: c.checked }).then(function () { band = false; yukla(); }).catch(function () { band = false; c.disabled = false; }); });
-      l.appendChild(c); l.appendChild(el('span', '', 'Avtomatik uzaytiriş: muddat tugaganda hamyondan yeçiladi', 'Автопродление: списывается с кошелька по окончании срока'));
-      q.appendChild(l);
-    }
-    q.appendChild(el('p', 'hy-izoh', 'Tölov töxtasa, belgi va imtiyozlar ham töxtaydi.', 'Если оплата прекращается, отметка и преимущества тоже отключаются.'));
+    r.appendChild(t);
+    var tb = el('button', g.avto ? 'tugma' : 'tugma asosiy', g.avto ? 'Öçiriş' : 'Yoqiş', g.avto ? 'Выключить' : 'Включить'); tb.type = 'button';
+    tb.setAttribute('aria-pressed', String(!!g.avto));
+    tb.addEventListener('click', function () {
+      if (band) return;
+      var ru = til() === 'ru', yoq = !g.avto, savol = yoq
+        ? (ru ? 'Включить отметку «Проверено»?\n\n' + (g.tek ? 'Сейчас с кошелька спишется ' + som(D.narx) + ' сум (если хватает средств)' : 'После проверки документа с кошелька спишется ' + som(D.narx) + ' сум') + ', далее — каждые 30 дней. Выключить можно в любой момент: следующего списания не будет.'
+              : 'Tasdiq belgisini yoqasizmi?\n\n' + (g.tek ? 'Hozir hamyondan ' + som(D.narx) + ' söm yechiladi (mablağ yetsa)' : 'Hujjatingiz tekşirilgaç hamyondan ' + som(D.narx) + ' söm yechiladi') + ', keyin har 30 kunda. Istalgan payt öçirsangiz, keyingi yechiş bölmaydi.')
+        : (ru ? 'Выключить отметку «Проверено»?' + (g.faol ? '\n\nОна останется до ' + kun(g.gacha) + ' (уже оплачено), потом не продлится и деньги не спишутся.' : '') : 'Tasdiq belgisini öçirasizmi?' + (g.faol ? '\n\nU ' + kun(g.gacha) + ' gaça turadi (tölangan), keyin uzaytirilmaydi va pul yechilmaydi.' : ''));
+      if (!window.confirm(savol)) return;
+      band = true; tb.disabled = true;
+      sor('/hamyon/avto', { yoq: yoq }).then(function () { band = false; yukla(); }).catch(function () { band = false; tb.disabled = false; });
+    });
+    r.appendChild(tb); w.appendChild(r);
+    w.appendChild(el('p', 'hy-izoh', 'Boşqa hamma narsa bepul: e’lon joylaştiriş va uzaytiriş, mijozlar bilan yozişiş, soliq kalendari, kalkulyatorlar, THOffice, THIjara (10 tagaça obyekt).', 'Всё остальное бесплатно: размещение и продление объявления, переписка с клиентами, налоговый календарь, калькуляторы, THOffice, THIjara (до 10 объектов).'));
+    q.appendChild(w);
   }
   function balans(q) {
     var r = el('div', 'hy-bal');
@@ -113,8 +127,8 @@
   function chiz() {
     J.textContent = ''; if (!D || D.egasi) return;
     var q = el('div', 'qut hy'); q.id = 'hamyon';
-    q.appendChild(el('h2', '', 'Hamyon va tasdiq belgisi', 'Кошелёк и отметка «Проверено»'));
-    balans(q); otkazma(q); holat(q); tarix(q);
+    q.appendChild(el('h2', '', 'Hamyon', 'Кошелёк'));
+    pullik(q); balans(q); otkazma(q); tarix(q);
     q.appendChild(el('p', 'hy-izoh hy-oxir', 'Hamyonga tuşgan mablağ THE HISOBCHI xizmatlari uçun oldindan tölov hisoblanadi va faqat platforma içida — tasdiq belgisi va boşqa xizmatlarimiz uçun işlatiladi. Mablağ heç qanday şaklda qaytarilmaydi: naqd pulda ham, kartaga yoki hisob raqamiga ötkazma orqali ham. Bonus balans boşqa mutaxassisga ötkazilmaydi. Şu sababli hamyonni kerakli summaga töldirişingizni tavsiya qilamiz.', 'Средства, поступившие на кошелёк, — предоплата за услуги THE HISOBCHI и используются только внутри платформы: для отметки «Проверено» и других наших услуг. Средства не возвращаются ни в какой форме — ни наличными, ни переводом на карту или банковский счёт. Бонусный баланс другому специалисту не передаётся. Поэтому рекомендуем пополнять кошелёк на нужную сумму.'));
     var of = el('a', 'hy-of', 'Mutaxassislar uçun ommaviy oferta', 'Публичная оферта для специалистов'); of.href = 'hamkor-oferta.html'; q.appendChild(of);
     J.appendChild(q);
@@ -123,7 +137,7 @@
   // kabinet.js o'z qismini qayta chizganda bo'lim qayta joyiga qo'yiladi.
   (function () {
     var K = document.getElementById('kabinet'); if (!K || !window.MutationObserver) return;
-    function joyla() { if (window.thHisobQobiq) return;   // yagona hisob kabinetida hamyon «Obuna va tölovlar» bölimida turadi
+    function joyla() { if (window.thHisobQobiq) return;   // yagona hisob kabinetida hamyon «Hamyon va obuna» bölimida turadi
       var q = K.querySelector(':scope > .qut'); if (q && J.parentNode !== K) K.insertBefore(J, q); else if (q && J.nextSibling !== q) K.insertBefore(J, q); }
     new MutationObserver(function () { if (J.firstChild) joyla(); }).observe(K, { childList: true });
     var eski = chiz; chiz = function () { eski(); if (J.firstChild) joyla(); };
