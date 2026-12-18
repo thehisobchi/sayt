@@ -33,7 +33,7 @@
   function pullik(q) {
     var g = D.galochka, w = el('div', 'hy-pul');
     w.appendChild(el('h3', 'hy-pul-s', 'Pullik xizmatlar', 'Платные услуги'));
-    w.appendChild(el('p', 'hy-izoh', 'Pul faqat siz özingiz yoqqan xizmat uçun yechiladi. Hamyonni töldiriş hech qaysi xizmatni yoqmaydi.', 'Деньги списываются только за услуги, которые вы включили сами. Пополнение кошелька ничего не включает.'));
+    w.appendChild(el('p', 'hy-izoh', 'Pul faqat siz özingiz yoqqan xizmat uçun yechiladi. Hamyonni töldiriş hech qaysi xizmatni yoqmaydi. Har bir yechişdan 3 kun oldin Telegram orqali ogohlantiramiz.', 'Деньги списываются только за услуги, которые вы включили сами. Пополнение кошелька ничего не включает. За 3 дня до каждого списания предупредим в Telegram.'));
     var r = el('div', 'hy-xiz' + (g.avto ? ' hy-on' : '')), ik = el('span', 'hy-gal-ik'); ik.innerHTML = GAL; r.appendChild(ik);
     var t = el('div', 'hy-xiz-t');
     var b1 = el('div', 'hy-xiz-b'); b1.appendChild(el('b', '', 'Tasdiq belgisi', 'Отметка «Проверено»')); b1.appendChild(el('span', 'hy-narx', som(D.narx) + ' söm / 30 kun', som(D.narx) + ' сум / 30 дней')); t.appendChild(b1);

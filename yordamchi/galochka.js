@@ -179,7 +179,14 @@ export async function galochkaCron(db, yoz, hz = soniya()) {
   }
   const e = await db.prepare("SELECT * FROM hamkor WHERE tek = 1 AND gal_rozi = 1 AND gal_gacha > ? AND gal_gacha <= ? AND holat = 'tasdiq'").bind(hz, hz + 7 * 86400).all();
   for (const h of e.results || []) {
-    const yetadi = (h.bonus || 0) + (h.balans || 0) >= GAL_NARX; if (yetadi) continue;
+    const yetadi = (h.bonus || 0) + (h.balans || 0) >= GAL_NARX;
+    if (yetadi) {   // pul yetadi — baribir 3 kun oldin bir marta ogohlantiramiz: «bilmasdan pul ketdi» bölmasin (Bratan, 2026-12-18)
+      if (h.gal_gacha - hz > 3 * 86400 || String(h.gal_ogoh || '').includes('u3')) continue;
+      const nr = await galNarx(db, h.gal_gacha);
+      await yoz(h, `ℹ️ ${sana(h.gal_gacha)} kuni hamyoningizdan ${som(nr)} so'm yechiladi va tasdiq belgisi yana 30 kunga uzaytiriladi. Kerak bo'lmasa, shu kungacha kabinetdagi «Hamyon va obuna» → «Pullik xizmatlar» bo'limida o'chiring — pul yechilmaydi.\n\nℹ️ ${sana(h.gal_gacha)} с кошелька спишется ${som(nr)} сум и отметка «Проверено» продлится ещё на 30 дней. Если не нужна — до этой даты выключите её в кабинете: «Кошелёк и подписки» → «Платные услуги», и деньги не спишутся.`);
+      await db.prepare('UPDATE hamkor SET gal_ogoh = ? WHERE id = ?').bind([...new Set(String(h.gal_ogoh || '').split(',').filter(Boolean).concat('u3'))].join(','), h.id).run(); n.ogoh++;
+      continue;
+    }
     const bel = h.gal_gacha - hz <= 3 * 86400 ? 'k3' : 'k7'; if (String(h.gal_ogoh || '').includes(bel)) continue;
     const kerak = GAL_NARX - (h.bonus || 0) - (h.balans || 0), kun = Math.ceil((h.gal_gacha - hz) / 86400);
     await yoz(h, `Tasdiq belgingiz ${kun} kundan keyin (${sana(h.gal_gacha)}) uzaytiriladi. Hamyonda ${som((h.bonus || 0) + (h.balans || 0))} so'm bor — yana ${som(kerak)} so'm kerak.\n\nОтметка «Проверено» продлевается через ${kun} дн. (${sana(h.gal_gacha)}). На кошельке ${som((h.bonus || 0) + (h.balans || 0))} сум — не хватает ${som(kerak)} сум.`);

@@ -202,6 +202,12 @@ sql.prepare('UPDATE hamkor SET gal_gacha = ? WHERE id = 2').run(hz - 60);
 await galochkaCron(env.DB, async (h, m) => { yuborilgan.push({ b: { chat_id: h.tg_id || h.id, text: m } }); }, hz);
 tek('rozilik yöq: muddat tugadi — uzaytirilmadi, pul yechilmadi', H(2).balans === 100000 && H(2).bonus === 50000);
 
+// 13) rozi va pul yetadi: yechishdan 3 kun oldin bir marta ogohlantiriladi, pul hali yechilmaydi
+sql.prepare("UPDATE hamkor SET gal_rozi = 1, gal_gacha = ?, gal_ogoh = NULL WHERE id = 2").run(hz + 2 * 86400); yuborilgan.length = 0;
+await galochkaCron(env.DB, async (h, m) => { yuborilgan.push({ b: { chat_id: h.tg_id || h.id, text: m } }); }, hz);
+await galochkaCron(env.DB, async (h, m) => { yuborilgan.push({ b: { chat_id: h.tg_id || h.id, text: m } }); }, hz + 3600);
+tek('rozi, pul yetadi: 3 kun oldin bir marta «… so\'m yechiladi, kerak bo\'lmasa o\'chiring», pul yechilmadi', yuborilgan.filter((x) => /yechiladi va tasdiq belgisi yana 30 kunga/.test(x.b.text)).length === 1 && H(2).balans === 100000 && H(2).bonus === 50000);
+
 for (const [n, v] of ok) console.log(v ? 'OK  ' : 'XATO', n);
 console.log(ok.every((x) => x[1]) ? `HAMMASI O'TDI (${ok.length})` : 'XATO BOR');
 process.exit(ok.every((x) => x[1]) ? 0 : 1);
