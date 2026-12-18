@@ -54,7 +54,7 @@
     var t = el('div', 'kx-t');
     t.appendChild(el('p', '', 'Korxonangizga buxgalter kerakmi? «Xizmatlar» bölimidan tanlang va unga töğridan-töğri yozing.', 'Нужен бухгалтер? Выберите в разделе «Услуги» и напишите ему напрямую.'));
     var a1 = el('a', 'tugma asosiy', 'Buxgalter topiş', 'Найти бухгалтера'); a1.href = 'hamkorlar.html?y=buxgalteriya'; t.appendChild(a1);
-    var a2 = el('a', 'tugma', 'Soliq kalendari', 'Налоговый календарь'); a2.href = 'kalendar.html?rejim=' + (o.qqs ? 'qqs' : 'aylanma'); t.appendChild(a2);
+    var a2 = el('a', 'tugma', 'Soliq kalendari', 'Налоговый календарь'); a2.href = 'kalendar.html?tur=' + (o.qqs ? 'qqs,foyda,ish,moliya' : 'ayl,ish,moliya'); t.appendChild(a2);
     natija.appendChild(t);
     document.title = (o.qisqa || o.nom || o.stir) + ' — STIR ' + o.stir + ' — THE HISOBCHI';
   }

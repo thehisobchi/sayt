@@ -1,7 +1,10 @@
 // THE HISOBCHI — soliq kalendari va @TheHisobchiAloqaBot eslatmalari (Bratan bilan kelishilgan, 2026-12-11).
 // Muddatlar Soliq kodeksidagi oylik/choraklik/yillik qoidalardan hisoblanadi; dam olish yoki bayram kuniga to'g'ri
 // kelsa keyingi ish kuniga suriladi. Bayram jadvali sozlama 'kal_bayram' da (boshqaruvdan o'zgartiriladi), farmon
-// chiqmaguncha hayit sanalari «taxminiy». Profil: rejim (qqs | aylanma), xodim (0/1), mulk (mol-mulk/yer: 0/1).
+// chiqmaguncha hayit sanalari «taxminiy».
+// 2026-12-18 (Bratan qarori): korxona emas — soliq turlari yoqiladi/öchiriladi (bir vaqtda bir neçtasi), bepul va cheklovsiz.
+// Turlar: ayl (aylanma soliq), qqs, foyda, ish (JShDS, ijtimoiy soliq, INPS), mulk (mol-mulk va yer), moliya (yillik moliyaviy hisobot).
+// Eski profil (rejim/xodim/mulk) avtomatik turlarga ögiriladi.
 // Eslatma: muddatdan 3 kun va 1 kun oldin, kunlik cron (Toshkent 09:07) ichida. Har eslatma tagida ariza tugmasi.
 
 const KUN = 86400;
@@ -28,10 +31,11 @@ export async function kalJadval(db) {
   await db.batch([
     db.prepare(`CREATE TABLE IF NOT EXISTS kal_obuna (
       chat_id TEXT PRIMARY KEY, rejim TEXT, xodim INTEGER, mulk INTEGER, faol INTEGER NOT NULL DEFAULT 0,
-      yaratildi INTEGER NOT NULL, ozgardi INTEGER)`),
+      yaratildi INTEGER NOT NULL, ozgardi INTEGER, tur TEXT)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS kal_yuborildi (chat_id TEXT NOT NULL, kalit TEXT NOT NULL, vaqt INTEGER NOT NULL, PRIMARY KEY (chat_id, kalit))`),
     db.prepare('CREATE TABLE IF NOT EXISTS sozlama (k TEXT PRIMARY KEY, v TEXT)'),
   ]);
+  try { await db.prepare('ALTER TABLE kal_obuna ADD COLUMN tur TEXT').run(); } catch (e) { /* bor */ }
   tayyor = true;
 }
 
@@ -65,15 +69,25 @@ export function ishKuni(s, bset) {
 const oyUz = (m) => OYLAR_UZ[m - 1], oyRu = (m) => OYLAR_RU[m - 1];
 const otgan = (y, m) => (m === 1 ? [y - 1, 12] : [y, m - 1]);
 
-// Bir oy (y, m) ichidagi muddatlar. p: { rejim, xodim, mulk }
+export const TURLAR = ['ayl', 'qqs', 'foyda', 'ish', 'mulk', 'moliya'];
+export const TUR_NOM = { ayl: ['Aylanma soliq', 'Налог с оборота'], qqs: ['QQS', 'НДС'], foyda: ['Foyda solig‘i', 'Налог на прибыль'], ish: ['Ish haqi soliqlari (JShDS, ijtimoiy soliq, INPS)', 'Налоги с зарплаты (НДФЛ, соцналог, ИНПС)'], mulk: ['Mol-mulk va yer solig‘i', 'Налог на имущество и земельный налог'], moliya: ['Yillik moliyaviy hisobot', 'Годовая финансовая отчётность'] };
+// profil → turlar to'plami (yangi: p.tur = 'ayl,qqs,...'; eski: rejim/xodim/mulk)
+export function turlar(p) {
+  if (p && typeof p.tur === 'string') return new Set(p.tur.split(',').filter((t) => TURLAR.includes(t)));
+  const t = new Set(); if (!p) return t;
+  if (p.rejim === 'qqs') { t.add('qqs'); t.add('foyda'); } else if (p.rejim === 'aylanma') t.add('ayl');
+  if (Number(p.xodim)) t.add('ish'); if (Number(p.mulk)) t.add('mulk'); if (p.rejim) t.add('moliya');
+  return t;
+}
+// Bir oy (y, m) ichidagi muddatlar. p: { tur } yoki eski { rejim, xodim, mulk }
 export function oyMuddatlari(y, m, p) {
-  const r = [];
+  const r = [], T = turlar(p);
   const [oy, om] = otgan(y, m);
-  const qqs = p.rejim === 'qqs', ayl = p.rejim === 'aylanma';
+  const qqs = T.has('qqs'), ayl = T.has('ayl'), foyda = T.has('foyda'), umumiy = qqs || foyda, ikkala = umumiy && ayl;
   const add = (kun, kalit, uz, ru, tur) => r.push({ asl: iso(y, m, Math.min(kun, oyKunlari(y, m))), kalit: `${kalit}:${y}-${pad(m)}`, uz, ru, tur });
   const davrUz = `${oy}-yil ${oyUz(om)}`, davrRu = `${oyRu(om)} ${oy} г.`;
 
-  if (p.xodim) {
+  if (T.has('ish')) {
     add(15, 'jshds', `JShDS va ijtimoiy soliq hisoboti va to‘lovi, INPS reyestri va badallari — ${davrUz} uchun` + (m === 2 ? ` (${y - 1}-yil uchun yillik hisobot ham)` : ''),
       `НДФЛ и социальный налог: отчёт и уплата, реестр и взносы ИНПС — за ${davrRu}` + (m === 2 ? ` (а также годовой отчёт за ${y - 1} г.)` : ''), 'xodim');
   }
@@ -81,26 +95,27 @@ export function oyMuddatlari(y, m, p) {
     add(15, 'aylanma', `Aylanmadan olinadigan soliq hisoboti va to‘lovi — ${davrUz} uchun` + (m === 2 ? ` (${y - 1}-yil uchun yillik hisobot ham)` : ''),
       `Налог с оборота: отчёт и уплата — за ${davrRu}` + (m === 2 ? ` (а также годовой отчёт за ${y - 1} г.)` : ''), 'soliq');
   }
-  if (qqs) {
-    add(20, 'qqs', `QQS hisoboti va to‘lovi — ${davrUz} uchun`, `НДС: отчёт и уплата — за ${davrRu}`, 'soliq');
+  if (qqs) add(20, 'qqs', `QQS hisoboti va to‘lovi — ${davrUz} uchun`, `НДС: отчёт и уплата — за ${davrRu}`, 'soliq');
+  if (foyda) {
     if (m === 4 || m === 7 || m === 10) {
       const ch = m === 4 ? 'I' : m === 7 ? 'II' : 'III';
       add(20, 'foyda', `Foyda solig‘i hisob-kitobi va to‘lovi — ${y}-yil ${ch} chorak uchun`, `Налог на прибыль: расчёт и уплата — за ${ch} квартал ${y} г.`, 'soliq');
     }
     if (m === 3) add(1, 'foyda-yil', `Foyda solig‘i yillik hisoboti va to‘lovi — ${y - 1}-yil uchun`, `Налог на прибыль: годовой отчёт и уплата — за ${y - 1} г.`, 'soliq');
   }
-  if (p.mulk) {
-    if (qqs) {
-      add(10, 'mulk-oy', `Mol-mulk solig‘i bo‘nak to‘lovi va yer solig‘i (1/12 qismi) — ${y}-yil ${oyUz(m)} uchun`, `Авансовый платёж налога на имущество и земельный налог (1/12) — за ${oyRu(m)} ${y} г.`, 'mulk');
+  if (T.has('mulk')) {
+    const izU = (k) => (ikkala ? (k ? ' (QQS va foyda solig‘i to‘lovchilar uchun)' : ' (aylanma soliq to‘lovchilar uchun)') : ''), izR = (k) => (ikkala ? (k ? ' (для плательщиков НДС и налога на прибыль)' : ' (для плательщиков налога с оборота)') : '');
+    if (umumiy) {
+      add(10, 'mulk-oy', `Mol-mulk solig‘i bo‘nak to‘lovi va yer solig‘i (1/12 qismi) — ${y}-yil ${oyUz(m)} uchun${izU(true)}`, `Авансовый платёж налога на имущество и земельный налог (1/12) — за ${oyRu(m)} ${y} г.${izR(true)}`, 'mulk');
     }
     if (ayl && (m === 3 || m === 6 || m === 9 || m === 12)) {
       const ch = { 3: 'I', 6: 'II', 9: 'III', 12: 'IV' }[m];
-      add(20, 'mulk-chorak', `Mol-mulk solig‘i bo‘nak to‘lovi va yer solig‘i (1/4 qismi) — ${y}-yil ${ch} chorak uchun`, `Авансовый платёж налога на имущество и земельный налог (1/4) — за ${ch} квартал ${y} г.`, 'mulk');
+      add(20, 'mulk-chorak', `Mol-mulk solig‘i bo‘nak to‘lovi va yer solig‘i (1/4 qismi) — ${y}-yil ${ch} chorak uchun${izU(false)}`, `Авансовый платёж налога на имущество и земельный налог (1/4) — за ${ch} квартал ${y} г.${izR(false)}`, 'mulk');
     }
     if (m === 1) add(20, 'mulk-malumot', `Mol-mulk solig‘i bo‘naklari ma’lumotnomasi va yer solig‘i hisoboti — ${y}-yil uchun`, `Справка об авансовых платежах по налогу на имущество и отчёт по земельному налогу — на ${y} г.`, 'mulk');
     if (m === 3) add(1, 'mulk-yil', `Mol-mulk solig‘i yillik hisoboti va to‘lovi — ${y - 1}-yil uchun`, `Налог на имущество: годовой отчёт и уплата — за ${y - 1} г.`, 'mulk');
   }
-  if (m === 3) add(1, 'moliya-yil', `Yillik moliyaviy hisobot (BHMS) — ${y - 1}-yil uchun`, `Годовая финансовая отчётность (НСБУ) — за ${y - 1} г.`, 'hisobot');
+  if (T.has('moliya') && m === 3) add(1, 'moliya-yil', `Yillik moliyaviy hisobot (BHMS) — ${y - 1}-yil uchun`, `Годовая финансовая отчётность (НСБУ) — за ${y - 1} г.`, 'hisobot');
   return r;
 }
 
@@ -115,6 +130,7 @@ export async function oyRoyxat(db, y, m, p) {
 }
 
 export function profilOqi(o) {
+  if (o.tur != null) return { tur: String(o.tur).split(',').filter((t) => TURLAR.includes(t)).join(',') };
   const rejim = o.rejim === 'qqs' || o.rejim === 'aylanma' ? o.rejim : null;
   return { rejim, xodim: String(o.xodim) === '1' ? 1 : 0, mulk: String(o.mulk) === '1' ? 1 : 0 };
 }
@@ -127,7 +143,7 @@ export async function kalYol(req, url, db, javob) {
   if (url.pathname !== '/kalendar' || req.method !== 'GET') return null;
   await kalJadval(db);
   const p = profilOqi(Object.fromEntries(url.searchParams));
-  if (!p.rejim) return javob({ xato: 'rejim' }, 400);
+  if (!turlar(p).size) return javob({ xato: 'tur' }, 400);
   let [y, m] = (url.searchParams.get('oy') || bugunTosh().slice(0, 7)).split('-').map(Number);
   if (!(y >= 2026 && y <= 2030 && m >= 1 && m <= 12)) return javob({ xato: 'oy' }, 400);
   const r = await oyRoyxat(db, y, m, p);
@@ -136,10 +152,13 @@ export async function kalYol(req, url, db, javob) {
 
 // ---------------- Bot (@TheHisobchiAloqaBot)
 const TUGMA_ARIZA = (sayt) => ({ text: '🧾 Buxgalter topish / Найти бухгалтера', url: `${sayt}/ariza.html?y=buxgalteriya` });
-const SAVOL_REJIM = 'Soliq kalendari: faqat sizga tegishli muddatlarni eslatib turaman (muddatdan 3 kun va 1 kun oldin).\n\nKorxonangiz qaysi soliq rejimida?\n\nНалоговый календарь: буду напоминать только о ваших сроках (за 3 дня и за 1 день).\n\nКакой у вашей компании налоговый режим?';
-const KB_REJIM = { inline_keyboard: [[{ text: 'QQS to‘lovchi / Плательщик НДС', callback_data: 'kal:r:qqs' }], [{ text: 'Aylanma soliq / Налог с оборота', callback_data: 'kal:r:aylanma' }]] };
-const KB_XODIM = { inline_keyboard: [[{ text: 'Ha / Да', callback_data: 'kal:x:1' }, { text: 'Yo‘q / Нет', callback_data: 'kal:x:0' }]] };
-const KB_MULK = { inline_keyboard: [[{ text: 'Ha / Да', callback_data: 'kal:m:1' }, { text: 'Yo‘q / Нет', callback_data: 'kal:m:0' }]] };
+const SAVOL_TUR = 'Soliq kalendari — bepul eslatmalar.\nQaysi soliq va hisobotlar sizga tegishli? Keraklilarini belgilang (bir nechtasini birga tanlash mumkin), keyin «Saqlash»ni bosing. Faqat belgilanganlarining muddati eslatiladi: 3 kun va 1 kun oldin.\n\nНалоговый календарь — бесплатные напоминания.\nКакие налоги и отчёты вас касаются? Отметьте нужные (можно несколько), затем нажмите «Сохранить». Напомню только об отмеченных: за 3 дня и за 1 день.';
+function kbTur(T) {
+  const q = TURLAR.map((k) => [{ text: (T.has(k) ? '✅ ' : '⬜ ') + TUR_NOM[k][0] + ' / ' + TUR_NOM[k][1], callback_data: 'kal:t:' + k }]);
+  q.push([{ text: '💾 Saqlash / Сохранить', callback_data: 'kal:ok' }]);
+  return { inline_keyboard: q };
+}
+const turMatn = (T) => [...T].join(',');
 
 export function kalBuyruqmi(m) {
   const t = String((m && m.text) || '').trim();
@@ -165,33 +184,35 @@ export async function kalBot(db, api, sayt, m) {
     return true;
   }
   await db.prepare('INSERT INTO kal_obuna (chat_id, faol, yaratildi) VALUES (?, 0, ?) ON CONFLICT(chat_id) DO NOTHING').bind(chat, hz).run();
-  await api('sendMessage', { chat_id: m.chat.id, text: SAVOL_REJIM, reply_markup: KB_REJIM });
+  const o = await db.prepare('SELECT * FROM kal_obuna WHERE chat_id = ?').bind(chat).first();
+  await api('sendMessage', { chat_id: m.chat.id, text: SAVOL_TUR, reply_markup: kbTur(turlar(o && o.tur != null ? { tur: o.tur } : o)) });
   return true;
 }
 
 export async function kalTugma(db, api, sayt, q) {
-  const d = /^kal:([rxm]):(qqs|aylanma|0|1)$/.exec(String(q.data || '')); if (!d) return false;
+  const d = /^kal:(?:t:(ayl|qqs|foyda|ish|mulk|moliya)|(ok)|[rxm]:(?:qqs|aylanma|0|1))$/.exec(String(q.data || '')); if (!d) return false;
   await kalJadval(db); const hz = Math.floor(Date.now() / 1000), chat = String((q.message && q.message.chat.id) || q.from.id);
   const tahrir = (text, reply_markup) => q.message && api('editMessageText', { chat_id: q.message.chat.id, message_id: q.message.message_id, text, ...(reply_markup ? { reply_markup } : {}) });
   await db.prepare('INSERT INTO kal_obuna (chat_id, faol, yaratildi) VALUES (?, 0, ?) ON CONFLICT(chat_id) DO NOTHING').bind(chat, hz).run();
-  if (d[1] === 'r' && (d[2] === 'qqs' || d[2] === 'aylanma')) {
-    await db.prepare('UPDATE kal_obuna SET rejim = ?, ozgardi = ? WHERE chat_id = ?').bind(d[2], hz, chat).run();
-    await tahrir('Korxonada ishlaydigan xodimlar bormi (ish haqi to‘lanadimi)?\n\nЕсть ли у компании сотрудники (выплачивается зарплата)?', KB_XODIM);
-  } else if (d[1] === 'x' && (d[2] === '0' || d[2] === '1')) {
-    await db.prepare('UPDATE kal_obuna SET xodim = ?, ozgardi = ? WHERE chat_id = ?').bind(Number(d[2]), hz, chat).run();
-    await tahrir('Korxona balansida bino, inshoot yoki yer uchastkasi bormi (mol-mulk va yer solig‘i)?\n\nЕсть ли на балансе здания, сооружения или земельный участок (налог на имущество и землю)?', KB_MULK);
-  } else if (d[1] === 'm' && (d[2] === '0' || d[2] === '1')) {
-    await db.prepare('UPDATE kal_obuna SET mulk = ?, ozgardi = ? WHERE chat_id = ?').bind(Number(d[2]), hz, chat).run();
-    const o = await db.prepare('SELECT * FROM kal_obuna WHERE chat_id = ?').bind(chat).first();
-    if (!o || !o.rejim || o.xodim == null) { await tahrir(SAVOL_REJIM, KB_REJIM); }
-    else {
-      await db.prepare('UPDATE kal_obuna SET faol = 1, ozgardi = ? WHERE chat_id = ?').bind(hz, chat).run();
-      const [y, mm] = bugunTosh(hz).split('-').map(Number);
-      const r = (await oyRoyxat(db, y, mm, o)).filter((x) => x.sana >= bugunTosh(hz));
-      await tahrir(`✅ Eslatmalar yoqildi. / Напоминания включены.\n\n${royxatMatn(r, y, mm)}\n\nO‘chirish / Отключить: /kalendar_ochir\nProfilni o‘zgartirish / Изменить профиль: /kalendar`, { inline_keyboard: [[TUGMA_ARIZA(sayt)], [{ text: '📅 To‘liq kalendar / Полный календарь', url: `${sayt}/kalendar.html?rejim=${o.rejim}&xodim=${o.xodim}&mulk=${o.mulk}` }]] });
-    }
-  } else return false;
-  await api('answerCallbackQuery', { callback_query_id: q.id });
+  const o = await db.prepare('SELECT * FROM kal_obuna WHERE chat_id = ?').bind(chat).first();
+  const T = turlar(o && o.tur != null ? { tur: o.tur } : o);
+  if (d[1]) {   // bitta turni yoqish/o'chirish
+    if (T.has(d[1])) T.delete(d[1]); else T.add(d[1]);
+    await db.prepare('UPDATE kal_obuna SET tur = ?, ozgardi = ? WHERE chat_id = ?').bind(turMatn(T), hz, chat).run();
+    await tahrir(SAVOL_TUR, kbTur(T));
+    await api('answerCallbackQuery', { callback_query_id: q.id });
+  } else if (d[2]) {   // saqlash
+    if (!T.size) { await api('answerCallbackQuery', { callback_query_id: q.id, text: 'Kamida bittasini belgilang / Отметьте хотя бы один пункт', show_alert: true }); return true; }
+    await db.prepare('UPDATE kal_obuna SET tur = ?, faol = 1, ozgardi = ? WHERE chat_id = ?').bind(turMatn(T), hz, chat).run();
+    const [y, mm] = bugunTosh(hz).split('-').map(Number);
+    const r = (await oyRoyxat(db, y, mm, { tur: turMatn(T) })).filter((x) => x.sana >= bugunTosh(hz));
+    const tanl = [...T].map((k) => '• ' + TUR_NOM[k][0]).join('\n'), tanlRu = [...T].map((k) => '• ' + TUR_NOM[k][1]).join('\n');
+    await tahrir(`✅ Eslatmalar yoqildi:\n${tanl}\n\n✅ Напоминания включены:\n${tanlRu}\n\n${royxatMatn(r, y, mm)}\n\nO‘zgartirish / Изменить: /kalendar\nO‘chirish / Отключить: /kalendar_ochir`, { inline_keyboard: [[TUGMA_ARIZA(sayt)]] });
+    await api('answerCallbackQuery', { callback_query_id: q.id });
+  } else {   // eski xabardagi tugma (3 savolli tartib) — yangi ro'yxatni ko'rsatamiz
+    await tahrir(SAVOL_TUR, kbTur(T));
+    await api('answerCallbackQuery', { callback_query_id: q.id });
+  }
   return true;
 }
 
@@ -199,11 +220,12 @@ export async function kalTugma(db, api, sayt, q) {
 export async function kalEslat(env, db, api, hozir = Math.floor(Date.now() / 1000)) {
   await kalJadval(db); const sayt = env.SAYT || 'https://thehisobchi.uz', n = { yuborildi: 0, xato: 0 };
   const bugun = bugunTosh(hozir), [y, m] = bugun.split('-').map(Number), [ky, km] = m === 12 ? [y + 1, 1] : [y, m + 1];
-  const ob = await db.prepare('SELECT * FROM kal_obuna WHERE faol = 1 AND rejim IS NOT NULL').all();
+  const ob = await db.prepare("SELECT * FROM kal_obuna WHERE faol = 1 AND ((tur IS NOT NULL AND tur <> '') OR (tur IS NULL AND rejim IS NOT NULL))").all();
   const kesh = new Map();
   for (const o of ob.results || []) {
-    const pk = `${o.rejim}|${o.xodim}|${o.mulk}`;
-    if (!kesh.has(pk)) kesh.set(pk, [...(await oyRoyxat(db, y, m, o)), ...(await oyRoyxat(db, ky, km, o))]);
+    const pr = o.tur != null ? { tur: o.tur } : o, pk = [...turlar(pr)].sort().join(',');
+    if (!pk) continue;
+    if (!kesh.has(pk)) kesh.set(pk, [...(await oyRoyxat(db, y, m, pr)), ...(await oyRoyxat(db, ky, km, pr))]);
     for (const x of kesh.get(pk)) {
       const qoldi = Math.round((sanaUTC(x.sana) - sanaUTC(bugun)) / (KUN * 1000));
       if (qoldi !== 3 && qoldi !== 1) continue;

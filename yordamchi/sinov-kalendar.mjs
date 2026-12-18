@@ -61,16 +61,16 @@ tek('API: noto\'g\'ri oy 400', (await api('/kalendar?oy=2019-01&rejim=qqs')).s =
 // 4) Bot oqimi
 chaq.length = 0;
 await hook({ update_id: 1, message: { message_id: 10, chat: { id: 7001, type: 'private' }, from: { id: 7001, first_name: 'Ali' }, text: '/start kal' } });
-tek('Bot: rejimni so\'raydi', chaq.some((c) => c.b && JSON.stringify(c.b).includes('kal:r:qqs')));
+tek('Bot: soliq turlari ro\'yxatini ko\'rsatadi', chaq.some((c) => c.b && JSON.stringify(c.b).includes('kal:t:qqs') && JSON.stringify(c.b).includes('kal:ok')));
 tek('Bot: kalendar buyrug\'i egaga murojaat sifatida yuborilmaydi', !chaq.some((c) => c.b && String(c.b.chat_id) === '500'));
 const cb = (data) => hook({ update_id: 2, callback_query: { id: 'q' + data, from: { id: 7001 }, data, message: { message_id: 11, chat: { id: 7001, type: 'private' } } } });
-await cb('kal:r:aylanma'); tek('Bot: xodimni so\'raydi', chaq.some((c) => c.b && JSON.stringify(c.b).includes('kal:x:1')));
-await cb('kal:x:1'); tek('Bot: mulkni so\'raydi', chaq.some((c) => c.b && JSON.stringify(c.b).includes('kal:m:1')));
-chaq.length = 0; await cb('kal:m:0');
+await cb('kal:t:ayl'); tek('Bot: aylanma belgilandi', chaq.some((c) => c.b && JSON.stringify(c.b).includes('✅ Aylanma')));
+await cb('kal:t:ish'); await cb('kal:t:qqs'); await cb('kal:t:qqs'); tek('Bot: qayta bosilsa o\'chadi', chaq.some((c) => c.b && JSON.stringify(c.b).includes('⬜ QQS')));
+chaq.length = 0; await cb('kal:ok');
 const o = sql.prepare('SELECT * FROM kal_obuna WHERE chat_id = ?').get('7001');
-tek('Bot: obuna faol, profil saqlandi', o && o.faol === 1 && o.rejim === 'aylanma' && o.xodim === 1 && o.mulk === 0);
+tek('Bot: obuna faol, turlar saqlandi', o && o.faol === 1 && o.tur === 'ayl,ish');
 tek('Bot: ro\'yxat va ariza tugmasi', chaq.some((c) => c.b && c.b.text && c.b.text.includes('Eslatmalar yoqildi') && JSON.stringify(c.b.reply_markup).includes('ariza.html?y=buxgalteriya')));
-tek('Bot: soxta tugma rad etiladi (baho oqimiga o\'tadi, xato yo\'q)', (await cb('kal:r:kazino')).status === 200);
+tek('Bot: soxta tugma rad etiladi (baho oqimiga o\'tadi, xato yo\'q)', (await cb('kal:t:kazino')).status === 200);
 chaq.length = 0;
 await hook({ update_id: 3, message: { message_id: 12, chat: { id: 7002, type: 'private' }, from: { id: 7002, first_name: 'Vali' }, text: 'Salom, savolim bor' } });
 tek('Oddiy murojaat egaga boradi (eski oqim buzilmagan)', chaq.some((c) => c.b && String(c.b.chat_id) === '500'));
@@ -100,6 +100,22 @@ tek('Admin: obunachilar soni', ad.s === 200 && ad.j.obuna === 1 && ad.j.faol ===
 tek('Admin: bayram jadvalini yangilash', (await api('/admin/kalendar/bayram', E, { bayram: [{ s: '2027-01-01' }, { s: '2027-01-20' }, { s: 'yomon' }] })).j.soni === 2);
 const r1 = await api('/kalendar?oy=2027-01&rejim=qqs');
 tek('Yangi bayram hisobga olinadi: 20-yanvar → 21-yanvar', r1.j.muddatlar.find((x) => x.uz.startsWith('QQS')).sana === '2027-01-21');
+
+// 6) Soliq turlari (2026-12-18): bir neçtasi birga, mol-mulk ikkala tartibda izoh bilan, eski profil ögiriladi
+{ const r3 = oyMuddatlari(2027, 3, { tur: 'ayl,qqs,mulk' }), k3 = r3.map((x) => x.kalit.split(':')[0]);
+  tek('Turlar: aylanma va QQS birga', k3.includes('aylanma') && k3.includes('qqs'));
+  tek('Turlar: QQS belgilanib foyda belgilanmasa — foyda solig\'i chiqmaydi', !k3.includes('foyda-yil'));
+  const m3 = r3.filter((x) => /^mulk-(oy|chorak)/.test(x.kalit));
+  tek('Turlar: mol-mulk ikkala tartibda, kimga tegishli yozilgan', m3.length === 2 && m3.every((x) => /to‘lovchilar uchun/.test(x.uz) && /для плательщиков/.test(x.ru)));
+  const r4 = oyMuddatlari(2027, 3, { tur: 'ayl,mulk' });
+  tek('Turlar: faqat aylanma — mol-mulk izohsiz, choraklik', r4.some((x) => x.kalit.startsWith('mulk-chorak') && !/to‘lovchilar/.test(x.uz)) && !r4.some((x) => x.kalit.startsWith('mulk-oy')));
+  tek('Turlar: moliyaviy hisobot faqat belgilansa', !r4.some((x) => x.kalit.startsWith('moliya')) && oyMuddatlari(2027, 3, { tur: 'moliya' }).some((x) => x.kalit.startsWith('moliya')));
+  const eski = oyMuddatlari(2027, 3, { rejim: 'qqs', xodim: 1, mulk: 0 }).map((x) => x.kalit.split(':')[0]);
+  tek('Turlar: eski profil (QQS+xodim) avvalgidek ishlaydi', eski.includes('qqs') && eski.includes('foyda-yil') && eski.includes('jshds') && eski.includes('moliya-yil'));
+  const j = await (await worker.fetch(new Request('https://api.thehisobchi.uz/kalendar?oy=2027-03&tur=qqs,foyda'), env, { waitUntil() {} })).json();
+  tek('Sayt API: tur= bilan ishlaydi', Array.isArray(j.muddatlar) && j.muddatlar.some((x) => /QQS/.test(x.uz)));
+  const j0 = await worker.fetch(new Request('https://api.thehisobchi.uz/kalendar?oy=2027-03&tur='), env, { waitUntil() {} });
+  tek('Sayt API: hech narsa belgilanmasa 400', j0.status === 400); }
 
 const xato = ok.filter((x) => !x[1]);
 for (const [n2, v] of ok) console.log((v ? '✓ ' : '✗ ') + n2);

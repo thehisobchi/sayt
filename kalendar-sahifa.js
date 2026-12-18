@@ -1,4 +1,5 @@
-/* THE HISOBCHI sayti: soliq kalendari (kalendar.html?rejim=qqs|aylanma&xodim=0|1&mulk=0|1&oy=YYYY-MM).
+/* THE HISOBCHI sayti: soliq kalendari (kalendar.html?tur=ayl,qqs,foyda,ish,mulk,moliya&oy=YYYY-MM).
+   2026-12-18: korxona rejimi emas — kerakli soliq turlari belgilanadi (bir neçtasi birga). Eski ?rejim=&xodim=&mulk= havolalar ham ishlaydi.
    Muddatlar worker'dagi /kalendar dan olinadi (Soliq kodeksi qoidalari, dam olish va bayram kunlariga surilgan).
    Profil tanlovi shu brauzerda eslab qolinadi. sayt.js dan OLDIN ulanadi. */
 (function () {
@@ -21,11 +22,16 @@
   function eslabQol() { try { return JSON.parse(localStorage.getItem('th-kalendar') || 'null'); } catch (e) { return null; } }
 
   var q = new URLSearchParams(location.search), es = eslabQol() || {};
-  var p = {
-    rejim: q.get('rejim') === 'qqs' || q.get('rejim') === 'aylanma' ? q.get('rejim') : (es.rejim || ''),
-    xodim: q.has('xodim') ? (q.get('xodim') === '1' ? 1 : 0) : (es.xodim != null ? es.xodim : 1),
-    mulk: q.has('mulk') ? (q.get('mulk') === '1' ? 1 : 0) : (es.mulk != null ? es.mulk : 0)
-  };
+  var TURLAR = [['ayl', 'Aylanma soliq', 'Налог с оборота'], ['qqs', 'QQS', 'НДС'], ['foyda', 'Foyda soliği', 'Налог на прибыль'], ['ish', 'Iş haqi soliqlari', 'Налоги с зарплаты'], ['mulk', 'Mol-mulk va yer soliği', 'Имущество и земля'], ['moliya', 'Yillik moliyaviy hisobot', 'Годовая фин. отчётность']];
+  var KALIT = TURLAR.map(function (t) { return t[0]; });
+  function eskidan(o) {   // eski profil (rejim/xodim/mulk) → turlar
+    var t = []; if (!o) return t;
+    if (o.rejim === 'qqs') t.push('qqs', 'foyda'); else if (o.rejim === 'aylanma') t.push('ayl');
+    if (String(o.xodim) === '1') t.push('ish'); if (String(o.mulk) === '1') t.push('mulk'); if (o.rejim) t.push('moliya');
+    return t;
+  }
+  var tur = q.has('tur') ? q.get('tur').split(',') : q.has('rejim') ? eskidan({ rejim: q.get('rejim'), xodim: q.get('xodim'), mulk: q.get('mulk') }) : Array.isArray(es.tur) ? es.tur : eskidan(es);
+  var p = { tur: KALIT.filter(function (k) { return tur.indexOf(k) >= 0; }) };
   var bugun = new Date(Date.now() + 5 * 3600e3), oy = (q.get('oy') || '').match(/^(\d{4})-(\d{2})$/);
   var Y = oy ? +oy[1] : bugun.getUTCFullYear(), M = oy ? +oy[2] : bugun.getUTCMonth() + 1;
   var bugunS = bugun.toISOString().slice(0, 10);
@@ -33,21 +39,19 @@
   var tanlov = el('div', 'kl-tanlov'), navi = el('div', 'kl-oy'), royxat = el('div', 'kl-r'), past = el('div', 'kl-past');
   K.appendChild(tanlov); K.appendChild(navi); K.appendChild(royxat); K.appendChild(past);
 
-  function guruh(uz, ru, kalit, var_) {
-    var g = el('div', 'kl-g'); g.appendChild(el('span', 'kl-gs', uz, ru));
-    var s = el('div', 'kl-seg'); s.setAttribute('role', 'radiogroup'); s.setAttribute('aria-label', til() === 'ru' ? ru : uz);
-    var_.forEach(function (v) {
-      var b = el('button', '', v[1], v[2]); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(p[kalit] === v[0]));
-      b.addEventListener('click', function () { p[kalit] = v[0]; saqla(p); chiz(); yukla(); });
+  function turlarEl() {   // yoqiladigan/öçiriladigan soliq turlari
+    var g = el('div', 'kl-g'); g.appendChild(el('span', 'kl-gs', 'Sizga tegişli soliq va hisobotlar (bir neçtasini belgilaş mumkin)', 'Ваши налоги и отчёты (можно отметить несколько)'));
+    var s = el('div', 'kl-seg kl-tur'); s.setAttribute('role', 'group');
+    TURLAR.forEach(function (v) {
+      var on = p.tur.indexOf(v[0]) >= 0, b = el('button', on ? 'on' : '', (on ? '✓ ' : '') + v[1], (on ? '✓ ' : '') + v[2]); b.type = 'button'; b.setAttribute('aria-pressed', String(on));
+      b.addEventListener('click', function () { var i = p.tur.indexOf(v[0]); if (i >= 0) p.tur.splice(i, 1); else p.tur.push(v[0]); p.tur = KALIT.filter(function (k) { return p.tur.indexOf(k) >= 0; }); saqla(p); chiz(); yukla(); });
       s.appendChild(b);
     });
     g.appendChild(s); return g;
   }
   function chiz() {
     tanlov.textContent = '';
-    tanlov.appendChild(guruh('Soliq rejimi', 'Налоговый режим', 'rejim', [['qqs', 'QQS tölovçi', 'Плательщик НДС'], ['aylanma', 'Aylanma soliq', 'Налог с оборота']]));
-    tanlov.appendChild(guruh('Xodimlar', 'Сотрудники', 'xodim', [[1, 'Bor', 'Есть'], [0, 'Yöq', 'Нет']]));
-    tanlov.appendChild(guruh('Mol-mulk yoki yer', 'Имущество или земля', 'mulk', [[1, 'Bor', 'Есть'], [0, 'Yöq', 'Нет']]));
+    tanlov.appendChild(turlarEl());
     navi.textContent = '';
     var o = el('button', 'kl-ok', '‹'); o.type = 'button'; o.setAttribute('aria-label', til() === 'ru' ? 'Предыдущий месяц' : 'Oldingi oy');
     o.addEventListener('click', function () { M--; if (M < 1) { M = 12; Y--; } chiz(); yukla(); });
@@ -62,10 +66,10 @@
     if (d === 1) return ['Ertaga', 'Завтра', 'shosh']; return [d + ' kun qoldi', 'Осталось ' + d + ' дн.', d <= 3 ? 'shosh' : ''];
   }
   function yukla() {
-    var u = new URLSearchParams({ oy: Y + '-' + (M < 10 ? '0' : '') + M, rejim: p.rejim, xodim: p.xodim, mulk: p.mulk });
+    var u = new URLSearchParams({ oy: Y + '-' + (M < 10 ? '0' : '') + M, tur: p.tur.join(',') });
     try { history.replaceState(null, '', 'kalendar.html?' + u.toString()); } catch (e) { /* shart emas */ }
     royxat.textContent = '';
-    if (!p.rejim) { royxat.appendChild(el('p', 'kl-bos', 'Muddatlarni köriş uçun korxonangizning soliq rejimini tanlang.', 'Чтобы увидеть сроки, выберите налоговый режим вашей компании.')); return; }
+    if (!p.tur.length) { royxat.appendChild(el('p', 'kl-bos', 'Muddatlarni köriş uçun yuqorida sizga tegişli soliq va hisobotlarni belgilang.', 'Чтобы увидеть сроки, отметьте выше ваши налоги и отчёты.')); return; }
     royxat.appendChild(el('p', 'kl-bos', 'Yuklanmoqda…', 'Загрузка…'));
     window.thSor('/kalendar?' + u.toString(), { method: 'GET' }).then(function (r) { return r.json(); }).then(function (j) {
       royxat.textContent = '';

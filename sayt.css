@@ -478,6 +478,8 @@ footer.ff.fk { padding: 0; font-size: 14px; }
 .kl-seg { display: inline-flex; gap: 3px; padding: 3px; border-radius: 999px; background: var(--f); border: 1px solid var(--ch); }
 .kl-seg button { font: inherit; font-size: 15px; color: var(--m); background: transparent; border: 0; padding: 8px 16px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
 .kl-seg button[aria-checked="true"] { background: var(--z); color: var(--s); }
+.kl-seg button[aria-pressed="true"] { background: var(--z); color: var(--s); }
+.kl-tur { flex-wrap: wrap; border-radius: 18px; }   /* soliq turlari: bir neçtasi birga belgilanadi (2026-12-18) */
 .kl-seg button:focus-visible, .kl-ok:focus-visible { outline: 2px solid var(--z); outline-offset: 2px; }
 .kl-oy { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 26px 0 12px; }
 .kl-oy h2 { margin: 0; font-size: 24px; font-weight: 600; }
@@ -1521,6 +1523,7 @@ html[data-tema="tun"] #bosh-ariza .kich-izoh { color: #B3B09A; }
 html[data-tema="tun"] .ar-tel { background: #2A2C1F; }
 html[data-tema="tun"] .kl-tanlov { background: #222419; }
 html[data-tema="tun"] .kl-seg button[aria-checked="true"] { background: #5C5E28; }
+html[data-tema="tun"] .kl-seg button[aria-pressed="true"] { background: #5C5E28; }
 html[data-tema="tun"] .kl-ok { background: #222419; }
 html[data-tema="tun"] .kl-bos { background: #222419; }
 html[data-tema="tun"] .kl-k { background: #222419; }

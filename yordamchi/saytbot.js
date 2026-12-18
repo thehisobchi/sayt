@@ -70,7 +70,7 @@ const OY_UZ = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgu
 const OY_RU = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
 export async function sbMuddat(db, ru) {
   const [y, m] = bugunTosh().split('-').map(Number), bugun = bugunTosh();
-  const r = (await oyRoyxat(db, y, m, { rejim: 'qqs', xodim: 1, mulk: 1 })).filter((x) => x.sana >= bugun).slice(0, 8);
+  const r = (await oyRoyxat(db, y, m, { tur: 'ayl,qqs,foyda,ish,mulk,moliya' })).filter((x) => x.sana >= bugun).slice(0, 8);
   if (!r.length) return ru ? 'В этом месяце больше сроков нет.' : 'Bu oyda boşqa muddat qolmadi.';
   const q = r.map((x) => { const d = Number(x.sana.slice(8)); return `• ${ru ? d + ' ' + OY_RU[m - 1] : d + '-' + OY_UZ[m - 1]} — ${ru ? x.ru : x.uz}`; }).join('\n');
   return (ru ? '📅 Ближайшие сроки (общий список):\n' : '📅 Yaqin muddatlar (umumiy röyxat):\n') + q +

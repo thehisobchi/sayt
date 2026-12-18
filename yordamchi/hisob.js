@@ -27,7 +27,7 @@ export const XIZMATLAR = {
 // chegaraga yaqinlaşganda oldindan ogohlantiriladi. Chegaradan oşsa ham heç narsa öçmaydi. Raqamlarni faqat şu yerda özgartiriş kifoya.
 export const TARIF = {
   katalog: { limit: 1, birlik: ['e’lon', 'объявление'], izoh: ['Bitta e’lon — bepul. Unda xohlagança yönaliş belgilaysiz: e’lon har bir tanlangan yönalişda körinadi, har biriga alohida narx va izoh yozsa böladi. 30 kunda bir bosişda uzaytiriladi', 'Одно объявление — бесплатно. В нём можно отметить сколько угодно направлений: объявление показывается в каждом из них, для каждого можно указать свою цену и описание. Продлевается в один клик раз в 30 дней'] },
-  kalendar: { limit: 1, birlik: ['korxona', 'компания'], izoh: ['Bitta korxona uçun eslatmalar — bepul', 'Напоминания для одной компании — бесплатно'] },
+  kalendar: { limit: null, izoh: ['Bepul, çeklanmagan: kerakli soliq turlarini yoqasiz — faqat ularning eslatmasi keladi', 'Бесплатно, без ограничений: включаете нужные налоги — приходят напоминания только по ним'] },
   vositalar: { limit: null, izoh: ['Çeklanmagan, bepul', 'Без ограничений, бесплатно'] },
   thijara: { limit: 10, birlik: ['obyekt', 'объект'], izoh: ['10 tagaça obyekt — bepul', 'До 10 объектов — бесплатно'] },
   thoffice: { limit: null, izoh: ['Çeklanmagan, bepul', 'Без ограничений, бесплатно'] },
