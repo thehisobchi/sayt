@@ -202,7 +202,7 @@
     if (!mutBor) {
       var mq = el('div', 'qut mut'), mc = el('div'); mc.appendChild(el('h2', '', 'Xizmat körsatasizmi?', 'Оказываете услуги?'));
       mc.appendChild(el('p', 'eslat', 'Xizmatlaringizni bepul taklif qiling — mijozlar sizga Telegram orqali töğridan-töğri yozadi.', 'Разместите услугу в разделе «Услуги» бесплатно — клиенты напишут вам напрямую в Telegram.'));
-      var mb = el('button', 'tugma asosiy', 'Xizmatlaringizni taklif qiling', 'Предложить услугу'); mb.type = 'button'; mb.addEventListener('click', function () { mutOch = true; chiz(); });
+      var mb = el('button', 'tugma asosiy', 'Xizmatlaringizni taklif qiling', 'Предложите свои услуги'); mb.type = 'button'; mb.addEventListener('click', function () { mutOch = true; chiz(); });
       mq.appendChild(mc); mq.appendChild(mb); K.appendChild(mq);
       var pc = el('div', 'past'), cb = el('button', 'kich', 'Çiqiş', 'Выйти'); cb.type = 'button'; cb.addEventListener('click', function () { belgi(''); men = null; arizalar = null; xabar = null; mutOch = false; chiz(); }); pc.appendChild(cb); K.appendChild(pc);
       return;
