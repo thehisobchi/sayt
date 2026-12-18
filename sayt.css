@@ -1,3 +1,4 @@
+[hidden] { display: none !important; }   /* «hidden» belgisi har doim yaşirsin — display: flex/grid qoidalari uni bosib ketmasin (2026-12-18) */
 /* Shrift: Commissioner (2026-12-11) — lotin, yangi alifbo, o'zbek kirill (қ ғ ҳ ў) va rus harflari to'liq */
 @font-face { font-family: 'Commissioner'; src: url('shrift/commissioner-cyrillic-ext.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; unicode-range: U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F; }
 @font-face { font-family: 'Commissioner'; src: url('shrift/commissioner-cyrillic.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
