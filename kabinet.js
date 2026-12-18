@@ -195,7 +195,8 @@
       yb.addEventListener('click', function () { band = true; yb.disabled = true; sor('/yangila', {}).then(function (j) { band = false; if (j.xato) return xato(j.xato); men = j.men; chiz(); }); });
       mq.appendChild(yb); mq.appendChild(el('small', '', 'Bir marta bossangiz, e’lon yana 30 kun saytda turadi.', 'Одно нажатие — и объявление ещё 30 дней на сайте.')); K.appendChild(mq);
     }
-    if (men.holat === 'tasdiq' && !men.telegram) K.appendChild(el('div', 'hol', 'Saytda körinişingiz uçun Telegramni tasdiqlang: mijozlar sizga Telegram orqali yozadi.', 'Чтобы появиться на сайте, подтвердите Telegram: клиенты пишут вам в Telegram.'));
+    // Google orqali kirgan, lekin Telegram ulanmagan mutaxassis: karta tasdiqlansa ham saytda çiqmaydi — buni anketa yuborişdan oldin ham oçiq aytamiz (2026-12-18)
+    if (!men.egasi && !men.telegram && (men.holat !== 'qoralama' || HK)) K.appendChild(el('div', 'hol', men.holat === 'tasdiq' ? 'Kartangiz tasdiqlangan, lekin saytda hali körinmayapti: Telegramni ulang. Mijozlar sizga Telegram orqali yozadi, yangi arizalar ham Telegramga keladi.' : 'Muhim: kartangiz saytda çiqişi uçun pastda Telegramni ulang. Mijozlar sizga Telegram orqali yozadi, yangi arizalar ham Telegramga keladi.', men.holat === 'tasdiq' ? 'Карточка одобрена, но пока не видна на сайте: подключите Telegram. Клиенты пишут вам в Telegram, новые заявки тоже приходят в Telegram.' : 'Важно: чтобы карточка появилась на сайте, подключите Telegram ниже. Клиенты пишут вам в Telegram, новые заявки тоже приходят в Telegram.'));
     if (!men.egasi && men.holat !== 'qoralama') K.appendChild(hbQator());   // mijozlar bilan yozişma — @TheHisobchiHamkorBot
     var q1 = el('div', 'qut'); q1.appendChild(el('h2', '', QOBIQ ? 'Kiriş usullari' : 'Hisobim', QOBIQ ? 'Способы входа' : 'Мой аккаунт'));
     if (QOBIQ && men.google) q1.appendChild(usulQator('Google', true, men.email, 'google'));
