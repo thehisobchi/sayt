@@ -24,6 +24,7 @@
   function r(k) { return !!D && (D.ega || (D.ruxsatlar || []).indexOf(k) >= 0); }
 
   var pulAmal = {};   // ochiq «Kiritiş / yechiş» formasidagi tanlov
+  var bhmOchiq = false;   // BHM sozlamasi oçiq/yopiq
   function yukla() { if (!belgi()) return; sor('/admin/hamyonlar').then(function (j) { if (j._kod !== 200) return; D = j; chiz(); }).catch(function () {}); }
   function amal(yol, tana, b, ok) { if (band) return; band = true; if (b) b.disabled = true; sor(yol, tana).then(function (j) { band = false; xabar = j.ok ? ok(j) : xato(j); yukla(); }).catch(function () { band = false; xabar = { x: 1, uz: 'Tarmoq xatosi. Qayta urinib köring.', ru: 'Ошибка сети. Попробуйте ещё раз.' }; chiz(); }); }
 
@@ -144,7 +145,6 @@
     var faol = D.hamkorlar.filter(function (h) { return h.faol; }).length, jami = D.hamkorlar.reduce(function (s, h) { return s + h.asosiy; }, 0);
     q.appendChild(el('p', 'kich-izoh', 'Belgisi faol: ' + faol + ' ta · Hamyonlardagi asosiy mablağ: ' + som(jami) + ' söm · Belgi narxi: ' + som(D.narx) + ' söm / 30 kun', 'С отметкой: ' + faol + ' · Основные средства на кошельках: ' + som(jami) + ' сум · Цена отметки: ' + som(D.narx) + ' сум / 30 дней'));
     if (xabar) q.appendChild(el('p', xabar.x ? 'xato' : 'bh-ok', xabar.uz, xabar.ru));
-    bhmQator(q);
     if (r('bonus')) bonusQator(q);
     var iz = document.createElement('input'); iz.type = 'search'; iz.className = 'bh-izla'; iz.setAttribute('data-ph-uz', 'Qidiruv: nomi yoki TH-raqami'); iz.setAttribute('data-ph-ru', 'Поиск: название или TH-номер'); iz.placeholder = til() === 'ru' ? 'Поиск: название или TH-номер' : 'Qidiruv: nomi yoki TH-raqami'; iz.value = izla;
     iz.addEventListener('input', function () { izla = iz.value; var p = iz.selectionStart; chiz(); var y = J.querySelector('.bh-izla'); if (y) { y.focus(); y.setSelectionRange(p, p); } });
@@ -156,6 +156,9 @@
     q.appendChild(sb);
     var ul = el('ul', 'bh-r'); ko.forEach(function (h) { ul.appendChild(qator(h)); }); q.appendChild(ul);
     if (!ko.length) q.appendChild(el('p', 'kich-izoh', D.hamkorlar.length ? 'Hamkor topilmadi.' : 'Hozirça hamkorlar yöq.', D.hamkorlar.length ? 'Партнёр не найден.' : 'Партнёров пока нет.'));
+    // BHM — yilda 1–2 marta özgaradi, faqat egasi va xodimlar uçun: eng pastda, yopiq holda (Bratan, 2026-12-18)
+    if (D.bhm) { var bd = el('details', 'bh-bhm-d'); bd.open = bhmOchiq; bd.addEventListener('toggle', function () { bhmOchiq = bd.open; });
+      var bs = el('summary', '', '⚙ Belgi narxi sozlamasi (BHM) — ' + som(D.narx) + ' söm / 30 kun', '⚙ Настройка цены отметки (БРВ) — ' + som(D.narx) + ' сум / 30 дней'); bd.appendChild(bs); bhmQator(bd); q.appendChild(bd); }
     J.appendChild(q);
     if (fi) { var y2 = J.querySelector('.bh-izla'); if (y2) y2.focus(); }
   }
