@@ -19,9 +19,11 @@
   var GAL = '<svg class="th-gal" viewBox="0 0 24 24" aria-hidden="true"><path fill="#1D9BF0" d="M12 1.5l2.6 2 3.2-.4 1.2 3 3 1.2-.4 3.2 2 2.6-2 2.6.4 3.2-3 1.2-1.2 3-3.2-.4-2.6 2-2.6-2-3.2.4-1.2-3-3-1.2.4-3.2-2-2.6 2-2.6-.4-3.2 3-1.2 1.2-3 3.2.4z"/><path d="M7.5 12.3l3 3 6-6.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var TUR = { toldirish: ['Hamyon töldirildi', 'Пополнение'], bonus: ['THE HISOBCHI bonusi', 'Бонус THE HISOBCHI'], galochka: ['Tasdiq belgisi', 'Отметка «Проверено»'], tuzatish: ['Tuzatiş', 'Корректировка'], ochish: ['Ariza oçiş', 'Открытие заявки'], qaytarish: ['Qaytarildi', 'Возврат'], otkazma: ['Ötkazma', 'Перевод'] };
 
+  // avatar ostidagi balans uçun (kabinet-hisob.js): faqat raqamlar, sayt egasiga — yöq
+  function xabarla() { var d = D && !D.egasi ? { asosiy: D.asosiy || 0, bonus: D.bonus || 0 } : null; window.thHamyonBal = d; try { document.dispatchEvent(new CustomEvent('th-hamyon', { detail: d })); } catch (e) {} }
   function yukla() {
-    var b = belgi(); oxirgi = b; if (!b) { D = null; chiz(); return; }
-    sor('/hamyon' + (yil ? '?yil=' + yil : '')).then(function (j) { D = j._kod === 200 ? j : null; if (D) yil = D.yil; chiz(); }).catch(function () {});
+    var b = belgi(); oxirgi = b; if (!b) { D = null; chiz(); xabarla(); return; }
+    sor('/hamyon' + (yil ? '?yil=' + yil : '')).then(function (j) { D = j._kod === 200 ? j : null; if (D) yil = D.yil; chiz(); xabarla(); }).catch(function () {});
   }
   setInterval(function () { if (belgi() !== oxirgi) { yil = 0; yukla(); } }, 2000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden && belgi()) yukla(); });

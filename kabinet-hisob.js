@@ -40,7 +40,7 @@
   var H = el('div', 'hs'); H.hidden = true; K.parentNode.insertBefore(H, K);
   var BOSH = el('div', 'hs-bosh'); H.appendChild(BOSH);
   var NAV = el('nav', 'hs-nav'); NAV.setAttribute('aria-label', 'Kabinet'); H.appendChild(NAV);
-  var BOL = {}, TAB = [['asosiy', 'Asosiy', 'Главная'], ['xizmatlar', 'Xizmatlarim', 'Мои сервисы'], ['obuna', 'Hamyon va obuna', 'Кошелёк и подписки'], ['qurilmalar', 'Qurilmalar va xavfsizlik', 'Устройства и безопасность'], ['jamoa', 'Jamoa', 'Команда'], ['raqamlar', 'TH-raqamlar', 'TH-номера'], ['boshqaruv', 'Boşqaruv', 'Управление']];
+  var BOL = {}, TAB = [['asosiy', 'Asosiy', 'Главная'], ['xizmatlar', 'Xizmatlarim', 'Мои сервисы'], ['qurilmalar', 'Qurilmalar va xavfsizlik', 'Устройства и безопасность'], ['jamoa', 'Jamoa', 'Команда'], ['raqamlar', 'TH-raqamlar', 'TH-номера'], ['boshqaruv', 'Boşqaruv', 'Управление'], ['obuna', 'Hamyon va obuna', 'Кошелёк и подписки']];   // hamyon — oxirida: unga avatar ostidagi balansdan bir bosişda kiriladi (2026-12-18)
   var NB = {};
   TAB.forEach(function (t) {
     var b = el('a', 'hs-t', t[1], t[2]); b.href = '#' + t[0]; NB[t[0]] = b; NAV.appendChild(b);
@@ -128,8 +128,21 @@
     t.appendChild(h);
     if (p.email) { var e = el('div', 'hs-em'); e.textContent = p.email; t.appendChild(e); }
     if (p.id) { var rq = p.raqam || ('TH-' + String(p.id).padStart(4, '0')), rr = el('div', 'hs-em hs-raq'); rr.appendChild(el('span', '', 'TH-raqamingiz: ', 'Ваш TH-номер: ')); var rb = el('b'); rb.textContent = rq; rr.appendChild(rb); rr.title = ru() ? 'Этот номер нужен, чтобы вас добавили в команду' : 'Sizni jamoaga qöşişlari uçun şu raqam kerak böladi'; t.appendChild(rr); }
+    var hb = el('a', 'hs-bal'); hb.href = '#obuna'; hb.hidden = true; t.appendChild(hb); balChiz(hb);
     BOSH.appendChild(t);
   }
+  // Balans va bonus — avatar ostida doim körinadi, bosilsa «Hamyon va obuna» bölimi oçiladi (Bratan, 2026-12-18). Sayt egasida hamyon yöq — körinmaydi.
+  var BAL = window.thHamyonBal || null;
+  function somF(n) { return String(Math.round(Math.abs(n || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+  function balChiz(hb) {
+    hb = hb || BOSH.querySelector('.hs-bal'); if (!hb) return; hb.textContent = '';
+    if (!BAL || (prof && prof.vip)) { hb.hidden = true; return; }
+    hb.hidden = false; hb.title = ru() ? 'Открыть кошелёк' : 'Hamyonni oçiş';
+    hb.appendChild(el('span', 'hs-bal-i', '💳')); hb.appendChild(el('b', '', somF(BAL.asosiy) + ' söm', somF(BAL.asosiy) + ' сум'));
+    if (BAL.bonus) { hb.appendChild(el('span', 'hs-bal-b', '+ ' + somF(BAL.bonus) + ' bonus', '+ ' + somF(BAL.bonus) + ' бонус')); }
+    hb.appendChild(el('span', 'hs-bal-o', 'Hamyon ›', 'Кошелёк ›'));
+  }
+  document.addEventListener('th-hamyon', function (e) { BAL = e.detail || null; balChiz(); });
   function tezChiz() {
     TEZ.textContent = ''; if (!xiz) return;
     var y = xiz.filter(function (x) { return x.yoq; });
@@ -141,7 +154,7 @@
       var w = el('span', 'hs-tkm'); w.appendChild(el('b', '', x.nom, x.nom_ru)); w.appendChild(el('span', '', x.izoh, x.izoh_ru)); a.appendChild(w); g.appendChild(a);
     });
     // hamyon — doim köz oldida (2026-12-18, Bratan hamyonni topa olmadi): oddiy hisobda öz hamyoni, sayt egasida — mutaxassislar hamyonlari
-    var vipH = (prof && prof.vip) || (men && men.vip), hy = el('a', 'hs-tk'); hy.href = vipH ? '/boshqaruv.html#hamyonlar' : '#obuna';
+    var vipH = (prof && prof.vip) || (men && men.vip), hy = el('a', 'hs-tk'); hy.href = vipH ? '/boshqaruv.html#hamyonlar' : '#obuna'; if (!vipH) hy.hidden = true;
     hy.appendChild(el('span', 'hsa-i hsa-i-q', '₸')); var wh = el('span', 'hs-tkm');
     wh.appendChild(el('b', '', vipH ? 'Hamyonlar' : 'Hamyon', vipH ? 'Кошельки' : 'Кошелёк'));
     wh.appendChild(el('span', '', vipH ? 'Mutaxassislar hamyoni: pul kiritiş va bonus' : 'Balans, töldiriş va tasdiq belgisi', vipH ? 'Кошельки специалистов: пополнение и бонусы' : 'Баланс, пополнение и отметка «Проверено»'));
@@ -454,7 +467,7 @@
     xiz = xiz || prof.xizmatlar || null;
     boshChiz(); tezChiz(); xizChiz(); tarifChiz(); qurChiz(); bolimTanla();
     profOl().then(googleYangila); qurOl();
-    var hm = document.getElementById('kab-hamyon'); if (hm && hm.parentNode !== BOL.obuna) BOL.obuna.appendChild(hm);
+    var hm = document.getElementById('kab-hamyon'); if (hm && (hm.parentNode !== BOL.obuna || hm.nextSibling !== TRF)) BOL.obuna.insertBefore(hm, TRF);   // hamyon bölim boşida — balansdan kelgan odam darhol köradi
     if (window.thHisobYangila) window.thHisobYangila();
   }
   var oxirgiId;

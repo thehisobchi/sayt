@@ -1300,6 +1300,11 @@ html[data-tema="tun"] .kat-past { border-color: #2F3124; }
 .hs-bosh { grid-column: 1 / -1; display: flex; align-items: center; gap: 18px; padding: 4px 0 16px; border-bottom: 1px solid var(--ch); margin-bottom: 8px; }
 .hs-bosh h1 { font-size: clamp(24px, 3.4vw, 30px); font-weight: 500; margin: 0; }
 .hs-em { font-size: 15px; color: #55563E; margin-top: 2px; }
+/* avatar ostidagi balans: bosilsa «Hamyon va obuna» oçiladi (2026-12-18) */
+.hs-bal { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 10px; padding: 7px 14px; border-radius: 999px; background: #EFEDE3; color: #2F3016; text-decoration: none; font-size: 14.5px; border: 1px solid #DDD8C3; }
+.hs-bal:hover { background: #E6E3D3; border-color: #C9C4AA; } .hs-bal:focus-visible { outline: 2px solid #696A30; outline-offset: 2px; }
+.hs-bal b { font-size: 15.5px; } .hs-bal-b { color: #059669; font-weight: 600; } .hs-bal-o { color: #696A30; font-weight: 600; } .hs-bal-i { font-size: 15px; }
+.hs-bal[hidden] { display: none; }
 .hs-iz { font-size: 14px; color: #7b7c63; margin: 6px 0 0; line-height: 1.5; }
 .hs-nav { display: flex; flex-direction: column; gap: 2px; position: sticky; top: 16px; align-self: start; }
 .hs-t { display: block; padding: 11px 16px; border-radius: 0 999px 999px 0; margin-left: -16px; color: var(--m); text-decoration: none; font-size: 15px; font-weight: 500; }
@@ -1635,6 +1640,9 @@ html[data-tema="tun"] .hsa-c { background: #222419; color: #B3B09A; }
 html[data-tema="tun"] .hsa-c:hover { background: #2A2C1F; }
 html[data-tema="tun"] .hsa-f a { color: #B3B09A; }
 html[data-tema="tun"] .hs-em { color: #B3B09A; }
+html[data-tema="tun"] .hs-bal { background: #2A2C1F; color: #ECE8D4; border: 1px solid #3A3C2B; }
+html[data-tema="tun"] .hs-bal:hover { background: #2A2C1F; }
+html[data-tema="tun"] .hs-bal-o { color: #C3C67F; }
 html[data-tema="tun"] .hs-iz { color: #B3B09A; }
 html[data-tema="tun"] .hs-t:hover { background: #2A2C1F; }
 html[data-tema="tun"] .hs-t[aria-current="page"] { color: #ECE8D4; }
