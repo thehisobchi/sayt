@@ -1101,6 +1101,8 @@ html[data-tema="tun"] .hy-b.bonus b, html[data-tema="tun"] .hy-jami .bonus b, ht
 .bh-bonus { margin: 16px 0; padding: 14px 16px; border-radius: 14px; background: rgba(52,211,153,.08); border: 1px solid #A7E9CB; }
 .bh-bonus > b { display: block; margin-bottom: 10px; }
 .bh-f { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0 0; }
+.bh-pul { display: block; padding: 12px; border-radius: 12px; background: rgba(105,106,48,.05); border: 1px solid #DDD8C3; }   /* kiritiş / yechib oliş (2026-12-18) */
+.bh-pul .bh-seg { margin: 0 8px 8px 0; flex-wrap: wrap; } .bh-pul .bh-seg button { font-size: 14px; padding: 7px 14px; }
 .bh-f input { flex: 1 1 180px; min-width: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--ch); font: inherit; background: #fff; }
 .bh-f .tugma { border: 0; cursor: pointer; padding: 10px 16px; font-size: 14.5px; }
 .tugma.ogoh, .bh-f .tugma.ogoh { background: #B4442F; color: #fff; }
@@ -1627,6 +1629,7 @@ html[data-tema="tun"] .bs5-hm:focus-visible { outline: 3px solid #3A3C2B; }
 html[data-tema="tun"] .es-k:hover { box-shadow: 0 0 0 1px #3A3C2B, 0 22px 44px -22px rgba(47,48,22,.45); }
 html[data-tema="tun"] .es-k.es-asosiy:hover .es-o { background: #17180E; color: #B3B09A; }
 html[data-tema="tun"] .xz-tug .bs2-t1:hover { background: #5C5E28; }
+html[data-tema="tun"] .bh-pul { border: 1px solid #3A3C2B; }
 html[data-tema="tun"] .hy-pul { border: 1px solid #3A3C2B; }
 html[data-tema="tun"] .dl .bs5-p:hover { background: #222419; }
 html[data-tema="tun"] .hsa-m { background: #2A2C1F; }

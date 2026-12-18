@@ -450,18 +450,28 @@ async function adminYol({ yol, req, url, tana, db, javob, men, admin, tgYoz, ega
     }
     return javob({ xato: 'amal' }, 400);
   }
-  if (yol === '/admin/hamyon') {   // qo'lda kiritish (UzQR ulanguncha): musbat — to'ldirish, manfiy — tuzatish
-    if (!ruxsat('pul')) return yoq();
+  if (yol === '/admin/hamyon') {   // qölda: kiritiş yoki yechib oliş (2026-12-18), asosiy yoki bonus balansdan. Eski usul (manfiy summa = asosiydan tuzatiş) ham işlaydi.
+    const bal = tana.balans === 'bonus' ? 'bonus' : 'asosiy';
+    if (!ruxsat(bal === 'bonus' ? 'bonus' : 'pul')) return yoq();
     const h = await ol(tana.id); if (!h) return javob({ xato: 'topilmadi' }, 404);
-    const s = Math.round(Number(tana.summa || 0)), izoh = qisqa(tana.izoh, 120);
+    let s = Math.round(Number(tana.summa || 0)); const izoh = qisqa(tana.izoh, 120);
+    if (tana.amal === 'yech') s = -Math.abs(s); else if (tana.amal === 'kirit') s = Math.abs(s);
     if (!s || Math.abs(s) > 1e8) return javob({ xato: 'summa' }, 400);
-    if (s < 0 && -s > (h.balans || 0)) return javob({ xato: 'manfiy' }, 400);
-    await hamyonYoz(db, h.id, s, s > 0 ? 'toldirish' : 'tuzatish', izoh || (s > 0 ? 'To‘ldirish' : 'Tuzatish'), 'asosiy', men.id);
-    await jurnalYoz(db, men.id, s > 0 ? 'toldirish' : 'tuzatish', h.id, `${nomTozala(h.nom)} (${raqam(h.id)}): ${s > 0 ? '+' : '−'}${som(Math.abs(s))}${izoh ? ' — ' + izoh : ''}`);
-    await egagaAyt(`hamyon ${s > 0 ? '+' : '−'}${som(Math.abs(s))} so'm → ${nomTozala(h.nom)} (${raqam(h.id)})${izoh ? ' — ' + izoh : ''}`);
+    const bor = bal === 'bonus' ? (h.bonus || 0) : (h.balans || 0);
+    if (s < 0 && -s > bor) return javob({ xato: 'manfiy', bor }, 400);
+    const yech = s < 0 && tana.amal === 'yech';
+    if (yech && izoh.length < 3) return javob({ xato: 'sabab' }, 400);   // mutaxassis pulini yechib oliş — sababi bilan, u ham köradi
+    const tur = s > 0 ? (bal === 'bonus' ? 'bonus' : 'toldirish') : (yech ? 'yechish' : 'tuzatish');
+    await hamyonYoz(db, h.id, s, tur, izoh || (s > 0 ? 'To‘ldirish' : 'Tuzatish'), bal, men.id);
+    const balNom = bal === 'bonus' ? 'bonus' : 'asosiy';
+    await jurnalYoz(db, men.id, tur, h.id, `${nomTozala(h.nom)} (${raqam(h.id)}): ${s > 0 ? '+' : '−'}${som(Math.abs(s))} (${balNom})${izoh ? ' — ' + izoh : ''}`);
+    await egagaAyt(`hamyon ${s > 0 ? '+' : '−'}${som(Math.abs(s))} so'm (${balNom}) → ${nomTozala(h.nom)} (${raqam(h.id)})${izoh ? ' — ' + izoh : ''}`);
     let g = false;
     if (s > 0) { const h2 = await ol(h.id); if (h2.tek && h2.gal_rozi && (!h2.gal_gacha || h2.gal_gacha <= hz)) g = await galUzayt(db, h2, hz); }
-    if (h.tg_id && s > 0) await tgYoz(h.tg_id, `💳 Hamyoningizga ${som(s)} so'm tushdi.${g ? ` Tasdiq belgisi yondi: ${sana(g)} gacha.` : ''}\n\n💳 На ваш кошелёк поступило ${som(s)} сум.`);
+    if (h.tg_id && s > 0) await tgYoz(h.tg_id, bal === 'bonus'
+      ? `🎁 Hamyoningizga ${som(s)} so'm bonus tushdi.${izoh ? ' ' + izoh : ''}${g ? ` Tasdiq belgisi yondi: ${sana(g)} gacha.` : ''}\n\n🎁 На ваш кошелёк начислен бонус ${som(s)} сум.`
+      : `💳 Hamyoningizga ${som(s)} so'm tushdi.${g ? ` Tasdiq belgisi yondi: ${sana(g)} gacha.` : ''}\n\n💳 На ваш кошелёк поступило ${som(s)} сум.`);
+    if (h.tg_id && yech) await tgYoz(h.tg_id, `💳 Hamyoningizning ${bal === 'bonus' ? 'bonus' : 'asosiy'} balansidan ${som(-s)} so'm yechib olindi. Sababi: ${izoh}. Savolingiz bo'lsa, @TheHisobchiAloqaBot ga yozing.\n\n💳 С ${bal === 'bonus' ? 'бонусного' : 'основного'} баланса вашего кошелька списано ${som(-s)} сум. Причина: ${izoh}. Если есть вопросы, напишите в @TheHisobchiAloqaBot.`);
     return javob({ ok: true, yondi: !!g });
   }
   if (yol === '/admin/bonus') {   // bayram bonusi: bir nechta yoki hamma hamkorga

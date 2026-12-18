@@ -208,6 +208,19 @@ await galochkaCron(env.DB, async (h, m) => { yuborilgan.push({ b: { chat_id: h.t
 await galochkaCron(env.DB, async (h, m) => { yuborilgan.push({ b: { chat_id: h.tg_id || h.id, text: m } }); }, hz + 3600);
 tek('rozi, pul yetadi: 3 kun oldin bir marta «… so\'m yechiladi, kerak bo\'lmasa o\'chiring», pul yechilmadi', yuborilgan.filter((x) => /yechiladi va tasdiq belgisi yana 30 kunga/.test(x.b.text)).length === 1 && H(2).balans === 100000 && H(2).bonus === 50000);
 
+// 14) yechib oliş (2026-12-18): asosiy va bonusdan, sababi şart, balansdan oşmaydi, mutaxassisga xabar, ruxsatsiz — yöq
+sql.prepare("UPDATE hamkor SET balans = 50000, bonus = 20000 WHERE id = 2").run(); yuborilgan.length = 0;
+tek('yechiş: sababsiz bölmaydi', (await api('/admin/hamyon', E, { id: 2, summa: 10000, amal: 'yech', balans: 'asosiy' })).j.xato === 'sabab' && H(2).balans === 50000);
+tek('yechiş: balansdan ortiq bölmaydi', (await api('/admin/hamyon', E, { id: 2, summa: 60000, amal: 'yech', balans: 'asosiy', izoh: 'Xato kiritilgan' })).s === 400 && H(2).balans === 50000);
+await api('/admin/hamyon', E, { id: 2, summa: 10000, amal: 'yech', balans: 'asosiy', izoh: 'Xato kiritilgan to‘lov' });
+tek('yechiş: asosiydan 10 000 yechildi, yozuv «yechish», mutaxassisga sababi bilan xabar', H(2).balans === 40000 && H(2).bonus === 20000 && sql.prepare("SELECT COUNT(*) n FROM hamyon WHERE hamkor_id = 2 AND tur = 'yechish' AND summa = -10000 AND balans = 'asosiy'").get().n === 1 && yuborilgan.some((x) => x.b && /yechib olindi/.test(x.b.text) && /Xato kiritilgan/.test(x.b.text)));
+await api('/admin/hamyon', E, { id: 2, summa: 5000, amal: 'yech', balans: 'bonus', izoh: 'Bonus xato berilgan' });
+tek('yechiş: bonusdan 5 000 yechildi, asosiy tegilmadi', H(2).bonus === 15000 && H(2).balans === 40000);
+tek('yechiş: bonusdan ortiq bölmaydi', (await api('/admin/hamyon', E, { id: 2, summa: 20000, amal: 'yech', balans: 'bonus', izoh: 'Sinov' })).s === 400 && H(2).bonus === 15000);
+await api('/admin/hamyon', E, { id: 2, summa: 3000, amal: 'kirit', balans: 'bonus', izoh: 'Sovg‘a' });
+tek('kiritiş: bonusga alohida kiritildi', H(2).bonus === 18000 && H(2).balans === 40000);
+tek('yechiş: oddiy mutaxassis qila olmaydi', (await api('/admin/hamyon', A, { id: 3, summa: 1000, amal: 'yech', balans: 'asosiy', izoh: 'Sinov' })).s === 403);
+
 for (const [n, v] of ok) console.log(v ? 'OK  ' : 'XATO', n);
 console.log(ok.every((x) => x[1]) ? `HAMMASI O'TDI (${ok.length})` : 'XATO BOR');
 process.exit(ok.every((x) => x[1]) ? 0 : 1);
