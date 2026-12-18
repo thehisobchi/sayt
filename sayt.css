@@ -87,7 +87,7 @@ h2 { font-size: clamp(26px, 3.4vw, 34px); font-weight: 500; letter-spacing: -.00
 .aloqa .izoh { margin-inline: auto; opacity: .85; }
 .aloqa .tarmoq { margin-top: 26px; display: flex; gap: 26px; justify-content: center; flex-wrap: wrap; font-size: 16px; opacity: .85; }
 .aloqa .tarmoq a { text-underline-offset: 5px; }
-footer { background: var(--z); color: var(--s); text-align: center; padding: 0 24px 30px; font-size: 14px; }
+footer { background: #2F3016; color: var(--s); text-align: center; padding: 0 24px 30px; font-size: 14px; border-top: 3px solid #696A30; }   /* barça sahifalarda bir xil: tepa — zaytun (#696A30), past — şu rangning tuq tusi, oralarida zaytun chiziq (2026-12-18) */
 footer span { opacity: .65; }
 @media (max-width: 620px) { header.katta .markaz { padding: 16px 0 52px; } .qidir input { height: 54px; font-size: 16px; } section { padding: 36px 0 48px; } .tur, .plitkalar { grid-template-columns: 1fr; } }
 
@@ -382,7 +382,7 @@ footer.bosh-f .hamkor-k { display: none; }
 .kq-narx { font-weight: 600; font-size: 16px; color: #2F3016; margin: 2px 0 8px; }
 .kq-narx.kelis { font-weight: 400; font-size: 14px; color: #7a7b62; }
 /* Pastki qism v2 (2026-12-10): uch ustun, tarmoq logotiplari */
-footer.ff { background: #5F6029; color: #F3EFD9; padding: 48px 0 0; font-size: 15px; text-align: left; position: static; }
+footer.ff { background: #2F3016; color: #F3EFD9; padding: 48px 0 0; font-size: 15px; text-align: left; position: static; }
 .ff a { color: #F3EFD9; text-decoration: none; opacity: .85; }
 .ff a:hover { opacity: 1; }
 .fq { display: grid; grid-template-columns: 1.4fr 1fr 1.2fr; gap: 40px; }
@@ -1424,7 +1424,7 @@ html[data-tema="tun"] .karta.kut { background: #222419; }
 html[data-tema="tun"] .karta.kut::after { background: linear-gradient(115deg, rgba(255,255,255,0) 35%, rgba(34,36,25,.75) 50%, rgba(255,255,255,0) 65%); }
 html[data-tema="tun"] .nish { background: rgba(34,36,25,.7); }
 html[data-tema="tun"] .aloqa { background: #5C5E28; }
-html[data-tema="tun"] footer { background: #5C5E28; }
+html[data-tema="tun"] footer { background: #0F100A; }
 html[data-tema="tun"] .yukla small { color: #B3B09A; }
 html[data-tema="tun"] .platf .pl { background: #222419; color: #B3B09A; }
 html[data-tema="tun"] .oz { background: #5C5E28; }
@@ -1512,6 +1512,7 @@ html[data-tema="tun"] .narx-q span { color: #B3B09A; }
 html[data-tema="tun"] .narx-q input { border: 1px solid #3A3C2B; }
 html[data-tema="tun"] .kq-narx { color: #ECE8D4; }
 html[data-tema="tun"] .kq-narx.kelis { color: #B3B09A; }
+html[data-tema="tun"] footer.ff { background: #0F100A; }
 html[data-tema="tun"] .fb { background: #2A2C1F; color: #ECE8D4 !important; }
 html[data-tema="tun"] .hol.elon.tez { background: #2A2C1F; }
 html[data-tema="tun"] .ar-ch { background: #2A2C1F; }
@@ -1678,6 +1679,8 @@ html[data-tema="tun"] .bs5-k { background: #222419; color: #ECE8D4; box-shadow: 
 html[data-tema="tun"] .bs5-o { border-top-color: #3A3C2B; }
 html[data-tema="tun"] footer.ff.fk3 { background: #0F100A; }
 html[data-tema="tun"] .bosh, html[data-tema="tun"] header.bosh { background: #3F4019; }
+html[data-tema="tun"] footer { background: #0F100A; border-top-color: #3F4019; }
+html[data-tema="tun"] .hsa-kir { background: #F3EFD9; color: #2F3016; }
 html[data-tema="tun"] img { filter: none; }
 html[data-tema="tun"] nav.yol a { color: #ECE8D4; } html[data-tema="tun"] nav.yol a[aria-current="page"] { background: #C3C67F; color: #0F100A; }
 html[data-tema="tun"] .ar-ch span { color: #B3B09A; }
