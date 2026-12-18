@@ -1,3 +1,7 @@
+/* Xavfsizlik (2026-12-18): kabinet, boshqaruv va operator sahifalari begona sayt ichida (iframe) oçilmaydi — yaşirin bosiş (clickjacking) hujumidan himoya.
+   Telegram mini-ilovasi (web.telegram.org) istisno. */
+(function () { try { if (window.top === window.self) return; var tg = /tgWebApp/.test(location.hash + location.search) || /(^|\.)telegram\.org$/.test((location.ancestorOrigins && location.ancestorOrigins[0] || document.referrer || '').replace(/^https?:\/\/([^\/:]+).*$/, '$1'));
+  if (tg) return; document.documentElement.style.display = 'none'; try { window.top.location = window.location.href; } catch (e) {} } catch (e) {} })();
 /* THE HISOBCHI sayti: mutaxassislar boshqaruvi (boshqaruv.html) — faqat sayt egasi uchun. sayt.js dan OLDIN ulanadi. */
 (function () {
   'use strict';

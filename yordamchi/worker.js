@@ -361,7 +361,7 @@ export default {
     const url = new URL(req.url), yol = url.pathname, sayt = env.SAYT || 'https://thehisobchi.uz';
     // /hisob/ — TH dasturlari (kompyuter va telefon ilovalari) ham murojaat qiladi: kiriş belgi bilan, cookie yöq — har qanday manbadan ruxsat
     const cors = { 'Access-Control-Allow-Origin': yol.startsWith('/hisob/') ? '*' : sayt, 'Access-Control-Allow-Headers': 'content-type, authorization', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', Vary: 'Origin' };
-    const javob = (o, s = 200, q = {}) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', ...cors, ...q } });
+    const javob = (o, s = 200, q = {}) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'strict-transport-security': 'max-age=31536000; includeSubDomains', 'x-frame-options': 'DENY', ...cors, ...q } });
     if (req.method === 'POST' && Number(req.headers.get('content-length') || 0) > 256 * 1024) return javob({ xato: 'katta' }, 413);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     try {
