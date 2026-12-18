@@ -45,7 +45,7 @@ for f, s in H.items():
         if tg not in s: x(f + ': ' + tg + ' ulanmagan')
     # ichki havolalar
     for u in re.findall(r'href="([a-z-]+\.html)(?:#[^"]*)?"', s):
-        if u not in SAH and u not in ('kabinet.html', 'hamkorlar.html', 'maxfiylik.html', 'hamjamiyat.html', 'malumot.html', 'kalendar.html', 'korxona.html', 'biz-haqimizda.html', 'ariza.html', 'oferta.html', 'hamkor-oferta.html', 'oylik-kalkulyator.html', 'penya-kalkulyator.html', 'kasallik-kalkulyator.html', 'tatil-kalkulyator.html', 'aliment-kalkulyator.html', 'soliq-rejimi-kalkulyator.html', 'asosiy-raqamlar.html', 'qqs-kalkulyator.html', 'ish-vaqti-kalendari.html', 'hujjat-namunalari.html', 'nsfo-2027.html', 'mol-mulk-kalkulyator.html', 'vositalar.html', 'bepul-dasturlar.html'): x(f + ': yo\'q sahifaga havola: ' + u)
+        if u not in SAH and u not in ('kabinet.html', 'hamkorlar.html', 'maxfiylik.html', 'ofertalar.html', 'oferta.html', 'hamkor-oferta.html', 'hamjamiyat.html', 'malumot.html', 'kalendar.html', 'korxona.html', 'biz-haqimizda.html', 'ariza.html', 'oferta.html', 'hamkor-oferta.html', 'oylik-kalkulyator.html', 'penya-kalkulyator.html', 'kasallik-kalkulyator.html', 'tatil-kalkulyator.html', 'aliment-kalkulyator.html', 'soliq-rejimi-kalkulyator.html', 'asosiy-raqamlar.html', 'qqs-kalkulyator.html', 'ish-vaqti-kalendari.html', 'hujjat-namunalari.html', 'nsfo-2027.html', 'mol-mulk-kalkulyator.html', 'vositalar.html', 'bepul-dasturlar.html'): x(f + ': yo\'q sahifaga havola: ' + u)
     nom += [html.unescape(n) for n in re.findall(r'class="karta[^"]*" id="[^"]*" data-nom="([^"]*)"', s)]
 if len(uz) < 150: x('tarjima juftlari kam: %d' % len(uz))
 # 3) kartalar, holat.js va qidiruv
@@ -153,6 +153,13 @@ for fp in sorted(_g.glob(os.path.join(ild, '*.js'))):
         if st.startswith(('/*', '*', '//')) or re.search(r'QOLSIN|TURLAR|\.split\(/|\\bMChJ|\[\'mchj\'', L): continue
         for m in set(_ESKI_Q.findall(' '.join(re.findall(r"'[^'\n]*'|\"[^\"\n]*\"|`[^`\n]*`", L)))):
             x(os.path.basename(fp) + ':' + str(n) + ': yangi alifboda eski qisqartma: ' + m)
+# kesh belgisi (2026-12-18): sahifadagi ?v= fayl mazmuniga mos bölişi kerak — aks holda telefon va brauzer eski JS/CSS'ni işlatib qoladi
+import hashlib as _hl
+for _h in _g.glob(os.path.join(ild, '**', '*.html'), recursive=True):
+    if '/nazorat/' in _h: continue
+    for _m in re.finditer(r'(?:src|href)="/([a-z0-9-]+\.(?:js|css))\?v=([0-9a-f]{8})"', open(_h, encoding='utf-8').read()):
+        _fp = os.path.join(ild, _m.group(1))
+        if os.path.exists(_fp) and _hl.md5(open(_fp, 'rb').read()).hexdigest()[:8] != _m.group(2): x('%s: %s eski versiya belgisi bilan (saytni qayta yig\'ing)' % (os.path.relpath(_h, ild), _m.group(1))); break
 for s in OGOH: print('OGOHLANTIRISH:', s)
 for s in XATO: print('XATO:', s)
 print('Kartalar: %d, ochiq: %d, tarjima juftlari: %d' % (len(nom), len(hol), len(uz)))

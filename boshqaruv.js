@@ -50,7 +50,7 @@
     }
     function holat(amal, izoh, b) { if (b) b.disabled = true; return sor('/admin/holat', { id: a.id, amal: amal, izoh: izoh || '' }).then(function (j) { toxtatKut = 0; if (j.ok) { a.holat = amal === 'toxtat' ? 'toxtatilgan' : 'tasdiq'; a.toxtat_izoh = amal === 'toxtat' ? (izoh || '') : ''; if (amal === 'tikla') a.shikoyatlar = []; } else xabar = 'xato'; chiz(); }).catch(function () { xabar = 'tarmoq'; chiz(); }); }
     if (toxtatKut === a.id) {   // to'xtatishdan oldin: ixtiyoriy izoh (hamkorga körinmaydi)
-      t.appendChild(el('span', 'osor', 'Vaqtinça töxtatilsinmi? Karta saytdan yaşirinadi, ma’lumot va balans saqlanadi.', 'Приостановить? Карточка скроется с сайта, данные и баланс сохранятся.'));
+      t.appendChild(el('span', 'osor', 'Vaqtinça töxtatilsinmi? E’lon saytdan yaşirinadi, ma’lumot va balans saqlanadi.', 'Приостановить? Объявление скроется с сайта, данные и баланс сохранятся.'));
       var iz = document.createElement('input'); iz.type = 'text'; iz.className = 'toxtat-izoh'; iz.maxLength = 300; iz.placeholder = til() === 'ru' ? 'Причина — видна только вам (необязательно)' : 'Sabab — faqat sizga körinadi (ixtiyoriy)';
       var tx = el('button', 'kich xavf', 'Töxtatiş', 'Приостановить'), bk = el('button', 'kich', 'Bekor qiliş', 'Отмена'); tx.type = bk.type = 'button';
       tx.addEventListener('click', function () { holat('toxtat', iz.value, tx); });

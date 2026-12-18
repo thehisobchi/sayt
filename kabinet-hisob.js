@@ -40,7 +40,7 @@
   var H = el('div', 'hs'); H.hidden = true; K.parentNode.insertBefore(H, K);
   var BOSH = el('div', 'hs-bosh'); H.appendChild(BOSH);
   var NAV = el('nav', 'hs-nav'); NAV.setAttribute('aria-label', 'Kabinet'); H.appendChild(NAV);
-  var BOL = {}, TAB = [['asosiy', 'Asosiy', 'Главная'], ['xizmatlar', 'Xizmatlarim', 'Мои сервисы'], ['obuna', 'Obuna va tölovlar', 'Подписки и оплата'], ['qurilmalar', 'Qurilmalar va xavfsizlik', 'Устройства и безопасность'], ['jamoa', 'Jamoa', 'Команда'], ['raqamlar', 'TH-raqamlar', 'TH-номера'], ['boshqaruv', 'Boşqaruv', 'Управление']];
+  var BOL = {}, TAB = [['asosiy', 'Asosiy', 'Главная'], ['xizmatlar', 'Xizmatlarim', 'Мои сервисы'], ['obuna', 'Hamyon va obuna', 'Кошелёк и подписки'], ['qurilmalar', 'Qurilmalar va xavfsizlik', 'Устройства и безопасность'], ['jamoa', 'Jamoa', 'Команда'], ['raqamlar', 'TH-raqamlar', 'TH-номера'], ['boshqaruv', 'Boşqaruv', 'Управление']];
   var NB = {};
   TAB.forEach(function (t) {
     var b = el('a', 'hs-t', t[1], t[2]); b.href = '#' + t[0]; NB[t[0]] = b; NAV.appendChild(b);
@@ -56,7 +56,7 @@
   var XR = el('div', 'hs-xr'); BOL.xizmatlar.appendChild(XR);
   var KAT = el('div', 'hs-kat'); BOL.xizmatlar.appendChild(KAT);
   // Obuna va to'lovlar
-  BOL.obuna.appendChild(el('h2', 'hs-h', 'Obuna va tölovlar', 'Подписки и оплата'));
+  BOL.obuna.appendChild(el('h2', 'hs-h', 'Hamyon va obuna', 'Кошелёк и подписки'));
   var TRF = el('div'); BOL.obuna.appendChild(TRF);
   // Jamoa (faqat sayt egasi)
   var JM = el('div'); BOL.jamoa.appendChild(JM);
@@ -140,6 +140,12 @@
       a.appendChild(ikon(x));
       var w = el('span', 'hs-tkm'); w.appendChild(el('b', '', x.nom, x.nom_ru)); w.appendChild(el('span', '', x.izoh, x.izoh_ru)); a.appendChild(w); g.appendChild(a);
     });
+    // hamyon — doim köz oldida (2026-12-18, Bratan hamyonni topa olmadi): oddiy hisobda öz hamyoni, sayt egasida — mutaxassislar hamyonlari
+    var vipH = (prof && prof.vip) || (men && men.vip), hy = el('a', 'hs-tk'); hy.href = vipH ? '/boshqaruv.html#hamyonlar' : '#obuna';
+    hy.appendChild(el('span', 'hsa-i hsa-i-q', '₸')); var wh = el('span', 'hs-tkm');
+    wh.appendChild(el('b', '', vipH ? 'Hamyonlar' : 'Hamyon', vipH ? 'Кошельки' : 'Кошелёк'));
+    wh.appendChild(el('span', '', vipH ? 'Mutaxassislar hamyoni: pul kiritiş va bonus' : 'Balans, töldiriş va tasdiq belgisi', vipH ? 'Кошельки специалистов: пополнение и бонусы' : 'Баланс, пополнение и отметка «Проверено»'));
+    hy.appendChild(wh); g.appendChild(hy);
     var bq = el('a', 'hs-tk hs-tk-q'); bq.href = '#xizmatlar'; bq.appendChild(el('span', 'hsa-i hsa-i-q', '+')); var w2 = el('span', 'hs-tkm'); w2.appendChild(el('b', '', 'Boşqa xizmatlar', 'Другие сервисы')); w2.appendChild(el('span', '', 'Yoqiş yoki öçiriş', 'Включить или выключить')); bq.appendChild(w2); g.appendChild(bq);
     TEZ.appendChild(g);
   }
@@ -160,7 +166,7 @@
     KAT.hidden = !window.thKatalogYoq;
     if (!KAT.querySelector('.kab-bepul')) {
       var bp = el('div', 'kab-bepul'); bp.appendChild(el('b', '', 'Xizmatlarni taklif qiliş va mijozlar bilan yozişiş — bepul', 'Предложение услуг и переписка с клиентами — бесплатно'));
-      bp.appendChild(el('span', '', 'E’lon 30 kun körinadi, keyin uni bot orqali bir tugma bilan yana 30 kunga uzaytirişingiz mumkin. Ixtiyoriy: tasdiq belgisi — nomingiz yonida belgi va röyxatda yuqorida turiş («Obuna va tölovlar» bölimida).', 'Объявление видно 30 дней, затем продлевается одной кнопкой в боте ещё на 30 дней. По желанию: отметка «Проверено» — значок рядом с названием и место выше в списке (раздел «Подписки и оплата»).'));
+      bp.appendChild(el('span', '', 'E’lon 30 kun körinadi, keyin uni bot orqali bir tugma bilan yana 30 kunga uzaytirişingiz mumkin. Ixtiyoriy: tasdiq belgisi — nomingiz yonida belgi va röyxatda yuqorida turiş («Hamyon va obuna» bölimida).', 'Объявление видно 30 дней, затем продлевается одной кнопкой в боте ещё на 30 дней. По желанию: отметка «Проверено» — значок рядом с названием и место выше в списке (раздел «Кошелёк и подписки»).'));
       KAT.appendChild(bp);
     }
     if (K.parentNode !== KAT) KAT.appendChild(K);
@@ -202,7 +208,7 @@
   // ---- Jamoa: sayt egasi xodim qöşadi va lavozim beradi (lavozim — ruxsatlar töplami; xohlasa alohida katakçalar bilan sozlaydi)
   var LAV = {
     operator: ['Operator', 'Оператор', ['murojaat'], 'Mijozlar murojaatlariga (sayt va Telegram) javob beradi', 'Отвечает на обращения клиентов (сайт и Telegram)'],
-    moderator: ['Moderator', 'Модератор', ['karta', 'hujjat', 'belgi'], 'Mutaxassis kartalari va hujjatlarini tekşiradi, tasdiq belgisi beradi', 'Проверяет карточки и документы специалистов, выдаёт отметку'],
+    moderator: ['Moderator', 'Модератор', ['karta', 'hujjat', 'belgi'], 'Mutaxassis e’lonlari va hujjatlarini tekşiradi, tasdiq belgisi beradi', 'Проверяет объявления и документы специалистов, выдаёт отметку'],
     kassir: ['Kassir', 'Кассир', ['pul', 'bonus', 'jurnal'], 'Hamyonlarga pul kiritadi, bonus beradi, jurnalni köradi', 'Пополняет кошельки, начисляет бонусы, видит журнал'],
     buxgalter: ['Buxgalter', 'Бухгалтер', ['thtax'], 'THTax dasturida korxonalar bilan işlaydi', 'Работает с компаниями в программе THTax']
   };

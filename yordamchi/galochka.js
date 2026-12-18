@@ -65,7 +65,7 @@ export async function jurnalYoz(db, kim, amal, hamkorId, tafsil) {
 }
 // xodim ruxsatlari: sayt egasi belgilaydi (egasining o'zi hammasiga ega). Nomlar sayt yozuvida (yangi alifbo) — panelda shundayligicha chiqadi
 export const RUXSATLAR = {
-  karta: ['Kartalarni tasdiqlaş, rad etiş, töxtatiş va tiklaş', 'Одобрять, отклонять, приостанавливать и восстанавливать карточки'],
+  karta: ['E’lonlarni tasdiqlaş, rad etiş, töxtatiş va tiklaş', 'Одобрять, отклонять, приостанавливать и восстанавливать объявления'],
   hujjat: ['Hujjatlarni tekşirib, tasdiq belgisi beriş', 'Проверять документы и выдавать отметку «Проверено»'],
   belgi: ['Tasdiq belgisini olib taşlaş', 'Снимать отметку «Проверено»'],
   pul: ['Hamyonga pul kiritiş va tuzatiş', 'Вносить и корректировать деньги на кошельках'],

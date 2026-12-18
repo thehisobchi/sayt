@@ -236,7 +236,7 @@ const SARIQ_SOZ = /https?:\/\/|www\.|t\.me\/|@[a-z0-9_]{4,}|\+?998[\s-]?\d|\d{2}
 export function qoidaTekshir(m, nomBand) {
   const matn = [m.nom, m.tur, m.tavsif, ...Object.values(m.izohlar || {})].join(" ");
   if (QIZIL_SOZ.test(matn)) return { rang: "qizil", sabab: "Matnda taqiqlangan so‘z bor." };
-  if (SARIQ_SOZ.test(matn)) return { rang: "sariq", sabab: "Matnda havola yoki telefon raqami bor (bog‘lanish tugmalari kartaning o‘zida bor)." };
+  if (SARIQ_SOZ.test(matn)) return { rang: "sariq", sabab: "Matnda havola yoki telefon raqami bor (bog‘lanish tugmalari e’lonning o‘zida bor)." };
   if (nomBand) return { rang: "sariq", sabab: "Shu nomli boshqa anketa bor." };
   return { rang: "yashil", sabab: "" };
 }
@@ -276,7 +276,7 @@ export const SHIKOYAT_TUR = { firib: 'Firibgarlik', notogri: 'Noto‘g‘ri ma�
 // yangi hamkorga beriladigan bepul arizalar — sayt egasi sozlamasidagi son (yo'q bo'lsa 10)
 const ozgardi = (r) => Number((r && r.meta && r.meta.changes) ?? (r && r.changes) ?? 0);
 const BEPUL_SQL = "COALESCE((SELECT CAST(v AS INTEGER) FROM sozlama WHERE k = 'ariza_bepul'), 10)";
-export const SHIKOYAT_CHEGARA = 3;   // 30 kun ichida shuncha turli odam shikoyat qilsa — karta yashiriladi
+export const SHIKOYAT_CHEGARA = 3;   // 30 kun ichida shuncha turli odam shikoyat qilsa — e’lon yashiriladi
 // har kuni ertalab sayt egasiga qisqa hisobot (o'tgan 24 soat; hech narsa bo'lmasa yuborilmaydi)
 // E'lon muddati: hamkor 30 kun ichida yangilamasa katalogdan yashiriladi (kabinetda saqlanadi). Sayt egasi bundan ozod.
 export const ELON_MUDDAT = 30 * 86400, ELON_OGOH = 3 * 86400;
@@ -397,10 +397,10 @@ export default {
         const y = url.searchParams.get('y') || ''; if (!XIZMAT.includes(y)) return javob({ royxat: [] });
         const r = await db.prepare("SELECT id, nom, shahar, shahar_ru, tur, tur_ru, tavsif, izohlar, narxlar, tarjima, telefon, xizmatlar, tg_user, hb_chat, tek, gal_gacha, yuqori, egasi FROM hamkor WHERE holat = 'tasdiq' AND tg_id IS NOT NULL AND COALESCE(yashir, 0) = 0 AND xizmatlar LIKE ? AND (egasi = 1 OR yangilash > ? OR (tek = 1 AND gal_gacha > ?))").bind(`%"${y}"%`, Math.floor(Date.now() / 1000) - ELON_MUDDAT, Math.floor(Date.now() / 1000)).all();   // tasdiq belgisi faol bo'lsa e'lon 30 kunda yashirinmaydi
         // telefon raqamining o'zi ro'yxatda berilmaydi (avtomatik yig'ib olinmasin) — «Raqamni ko'rsatish» bosilganda /tel dan olinadi
-        return javob({ royxat: r.results.map((h) => ({ id: h.id, nom: nomTozala(h.nom), shahar: h.shahar, shahar_ru: h.shahar_ru, tur: h.tur, tur_ru: h.tur_ru, tavsif: ikkiOqi(h, y).uz, tavsif_ru: ikkiOqi(h, y).ru, izoh: izohOqi(h)[y] ? ikkiOqi(h, y).uz : '', izoh_ru: izohOqi(h)[y] ? ikkiOqi(h, y).ru : '', narx: narxOqi(h)[y] || 0, xizmatlar: JSON.parse(h.xizmatlar || '[]'), tg: h.hb_chat ? `https://t.me/${HB_USER(env)}?start=h${h.id}` : (h.tg_user ? 'https://t.me/' + h.tg_user : ''), tel: !!h.telefon, tek: !!h.tek, gal: galFaol(h) || h.egasi === 1,   // platformaning o'z kartasi (THE HISOBCHI) doim tasdiqlangan (Bratan, 2026-12-14)
+        return javob({ royxat: r.results.map((h) => ({ id: h.id, nom: nomTozala(h.nom), shahar: h.shahar, shahar_ru: h.shahar_ru, tur: h.tur, tur_ru: h.tur_ru, tavsif: ikkiOqi(h, y).uz, tavsif_ru: ikkiOqi(h, y).ru, izoh: izohOqi(h)[y] ? ikkiOqi(h, y).uz : '', izoh_ru: izohOqi(h)[y] ? ikkiOqi(h, y).ru : '', narx: narxOqi(h)[y] || 0, xizmatlar: JSON.parse(h.xizmatlar || '[]'), tg: h.hb_chat ? `https://t.me/${HB_USER(env)}?start=h${h.id}` : (h.tg_user ? 'https://t.me/' + h.tg_user : ''), tel: !!h.telefon, tek: !!h.tek, gal: galFaol(h) || h.egasi === 1,   // platformaning o'z e’loni (THE HISOBCHI) doim tasdiqlangan (Bratan, 2026-12-14)
  yuqori: !!h.yuqori, egasi: !!h.egasi })) }, 200, { 'cache-control': 'public, max-age=120' });
       }
-      // ---- ochiq: mijoz hamkor kartasi ustidan shikoyat qiladi (bir odam bir hamkorga 30 kunda bir marta; kuniga 10 tadan ko'p emas)
+      // ---- ochiq: mijoz hamkor e’loni ustidan shikoyat qiladi (bir odam bir hamkorga 30 kunda bir marta; kuniga 10 tadan ko'p emas)
       if (yol === '/shikoyat' && req.method === 'POST') {
         const id = Number(tana.id || 0), tur = SHIKOYAT_TUR[tana.tur] ? tana.tur : 'boshqa', izoh = qisqa(tana.izoh, 300);
         const h = await db.prepare("SELECT id, nom, shahar, egasi FROM hamkor WHERE id = ? AND holat = 'tasdiq'").bind(id).first();
@@ -416,7 +416,7 @@ export default {
         return javob({ ok: true });
       }
       if (yol === '/tel' && req.method === 'GET') {
-        // raqamlarni avtomatik yig'ib olishdan himoya: bir IP kuniga 40 marta; faqat katalogda ko'rinib turgan kartalar
+        // raqamlarni avtomatik yig'ib olishdan himoya: bir IP kuniga 40 marta; faqat katalogda ko'rinib turgan e’lonlar
         if (!(await chegara(db, env, req, 'tel', 40, 86400))) return javob({ xato: 'kop' }, 429);
         const h = await db.prepare("SELECT telefon FROM hamkor WHERE id = ? AND holat = 'tasdiq' AND tg_id IS NOT NULL AND (egasi = 1 OR yangilash > ? OR (tek = 1 AND gal_gacha > ?))").bind(Number(url.searchParams.get('id') || 0), Math.floor(Date.now() / 1000) - ELON_MUDDAT, Math.floor(Date.now() / 1000)).first();
         return javob({ telefon: (h && h.telefon) || '' }, h && h.telefon ? 200 : 404, { 'cache-control': 'no-store' });
@@ -516,7 +516,7 @@ export default {
             if (!r || r.holat !== 'kutmoqda' || hozir - r.vaqt > TG_MUDDAT) await tgApi(env, 'sendMessage', { chat_id: m.chat.id, text: 'Bu havola eskirgan. Saytda qayta bosing.\n\nСсылка устарела. Нажмите на сайте ещё раз.' });
             else if (!h || String(h.tg_id) !== String(m.from.id)) await tgApi(env, 'sendMessage', { chat_id: m.chat.id, text: 'Raqamni faqat kabinetingizga bog‘langan Telegram hisobidan ulashish mumkin.\n\nНомер можно передать только из Telegram-аккаунта, привязанного к вашему кабинету.' });
             else { await db.prepare('UPDATE tgkir SET tg_id = ? WHERE kod = ?').bind(String(m.from.id), tk[1]).run();
-              await tgApi(env, 'sendMessage', { chat_id: m.chat.id, text: 'Telefon raqamingizni saytdagi kartangizga qo‘shish uchun pastdagi tugmani bosing.\n\nЧтобы добавить номер в вашу карточку на сайте, нажмите кнопку ниже.', reply_markup: { keyboard: [[{ text: '📱 Raqamni ulashish / Поделиться номером', request_contact: true }]], resize_keyboard: true, one_time_keyboard: true } }); }
+              await tgApi(env, 'sendMessage', { chat_id: m.chat.id, text: 'Telefon raqamingizni saytdagi e’loningizga qo‘shish uchun pastdagi tugmani bosing.\n\nЧтобы добавить номер в ваше объявление на сайте, нажмите кнопку ниже.', reply_markup: { keyboard: [[{ text: '📱 Raqamni ulashish / Поделиться номером', request_contact: true }]], resize_keyboard: true, one_time_keyboard: true } }); }
           } else if (m.contact) {
             const c = m.contact, tel = telTozala(c.phone_number);
             const r = await db.prepare("SELECT * FROM tgkir WHERE maqsad = 'tel' AND tg_id = ? AND holat = 'kutmoqda' AND vaqt >= ? ORDER BY vaqt DESC").bind(String(m.from.id), hozir - TG_MUDDAT).first();
@@ -672,7 +672,7 @@ export default {
         await ustunlar(db); return javob({ havola: await hbUlashHavola(env, db, men) }, 200, { 'cache-control': 'no-store' });
       }
       if (yol === '/men/ochir' && req.method === 'POST') { await db.prepare('DELETE FROM hamkor WHERE id = ?').bind(men.id).run(); return javob({ ok: true }); }
-      // ---- sayt egasi va ruxsati bor xodimlar: kartalar boshqaruvi («karta» ruxsati); o'chirish — faqat egasi
+      // ---- sayt egasi va ruxsati bor xodimlar: e’lonlar boshqaruvi («e’lon» ruxsati); o'chirish — faqat egasi
       const rx = admin(men) ? null : await xodimRuxsat(db, men), ruxsat = (k) => admin(men) || (rx || []).includes(k);
       if (!ruxsat('karta')) return javob({ xato: 'ruxsat-yoq' }, 403);
       if (yol === '/admin/arizalar' && req.method === 'GET') {

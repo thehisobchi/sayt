@@ -17,15 +17,15 @@ export const IZOHLAR = {
       'Специалисты, бесплатные калькуляторы и шаблоны для бизнеса — прямо в Telegram. thehisobchi.uz'],
   },
   BOT_TOKEN: {
-    uz: ['THE HISOBCHI hamkorlari — buxgalterlar, yuristlar va boşqa mutaxassislar uçun kabinet boti: kabinetga kiriş, kunlik hisobot va xabarnomalar. Kartani joylaştiriş va mijozlar bilan yozişiş — bepul.\n\nHamkor böliş: thehisobchi.uz/kabinet.html',
+    uz: ['THE HISOBCHI hamkorlari — buxgalterlar, yuristlar va boşqa mutaxassislar uçun kabinet boti: kabinetga kiriş, kunlik hisobot va xabarnomalar. E’lonni joylaştiriş va mijozlar bilan yozişiş — bepul.\n\nHamkor böliş: thehisobchi.uz/kabinet.html',
       'THE HISOBCHI hamkorlari uçun kabinet: kiriş, hisobotlar va xabarnomalar. thehisobchi.uz'],
-    ru: ['Бот кабинета партнёров THE HISOBCHI — бухгалтеров, юристов и других специалистов: вход в кабинет, ежедневные отчёты и уведомления. Размещение карточки и переписка с клиентами — бесплатно.\n\nСтать партнёром: thehisobchi.uz/ru/kabinet.html',
+    ru: ['Бот кабинета партнёров THE HISOBCHI — бухгалтеров, юристов и других специалистов: вход в кабинет, ежедневные отчёты и уведомления. Размещение объявления и переписка с клиентами — бесплатно.\n\nСтать партнёром: thehisobchi.uz/ru/kabinet.html',
       'Кабинет партнёров THE HISOBCHI: вход, отчёты и уведомления. thehisobchi.uz'],
   },
   HAMKOR_BOT_TOKEN: {
-    uz: ['THE HISOBCHI mutaxassislari bilan yozişiş boti.\n\nSaytdan buxgalter, yurist yoki boşqa mutaxassisni tanlang va kartasidagi «Telegramda yoziş» tugmasini bosing — savolingiz şu bot orqali mutaxassisga yetadi, javobi ham şu yerga keladi. Raqamingiz va Telegram hisobingiz mutaxassisga körinmaydi.\n\nthehisobchi.uz',
+    uz: ['THE HISOBCHI mutaxassislari bilan yozişiş boti.\n\nSaytdan buxgalter, yurist yoki boşqa mutaxassisni tanlang va e’lonidagi «Telegramda yoziş» tugmasini bosing — savolingiz şu bot orqali mutaxassisga yetadi, javobi ham şu yerga keladi. Raqamingiz va Telegram hisobingiz mutaxassisga körinmaydi.\n\nthehisobchi.uz',
       'THE HISOBCHI mutaxassislari bilan yozişiş. Raqamingiz mutaxassisga körinmaydi. thehisobchi.uz'],
-    ru: ['Бот для переписки со специалистами THE HISOBCHI.\n\nВыберите на сайте бухгалтера, юриста или другого специалиста и нажмите «Написать в Telegram» на его карточке — вопрос дойдёт до специалиста через этот бот, ответ придёт сюда же. Ваш номер и аккаунт Telegram специалисту не видны.\n\nthehisobchi.uz',
+    ru: ['Бот для переписки со специалистами THE HISOBCHI.\n\nВыберите на сайте бухгалтера, юриста или другого специалиста и нажмите «Написать в Telegram» в его объявлении — вопрос дойдёт до специалиста через этот бот, ответ придёт сюда же. Ваш номер и аккаунт Telegram специалисту не видны.\n\nthehisobchi.uz',
       'Переписка со специалистами THE HISOBCHI. Ваш номер специалисту не виден. thehisobchi.uz'],
   },
   BOSHQARUV_TOKEN: {

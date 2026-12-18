@@ -52,7 +52,7 @@ const M = {
   salom: (nom, ru) => ru
     ? `Вы связались со специалистом «${nom}».\n\nНапишите здесь ваш вопрос — сообщение будет передано специалисту, ответ придёт сюда же. Ваш номер и аккаунт Telegram специалисту не видны.`
     : `Siz «${nom}» mutaxassisi bilan boğlandingiz.\n\nSavolingizni şu yerga yozing — xabaringiz mutaxassisga yetkaziladi, javobi ham şu yerga keladi. Raqamingiz va Telegram hisobingiz mutaxassisga körinmaydi.`,
-  tanla: (ru) => ru ? 'Выберите специалиста на сайте и нажмите «Написать в Telegram» на его карточке.' : 'Mutaxassisni saytdan tanlang va uning kartasidagi «Telegramda yoziş» tugmasini bosing.',
+  tanla: (ru) => ru ? 'Выберите специалиста на сайте и нажмите «Написать в Telegram» в его объявлении.' : 'Mutaxassisni saytdan tanlang va uning e’lonidagi «Telegramda yoziş» tugmasini bosing.',
   yoq: (ru) => ru ? 'Этот специалист сейчас не принимает сообщения. Выберите другого специалиста на сайте.' : 'Bu mutaxassis hozir xabar qabul qilmayapti. Saytdan boşqa mutaxassisni tanlang.',
   blok: (ru) => ru ? 'Специалист завершил этот диалог.' : 'Mutaxassis bu suhbatni yakunlagan.',
   kop: (ru) => ru ? 'Слишком много сообщений. Напишите чуть позже.' : 'Juda köp xabar yuborildi. Birozdan söng yozing.',
@@ -61,7 +61,7 @@ const M = {
   tugma: (ru) => ru ? '🔎 Специалисты' : '🔎 Mutaxassislar',
 };
 const H = {
-  ulandi: (nom) => `✅ Bot ulandi${nom ? ` — «${nom}»` : ''}.\n\nEndi mijozlar saytdagi kartangiz orqali sizga şu yerga yozadi. Mijozning raqami va Telegram hisobi körinmaydi — u «Mijoz №…» deb körsatiladi.\n\nJavob beriş uçun mijoz xabariga «Ответить» (reply) qilib yozing. Matn, rasm, fayl va ovozli xabar yuboriş mumkin.`,
+  ulandi: (nom) => `✅ Bot ulandi${nom ? ` — «${nom}»` : ''}.\n\nEndi mijozlar saytdagi e’loningiz orqali sizga şu yerga yozadi. Mijozning raqami va Telegram hisobi körinmaydi — u «Mijoz №…» deb körsatiladi.\n\nJavob beriş uçun mijoz xabariga «Ответить» (reply) qilib yozing. Matn, rasm, fayl va ovozli xabar yuboriş mumkin.`,
   kodEski: 'Bu havola eskirgan yoki işlatilgan. Kabinetda «Botni ulaş» tugmasini qayta bosing.',
   begona: 'Bu bot orqali mijozlar THE HISOBCHI hamkorlariga yozadi.\n\nHamkor bölsangiz — kabinetda «Botni ulaş» tugmasini bosing: thehisobchi.uz/kabinet.html',
   qaysi: 'Qaysi mijozga javob berayotganingizni biliş uçun uning xabariga «Ответить» (reply) qilib yozing.',
@@ -180,7 +180,7 @@ export async function hbKeldi(env, db, sayt, upd, c = {}) {
   if (st) {
     const h = await faolHamkor(db, Number(st[1]), muddat);
     if (!h) return yoz(chat, M.yoq(ru), saytKb(ru));
-    if (h.hb_chat === chat) return yoz(chat, 'Bu — sizning öz kartangiz. Mijozlar xabari şu yerga keladi.');
+    if (h.hb_chat === chat) return yoz(chat, 'Bu — sizning öz e’loningiz. Mijozlar xabari şu yerga keladi.');
     const hz = soniya();
     let s = await db.prepare('SELECT * FROM hb_suhbat WHERE hamkor_id = ? AND mijoz_chat = ?').bind(h.id, chat).first();
     if (!s) {
@@ -233,7 +233,7 @@ export async function hbKeldi(env, db, sayt, upd, c = {}) {
   if (!y.ok) {
     if (y.kod === 403) {   // hamkor botni töxtatgan — kartadan bot tugmasi olinadi, egaga xabar
       await db.prepare('UPDATE hamkor SET hb_chat = NULL WHERE id = ?').bind(h.id).run();
-      await egagaYoz(`⚠️ Hamkorlar boti: «${h.nom}» botni töxtatgan — mijoz xabari yetmadi. Karta bot orqali yozişni körsatmaydi.`);
+      await egagaYoz(`⚠️ Hamkorlar boti: «${h.nom}» botni töxtatgan — mijoz xabari yetmadi. E’lon bot orqali yozişni körsatmaydi.`);
     }
     return yoz(chat, M.yoq(ru), saytKb(ru));
   }

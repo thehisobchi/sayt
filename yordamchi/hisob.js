@@ -26,7 +26,7 @@ export const XIZMATLAR = {
 // Bepul tarif (Bratan, 2026-12-17): hamma xizmat bepul, ba'zilarida chegara bor — u oldindan oçiq yoziladi, işlatilgani körinib turadi,
 // chegaraga yaqinlaşganda oldindan ogohlantiriladi. Chegaradan oşsa ham heç narsa öçmaydi. Raqamlarni faqat şu yerda özgartiriş kifoya.
 export const TARIF = {
-  katalog: { limit: 1, birlik: ['e’lon', 'объявление'], izoh: ['Bitta e’lon — bepul, 30 kunda bir bosişda uzaytiriladi', 'Одно объявление — бесплатно, продлевается в один клик раз в 30 дней'] },
+  katalog: { limit: 1, birlik: ['e’lon', 'объявление'], izoh: ['Bitta e’lon — bepul. Unda xohlagança yönaliş belgilaysiz: e’lon har bir tanlangan yönalişda körinadi, har biriga alohida narx va izoh yozsa böladi. 30 kunda bir bosişda uzaytiriladi', 'Одно объявление — бесплатно. В нём можно отметить сколько угодно направлений: объявление показывается в каждом из них, для каждого можно указать свою цену и описание. Продлевается в один клик раз в 30 дней'] },
   kalendar: { limit: 1, birlik: ['korxona', 'компания'], izoh: ['Bitta korxona uçun eslatmalar — bepul', 'Напоминания для одной компании — бесплатно'] },
   vositalar: { limit: null, izoh: ['Çeklanmagan, bepul', 'Без ограничений, бесплатно'] },
   thijara: { limit: 10, birlik: ['obyekt', 'объект'], izoh: ['10 tagaça obyekt — bepul', 'До 10 объектов — бесплатно'] },
