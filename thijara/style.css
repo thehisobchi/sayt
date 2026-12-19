@@ -97,3 +97,7 @@ table a,h1 a{color:inherit;text-decoration:none}table a:hover{text-decoration:un
 .tq-t small { color: var(--muted, #7a7a6e); margin-left: 4px; }
 .tq-q { color: var(--late, #b3261e); white-space: nowrap; }
 .tq-tah { margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: var(--soon-bg); color: var(--soon); cursor: help; }
+/* Telegramga yuboriş oynasi: hujjatlar röyxati (2026-12-19) */
+.tg-r { display: grid; gap: 8px; max-height: 60vh; overflow: auto; margin-bottom: 14px; }
+.tg-r .tg-h { text-align: left; justify-content: flex-start; width: 100%; }
+.tg-r .tg-ok { border-color: #4E6B2E; color: #3f5a22; }
