@@ -156,7 +156,7 @@
       (sh.holat === 'faol' ? '<td class="n">' + (r.summa - r.tolandi > 0 ? '<button class="btn sm" data-act="tolovQator" data-id="' + sh.id + '" data-s="' + kum + '" title="Şu oygaça qolgan qarz: ' + fmt(kum) + '">Tölov qiliş</button>' : '') + '</td>' : '') + '</tr>'; }).join('') + '</table>' +
       '<div class="izoh" style="padding:8px 16px">Tölov eng eski tölanmagan oydan boşlab yopiladi: kam berilsa — qolgani «Qoldi»da minus bilan turadi, köp berilsa — ortiği keyingi oyga ötadi.</div></div>';
     var tl = (sh.tolovlar || []).slice().sort(function (a, b) { return a.sana < b.sana ? 1 : -1; });
-    h += '<div class="panel"><h2>Tölovlar</h2>' + (tl.length ? '<table><tr><th>Sana</th><th>Usul</th><th>Izoh</th><th class="n">Summa</th><th></th></tr>' + tl.map(function (t) { return '<tr><td>' + sana(t.sana) + '</td><td>' + esc({ naqd: 'naqd', karta: 'karta', bank: 'bank ötkazmasi', click: 'elektron hamyon', boshqa: 'boşqa' }[t.usul] || t.usul || '') + '</td><td>' + ue(t.izoh || '') + (t.tarix && t.tarix.length ? ' <small class="tq-tah" title="' + esc(t.tarix.map(function (x) { return 'Oldin: ' + sana(x.sana) + ', ' + fmt(x.summa) + ' (özgartirildi ' + sana(x.vaqt.slice(0, 10)) + ')'; }).join('\n')) + '">tahrirlangan</small>' : '') + '</td><td class="n">' + fmt(t.summa) + '</td><td style="white-space:nowrap"><button class="btn sm ghost" data-act="tolovTahrir" data-sh="' + sh.id + '" data-id="' + t.id + '">Tahrirlaş</button> <button class="btn sm ghost" data-act="wordKv" data-sh="' + sh.id + '" data-id="' + t.id + '">Kvitansiya</button> <button class="btn sm xavf" data-act="tolovOchir" data-sh="' + sh.id + '" data-id="' + t.id + '">Öçiriş</button></td></tr>'; }).join('') + '</table>' : '<div class="bosh">Hali tölov kelmagan.</div>') + '</div>';
+    h += '<div class="panel"><h2>Tölovlar</h2>' + (tl.length ? '<table><tr><th>Sana</th><th>Usul</th><th>Izoh</th><th class="n">Summa</th><th></th></tr>' + tl.map(function (t) { return '<tr><td>' + sana(t.sana) + '</td><td>' + esc({ naqd: 'naqd', karta: 'karta', bank: 'bank ötkazmasi', click: 'elektron hamyon', boshqa: 'boşqa' }[t.usul] || t.usul || '') + '</td><td>' + ue(t.izoh || '') + (t.tarix && t.tarix.length ? ' <small class="tq-tah" title="' + esc(t.tarix.map(function (x) { return 'Oldin: ' + sana(x.sana) + ', ' + fmt(x.summa) + ' (özgartirildi ' + vaqtYoz(x.vaqt) + ')'; }).join('\n')) + '">tahrirlangan</small>' : '') + '</td><td class="n">' + fmt(t.summa) + '</td><td style="white-space:nowrap"><button class="btn sm ghost" data-act="tolovTahrir" data-sh="' + sh.id + '" data-id="' + t.id + '">Tahrirlaş</button> <button class="btn sm ghost" data-act="wordKv" data-sh="' + sh.id + '" data-id="' + t.id + '">Kvitansiya</button> <button class="btn sm xavf" data-act="tolovOchir" data-sh="' + sh.id + '" data-id="' + t.id + '">Öçiriş</button></td></tr>'; }).join('') + '</table>' : '<div class="bosh">Hali tölov kelmagan.</div>') + '</div>';
     h += '<div class="panel"><div class="qator" style="padding:0 16px"><h2 class="grow">Garov puli (zalog)</h2><button class="btn sm ghost" data-act="garovAmal" data-id="' + sh.id + '" data-v="ushlandi">Uşlab qoliş</button><button class="btn sm ghost" data-act="garovAmal" data-id="' + sh.id + '" data-v="qaytarildi">Qaytariş</button></div><div class="malumot"><div><span>Olingan</span>' + fmt(g.summa || 0) + '</div><div><span>Uşlab qolingan</span>' + fmt((g.ushlandi || []).reduce(function (a, x) { return a + x.summa; }, 0)) + '</div><div><span>Qaytarilgan</span>' + fmt((g.qaytarildi || []).reduce(function (a, x) { return a + x.summa; }, 0)) + '</div><div><span>Qoldiq</span><b>' + fmt(M.garovQoldiq(sh)) + '</b></div></div>' +
       ((g.ushlandi || []).length ? '<div class="bosh">' + g.ushlandi.map(function (x) { return sana(x.sana) + ' — ' + fmt(x.summa) + ': ' + esc(x.sabab || ''); }).join('<br>') + '</div>' : '') + '</div>';
     var dl = sh.dalolatnomalar || [];
@@ -225,7 +225,103 @@
       '<div class="izoh" style="margin:10px 0 4px">Mening rekvizitlarim — Word şartnoma va dalolatnomalarda «Ijaraga beruvçi» yoki «Ijaraçi» sifatida yoziladi:</div><div class="ustun2">' + menMaydonlar() + '</div>' +
       '<label class="m"><span>Vikupda standart yaxlitlaş qadami</span><select data-soz="qadam">' + [1, 10, 100, 1000, 10000].map(function (q) { return '<option value="' + q + '"' + (Number(s.qadam) === q ? ' selected' : '') + '>' + q.toLocaleString('ru-RU').replace(/ /g, ' ') + '</option>'; }).join('') + '</select></label>' +
       '<div class="izoh" style="margin:6px 0">Qaysi yönalişlar bilan işlaysiz? Keraksizlari yaşiriladi (ma\'lumotlar öçmaydi).</div>' + Object.keys(M.YONALISH).map(function (k) { return '<label class="ch"><input type="checkbox" data-yon="' + k + '"' + (yonOn(k) ? ' checked' : '') + '> ' + M.YONALISH[k] + '</label>'; }).join('') + '</div>' +
-      '<div class="panel" style="padding:14px 16px"><h2 style="margin:0 0 6px">Zaxira nusxa</h2><div class="izoh" style="margin-bottom:10px">Barça ma\'lumot ' + (Store.turi === 'fayl' ? 'kompyuteringizda' : 'şu qurilmada') + ' saqlanadi. Telefon almaşsa yoki kompyuter buzilsa yöqolmasligi uçun vaqti-vaqti bilan zaxira oling.</div><div class="qator"><button class="btn" data-act="zaxiraOl">Zaxira nusxa oliş</button><button class="btn ghost" data-act="qollanma">Foydalanuvçi qöllanmasi</button><label class="btn ghost" style="display:inline-block">Zaxiradan tiklaş<input type="file" accept=".json,application/json" data-fayl="tiklash" hidden></label></div>' + (B.saqlandi ? '<div class="izoh" style="margin-top:8px">Oxirgi saqlaş: ' + sana(B.saqlandi.slice(0, 10)) + ' ' + B.saqlandi.slice(11, 16) + '</div>' : '') + '</div>';
+      '<div class="panel" style="padding:14px 16px"><h2 style="margin:0 0 6px">Zaxira nusxa</h2><div class="izoh" style="margin-bottom:10px">Barça ma\'lumot ' + (Store.turi === 'fayl' ? 'kompyuteringizda' : 'şu qurilmada') + ' saqlanadi. Telefon almaşsa yoki kompyuter buzilsa yöqolmasligi uçun vaqti-vaqti bilan zaxira oling.</div><div class="qator"><button class="btn" data-act="zaxiraOl">Zaxira nusxa oliş</button><button class="btn ghost" data-act="qollanma">Foydalanuvçi qöllanmasi</button><label class="btn ghost" style="display:inline-block">Zaxiradan tiklaş<input type="file" accept=".json,application/json" data-fayl="tiklash" hidden></label></div>' + (B.saqlandi ? '<div class="izoh" style="margin-top:8px">Oxirgi saqlaş: ' + vaqtYoz(B.saqlandi) + '</div>' : '') +
+        diskPanel() + '</div>';
+  }
+
+  // ---------- Google Disk zaxirasi (2026-12-19): foydalanuvçi xohlasa — zaxira uning öz Google Diskiga saqlanadi.
+  // Ruxsat faqat drive.file: dastur Diskda faqat özi yaratgan faylni köradi. Kalit 1 soatlik, faqat xotirada turadi (bazaga yozilmaydi).
+  var DISK_CID = '1064358932314-qc3e0l8lvp3hfjefqek4b7v50c7ajr06.apps.googleusercontent.com', DISK_SC = 'https://www.googleapis.com/auth/drive.file', DISK = null, DISK_BAND = false;
+  function vaqtYoz(iso) {   // ISO (UTC) vaqtni şu kompyuterning mahalliy vaqtida: kk.oo.yyyy ss:dd
+    var d = new Date(iso); if (isNaN(d)) return ''; var n = function (x) { return (x < 10 ? '0' : '') + x; };
+    return n(d.getDate()) + '.' + n(d.getMonth() + 1) + '.' + d.getFullYear() + ' ' + n(d.getHours()) + ':' + n(d.getMinutes());
+  }
+  function diskVeb() { return !(window.thBaza && window.thBaza.diskKir) && /(^|\.)thehisobchi\.uz$/.test(location.hostname); }
+  function diskMumkin() { return !!(window.thBaza && window.thBaza.diskKir) || diskVeb(); }
+  function diskNom() { return 'THIjara zaxira' + (Store.hisob ? ' ' + Store.hisob : '') + '.json'; }
+  function diskHol() { try { return JSON.parse(localStorage.getItem('thDisk' + (Store.hisob || '')) || 'null') || {}; } catch (e) { return {}; } }
+  function diskHolQoy(v) { try { localStorage.setItem('thDisk' + (Store.hisob || ''), JSON.stringify(v)); } catch (e) {} }
+  function gsiYukla() {
+    if (window.google && google.accounts && google.accounts.oauth2) return Promise.resolve();
+    if (gsiYukla.p) return gsiYukla.p;
+    gsiYukla.p = new Promise(function (ok, no) { var sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true; sc.onload = function () { ok(); }; sc.onerror = function () { gsiYukla.p = null; no(new Error('Google bilan bog\'lanib bölmadi')); }; document.head.appendChild(sc); });
+    return gsiYukla.p;
+  }
+  function diskPanel() {
+    if (!diskMumkin()) return '';
+    if (diskVeb()) gsiYukla().catch(function () {});   // tugma bosilganda Google oynasi darhol oçilişi uçun oldindan yuklanadi
+    var h = diskHol();
+    return '<div style="border-top:1px solid var(--chiziq, #e3e3d6);margin-top:14px;padding-top:12px"><h3 style="margin:0 0 4px;font-size:15px">Google Disk</h3>' +
+      '<div class="izoh" style="margin-bottom:10px">Xohlasangiz, zaxira öz Google Diskingizga saqlanadi — kompyuter buzilsa ham ma\'lumot yöqolmaydi. THIjara Diskingizda faqat özi yaratgan «' + diskNom() + '» faylini köradi; boşqa fayllaringizga tegmaydi.</div>' +
+      '<div class="qator"><button class="btn" data-act="diskSaqla"' + (DISK_BAND ? ' disabled' : '') + '>Google Diskka saqlaş</button><button class="btn ghost" data-act="diskTikla"' + (DISK_BAND ? ' disabled' : '') + '>Google Diskdan tiklaş</button>' + (DISK_BAND && window.thBaza && window.thBaza.diskBekor ? '<button class="btn ghost" data-act="diskBekor">Bekor qiliş</button>' : '') + '</div>' +
+      (DISK_BAND ? '<div class="izoh" style="margin-top:8px">Brauzerda Google ruxsatini kutyapmiz…</div>' : '') +
+      (h.vaqt ? '<div class="izoh" style="margin-top:8px">Diskka oxirgi saqlaş: ' + vaqtYoz(h.vaqt) + '</div>' : '') + '</div>';
+  }
+  function diskToken() {
+    if (DISK && DISK.gacha > Date.now() + 60000) return Promise.resolve(DISK.token);
+    if (window.thBaza && window.thBaza.diskKir) {
+      xabar('Brauzerda Google ruxsati oçildi — ruxsat bering, keyin dastur özi davom etadi');
+      return window.thBaza.diskKir().then(function (r) {
+        if (!r || !r.token) throw new Error(r && r.xato === 'bekor' ? 'Bekor qilindi' : r && r.xato === 'muddat' ? 'Google ruxsati kutilgan vaqtda kelmadi' : 'Google ruxsati olinmadi');
+        DISK = { token: r.token, gacha: Date.now() + r.muddat * 1000 }; return r.token;
+      });
+    }
+    return gsiYukla().then(function () {
+      return new Promise(function (ok, no) {
+        google.accounts.oauth2.initTokenClient({ client_id: DISK_CID, scope: DISK_SC,
+          callback: function (r) { if (r && r.access_token) { DISK = { token: r.access_token, gacha: Date.now() + (Number(r.expires_in) || 3600) * 1000 }; ok(r.access_token); } else no(new Error('Google ruxsati berilmadi')); },
+          error_callback: function () { no(new Error('Google oynasi yopildi')); } }).requestAccessToken();
+      });
+    });
+  }
+  function diskSorov(usul, url, sarlavha, tana) {
+    if (window.thBaza && window.thBaza.diskSorov) return window.thBaza.diskSorov(usul, url, sarlavha, tana).then(function (r) { if (r.xato) throw new Error('Internet bilan bog\'lanib bölmadi'); return r; });
+    return fetch(url, { method: usul, headers: sarlavha, body: usul === 'GET' ? undefined : tana }).then(function (r) { return r.text().then(function (t) { return { kod: r.status, matn: t }; }); });
+  }
+  function diskJson(r) { try { return JSON.parse(r.matn || '{}'); } catch (e) { return {}; } }
+  function diskTop(tok) {   // avval saqlangan fayl (id) yoki Diskdan nomi böyiça (faqat dastur özi yaratganlari körinadi)
+    var A = { authorization: 'Bearer ' + tok }, h = diskHol();
+    var izla = function () {
+      var q = encodeURIComponent("name = '" + diskNom().replace(/'/g, "\\'") + "' and trashed = false");
+      return diskSorov('GET', 'https://www.googleapis.com/drive/v3/files?q=' + q + '&orderBy=modifiedTime desc&pageSize=1&fields=files(id,modifiedTime)', A).then(function (r) {
+        if (r.kod === 401) throw diskEskirdi(); if (r.kod !== 200) throw new Error('Google Disk javob bermadi (' + r.kod + ')');
+        var f = (diskJson(r).files || [])[0]; return f ? { id: f.id, vaqt: f.modifiedTime } : null;
+      });
+    };
+    if (!h.id) return izla();
+    return diskSorov('GET', 'https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(h.id) + '?fields=id,modifiedTime,trashed', A).then(function (r) {
+      if (r.kod === 401) throw diskEskirdi(); var j = diskJson(r);
+      return r.kod === 200 && !j.trashed ? { id: j.id, vaqt: j.modifiedTime } : izla();
+    });
+  }
+  function diskEskirdi() { DISK = null; return new Error('Google ruxsati eskirdi — tugmani qayta bosing'); }
+  function diskIsh(f) { if (DISK_BAND) return; DISK_BAND = true; chiz(); diskToken().then(f).catch(function (e) { xabar(e.message); }).then(function () { DISK_BAND = false; chiz(); }); }
+  function diskSaqlaIsh(tok) {
+    var A = { authorization: 'Bearer ' + tok }, matn = Store.eksport(B);
+    xabar('Google Diskka saqlanmoqda…');
+    return diskTop(tok).then(function (f) {
+      if (f) return diskSorov('PATCH', 'https://www.googleapis.com/upload/drive/v3/files/' + encodeURIComponent(f.id) + '?uploadType=media&fields=id,modifiedTime', Object.assign({ 'content-type': 'application/json; charset=UTF-8' }, A), matn);
+      var ch = 'th' + Math.random().toString(36).slice(2), meta = JSON.stringify({ name: diskNom(), mimeType: 'application/json', description: 'THIjara dasturining zaxira nusxasi (THE HISOBCHI)' });
+      var tana = '--' + ch + '\r\ncontent-type: application/json; charset=UTF-8\r\n\r\n' + meta + '\r\n--' + ch + '\r\ncontent-type: application/json; charset=UTF-8\r\n\r\n' + matn + '\r\n--' + ch + '--';
+      return diskSorov('POST', 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,modifiedTime', Object.assign({ 'content-type': 'multipart/related; boundary=' + ch }, A), tana);
+    }).then(function (r) {
+      if (r.kod === 401) throw diskEskirdi(); if (r.kod !== 200) throw new Error('Google Diskka saqlab bölmadi (' + r.kod + ')');
+      var j = diskJson(r); diskHolQoy({ id: j.id, vaqt: new Date().toISOString() }); xabar('Zaxira Google Diskingizga saqlandi: «' + diskNom() + '»');
+    });
+  }
+  function diskTiklaIsh(tok) {
+    return diskTop(tok).then(function (f) {
+      if (!f) throw new Error('Google Diskingizda THIjara zaxirasi topilmadi — avval «Google Diskka saqlaş»ni bosing');
+      return diskSorov('GET', 'https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(f.id) + '?alt=media', { authorization: 'Bearer ' + tok }).then(function (r) {
+        if (r.kod === 401) throw diskEskirdi(); if (r.kod !== 200) throw new Error('Zaxirani Diskdan öqib bölmadi (' + r.kod + ')');
+        var nb = Store.import(r.matn), vaqt = f.vaqt ? vaqtYoz(f.vaqt) : '';
+        diskHolQoy({ id: f.id, vaqt: diskHol().vaqt || f.vaqt });
+        setTimeout(function () {
+          tasdiq('Hozirgi ma\'lumotlar Google Diskdagi zaxira' + (vaqt ? ' (' + vaqt + ' holati)' : '') + ' bilan almaştiriladi. Davom etamizmi?', function () { B = nb; saqla('Google Diskdagi zaxiradan tiklandi'); yop(); ot('bosh'); });
+          $('oyna').querySelector('[data-act="tasdiqOk"]').textContent = 'Ha, tiklaş';
+        }, 0);
+      });
+    });
   }
 
   // ---------- modal oynalar ----------
@@ -720,6 +816,9 @@
     wordSh: function (e) { var sh = shartnoma(e.dataset.id), d = hujjatMalumot(sh); wordBer(faylNom(sh.raqam + ' shartnoma ' + (d.oluvchi.fio || '') + ' ' + M.obyektNomi(d.ob)) + '.docx', HJ().shartnoma(d)); },
     wordDal: function (e) { var sh = shartnoma(e.dataset.sh), d = hujjatMalumot(sh); d.dal = (sh.dalolatnomalar || []).filter(function (x) { return x.id === e.dataset.id; })[0]; wordBer(faylNom(sh.raqam + ' dalolatnoma ' + d.dal.sana + ' ' + M.obyektNomi(d.ob)) + '.docx', HJ().dalolatnoma(d)); },
     tasdiqOk: function () { var f = tasdiq.ok; tasdiq.ok = null; if (f) f(); },
+    diskSaqla: function () { diskIsh(diskSaqlaIsh); },
+    diskTikla: function () { diskIsh(diskTiklaIsh); },
+    diskBekor: function () { if (window.thBaza && window.thBaza.diskBekor) window.thBaza.diskBekor(); },
     zaxiraOl: function () { var a = document.createElement('a'), b = new Blob([Store.eksport(B)], { type: 'application/json' }); a.href = URL.createObjectURL(b); a.download = 'THIjara-zaxira-' + M.bugun() + '.json'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000); xabar('Zaxira fayli yuklab olindi'); }
   };
 
