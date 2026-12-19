@@ -32,11 +32,11 @@ export const TARIF = {
   thijara: { limit: 10, birlik: ['obyekt', 'объект'], izoh: ['10 tagaça obyekt — bepul', 'До 10 объектов — бесплатно'] },
   thoffice: { limit: null, izoh: ['Çeklanmagan, bepul', 'Без ограничений, бесплатно'] },
   // THTax hozirça faqat jamoa uçun: korxonalar soni yozib boriladi, çegara dastur hammaga oçilganda qöyiladi.
-  // Narx (Bratan qarori, 2026-12-19): har oy, har bir korxona uçun; birinçi `bepul` ta korxona bepul; narx BHMning `foiz` foizi (1 000 so'mgaça yaxlitlanadi), BHM özgarsa özi yangilanadi.
-  thtax: { limit: null, bepul: 3, foiz: 3, birlik: ['korxona', 'организация'], izoh: ['THE HISOBCHI jamoasi uçun', 'Для команды THE HISOBCHI'] },
+  // Narx (Bratan qarori, 2026-12-19): har oy, har bir korxona uçun; birinçi `bepul` ta korxona bepul; narx BHMning `foiz` foizi (yaxlitlanmaydi — hamyondan yechiladi; 2026-12-19: 3 → 5 foiz), BHM özgarsa özi yangilanadi.
+  thtax: { limit: null, bepul: 3, foiz: 5, birlik: ['korxona', 'организация'], izoh: ['THE HISOBCHI jamoasi uçun', 'Для команды THE HISOBCHI'] },
 };
 // BHMga bog'langan oylik narx: korxona (yoki boşqa birlik) boşiga, so'mda
-export async function birlikNarx(db, k) { const tf = TARIF[k] || {}; if (!tf.foiz) return null; const h = await bhmHol(db); return { narx: Math.round(h.bhm * tf.foiz / 100 / 1000) * 1000, bhm: h.bhm, foiz: tf.foiz, bepul: tf.bepul || 0 }; }
+export async function birlikNarx(db, k) { const tf = TARIF[k] || {}; if (!tf.foiz) return null; const h = await bhmHol(db); return { narx: Math.round(h.bhm * tf.foiz / 100), bhm: h.bhm, foiz: tf.foiz, bepul: tf.bepul || 0 }; }
 async function tarifIzoh(db, k) { const tf = TARIF[k] || {}, iz = tf.izoh ? tf.izoh.slice() : null; if (!tf.foiz || !iz) return iz;
   let n = null; try { n = await birlikNarx(db, k); } catch (e) { n = null; } if (!n) return iz; const f = (x) => String(x).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
   return [iz[0] + `. Hammaga oçilganda: ${n.bepul} ta korxona bepul, keyingi har biri oyiga ${f(n.narx)} so'm (BHMning ${n.foiz} foizi)`, iz[1] + `. После открытия для всех: ${n.bepul} организации бесплатно, каждая следующая — ${f(n.narx)} сум в месяц (${n.foiz}% БРВ)`]; }

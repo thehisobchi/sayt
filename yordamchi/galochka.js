@@ -6,11 +6,11 @@
 // Yozuvlar o'chirilmaydi: xato kiritilgan summa «tuzatish» yozuvi bilan to'g'rilanadi.
 
 export const GAL_MUDDAT = 30 * 86400;
-// Tasdiq belgisi narxi BHMga bog'langan (Bratan qarori, 2026-12-13): BHMning GAL_FOIZ foizi, 1 000 so'mgacha yaxlitlanadi.
+// Tasdiq belgisi narxi BHMga bog'langan (Bratan qarori, 2026-12-13): BHMning GAL_FOIZ foizi. 2026-12-19 dan yaxlitlanmaydi (hamyondan yechiladi — aniq summa noqulay emas), faqat butun so'mgacha.
 // BHM qiymatlari «sozlama» jadvalida (k = 'bhm'): [{ sana: 'YYYY-MM-DD', qiymat }] — yangi qiymat oldindan kiritiladi, o'sha kundan (Toshkent vaqti) amal qiladi.
 // To'langan 30 kun eski narxda qoladi — yangi narx faqat keyingi uzaytirishda yechiladi.
 export const GAL_FOIZ = 10, BHM_BOSH = [{ sana: '2026-09-01', qiymat: 440000 }];
-export const narxHisob = (bhm) => Math.round(bhm * GAL_FOIZ / 100 / 1000) * 1000;
+export const narxHisob = (bhm) => Math.round(bhm * GAL_FOIZ / 100);
 const kunBosh = (s) => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) / 1000 - 18000;   // o'sha kun 00:00, Toshkent
 const SANA_RE = /^\d{4}-\d{2}-\d{2}$/;
 export async function bhmRoyxat(db) {

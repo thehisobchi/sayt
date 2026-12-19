@@ -177,16 +177,16 @@ tek('/narx: BHM 440 000 → belgi 44 000 (ochiq)', nx.bhm === 440000 && nx.narx 
 tek('BHM: xodim/hamkor o\'zgartira olmaydi', (await api('/admin/bhm', B, { sana: '2027-09-01', qiymat: 470000 })).s === 403);
 const kel = new Date((hz + 18000 + 5 * 86400) * 1000).toISOString().slice(0, 10);
 const bq = (await api('/admin/bhm', E, { sana: kel, qiymat: 471500 })).j;
-tek('BHM: egasi oldindan kiritadi, hozirgi narx o\'zgarmaydi, kelgusi 47 000 (yaxlitlangan)', bq.ok && bq.narx === 44000 && bq.kelgusi && bq.kelgusi.narx === 47000);
+tek('BHM: egasi oldindan kiritadi, hozirgi narx o\'zgarmaydi, kelgusi 47 150 (yaxlitlanmaydi)', bq.ok && bq.narx === 44000 && bq.kelgusi && bq.kelgusi.narx === 47150);
 tek('BHM: noto\'g\'ri qiymat rad etiladi', (await api('/admin/bhm', E, { sana: kel, qiymat: 5 })).s === 400 && (await api('/admin/bhm', E, { sana: '2027/01/01', qiymat: 470000 })).s === 400);
 sql.prepare("UPDATE hamkor SET tek = 1, gal_rozi = 1, holat = 'tasdiq', gal_gacha = ?, balans = 200000, bonus = 0, gal_ogoh = NULL WHERE id = 3").run(hz + 20 * 86400);
 const bx = []; await galochkaCron(env.DB, async (h, m) => bx.push([h.id, m]), hz);
 const bx2 = []; await galochkaCron(env.DB, async (h, m) => bx2.push([h.id, m]), hz + 3600);
-tek('BHM o\'zgarishidan oldin avto-hamkorga bir marta xabar (yangi narx 47 000)', bx.some(([i, m]) => i === 3 && /47 000/.test(m) && /BHM/.test(m)) && !bx2.some(([, m]) => /BHM/.test(m)));
+tek('BHM o\'zgarishidan oldin avto-hamkorga bir marta xabar (yangi narx 47 150)', bx.some(([i, m]) => i === 3 && /47 150/.test(m) && /BHM/.test(m)) && !bx2.some(([, m]) => /BHM/.test(m)));
 const kv = Math.floor(Date.UTC(+kel.slice(0, 4), +kel.slice(5, 7) - 1, +kel.slice(8, 10)) / 1000) - 18000;
 sql.prepare('UPDATE hamkor SET gal_gacha = ? WHERE id = 3').run(kv + 3600);
 const b0 = H(3).balans; await galochkaCron(env.DB, async () => {}, kv + 7200);
-tek('kuchga kirgan kundan keyingi uzaytirishda yangi narx yechiladi', H(3).balans === b0 - 47000);
+tek('kuchga kirgan kundan keyingi uzaytirishda yangi narx yechiladi', H(3).balans === b0 - 47150);
 tek('BHM: o\'tgan sanani o\'chirib bo\'lmaydi, jurnalga yozildi', (await api('/admin/bhm', E, { ochir: '2026-09-01' })).s === 400 && sql.prepare("SELECT COUNT(*) n FROM jurnal WHERE amal = 'bhm'").get().n === 1);
 tek('BHM: kelgusi qiymatni o\'chirish', (await api('/admin/bhm', E, { ochir: kel })).j.kelgusi === null);
 
