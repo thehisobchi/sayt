@@ -69,8 +69,8 @@ export function ishKuni(s, bset) {
 const oyUz = (m) => OYLAR_UZ[m - 1], oyRu = (m) => OYLAR_RU[m - 1];
 const otgan = (y, m) => (m === 1 ? [y - 1, 12] : [y, m - 1]);
 
-export const TURLAR = ['ayl', 'qqs', 'foyda', 'ish', 'mulk', 'moliya'];
-export const TUR_NOM = { ayl: ['Aylanma soliq', 'Налог с оборота'], qqs: ['QQS', 'НДС'], foyda: ['Foyda solig‘i', 'Налог на прибыль'], ish: ['Ish haqi soliqlari (JShDS, ijtimoiy soliq, INPS)', 'Налоги с зарплаты (НДФЛ, соцналог, ИНПС)'], mulk: ['Mol-mulk va yer solig‘i', 'Налог на имущество и земельный налог'], moliya: ['Yillik moliyaviy hisobot', 'Годовая финансовая отчётность'] };
+export const TURLAR = ['ayl', 'qqs', 'foyda', 'bonak', 'ish', 'mulk', 'moliya'];
+export const TUR_NOM = { ayl: ['Aylanma soliq', 'Налог с оборота'], qqs: ['QQS', 'НДС'], foyda: ['Foyda solig‘i', 'Налог на прибыль'], bonak: ['Foyda solig‘i bo‘naklari (daromad 20 mlrd+)', 'Авансы по налогу на прибыль (доход 20 млрд+)'], ish: ['Ish haqi soliqlari (JShDS, ijtimoiy soliq, INPS)', 'Налоги с зарплаты (НДФЛ, соцналог, ИНПС)'], mulk: ['Mol-mulk va yer solig‘i', 'Налог на имущество и земельный налог'], moliya: ['Yillik moliyaviy hisobot', 'Годовая финансовая отчётность'] };
 // profil → turlar to'plami (yangi: p.tur = 'ayl,qqs,...'; eski: rejim/xodim/mulk)
 export function turlar(p) {
   if (p && typeof p.tur === 'string') return new Set(p.tur.split(',').filter((t) => TURLAR.includes(t)));
@@ -83,7 +83,7 @@ export function turlar(p) {
 export function oyMuddatlari(y, m, p) {
   const r = [], T = turlar(p);
   const [oy, om] = otgan(y, m);
-  const qqs = T.has('qqs'), ayl = T.has('ayl'), foyda = T.has('foyda'), umumiy = qqs || foyda, ikkala = umumiy && ayl;
+  const qqs = T.has('qqs'), ayl = T.has('ayl'), foyda = T.has('foyda'), bonak = T.has('bonak'), umumiy = qqs || foyda || bonak, ikkala = umumiy && ayl;
   const add = (kun, kalit, uz, ru, tur) => r.push({ asl: iso(y, m, Math.min(kun, oyKunlari(y, m))), kalit: `${kalit}:${y}-${pad(m)}`, uz, ru, tur });
   const davrUz = `${oy}-yil ${oyUz(om)}`, davrRu = `${oyRu(om)} ${oy} г.`;
 
@@ -102,6 +102,13 @@ export function oyMuddatlari(y, m, p) {
       add(20, 'foyda', `Foyda solig‘i hisob-kitobi va to‘lovi — ${y}-yil ${ch} chorak uchun`, `Налог на прибыль: расчёт и уплата — за ${ch} квартал ${y} г.`, 'soliq');
     }
     if (m === 3) add(1, 'foyda-yil', `Foyda solig‘i yillik hisoboti va to‘lovi — ${y - 1}-yil uchun`, `Налог на прибыль: годовой отчёт и уплата — за ${y - 1} г.`, 'soliq');
+  }
+  // SK 340-modda: jami daromadi 20 mlrd so'mdan oshgan foyda solig'i to'lovchilar har oyning 23-sanasigacha bo'nak to'laydi;
+  // bo'nak summasi haqida ma'lumotnoma — chorak birinchi oyining 15-sanasigacha (ixtiyoriy huquq). Manba: lex.uz/acts/4674902
+  if (bonak) {
+    add(23, 'bonak', `Foyda solig‘i bo‘yicha bo‘nak to‘lovi — ${y}-yil ${oyUz(m)} uchun`, `Налог на прибыль: авансовый платёж — за ${oyRu(m)} ${y} г.`, 'soliq');
+    if (m === 1 || m === 4 || m === 7 || m === 10) { const ch = m === 1 ? 'I' : m === 4 ? 'II' : m === 7 ? 'III' : 'IV';
+      add(15, 'bonak-mal', `Bo‘nak to‘lovlari summasi to‘g‘risida ma’lumotnoma (ixtiyoriy) — ${y}-yil ${ch} chorak uchun`, `Справка о сумме авансовых платежей (по желанию) — за ${ch} квартал ${y} г.`, 'soliq'); }
   }
   if (T.has('mulk')) {
     const izU = (k) => (ikkala ? (k ? ' (QQS va foyda solig‘i to‘lovchilar uchun)' : ' (aylanma soliq to‘lovchilar uchun)') : ''), izR = (k) => (ikkala ? (k ? ' (для плательщиков НДС и налога на прибыль)' : ' (для плательщиков налога с оборота)') : '');
@@ -190,7 +197,7 @@ export async function kalBot(db, api, sayt, m) {
 }
 
 export async function kalTugma(db, api, sayt, q) {
-  const d = /^kal:(?:t:(ayl|qqs|foyda|ish|mulk|moliya)|(ok)|[rxm]:(?:qqs|aylanma|0|1))$/.exec(String(q.data || '')); if (!d) return false;
+  const d = /^kal:(?:t:(ayl|qqs|foyda|bonak|ish|mulk|moliya)|(ok)|[rxm]:(?:qqs|aylanma|0|1))$/.exec(String(q.data || '')); if (!d) return false;
   await kalJadval(db); const hz = Math.floor(Date.now() / 1000), chat = String((q.message && q.message.chat.id) || q.from.id);
   const tahrir = (text, reply_markup) => q.message && api('editMessageText', { chat_id: q.message.chat.id, message_id: q.message.message_id, text, ...(reply_markup ? { reply_markup } : {}) });
   await db.prepare('INSERT INTO kal_obuna (chat_id, faol, yaratildi) VALUES (?, 0, ?) ON CONFLICT(chat_id) DO NOTHING').bind(chat, hz).run();

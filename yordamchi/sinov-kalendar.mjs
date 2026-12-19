@@ -117,6 +117,10 @@ tek('Yangi bayram hisobga olinadi: 20-yanvar → 21-yanvar', r1.j.muddatlar.find
   const j0 = await worker.fetch(new Request('https://api.thehisobchi.uz/kalendar?oy=2027-03&tur='), env, { waitUntil() {} });
   tek('Sayt API: hech narsa belgilanmasa 400', j0.status === 400); }
 
+tek('Bo‘nak: har oy 23-da (dekabr ham)', oyMuddatlari(2026, 12, { tur: 'bonak' }).some((x) => x.kalit.startsWith('bonak:') && x.asl === '2026-12-23'));
+tek('Bo‘nak ma’lumotnomasi chorak birinchi oyining 15-sida, boshqa oyda yo‘q', q(2027, 4, { tur: 'bonak' }).includes('bonak-mal') && !q(2027, 5, { tur: 'bonak' }).includes('bonak-mal'));
+tek('Foyda (bo‘naksiz) dekabrda muddat bermaydi, bo‘nak tanlanmasa 23-sana yo‘q', !q(2026, 12, { tur: 'foyda' }).includes('bonak'));
+
 const xato = ok.filter((x) => !x[1]);
 for (const [n2, v] of ok) console.log((v ? '✓ ' : '✗ ') + n2);
 console.log(`\n${ok.length - xato.length}/${ok.length} o'tdi`);

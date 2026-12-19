@@ -22,7 +22,7 @@
   function eslabQol() { try { return JSON.parse(localStorage.getItem('th-kalendar') || 'null'); } catch (e) { return null; } }
 
   var q = new URLSearchParams(location.search), es = eslabQol() || {};
-  var TURLAR = [['ayl', 'Aylanma soliq', 'Налог с оборота'], ['qqs', 'QQS', 'НДС'], ['foyda', 'Foyda soliği', 'Налог на прибыль'], ['ish', 'Iş haqi soliqlari', 'Налоги с зарплаты'], ['mulk', 'Mol-mulk va yer soliği', 'Имущество и земля'], ['moliya', 'Yillik moliyaviy hisobot', 'Годовая фин. отчётность']];
+  var TURLAR = [['ayl', 'Aylanma soliq', 'Налог с оборота'], ['qqs', 'QQS', 'НДС'], ['foyda', 'Foyda soliği', 'Налог на прибыль'], ['bonak', 'Foyda soliği bönaklari (daromad 20 mlrd+)', 'Авансы по налогу на прибыль (доход 20 млрд+)'], ['ish', 'Iş haqi soliqlari', 'Налоги с зарплаты'], ['mulk', 'Mol-mulk va yer soliği', 'Имущество и земля'], ['moliya', 'Yillik moliyaviy hisobot', 'Годовая фин. отчётность']];
   var KALIT = TURLAR.map(function (t) { return t[0]; });
   function eskidan(o) {   // eski profil (rejim/xodim/mulk) → turlar
     var t = []; if (!o) return t;
@@ -74,7 +74,10 @@
     window.thSor('/kalendar?' + u.toString(), { method: 'GET' }).then(function (r) { return r.json(); }).then(function (j) {
       royxat.textContent = '';
       var l = j.muddatlar || [];
-      if (!l.length) { royxat.appendChild(el('p', 'kl-bos', 'Bu oyda sizga tegişli muddat yöq.', 'В этом месяце у вас нет сроков.')); return; }
+      if (!l.length) { royxat.appendChild(el('p', 'kl-bos', 'Bu oyda sizga tegişli muddat yöq.', 'В этом месяце у вас нет сроков.'));
+        // foyda soliği faqat çorak va yil oxirida — nega körinmayotganini tuşuntiramiz
+        if (p.tur.indexOf('foyda') >= 0) royxat.appendChild(el('p', 'kl-izoh', 'Foyda soliği hisob-kitobi çorakda bir marta topşiriladi: 20-aprel, 20-iyul, 20-oktyabr, yillik hisobot — 1-mart. Jami daromadi 20 mlrd sömdan oşgan korxonalar har oy 23-sanagaça bönak tölaydi — buning uçun «Foyda soliği bönaklari»ni ham belgilang.', 'Расчёт по налогу на прибыль сдаётся раз в квартал: 20 апреля, 20 июля, 20 октября, годовой отчёт — 1 марта. Компании с совокупным доходом свыше 20 млрд сум ежемесячно до 23-го платят авансы — для этого отметьте также «Авансы по налогу на прибыль».'));
+        return; }
       l.forEach(function (x) {
         var d = new Date(x.sana + 'T00:00:00Z'), qq = qoldi(x.sana);
         var k = el('article', 'kl-k' + (qq ? '' : ' otdi') + (qq && qq[2] ? ' shosh' : ''));
