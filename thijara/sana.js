@@ -1,4 +1,4 @@
-/* THE HISOBCHI: sana maydonlari doim kk.oo.yyyy (O'zbekistonda qabul qilingan tartib) ko'rinishida.
+/* THE HISOBCHI: sana va fayl tanlash maydonlari doim kk.oo.yyyy (O'zbekistonda qabul qilingan tartib) ko'rinishida.
    Brauzer tili ingliz bo'lsa, oddiy <input type="date"> oy/kun/yil (mm/dd/yyyy) ko'rsatadi — bu chalkashlik keltiradi.
    Shu fayl sahifadagi (va keyin qo'shiladigan) har bir type="date" maydon oldiga matnli maydon qo'yadi:
    foydalanuvchi 19.12.2026 deb yozadi (nuqta o'zi qo'yiladi), yoki kalendar tugmasidan tanlaydi.
@@ -59,19 +59,43 @@
     new MutationObserver(korsat).observe(n, { attributes: true, attributeFilter: ['disabled', 'required'] });
     korsat();
   }
-  function hammasi(r) { if (r.querySelectorAll) r.querySelectorAll('input[type="date"]').forEach(yasa); if (r.tagName === 'INPUT') yasa(r); }
+  // Fayl tanlash tugmasi ham brauzer tilida («Выбрать файлы», «Choose files») chiqadi — o'zimizning tugma bilan almashtiramiz.
+  // So'zlar ataylab sh/ch/o'/g' harfsiz tanlangan: eski va yangi lotin alifbosida bir xil yoziladi.
+  function fYoz(k) { var x = til(), T = { uz: { f: 'Fayl tanlang', fs: 'Fayllarni tanlang', r: 'Rasm tanlang', rs: 'Rasmlarni tanlang', y: 'Hali tanlanmagan', n: ' ta fayl' },
+      k: { f: 'Файл танланг', fs: 'Файлларни танланг', r: 'Расм танланг', rs: 'Расмларни танланг', y: 'Ҳали танланмаган', n: ' та файл' },
+      ru: { f: 'Выбрать файл', fs: 'Выбрать файлы', r: 'Выбрать фото', rs: 'Выбрать фото', y: 'Файл не выбран', n: ' файл(ов)' } }; return T[x][k]; }
+  function fayl(n) {
+    if (n.__thFayl || n.type !== 'file' || !n.parentNode) return;
+    if (n.hidden || n.style.display === 'none' || (n.parentNode && n.parentNode.tagName === 'LABEL' && /btn|tugma/.test(n.parentNode.className))) return;   // tugma ichiga yashirilgan maydonlar o'zi chiroyli
+    n.__thFayl = 1;
+    var w = document.createElement('span'); w.className = 'th-fayl';
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'th-fayl-b';
+    var l = document.createElement('span'); l.className = 'th-fayl-n';
+    var rasm = /image/.test(n.accept || '');
+    function yangila() { b.textContent = fYoz((rasm ? 'r' : 'f') + (n.multiple ? 's' : '')); var f = n.files || [];
+      l.textContent = !f.length ? fYoz('y') : f.length === 1 ? f[0].name : f.length + fYoz('n'); b.disabled = n.disabled; }
+    n.parentNode.insertBefore(w, n); w.appendChild(b); w.appendChild(l); w.appendChild(n); n.classList.add('th-sana-asl'); n.tabIndex = -1;
+    b.addEventListener('click', function () { n.click(); });
+    n.addEventListener('change', yangila); n.form && n.form.addEventListener('reset', function () { setTimeout(yangila, 0); });
+    yangila(); n.__thFaylY = yangila;
+  }
+  function hammasi(r) { if (r.querySelectorAll) { r.querySelectorAll('input[type="date"]').forEach(yasa); r.querySelectorAll('input[type="file"]').forEach(fayl); } if (r.tagName === 'INPUT') { yasa(r); fayl(r); } }
   var st = document.createElement('style');
   st.textContent = '.th-sana{position:relative;display:inline-flex;align-items:center;max-width:100%;vertical-align:middle}' +
     '.th-sana>input[type="text"]{padding-right:38px!important;width:100%;font-variant-numeric:tabular-nums}' +
     '.th-sana>input.xato{border-color:#C0392B!important;box-shadow:0 0 0 2px rgba(192,57,43,.15)}' +
     '.th-sana-b{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:inherit;opacity:.65;padding:4px;cursor:pointer;line-height:0;border-radius:6px}' +
     '.th-sana-b:hover{opacity:1}' +
+    '.th-fayl{position:relative;display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:100%}' +
+    '.th-fayl-b{font:inherit;font-size:14px;padding:8px 14px;border-radius:10px;border:1px solid rgba(0,0,0,.18);background:rgba(0,0,0,.04);color:inherit;cursor:pointer}' +
+    '.th-fayl-b:hover{background:rgba(0,0,0,.08)}.th-fayl-n{font-size:14px;opacity:.7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px}' +
+    'html[data-tema="tun"] .th-fayl-b{border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.06)}' +
     '.th-sana-asl{position:absolute!important;right:0;bottom:0;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none;border:0!important;padding:0!important}';
   document.head.appendChild(st);
   function boshla() {
     hammasi(document);
-    new MutationObserver(function () { document.querySelectorAll('.th-sana-t').forEach(function (x) { x.placeholder = namuna(); }); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
-    new MutationObserver(function (ml) { ml.forEach(function (m) { if (m.type === 'attributes') { if (m.target.tagName === 'INPUT') yasa(m.target); return; } m.addedNodes.forEach(function (x) { if (x.nodeType === 1) hammasi(x); }); }); }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['type'] });
+    new MutationObserver(function () { document.querySelectorAll('.th-sana-t').forEach(function (x) { x.placeholder = namuna(); }); document.querySelectorAll('input[type="file"]').forEach(function (x) { if (x.__thFaylY) x.__thFaylY(); }); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    new MutationObserver(function (ml) { ml.forEach(function (m) { if (m.type === 'attributes') { if (m.target.tagName === 'INPUT') { yasa(m.target); fayl(m.target); } return; } m.addedNodes.forEach(function (x) { if (x.nodeType === 1) hammasi(x); }); }); }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['type'] });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boshla); else boshla();
 })();
