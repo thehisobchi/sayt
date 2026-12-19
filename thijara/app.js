@@ -146,7 +146,7 @@
     if (sh.holat === 'faol') h += '<button class="btn" data-act="tolovYangi" data-id="' + sh.id + '">+ Tölov</button><button class="btn ghost" data-act="dalYangi" data-id="' + sh.id + '">+ Dalolatnoma</button><button class="btn ghost" data-act="shYakun" data-id="' + sh.id + '">Yakunlaş</button>' + (sh.tur !== 'vikup' ? '<button class="btn ghost" data-act="shUzayt" data-id="' + sh.id + '">Uzaytiriş</button>' : (h0.qolganJami > 0 ? '<button class="btn ghost" data-act="chegirma" data-id="' + sh.id + '">Chegirma</button>' : ''));
     else h += '<button class="btn ghost" data-act="shQayta" data-id="' + sh.id + '">Qayta faollaştiriş</button>';
     if (sh.tur === 'vikup' && h0.qolganJami <= 0) h += '<button class="btn" data-act="wordEgalik" data-id="' + sh.id + '">Egalikka ötkaziş dalolatnomasi</button>';
-    h += '<button class="btn ghost" data-act="shTahrir" data-id="' + sh.id + '">Tahrirlaş</button><button class="btn ghost" data-act="wordSh" data-id="' + sh.id + '">Şartnoma (Word)</button><button class="btn ghost" data-act="grafikExcel" data-id="' + sh.id + '">Grafik (Excel)</button><button class="btn ghost" data-act="tgOyna" data-id="' + sh.id + '">Telegramga yuboriş</button><button class="btn ghost" data-act="wordAkt" data-id="' + sh.id + '">Soliştiriş dalolatnomasi</button><button class="btn ghost" data-act="chop">Chop etiş</button><button class="btn xavf" data-act="shOchir" data-id="' + sh.id + '">Öçiriş</button></div>';
+    h += '<button class="btn ghost" data-act="shTahrir" data-id="' + sh.id + '">Tahrirlaş</button><button class="btn ghost" data-act="wordSh" data-id="' + sh.id + '">Şartnoma (PDF)</button><button class="btn ghost" data-act="grafikPdf" data-id="' + sh.id + '">Grafik (PDF)</button><button class="btn ghost" data-act="tgOyna" data-id="' + sh.id + '">Telegramga yuboriş</button><button class="btn ghost" data-act="wordAkt" data-id="' + sh.id + '">Soliştiriş dalolatnomasi</button><button class="btn ghost" data-act="chop">Chop etiş</button><button class="btn xavf" data-act="shOchir" data-id="' + sh.id + '">Öçiriş</button></div>';
     h += '<div class="panel"><div class="malumot"><div><span>Yönaliş</span>' + (sh.yonalish === 'berdim' ? 'Men ijaraga berdim' : 'Men ijaraga oldim') + '</div><div><span>' + (sh.yonalish === 'berdim' ? 'Ijarachi' : 'Ijaraga beruvçi') + '</span><a href="#" data-act="shaxsOch" data-id="' + esc(sh.tomon) + '">' + ue(ism(sh.tomon)) + '</a>' + (shaxs(sh.tomon) && shaxs(sh.tomon).tel ? ', ' + esc(shaxs(sh.tomon).tel) : '') + '</div>' +
       '<div><span>Turi</span>' + (sh.tur === 'vikup' ? 'Vikup (ijara keyin egalikka ötadi)' : 'Ijara') + '</div><div><span>Şartnoma sanasi</span>' + sana(sh.sana) + '</div><div><span>Tölov kuni</span>har oyning ' + (sh.tolovKuni || 1) + '-sanasi</div><div><span>Muddat</span>' + (sh.oylar || 0) + ' oy</div>' +
       (sh.tur === 'vikup' ? '<div><span>Narxi</span>' + fmt(H.T(sh.narx)) + '</div><div><span>Boşlanğiç tölov</span>' + fmt(H.T(sh.boshlangich)) + '</div><div><span>Ustama</span>' + (sh.ustamaTuri === 'summa' ? fmt(H.T(sh.ustamaSumma)) : sh.ustamaTuri === 'koef' ? '× ' + String(sh.ustamaKoef).replace('.', ',') + ' baravar' : (sh.ustamaFoiz || 0) + '%') + '</div>' : '') +
@@ -161,7 +161,7 @@
     h += '<div class="panel"><div class="qator" style="padding:0 16px"><h2 class="grow">Garov puli (zalog)</h2><button class="btn sm ghost" data-act="garovAmal" data-id="' + sh.id + '" data-v="ushlandi">Uşlab qoliş</button><button class="btn sm ghost" data-act="garovAmal" data-id="' + sh.id + '" data-v="qaytarildi">Qaytariş</button></div><div class="malumot"><div><span>Olingan</span>' + fmt(g.summa || 0) + '</div><div><span>Uşlab qolingan</span>' + fmt((g.ushlandi || []).reduce(function (a, x) { return a + x.summa; }, 0)) + '</div><div><span>Qaytarilgan</span>' + fmt((g.qaytarildi || []).reduce(function (a, x) { return a + x.summa; }, 0)) + '</div><div><span>Qoldiq</span><b>' + fmt(M.garovQoldiq(sh)) + '</b></div></div>' +
       ((g.ushlandi || []).length ? '<div class="bosh">' + g.ushlandi.map(function (x) { return sana(x.sana) + ' — ' + fmt(x.summa) + ': ' + esc(x.sabab || ''); }).join('<br>') + '</div>' : '') + '</div>';
     var dl = sh.dalolatnomalar || [];
-    h += '<div class="panel"><h2>Topşiriş-qabul dalolatnomalari</h2>' + (dl.length ? dl.map(function (d) { return '<div style="padding:8px 16px;border-bottom:1px solid #eeeee2"><b>' + (d.tur === 'qaytarildi' ? 'Qaytarib olindi' : 'Topşirildi') + '</b> — ' + sana(d.sana) + (d.km ? ', yurgan masofa: ' + esc(d.km) + ' km' : '') + (d.hisoblagich ? ', hisoblagiç: ' + esc(d.hisoblagich) : '') + (d.izoh ? '<div class="izoh">' + ue(d.izoh) + '</div>' : '') + '<div class="rasmlar">' + (d.rasmlar || []).map(function (r, i) { return '<img src="' + r + '" data-act="rasm" data-sh="' + sh.id + '" data-d="' + d.id + '" data-i="' + i + '" alt="">'; }).join('') + '</div><button class="btn sm ghost" style="margin-top:6px" data-act="wordDal" data-sh="' + sh.id + '" data-id="' + d.id + '">Dalolatnoma (Word)</button> <button class="btn sm xavf" style="margin-top:6px" data-act="dalOchir" data-sh="' + sh.id + '" data-id="' + d.id + '">Öçiriş</button></div>'; }).join('') : '<div class="bosh">Dalolatnoma yöq. Obyektni berişda va qaytarib olişda holatini rasmlar bilan qayd eting — nizo çiqsa, dalil böladi.</div>') + '</div>';
+    h += '<div class="panel"><h2>Topşiriş-qabul dalolatnomalari</h2>' + (dl.length ? dl.map(function (d) { return '<div style="padding:8px 16px;border-bottom:1px solid #eeeee2"><b>' + (d.tur === 'qaytarildi' ? 'Qaytarib olindi' : 'Topşirildi') + '</b> — ' + sana(d.sana) + (d.km ? ', yurgan masofa: ' + esc(d.km) + ' km' : '') + (d.hisoblagich ? ', hisoblagiç: ' + esc(d.hisoblagich) : '') + (d.izoh ? '<div class="izoh">' + ue(d.izoh) + '</div>' : '') + '<div class="rasmlar">' + (d.rasmlar || []).map(function (r, i) { return '<img src="' + r + '" data-act="rasm" data-sh="' + sh.id + '" data-d="' + d.id + '" data-i="' + i + '" alt="">'; }).join('') + '</div><button class="btn sm ghost" style="margin-top:6px" data-act="wordDal" data-sh="' + sh.id + '" data-id="' + d.id + '">Dalolatnoma (PDF)</button> <button class="btn sm xavf" style="margin-top:6px" data-act="dalOchir" data-sh="' + sh.id + '" data-id="' + d.id + '">Öçiriş</button></div>'; }).join('') : '<div class="bosh">Dalolatnoma yöq. Obyektni berişda va qaytarib olişda holatini rasmlar bilan qayd eting — nizo çiqsa, dalil böladi.</div>') + '</div>';
     return h;
   }
 
@@ -459,6 +459,23 @@
     var BL = ['A1:G1', 'A3:B3', 'C3:G3', 'A4:B4', 'C4:G4', 'A5:B5', 'C5:G5', 'A6:B6', 'C6:G6', 'A7:B7', 'C7:G7', 'A' + q.length + ':G' + q.length];   // rekvizit qatorlari: nomi 2 ustunda, qiymati qolganida
     return window.Hujjat.xlsxJadval({ nom: sh.raqam, kenglik: [6, 13, 15, 15, 15, 20, 44], qatorlar: q, birlash: BL });
   }
+  function grafikHujjat(sh) {   // tölov grafigi — PDF uçun (hujjat.js yordamçilari bilan, şunda sahifa ötişi va şrift boşqa hujjatlar bilan bir xil)
+    var h = window.Hujjat._h, p = h.p, ru = window.THtil === 'ru', T = function (uz, r) { return ru ? r : uz; }, h0 = M.holat(sh), ob = obyekt(sh.obyektId);
+    var HN = { tolangan: T('To\'langan', 'Оплачено'), qisman: T('Qisman to\'langan', 'Оплачено частично'), kutilmoqda: T('Kutilmoqda', 'Ожидается'), kechikkan: T('Kechikkan', 'Просрочено'), 'qisman-kechikkan': T('Qisman, kechikkan', 'Частично, просрочено') };
+    var aslT = function (t) { return h.asl(String(t)); }, n = function (t) { return { t: aslT(fmt(t)), jc: 'right' }; };
+    var obNom = String(onNom(ob)).replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+    var x = p(T('TO\'LOV GRAFIGI', 'ГРАФИК ПЛАТЕЖЕЙ') + ' — ' + sh.raqam, { b: true, jc: 'center', sz: 26, after: 160 }) +
+      [[T('Obyekt', 'Объект'), obNom], [sh.yonalish === 'berdim' ? T('Ijarachi', 'Арендатор') : T('Ijaraga beruvchi', 'Арендодатель'), ism(sh.tomon)], [T('Shartnoma sanasi', 'Дата договора'), sana(sh.sana)],
+       [T('Turi', 'Тип'), sh.tur === 'vikup' ? T('Vikup (ijara keyin egalikka o\'tadi)', 'Выкуп (аренда с переходом в собственность)') : T('Ijara', 'Аренда')], [T('Muddat', 'Срок'), (sh.oylar || 0) + ' ' + T('oy', 'мес.')]]
+        .map(function (r) { return p([[r[0] + ': ', { b: true }], [aslT(r[1])]], { jc: 'left', after: 40 }); }).join('') + p('', { after: 80 });
+    var jS = 0, jT = 0, q = [[{ t: '№', jc: 'center' }, T('Sana', 'Дата'), { t: T('Summa', 'Сумма'), jc: 'right' }, { t: T('To\'landi', 'Оплачено'), jc: 'right' }, { t: T('Qoldi', 'Остаток'), jc: 'right' }, T('Holati', 'Статус'), T('To\'lovlar', 'Платежи')]];
+    h0.qatorlar.forEach(function (r) { jS += r.summa; jT += r.tolandi;
+      q.push([{ t: String(r.n), jc: 'center' }, aslT(sana(r.sana)), n(r.summa), n(r.tolandi), n(r.summa - r.tolandi), HN[r.holat] || r.holat, aslT((r.tolovlar || []).map(function (t) { return sana(t.sana) + ' — ' + fmt(t.summa); }).join('\n'))]); });
+    q.push([{ t: '', jc: 'left' }, { t: T('Jami', 'Итого'), b: true }, { t: aslT(fmt(jS)), jc: 'right', b: true }, { t: aslT(fmt(jT)), jc: 'right', b: true }, { t: aslT(fmt(jS - jT)), jc: 'right', b: true }, '', '']);
+    x += h.jadval([450, 1150, 1400, 1400, 1400, 1450, 2388], q, true);
+    x += p(T('Muddati o\'tgan qarz', 'Просроченный долг') + ': ' + aslT(fmt(h0.qarz)) + '. ' + T('Tuzildi', 'Сформировано') + ': ' + aslT(sana(M.bugun())) + ', THIjara.', { jc: 'left', sz: 20, after: 0 });
+    return h.hujjat(x);
+  }
   function menShaxs() { var m = B.sozlama.men || {}; return { fio: m.fio || B.sozlama.ism || '', pinfl: m.pinfl, pasport: m.pasport, manzil: m.manzil, tel: m.tel }; }
   function hujjatMalumot(sh) { var men = menShaxs(), t = shaxs(sh.tomon) || {}; return { M: Object.assign({ T: H.T }, M), sh: sh, ob: obyekt(sh.obyektId) || { f: {} }, beruvchi: sh.yonalish === 'berdim' ? men : t, oluvchi: sh.yonalish === 'berdim' ? t : men, shahar: (B.sozlama.men || {}).shahar || 'Toshkent' }; }
   function faylNom(s) { return String(s).replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, '$3.$2.$1').replace(/[ö]/g, 'o').replace(/[ğ]/g, 'g').replace(/[ş]/g, 'sh').replace(/[ç]/g, 'ch').replace(/[^A-Za-z0-9 ._-]+/g, ' ').replace(/\s+/g, ' ').trim(); }
@@ -472,7 +489,8 @@
   function tgFayl(nom, b, tugma) {
     var h = tgTayyor(); if (!h) return;
     var s64 = '', i; for (i = 0; i < b.length; i += 32768) s64 += String.fromCharCode.apply(null, b.subarray(i, i + 32768));
-    var asl = tugma && tugma.innerHTML; if (tugma) { tugma.disabled = true; tugma.textContent = 'Yuborilmoqda…'; }
+    if (tugma && !tugma.dataset.nom) tugma.dataset.nom = tugma.dataset.matn || tugma.textContent;
+    var asl = tugma && tugma.dataset.nom; if (tugma) { tugma.disabled = true; tugma.textContent = 'Yuborilmoqda…'; }
     var tugadi = function (ok, m) { if (tugma) { tugma.disabled = false; tugma.innerHTML = ok ? '✓ ' + asl.replace(/^✓ /, '') : asl; if (ok) tugma.classList.add('tg-ok'); } xabar(m); };
     apiSor('/hisob/telegram-fayl', { nom: nom, fayl: btoa(s64), izoh: 'THIjara — ' + nom.replace(/\.(docx|xlsx|pdf)$/i, '') }, h.belgi).then(function (j) {
       if (j.ok) tugadi(true, 'Telegram\'ingizga yuborildi: ' + nom);
@@ -485,17 +503,29 @@
   }
   function tgOyna(sh) {   // şu şartnomaning barça hujjatlari bitta röyxatda: bosilgani Telegram'ga ketadi
     if (!tgTayyor()) return;
-    var t = function (amal, matn, d) { return '<button class="btn ghost tg-h" data-act="tgHujjat" data-amal="' + amal + '"' + Object.keys(d).map(function (k) { return ' data-' + k + '="' + esc(d[k]) + '"'; }).join('') + '>' + matn + '</button>'; };
+    var t = function (amal, matn, d) { return '<button class="btn ghost tg-h" data-act="tgHujjat" data-amal="' + amal + '" data-matn="' + esc(matn) + '"' + Object.keys(d).map(function (k) { return ' data-' + k + '="' + esc(d[k]) + '"'; }).join('') + '>' + matn + '</button>'; };
     var L = (sh.tolovlar || []).slice().sort(function (a, b) { return a.sana < b.sana ? -1 : a.sana > b.sana ? 1 : 0; });
-    var h = '<h1>Telegramga yuboriş</h1><div class="izoh" style="margin-bottom:12px">Bosilgan hujjat THE HISOBCHI boti orqali Telegram\'ingizga keladi. U yerdan ijaraçiga yoki boşqa odamga uzatişingiz mumkin.</div><div class="tg-r">' +
-      t('wordSh', 'Şartnoma (Word)', { id: sh.id }) + t('grafikExcel', 'Tölov grafigi (Excel)', { id: sh.id }) + t('wordAkt', 'Soliştiriş dalolatnomasi (Word)', { id: sh.id }) +
-      (sh.dalolatnomalar || []).map(function (d) { return t('wordDal', 'Dalolatnoma — ' + sana(d.sana) + ' (Word)', { sh: sh.id, id: d.id }); }).join('') +
-      L.slice().reverse().map(function (x) { return t('wordKv', 'Kvitansiya №' + (L.indexOf(x) + 1) + ' — ' + sana(x.sana) + ', ' + fmt(x.summa) + ' (Word)', { sh: sh.id, id: x.id }); }).join('') +
+    var h = '<h1>Telegramga yuboriş</h1><div class="izoh" style="margin-bottom:12px">Bosilgan hujjat PDF bölib THE HISOBCHI boti orqali Telegram\'ingizga keladi. U yerdan ijaraçiga yoki boşqa odamga uzatişingiz mumkin.</div><div class="tg-r">' +
+      t('wordSh', 'Şartnoma', { id: sh.id }) + t('grafikPdf', 'Tölov grafigi', { id: sh.id }) + t('wordAkt', 'Soliştiriş dalolatnomasi', { id: sh.id }) +
+      (sh.dalolatnomalar || []).map(function (d) { return t('wordDal', 'Dalolatnoma — ' + sana(d.sana), { sh: sh.id, id: d.id }); }).join('') +
+      L.slice().reverse().map(function (x) { return t('wordKv', 'Kvitansiya №' + (L.indexOf(x) + 1) + ' — ' + sana(x.sana) + ', ' + fmt(x.summa), { sh: sh.id, id: x.id }); }).join('') +
       '</div><div class="tugmalar"><button class="btn" data-act="yop">Yopiş</button></div>';
     och(h);
   }
   function wordBer(nom, baytlar, rekvizitsiz) {
-    if (TG_HUJ) { var tb = TG_HUJ; TG_HUJ = null; tgFayl(nom, baytlar, tb); return; }
+    // Hujjatlar PDF bölib çiqadi (2026-12-19): ular faqat THIjara'da tahrirlanadi — fayl özgarmas, telefonda ham bir xil oçiladi
+    var tg = TG_HUJ; TG_HUJ = null;
+    if (baytlar && baytlar.xml && window.HujjatPdf) {
+      var pnom = nom.replace(/\.docx$/i, '') + '.pdf';
+      if (tg) { tg.disabled = true; tg.textContent = 'Tayyorlanmoqda…'; }
+      window.HujjatPdf.yasa(baytlar.xml, { til: window.THtil }).then(function (b) { if (tg) tgFayl(pnom, b, tg); else faylBer(pnom, b, rekvizitsiz); },
+        function (e) { if (tg) { tg.disabled = false; tg.textContent = 'Qayta urinib köring'; } xabar('PDF tayyorlab bölmadi: ' + e.message); });
+      return;
+    }
+    if (tg) { tgFayl(nom, baytlar, tg); return; }
+    faylBer(nom, baytlar, rekvizitsiz);
+  }
+  function faylBer(nom, baytlar, rekvizitsiz) {
     if (!rekvizitsiz && !(B.sozlama.men || {}).fio && !B.sozlama.ism) xabar('Hisob menyusidagi «Şaxsiy ma\'lumotlarim»ni töldiring — hozir hujjatda böş joy qoldi');
     if (window.thBaza && window.thBaza.hujjat) return window.thBaza.hujjat(nom, baytlar).then(function (yol) { xabar('Saqlandi va ochildi: ' + yol); }, function (e) { xabar('Hujjatni saqlab bo\'lmadi: ' + e.message); });
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([baytlar], { type: 'application/octet-stream' })); a.download = nom; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
@@ -728,6 +758,7 @@
       var f = AMAL[e.dataset.amal]; if (!f || TG_HUJ) return;
       TG_HUJ = e; try { f(e); } finally { TG_HUJ = null; }
     },
+    grafikPdf: function (e) { var sh = shartnoma(e.dataset.id); wordBer(faylNom(sh.raqam + (window.THtil === 'ru' ? ' grafik platezhey' : ' tolov grafigi')) + '.docx', grafikHujjat(sh), true); },
     grafikExcel: function (e) { var sh = shartnoma(e.dataset.id); wordBer(faylNom(sh.raqam + (window.THtil === 'ru' ? ' grafik platezhey' : ' tolov grafigi')) + '.xlsx', grafikXlsx(sh), true); },
     menForma: function () { HMENYU = false; hisobChiz(); menForma(); },
     tolovYangi: function (e) { tolovForma(shartnoma(e.dataset.id)); },
