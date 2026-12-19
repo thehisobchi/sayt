@@ -61,6 +61,17 @@ tek('ulanişdan keyin işlaydi', (await api('/hisob/men', Q5)).s === 200);
 { const b6 = await api('/hisob/qurilma/boshla', null, { dastur: 'thtax' }); await api('/hisob/qurilma/tasdiq', A, { kod: b6.j.kod }); const Q6 = (await api('/hisob/qurilma/holat', null, { sir: b6.j.sir })).j.belgi;
   const f6 = await api('/hisob/foydalanish', Q6, { son: 4 });
   tek('THTax: korxonalar soni hisobga yoziladi (jamoa uçun çegarasiz)', f6.s === 200 && f6.j.tarif.limit === null && f6.j.tarif.ishlatildi === 4); }
+// 7b) tölov grafigini Telegram'ga yuboriş: Telegram ulanmagan bölsa — rad; ulangan bölsa — bot sendDocument
+{ const fayl = Buffer.from('PK\x03\x04 sinov').toString('base64');
+  tek('Telegram ulanmagan — 409', (await api('/hisob/telegram-fayl', Q5, { nom: 'IJ-0001 tolov grafigi.xlsx', fayl })).s === 409);
+  sql.exec("UPDATE hamkor SET tg_id = '777' WHERE id = 5");
+  let yubor = null; const eski = globalThis.fetch;
+  globalThis.fetch = async (u, o) => { if (String(u).includes('/sendDocument')) yubor = { chat: o.body.get('chat_id'), nom: o.body.get('document').name }; return new Response(JSON.stringify({ ok: true, result: {} })); };
+  const t = await api('/hisob/telegram-fayl', Q5, { nom: 'IJ-0001 tolov grafigi.xlsx', fayl, izoh: 'Grafik' });
+  tek('Telegram: fayl hisob egasiga yuborildi', t.s === 200 && yubor && yubor.chat === '777' && yubor.nom === 'IJ-0001 tolov grafigi.xlsx');
+  tek('Telegram: ruxsatsiz tur rad etiladi', (await api('/hisob/telegram-fayl', Q5, { nom: 'x.exe', fayl })).s === 400);
+  tek('Telegram: belgisiz kirib bölmaydi', (await api('/hisob/telegram-fayl', null, { nom: 'a.xlsx', fayl })).s !== 200);
+  globalThis.fetch = eski; }
 await new Promise((r2) => setTimeout(r2, 1100));
 await api('/hisob/hammasidan', A, {});
 tek('hammasidan çiqiş: qurilma yopildi', (await api('/hisob/men', Q5)).s === 401);

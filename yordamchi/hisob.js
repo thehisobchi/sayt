@@ -97,7 +97,7 @@ export async function qurilmaKim(db, belgi) {
 
 // Yo'llar. Ochiq (dasturlar uçun, CORS *): /hisob/qurilma/boshla, /hisob/qurilma/holat, /hisob/men (qurilma belgisi bilan), /hisob/chiqish.
 // Kabinet sessiyasi kerak: /hisob/qurilma/malumot, /hisob/qurilma/tasdiq, /hisob/qurilmalar, /hisob/qurilma/ochir, /hisob/dasturlar.
-export async function hisobYol({ yol, req, url, tana, db, javob, kimWeb, chegara, sayt, admin, google }) {
+export async function hisobYol({ yol, req, url, tana, db, javob, kimWeb, chegara, sayt, admin, google, tgFayl }) {
   if (!yol.startsWith('/hisob/')) return null;
   if (admin) EGA = admin;
   await hisobJadval(db);
@@ -149,6 +149,19 @@ export async function hisobYol({ yol, req, url, tana, db, javob, kimWeb, chegara
     await db.prepare('INSERT INTO foydalanish (hamkor_id, k, son, vaqt) VALUES (?, ?, ?, ?) ON CONFLICT(hamkor_id, k) DO UPDATE SET son = excluded.son, vaqt = excluded.vaqt').bind(k.h.id, x, son, hz).run();
     const tf = TARIF[x], vip = EGA(k.h);
     return javob({ ok: true, tarif: { limit: vip ? null : tf.limit, ishlatildi: son, birlik: tf.birlik || null, izoh: vip ? ['VIP — çeklanmagan', 'VIP — без ограничений'] : (await tarifIzoh(db, x)), vip } }, 200, sirsiz);
+  }
+  // ---- dastur faylni (masalan, tölov grafigi .xlsx) hisobga ulangan Telegram'ga yuboradi: fayl serverda saqlanmaydi, faqat bot orqali uzatiladi
+  if (yol === '/hisob/telegram-fayl' && req.method === 'POST' && qb.startsWith('q_')) {
+    const k = await qurilmaKim(db, qb); if (!k) return javob({ xato: 'kirilmagan' }, 401, sirsiz);
+    if (!k.h.tg_id) return javob({ xato: 'telegram-yoq' }, 409, sirsiz);
+    if (!(await chegara('tgf', 30, 3600))) return javob({ xato: 'kop' }, 429, sirsiz);
+    const nom = String(tana.nom || '').replace(/[\\/:*?"<>|\r\n]+/g, ' ').trim().slice(0, 120);
+    if (!/\.(xlsx|docx|pdf)$/i.test(nom)) return javob({ xato: 'tur' }, 400, sirsiz);
+    let bayt; try { bayt = Uint8Array.from(atob(String(tana.fayl || '')), (c) => c.charCodeAt(0)); } catch { bayt = null; }
+    if (!bayt || !bayt.length || bayt.length > 5 * 1024 * 1024) return javob({ xato: 'hajm' }, 400, sirsiz);
+    const izoh = String(tana.izoh || '').slice(0, 900);
+    const ok = tgFayl ? await tgFayl(k.h.tg_id, nom, bayt, izoh) : false;
+    return ok ? javob({ ok: true }, 200, sirsiz) : javob({ xato: 'yuborilmadi' }, 502, sirsiz);
   }
   if (yol === '/hisob/chiqish' && req.method === 'POST' && qb.startsWith('q_')) {
     const k = await qurilmaKim(db, qb); if (k) await db.prepare("UPDATE qurilma SET holat = 'yopilgan', tok = NULL WHERE id = ?").bind(k.q.id).run();

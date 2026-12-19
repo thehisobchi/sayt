@@ -70,6 +70,15 @@ async function tgApi(env, usul, tana) {
   const r = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/${usul}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(tana) });
   return r.json().catch(() => ({}));
 }
+// Telegram'ga fayl (hujjat) yuboriş — multipart; muvaffaqiyatli bölsa true
+async function tgFaylYubor(env, chat, nom, bayt, izoh) {
+  try {
+    const f = new FormData(); f.append('chat_id', String(chat)); if (izoh) f.append('caption', izoh);
+    f.append('document', new Blob([bayt], { type: 'application/octet-stream' }), nom);
+    const r = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/sendDocument`, { method: 'POST', body: f });
+    const j = await r.json().catch(() => ({})); return !!j.ok;
+  } catch { return false; }
+}
 async function tgWebhookOrnat(env, db, ozi) {
   ozi = String(env.WEBHOOK_ORIGIN || ozi).replace(/\/+$/, '');   // webhook doim bitta manzilda turadi (domenlar almashib ketmasin)
   const v = await db.prepare("SELECT v FROM sozlama WHERE k = 'webhook'").first();
@@ -378,7 +387,7 @@ export default {
       { const kq = await korxonaYol(req, url, env, javob); if (kq) return kq; }
       if (/^\/(hisob|admin|men|hamkor|hamyon|kabinet)/.test(yol)) { try { await raqamYukla(db); } catch (e) {} }   // TH-raqamlar (maxsus va zaxira)
       // ---- THE HISOBCHI hisobi: dasturlarni hisobga ulash (qurilma kodi), qurilmalar ro'yxati (hisob.js)
-      { const hs = await hisobYol({ yol, req, url, tana, db, javob, kimWeb: kim, sayt, admin, google: (c) => googleTekshir(c, env), chegara: (nom, n, oyna) => chegara(db, env, req, nom, n, oyna) }); if (hs) return hs; }
+      { const hs = await hisobYol({ yol, req, url, tana, db, javob, kimWeb: kim, sayt, admin, google: (c) => googleTekshir(c, env), chegara: (nom, n, oyna) => chegara(db, env, req, nom, n, oyna), tgFayl: (chat, nom, bayt, izoh) => tgFaylYubor(env, chat, nom, bayt, izoh) }); if (hs) return hs; }
       // ---- kontent zavodi: rejani darhol o'qish (faqat yangi postlar egaga ko'rsatiladi) va holat ro'yxati
       if (yol === '/kontent/yangila' && req.method === 'GET') {
         if (!env.ALOQA_TOKEN && !env.BOSHQARUV_TOKEN) return javob({ ok: false, xato: 'bot kaliti yo‘q' }, 503);

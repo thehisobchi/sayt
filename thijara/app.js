@@ -145,7 +145,7 @@
     if (sh.holat === 'faol') h += '<button class="btn" data-act="tolovYangi" data-id="' + sh.id + '">+ Tölov</button><button class="btn ghost" data-act="dalYangi" data-id="' + sh.id + '">+ Dalolatnoma</button><button class="btn ghost" data-act="shYakun" data-id="' + sh.id + '">Yakunlaş</button>' + (sh.tur !== 'vikup' ? '<button class="btn ghost" data-act="shUzayt" data-id="' + sh.id + '">Uzaytiriş</button>' : (h0.qolganJami > 0 ? '<button class="btn ghost" data-act="chegirma" data-id="' + sh.id + '">Chegirma</button>' : ''));
     else h += '<button class="btn ghost" data-act="shQayta" data-id="' + sh.id + '">Qayta faollaştiriş</button>';
     if (sh.tur === 'vikup' && h0.qolganJami <= 0) h += '<button class="btn" data-act="wordEgalik" data-id="' + sh.id + '">Egalikka ötkaziş dalolatnomasi</button>';
-    h += '<button class="btn ghost" data-act="shTahrir" data-id="' + sh.id + '">Tahrirlaş</button><button class="btn ghost" data-act="wordSh" data-id="' + sh.id + '">Şartnoma (Word)</button><button class="btn ghost" data-act="wordAkt" data-id="' + sh.id + '">Soliştiriş dalolatnomasi</button><button class="btn ghost" data-act="chop">Chop etiş</button><button class="btn xavf" data-act="shOchir" data-id="' + sh.id + '">Öçiriş</button></div>';
+    h += '<button class="btn ghost" data-act="shTahrir" data-id="' + sh.id + '">Tahrirlaş</button><button class="btn ghost" data-act="wordSh" data-id="' + sh.id + '">Şartnoma (Word)</button><button class="btn ghost" data-act="grafikExcel" data-id="' + sh.id + '">Grafik (Excel)</button><button class="btn ghost" data-act="grafikTelegram" data-id="' + sh.id + '">Grafikni Telegramga</button><button class="btn ghost" data-act="wordAkt" data-id="' + sh.id + '">Soliştiriş dalolatnomasi</button><button class="btn ghost" data-act="chop">Chop etiş</button><button class="btn xavf" data-act="shOchir" data-id="' + sh.id + '">Öçiriş</button></div>';
     h += '<div class="panel"><div class="malumot"><div><span>Yönaliş</span>' + (sh.yonalish === 'berdim' ? 'Men ijaraga berdim' : 'Men ijaraga oldim') + '</div><div><span>' + (sh.yonalish === 'berdim' ? 'Ijarachi' : 'Ijaraga beruvçi') + '</span><a href="#" data-act="shaxsOch" data-id="' + esc(sh.tomon) + '">' + ue(ism(sh.tomon)) + '</a>' + (shaxs(sh.tomon) && shaxs(sh.tomon).tel ? ', ' + esc(shaxs(sh.tomon).tel) : '') + '</div>' +
       '<div><span>Turi</span>' + (sh.tur === 'vikup' ? 'Vikup (ijara keyin egalikka ötadi)' : 'Ijara') + '</div><div><span>Şartnoma sanasi</span>' + sana(sh.sana) + '</div><div><span>Tölov kuni</span>har oyning ' + (sh.tolovKuni || 1) + '-sanasi</div><div><span>Muddat</span>' + (sh.oylar || 0) + ' oy</div>' +
       (sh.tur === 'vikup' ? '<div><span>Narxi</span>' + fmt(H.T(sh.narx)) + '</div><div><span>Boşlanğiç tölov</span>' + fmt(H.T(sh.boshlangich)) + '</div><div><span>Ustama</span>' + (sh.ustamaTuri === 'summa' ? fmt(H.T(sh.ustamaSumma)) : sh.ustamaTuri === 'koef' ? '× ' + String(sh.ustamaKoef).replace('.', ',') + ' baravar' : (sh.ustamaFoiz || 0) + '%') + '</div>' : '') +
@@ -222,7 +222,7 @@
   function sozlama() {
     var s = B.sozlama;
     return '<h1>Sozlamalar</h1><div class="panel" style="padding:14px 16px"><label class="m"><span>Interfeys tili</span><select data-til>' + [['uz', 'Özbekça — yangi lotin'], ['lotin', 'Oʻzbekcha — lotin'], ['kiril', 'Ўзбекча — кирилл'], ['ru', 'Русский']].map(function (t) { return '<option value="' + t[0] + '"' + ((window.THtil || 'uz') === t[0] ? ' selected' : '') + ' data-asl>' + t[1] + '</option>'; }).join('') + '</select></label></div><div class="panel" style="padding:14px 16px"><label class="m"><span>Ismingiz yoki korxona nomi (bosh sahifada körinadi)</span><input data-soz="ism" value="' + esc(s.ism) + '"></label>' +
-      '<div class="izoh" style="margin:10px 0 4px">Mening rekvizitlarim — Word şartnoma va dalolatnomalarda «Ijaraga beruvçi» yoki «Ijaraçi» sifatida yoziladi:</div><div class="ustun2">' + [['fio', 'F.I.Ş. yoki korxona nomi'], ['pinfl', 'JŞŞIR yoki STIR'], ['pasport', 'Pasport seriya va raqami'], ['manzil', 'Manzil'], ['tel', 'Telefon'], ['shahar', 'Şartnoma tuziladigan şahar']].map(function (q) { return '<label class="m"><span>' + q[1] + '</span><input data-men="' + q[0] + '" value="' + esc((s.men || {})[q[0]] || (q[0] === 'shahar' ? 'Toshkent' : '')) + '"></label>'; }).join('') + '</div>' +
+      '<div class="izoh" style="margin:10px 0 4px">Mening rekvizitlarim — Word şartnoma va dalolatnomalarda «Ijaraga beruvçi» yoki «Ijaraçi» sifatida yoziladi:</div><div class="ustun2">' + menMaydonlar() + '</div>' +
       '<label class="m"><span>Vikupda standart yaxlitlaş qadami</span><select data-soz="qadam">' + [1, 10, 100, 1000, 10000].map(function (q) { return '<option value="' + q + '"' + (Number(s.qadam) === q ? ' selected' : '') + '>' + q.toLocaleString('ru-RU').replace(/ /g, ' ') + '</option>'; }).join('') + '</select></label>' +
       '<div class="izoh" style="margin:6px 0">Qaysi yönalişlar bilan işlaysiz? Keraksizlari yaşiriladi (ma\'lumotlar öçmaydi).</div>' + Object.keys(M.YONALISH).map(function (k) { return '<label class="ch"><input type="checkbox" data-yon="' + k + '"' + (yonOn(k) ? ' checked' : '') + '> ' + M.YONALISH[k] + '</label>'; }).join('') + '</div>' +
       '<div class="panel" style="padding:14px 16px"><h2 style="margin:0 0 6px">Zaxira nusxa</h2><div class="izoh" style="margin-bottom:10px">Barça ma\'lumot ' + (Store.turi === 'fayl' ? 'kompyuteringizda' : 'şu qurilmada') + ' saqlanadi. Telefon almaşsa yoki kompyuter buzilsa yöqolmasligi uçun vaqti-vaqti bilan zaxira oling.</div><div class="qator"><button class="btn" data-act="zaxiraOl">Zaxira nusxa oliş</button><button class="btn ghost" data-act="qollanma">Foydalanuvçi qöllanmasi</button><label class="btn ghost" style="display:inline-block">Zaxiradan tiklaş<input type="file" accept=".json,application/json" data-fayl="tiklash" hidden></label></div>' + (B.saqlandi ? '<div class="izoh" style="margin-top:8px">Oxirgi saqlaş: ' + sana(B.saqlandi.slice(0, 10)) + ' ' + B.saqlandi.slice(11, 16) + '</div>' : '') + '</div>';
@@ -323,11 +323,38 @@
 
   // ---------- Word hujjatlar ----------
   function HJ() { return window.THtil === 'ru' && window.HujjatRu ? window.HujjatRu : window.Hujjat; }
+  // Shaxsiy ma'lumotlarim (rekvizitlar): Sozlamalarda ham, hisob menyusida ham bir xil maydonlar (2026-12-19)
+  function menMaydonlar() { var m = B.sozlama.men || {}, h = hisobOl(), p = (h && h.hisob) || {};
+    return [['fio', 'F.I.Ş. yoki korxona nomi'], ['pinfl', 'JŞŞIR yoki STIR'], ['pasport', 'Pasport seriya va raqami'], ['manzil', 'Manzil'], ['tel', 'Telefon'], ['shahar', 'Şartnoma tuziladigan şahar']].map(function (q) {
+      return '<label class="m"><span>' + q[1] + '</span><input data-men="' + q[0] + '" value="' + esc(m[q[0]] || (q[0] === 'shahar' ? 'Toshkent' : '')) + '"' + (q[0] === 'fio' && !m.fio && p.ism ? ' placeholder="' + esc(p.ism) + '"' : '') + '></label>'; }).join(''); }
+  function menForma() {
+    och('<h1>Şaxsiy ma\'lumotlarim</h1><div class="izoh" style="margin-bottom:10px">Word şartnoma, dalolatnoma va kvitansiyalarda «Ijaraga beruvçi» yoki «Ijaraçi» sifatida şu ma\'lumotlar yoziladi. Ular faqat şu qurilmada saqlanadi — hisobga yuborilmaydi.</div><div class="ustun2">' + menMaydonlar() + '</div>' +
+      '<div class="tugmalar"><button class="btn" data-act="yop">Tayyor</button></div>');
+  }
+  // To'lov grafigi Excel faylda (2026-12-19). Fayl matnlari rasmiy lotin yozuvida (yoki rus tilida) — ekrandagi yangi alifbo faylga o'tmaydi
+  function grafikXlsx(sh) {
+    var ru = window.THtil === 'ru', T = function (uz, r) { return ru ? r : uz; }, h0 = M.holat(sh), ob = obyekt(sh.obyektId), so = function (t) { return Math.round(t) / 100; };
+    var HN = { tolangan: T('To\'langan', 'Оплачено'), qisman: T('Qisman to\'langan', 'Оплачено частично'), kutilmoqda: T('Kutilmoqda', 'Ожидается'), kechikkan: T('Kechikkan', 'Просрочено'), 'qisman-kechikkan': T('Qisman, kechikkan', 'Частично, просрочено') };
+    var q = [[{ v: T('To\'lov grafigi', 'График платежей') + ' — ' + sh.raqam, s: 'sar' }], [],
+      [{ v: T('Obyekt', 'Объект'), s: 'b' }, '', String(onNom(ob)).replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'")],
+      [{ v: sh.yonalish === 'berdim' ? T('Ijarachi', 'Арендатор') : T('Ijaraga beruvchi', 'Арендодатель'), s: 'b' }, '', ism(sh.tomon)],
+      [{ v: T('Shartnoma sanasi', 'Дата договора'), s: 'b' }, '', sana(sh.sana)],
+      [{ v: T('Turi', 'Тип'), s: 'b' }, '', sh.tur === 'vikup' ? T('Vikup (ijara keyin egalikka o\'tadi)', 'Выкуп (аренда с переходом в собственность)') : T('Ijara', 'Аренда')],
+      [{ v: T('Muddat', 'Срок'), s: 'b' }, '', (sh.oylar || 0) + ' ' + T('oy', 'мес.')], [],
+      ['№', T('Sana', 'Дата'), T('Summa', 'Сумма'), T('To\'landi', 'Оплачено'), T('Qoldi', 'Остаток'), T('Holati', 'Статус'), T('To\'lovlar (sana — summa)', 'Платежи (дата — сумма)')].map(function (x) { return { v: x, s: 'b' }; })];
+    var jS = 0, jT = 0;
+    h0.qatorlar.forEach(function (r) { jS += r.summa; jT += r.tolandi;
+      q.push([r.n, sana(r.sana), { v: so(r.summa), s: 'pul' }, { v: so(r.tolandi), s: 'pul' }, { v: so(r.summa - r.tolandi), s: 'pul' }, HN[r.holat] || r.holat, (r.tolovlar || []).map(function (t) { return sana(t.sana) + ' — ' + fmt(t.summa); }).join('; ')]); });
+    q.push([{ v: T('Jami', 'Итого'), s: 'b' }, '', { v: so(jS), s: 'bpul' }, { v: so(jT), s: 'bpul' }, { v: so(jS - jT), s: 'bpul' }]);
+    q.push([]); q.push([{ v: T('Muddati o\'tgan qarz', 'Просроченный долг') + ': ' + fmt(h0.qarz) + '. ' + T('Tuzildi', 'Сформировано') + ': ' + sana(M.bugun()) + ', THIjara', s: 'izoh' }]);
+    var BL = ['A1:G1', 'A3:B3', 'C3:G3', 'A4:B4', 'C4:G4', 'A5:B5', 'C5:G5', 'A6:B6', 'C6:G6', 'A7:B7', 'C7:G7', 'A' + q.length + ':G' + q.length];   // rekvizit qatorlari: nomi 2 ustunda, qiymati qolganida
+    return window.Hujjat.xlsxJadval({ nom: sh.raqam, kenglik: [6, 13, 15, 15, 15, 20, 44], qatorlar: q, birlash: BL });
+  }
   function menShaxs() { var m = B.sozlama.men || {}; return { fio: m.fio || B.sozlama.ism || '', pinfl: m.pinfl, pasport: m.pasport, manzil: m.manzil, tel: m.tel }; }
   function hujjatMalumot(sh) { var men = menShaxs(), t = shaxs(sh.tomon) || {}; return { M: Object.assign({ T: H.T }, M), sh: sh, ob: obyekt(sh.obyektId) || { f: {} }, beruvchi: sh.yonalish === 'berdim' ? men : t, oluvchi: sh.yonalish === 'berdim' ? t : men, shahar: (B.sozlama.men || {}).shahar || 'Toshkent' }; }
   function faylNom(s) { return String(s).replace(/[ö]/g, 'o').replace(/[ğ]/g, 'g').replace(/[ş]/g, 'sh').replace(/[ç]/g, 'ch').replace(/[^A-Za-z0-9 ._-]+/g, ' ').replace(/\s+/g, ' ').trim(); }
   function wordBer(nom, baytlar, rekvizitsiz) {
-    if (!rekvizitsiz && !(B.sozlama.men || {}).fio && !B.sozlama.ism) xabar('Sozlamalarda öz rekvizitlaringizni kiriting — hozir hujjatda bo\'ş joy qoldi');
+    if (!rekvizitsiz && !(B.sozlama.men || {}).fio && !B.sozlama.ism) xabar('Hisob menyusidagi «Şaxsiy ma\'lumotlarim»ni töldiring — hozir hujjatda böş joy qoldi');
     if (window.thBaza && window.thBaza.hujjat) return window.thBaza.hujjat(nom, baytlar).then(function (yol) { xabar('Saqlandi va ochildi: ' + yol); }, function (e) { xabar('Hujjatni saqlab bo\'lmadi: ' + e.message); });
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([baytlar], { type: 'application/octet-stream' })); a.download = nom; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
@@ -421,6 +448,7 @@
       '<div class="hsm">' + (p.email ? '<div class="hsm-e"><bdi data-asl>' + esc(p.email) + '</bdi></div>' : '') + avatar(h, 68) +
       '<div class="hsm-s">' + ((p.qisqa || p.ism) ? 'Salom, ' + ue(p.qisqa || (p.ism || '').split(' ')[0]) + '!' : 'Salom!') + '</div>' +
       tarifHtml() +
+      '<button class="hsm-k" data-act="menForma">Şaxsiy ma\'lumotlarim</button>' +
       '<button class="hsm-k" data-act="hisobKabinet">THE HISOBCHI kabineti</button>' +
       '<p class="hsm-iz">Ma\'lumotlaringiz şu qurilmada saqlanadi, hisobga yuborilmaydi.</p>' +
       '<button class="hsm-c" data-act="hisobChiq">Çiqiş</button></div>' : '');
@@ -553,6 +581,23 @@
     shYakunOk: function (e) { var sh = shartnoma(e.dataset.id); sh.holat = 'yakunlangan'; sh.yakunSana = M.bugun(); saqla('Yakunlandi'); yop(); chiz(); },
     shQayta: function (e) { var sh = shartnoma(e.dataset.id); sh.holat = 'faol'; saqla('Faollaştirildi'); chiz(); },
     shOchir: function (e) { var id = e.dataset.id, sh = shartnoma(id); tasdiq('<b>' + ue(sh.raqam) + '</b> şartnomasi va uning ' + (sh.tolovlar || []).length + ' ta tölovi öçirilsinmi? Buni qaytarib bo\'lmaydi.', function () { B.shartnomalar = B.shartnomalar.filter(function (s) { return s.id !== id; }); saqla('Öçirildi'); yop(); ot('shartnomalar'); }); },
+    grafikTelegram: function (e) {   // grafik .xlsx hisobga ulangan Telegram'ga THE HISOBCHI boti orqali keladi; serverda saqlanmaydi
+      var sh = shartnoma(e.dataset.id), h = hisobOl(); if (!h || !h.belgi) { xabar('Avval THE HISOBCHI hisobiga kiring (yuqori öng burçak)'); return; }
+      if (h.hisob && !h.hisob.telegram) { xabar('Hisobingizga Telegram ulanmagan: THE HISOBCHI kabinetida Telegram\'ni ulang, keyin qayta bosing'); return; }
+      var b = grafikXlsx(sh), s64 = '', i; for (i = 0; i < b.length; i += 32768) s64 += String.fromCharCode.apply(null, b.subarray(i, i + 32768));
+      var nom = faylNom(sh.raqam + (window.THtil === 'ru' ? ' grafik platezhey' : ' tolov grafigi')) + '.xlsx', ob = obyekt(sh.obyektId);
+      e.disabled = true; xabar('Yuborilmoqda…');
+      apiSor('/hisob/telegram-fayl', { nom: nom, fayl: btoa(s64), izoh: 'THIjara — ' + sh.raqam + (window.THtil === 'ru' ? ' график платежей' : ' to\'lov grafigi') + (ob ? ' (' + String(M.obyektNomi(ob)).replace(/<[^>]*>/g, '') + ')' : '') }, h.belgi).then(function (j) {
+        e.disabled = false;
+        if (j.ok) xabar('Grafik Telegram\'ingizga yuborildi');
+        else if (j.xato === 'telegram-yoq') xabar('Hisobingizga Telegram ulanmagan: THE HISOBCHI kabinetida Telegram\'ni ulang');
+        else if (j.xato === 'kirilmagan') xabar('Hisobdan çiqib ketilgan — qayta kiring');
+        else if (j.xato === 'kop') xabar('Bir soatda juda köp yuborildi — birozdan keyin urinib köring');
+        else xabar('Yuborib bölmadi — internetni tekşirib, qayta urinib köring');
+      }, function () { e.disabled = false; xabar('Yuborib bölmadi — internetni tekşirib, qayta urinib köring'); });
+    },
+    grafikExcel: function (e) { var sh = shartnoma(e.dataset.id); wordBer(faylNom(sh.raqam + (window.THtil === 'ru' ? ' grafik platezhey' : ' tolov grafigi')) + '.xlsx', grafikXlsx(sh), true); },
+    menForma: function () { HMENYU = false; hisobChiz(); menForma(); },
     tolovYangi: function (e) { tolovForma(shartnoma(e.dataset.id)); },
     tolovQator: function (e) { tolovForma(shartnoma(e.dataset.id), Number(e.dataset.s) || 0); },
     tolovTahrir: function (e) { var sh = shartnoma(e.dataset.sh), t = (sh.tolovlar || []).filter(function (x) { return x.id === e.dataset.id; })[0]; if (t) tolovForma(sh, 0, t); },
