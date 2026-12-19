@@ -13,7 +13,7 @@
   var TAYYOR = [
     ['Salomlaşiş', 'Assalomu alaykum! THE HISOBCHI, sizni eşitaman. Qanday yordam bera olamiz?'],
     ['Ma’lumot söraş', 'Iltimos, korxonangiz nomi va STIR raqamini yozib yuboring.'],
-    ['Ish vaqti', 'Iş vaqtimiz: duşanba – juma, 9:00 – 18:00. Xabaringizni qoldiring, albatta javob beramiz.'],
+    ['Ish vaqti', 'Xabaringizni istalgan vaqtda qoldirişingiz mumkin — javobni 9:00 dan 18:00 gaça beramiz.'],
     ['Rahmat', 'Murojaatingiz uçun rahmat! Yana savollar bölsa, şu yerga yozing.']
   ];
 

@@ -161,8 +161,11 @@ async function aloqaWebhook(env, db, ozi) {
   const j = await aloqaApi(env, 'setWebhook', { url: `${ozi}/aloqa/webhook`, secret_token: await aloqaSir(env), allowed_updates: ['message', 'callback_query'], drop_pending_updates: false });
   if (j.ok) await db.prepare("INSERT INTO sozlama (k, v) VALUES ('aloqa_webhook', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(kerak).run();
 }
-const ALOQA_SALOM = 'Assalomu alaykum! Bu THE HISOBCHI’ning aloqa boti.\nSavolingizni şu yerga yozing — mutaxassis javob beradi. Hujjat, rasm yoki ovozli xabar ham yuboriş mumkin.\n\nЗдравствуйте! Это бот для связи с THE HISOBCHI.\nНапишите ваш вопрос здесь — специалист ответит. Можно отправить документ, фото или голосовое сообщение.';
-const ALOQA_QABUL = '✅ Xabaringiz qabul qilindi. Mutaxassis tez orada javob beradi.\n✅ Ваше сообщение получено. Специалист скоро ответит.';
+const ALOQA_SALOM = 'Assalomu alaykum! Bu THE HISOBCHI’ning aloqa boti.\nSavolingizni istalgan vaqtda şu yerga yozing — mutaxassis 9:00 dan 18:00 gaça javob beradi. Hujjat, rasm yoki ovozli xabar ham yuboriş mumkin.\n\nЗдравствуйте! Это бот для связи с THE HISOBCHI.\nПишите в любое время — специалист ответит с 9:00 до 18:00. Можно отправить документ, фото или голосовое сообщение.';
+// Javob vaqti 9:00–18:00 (Toshkent). Bu vaqtdan taşqari yozganga javob qaçon kelişi aytiladi (Bratan qarori, 2026-12-19).
+const ALOQA_QABUL = (hz = Date.now()) => { const s = new Date(hz + 5 * 3600 * 1000).getUTCHours(), ish = s >= 9 && s < 18;
+  return ish ? '✅ Xabaringiz qabul qilindi. Mutaxassis tez orada javob beradi.\n✅ Ваше сообщение получено. Специалист скоро ответит.'
+    : '✅ Xabaringiz qabul qilindi. Javobni 9:00 dan 18:00 gaça beramiz.\n✅ Ваше сообщение получено. Ответим с 9:00 до 18:00.'; };
 async function aloqaKeldi(env, db, m) {
   if (!m || !m.chat || m.chat.type !== 'private' || !m.from || m.from.is_bot) return;
   await aloqaJadval(db);
@@ -201,7 +204,7 @@ async function aloqaKeldi(env, db, m) {
   const hozir = Math.floor(Date.now() / 1000);
   await db.prepare('INSERT INTO aloqa_mijoz (chat_id, ism, user, soni) VALUES (?, ?, ?, 1) ON CONFLICT(chat_id) DO UPDATE SET ism = excluded.ism, user = excluded.user, soni = soni + 1').bind(m.chat.id, ism, user).run();
   if (!s || hozir - (s.oxirgi_avto || 0) > 6 * 3600) {   // avtomatik javob: 6 soatda bir marta
-    await aloqaApi(env, 'sendMessage', { chat_id: m.chat.id, text: ALOQA_QABUL });
+    await aloqaApi(env, 'sendMessage', { chat_id: m.chat.id, text: ALOQA_QABUL() });
     await db.prepare('UPDATE aloqa_mijoz SET oxirgi_avto = ? WHERE chat_id = ?').bind(hozir, m.chat.id).run();
   }
 }

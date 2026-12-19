@@ -5,9 +5,9 @@ export const IZOH_V = 'v6';
 
 export const IZOHLAR = {
   ALOQA_TOKEN: {
-    uz: ['Assalomu alaykum! Bu — THE HISOBCHI’ning rasmiy aloqa boti.\n\nBuxgalteriya, soliq hisobotlari, kadr va iş haqi, korxona oçiş va boşqa xizmatlar böyiça savolingizni yozing — mutaxassis javob beradi.\n\nthehisobchi.uz',
+    uz: ['Assalomu alaykum! Bu — THE HISOBCHI’ning rasmiy aloqa boti.\n\nBuxgalteriya, soliq hisobotlari, kadr va iş haqi, korxona oçiş va boşqa xizmatlar böyiça savolingizni istalgan vaqtda yozing — mutaxassis 9:00 dan 18:00 gaça javob beradi.\n\nthehisobchi.uz',
       'THE HISOBCHI — buxgalteriya, soliq va huquqiy xizmatlar. Savolingizni yozing, javob beramiz. thehisobchi.uz'],
-    ru: ['Здравствуйте! Это официальный бот THE HISOBCHI для связи.\n\nНапишите ваш вопрос по бухгалтерии, налогам, кадрам и зарплате или открытию компании — специалист ответит.\n\nthehisobchi.uz',
+    ru: ['Здравствуйте! Это официальный бот THE HISOBCHI для связи.\n\nНапишите ваш вопрос по бухгалтерии, налогам, кадрам и зарплате или открытию компании в любое время — специалист ответит с 9:00 до 18:00.\n\nthehisobchi.uz',
       'THE HISOBCHI — бухгалтерские, налоговые и юридические услуги. Напишите вопрос — ответим. thehisobchi.uz'],
   },
   SAYT_BOT_TOKEN: {
