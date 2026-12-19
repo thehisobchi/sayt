@@ -92,3 +92,7 @@ table a,h1 a{color:inherit;text-decoration:none}table a:hover{text-decoration:un
 
 /* hisoblar bo'yicha kiriş (2026-12-17) */
 .darvoza{max-width:560px;margin:8vh auto;display:flex;flex-direction:column;gap:12px}.darvoza h1{margin:0}.darvoza p{margin:0;line-height:1.55}.darvoza .izoh{font-size:13px;color:#55574a}
+/* Tölov jadvali: har oyga tushgan tölovlar (+summa, sana) va qolgan qarz minus bilan (2026-12-19) */
+.tq-t { white-space: nowrap; color: var(--ok, #2e7d4f); }
+.tq-t small { color: var(--muted, #7a7a6e); margin-left: 4px; }
+.tq-q { color: var(--late, #b3261e); white-space: nowrap; }
