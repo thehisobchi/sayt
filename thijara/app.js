@@ -60,6 +60,7 @@
   // ---------- bosh sahifa ----------
   function bosh() {
     var x = M.xulosa(B), h = '<h1>' + (B.sozlama.ism ? esc(B.sozlama.ism) + ' — bugungi holat' : 'Bugungi holat') + '</h1>';
+    h += zaxiraEslatma();
     h += '<div class="kartalar">' +
       karta('Menga qarzlar (muddati ötgan)', fmt(x.kirimQarz), x.kirimKech.length + ' ta şartnoma', x.kirimQarz ? 'qizil' : '') +
       karta('Bu oy kutilgan kirim', fmt(x.buOyKutilgan), 'jadval bo\'yiça', '') +
@@ -235,6 +236,18 @@
   function vaqtYoz(iso) {   // ISO (UTC) vaqtni şu kompyuterning mahalliy vaqtida: kk.oo.yyyy ss:dd
     var d = new Date(iso); if (isNaN(d)) return ''; var n = function (x) { return (x < 10 ? '0' : '') + x; };
     return n(d.getDate()) + '.' + n(d.getMonth() + 1) + '.' + d.getFullYear() + ' ' + n(d.getHours()) + ':' + n(d.getMinutes());
+  }
+  // Zaxira eslatmasi (2026-12-19): ma'lumot bor, lekin 7 kundan beri zaxira (fayl yoki Google Disk) olinmagan bölsa — bosh sahifada yumşoq eslatma
+  function zaxiraVaqt() { var v = [diskHol().vaqt]; try { v.push(localStorage.getItem('thZaxiraFayl' + (Store.hisob || ''))); } catch (e) {} v = v.filter(Boolean).sort(); return v.length ? v[v.length - 1] : ''; }
+  function zaxiraEslatma() {
+    if (!((B.shartnomalar || []).length || (B.obyektlar || []).length)) return '';
+    try { if ((localStorage.getItem('thZaxiraEslat' + (Store.hisob || '')) || '') > new Date().toISOString()) return ''; } catch (e) {}
+    var v = zaxiraVaqt(), kun = v ? Math.floor((Date.now() - new Date(v).getTime()) / 86400000) : -1;
+    if (kun >= 0 && kun < 7) return '';
+    return '<div class="panel" style="padding:12px 16px;border-left:4px solid #c9a227"><b>' + (kun < 0 ? 'Ma\'lumotlaringizning zaxira nusxasi hali olinmagan' : 'Oxirgi zaxira ' + kun + ' kun oldin olingan') + '</b>' +
+      '<div class="izoh" style="margin:4px 0 10px">Kompyuter buzilsa yoki almaşsa ma\'lumot yöqolmasligi uçun zaxira oling — bir tugma bilan.</div><div class="qator">' +
+      (diskMumkin() ? '<button class="btn" data-act="diskSaqla"' + (DISK_BAND ? ' disabled' : '') + '>Google Diskka saqlaş</button><button class="btn ghost" data-act="zaxiraOl">Faylga saqlaş</button>' : '<button class="btn" data-act="zaxiraOl">Zaxira nusxa oliş</button>') +
+      '<button class="btn ghost" data-act="zaxiraKeyin">Keyinroq</button></div></div>';
   }
   function diskVeb() { return !(window.thBaza && window.thBaza.diskKir) && /(^|\.)thehisobchi\.uz$/.test(location.hostname); }
   function diskMumkin() { return !!(window.thBaza && window.thBaza.diskKir) || diskVeb(); }
@@ -818,8 +831,9 @@
     tasdiqOk: function () { var f = tasdiq.ok; tasdiq.ok = null; if (f) f(); },
     diskSaqla: function () { diskIsh(diskSaqlaIsh); },
     diskTikla: function () { diskIsh(diskTiklaIsh); },
+    zaxiraKeyin: function () { try { localStorage.setItem('thZaxiraEslat' + (Store.hisob || ''), new Date(Date.now() + 3 * 86400000).toISOString()); } catch (x) {} chiz(); },
     diskBekor: function () { if (window.thBaza && window.thBaza.diskBekor) window.thBaza.diskBekor(); },
-    zaxiraOl: function () { var a = document.createElement('a'), b = new Blob([Store.eksport(B)], { type: 'application/json' }); a.href = URL.createObjectURL(b); a.download = 'THIjara-zaxira-' + M.bugun() + '.json'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000); xabar('Zaxira fayli yuklab olindi'); }
+    zaxiraOl: function () { var a = document.createElement('a'), b = new Blob([Store.eksport(B)], { type: 'application/json' }); a.href = URL.createObjectURL(b); a.download = 'THIjara-zaxira-' + M.bugun() + '.json'; document.body.appendChild(a); a.click(); try { localStorage.setItem('thZaxiraFayl' + (Store.hisob || ''), new Date().toISOString()); } catch (x) {} chiz(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000); xabar('Zaxira fayli yuklab olindi'); }
   };
 
   document.addEventListener('click', function (ev) {
