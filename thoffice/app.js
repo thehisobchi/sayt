@@ -37,7 +37,7 @@
     var g = el('div', 'b-kar');
     g.appendChild(karta('thdocs.svg', 'Yangi hujjat', 'Word kabi matn', function () { docs('<p><br></p>', L('Yangi hujjat')); }));
     g.appendChild(karta('thsheets.svg', 'Yangi jadval', 'Excel kabi jadval', function () { sheets(null, L('Yangi jadval')); }));
-    g.appendChild(karta('thoffice.svg', 'Fayl oçiş', 'Word, Excel, PDF', function () { $('fayl').click(); }, 'asosiy'));
+    g.appendChild(karta('fayl-och.svg', 'Fayl oçiş', 'Word, Excel, PDF', function () { $('fayl').click(); }, 'asosiy'));
     w.appendChild(g);
     var t = el('div', 'b-tash'); t.appendChild(el('span', '', TELEFON ? 'Telefondagi, Telegram yoki Google Diskdagi faylni «Fayl oçiş» orqali tanlang.' : 'Faylni şu oynaga sudrab taşlasangiz ham böladi.')); w.appendChild(t);
     var k = el('div', 'b-kom');
