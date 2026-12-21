@@ -1,12 +1,18 @@
-/* THE HISOBCHI — Ma'lumotnoma sahifasi (2026-12-22): qidiruv va rekvizitni nusxalash. */
+/* THE HISOBCHI — Ma'lumotnoma sahifasi (2026-12-22): qidiruv (banklar, filiallar, idoralar) va rekvizitni nusxalash. */
 (function () {
   'use strict';
   var q = document.getElementById('mn-q'); if (!q) return;
-  var K = Array.prototype.slice.call(document.querySelectorAll('.mn-k')), yoq = document.getElementById('mn-yoq');
+  var K = Array.prototype.slice.call(document.querySelectorAll('.mn-k:not(.mn-kf)')), F = Array.prototype.slice.call(document.querySelectorAll('.mn-kf')), yoq = document.getElementById('mn-yoq');
   function norm(s) { return String(s || '').toLowerCase().replace(/[‘’ʻʼ'`"“”]/g, '').replace(/\s+/g, ' ').trim(); }
   q.addEventListener('input', function () {
     var v = norm(q.value), n = 0;
     K.forEach(function (k) { var ok = !v || norm(k.getAttribute('data-q') + ' ' + k.textContent).indexOf(v) !== -1; k.hidden = !ok; if (ok) n++; });
+    F.forEach(function (g) {   // filiallar: bank nomi mos kelsa — hammasi, aks holda faqat mos qatorlar; topilsa guruh ochiladi
+      var bank = !v || norm(g.getAttribute('data-q')).indexOf(v) !== -1, m = 0;
+      Array.prototype.forEach.call(g.querySelectorAll('.mn-f'), function (r) { var ok = bank || norm(r.getAttribute('data-q') + ' ' + r.textContent).indexOf(v) !== -1; r.hidden = !ok; if (ok) m++; });
+      g.hidden = !!v && !m; if (m) n++;
+      if (v && m && !bank) g.open = true; else if (!v) g.open = false;
+    });
     if (yoq) yoq.hidden = n > 0;
     Array.prototype.forEach.call(document.querySelectorAll('.mn-g'), function (g) { g.hidden = !!v && !g.querySelector('.mn-k:not([hidden])'); });
   });
