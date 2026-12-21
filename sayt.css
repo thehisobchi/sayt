@@ -1613,6 +1613,36 @@ nav.yol .ich.sur-o.sur-c { -webkit-mask-image: linear-gradient(90deg, transparen
 [data-tema="tun"] .mn-lg { box-shadow: 0 0 0 1px #2F3124; }
 [data-tema="tun"] .mn-k .mn-lg.mn-mg, [data-tema="tun"] .mn-mg { background: #C3C67F; color: #17180E; box-shadow: none; }
 @media (max-width: 600px) { .mn-f { grid-template-columns: 1fr; } .mn-fl { padding: 2px 14px 10px; } }
+/* Ma'lumotnoma — bank va idoralar "plitalari": to'liq logotip (belgi + yozuv), tepada bankning öz rangidagi chiziq (2026-12-22) */
+.mn-pl { display: grid; grid-template-columns: repeat(auto-fill, minmax(214px, 1fr)); gap: 12px; }
+.mn-pl > .mn-k { position: relative; overflow: hidden; transition: box-shadow .16s, transform .16s; }
+.mn-pl > .mn-k::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--bc, #8A8C5A); z-index: 1; }
+.mn-pl > .mn-k:hover { box-shadow: 0 0 0 1.5px var(--bc, #8A8C5A), 0 6px 18px -10px rgba(30,30,20,.35); transform: translateY(-1px); }
+.mn-pl > .mn-k[open] { grid-column: 1 / -1; box-shadow: 0 0 0 1.5px var(--bc, #8A8C5A); transform: none; }
+.mn-pl > .mn-k > summary { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0; padding: 0; border-radius: 16px; }
+.mn-pl > .mn-k > summary:hover { background: none; }
+.mn-pw { display: flex; align-items: center; justify-content: center; height: 88px; padding: 16px 20px 12px; background: #FFFFFF; }
+.mn-wm { display: block; width: auto; height: auto; max-height: 42px; max-width: 100%; object-fit: contain; }
+.mn-pli .mn-wm { max-height: 54px; }
+.mn-pf { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; padding: 9px 40px 9px 16px; border-top: 1px solid #EEEADB; font-size: .84rem; color: var(--zt); }
+.mn-pf .mn-m b { font-weight: 600; color: var(--q, #22231A); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.mn-y { font-variant-numeric: tabular-nums; opacity: .75; }
+.mn-pli .mn-pf { justify-content: flex-start; min-height: 58px; }
+.mn-pli .mn-pf .mn-n { font-size: .9rem; line-height: 1.3; color: var(--q, #22231A); font-weight: 500; }
+.mn-pl > .mn-k > summary::after { top: auto; bottom: 16px; right: 18px; transform: rotate(45deg); }
+.mn-pl > .mn-k[open] > summary::after { transform: translateY(3px) rotate(-135deg); }
+.mn-pli > .mn-k > summary::after { bottom: 25px; }
+.mn-pl > .mn-k[open] .mn-pw { height: 96px; }
+.mn-pl > .mn-k[open] .mn-wm { max-height: 50px; }
+.mn-fwj { flex: 1; min-width: 0; display: flex; align-items: center; height: 30px; }
+.mn-fw { display: block; width: auto; height: auto; max-height: 26px; max-width: 220px; object-fit: contain; }
+@media (max-width: 600px) { .mn-pl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .mn-pw { height: 72px; padding: 12px 12px 10px; } .mn-wm { max-height: 32px; } .mn-pf { padding: 8px 32px 8px 12px; font-size: .78rem; } .mn-pl > .mn-k > summary::after { right: 13px; bottom: 15px; } .mn-y { display: none; } }
+@media (prefers-reduced-motion: reduce) { .mn-pl > .mn-k { transition: none; } .mn-pl > .mn-k:hover { transform: none; } }
+html[data-tema="tun"] .mn-pw { background: #FFFFFF; }
+html[data-tema="tun"] .mn-pf { border-top-color: #3A3C2B; }
+html[data-tema="tun"] .mn-pf .mn-m b, html[data-tema="tun"] .mn-pli .mn-pf .mn-n { color: #ECEBDD; }
+html[data-tema="tun"] .mn-fwj { background: #FFFFFF; border-radius: 8px; padding: 3px 8px; flex: 0 1 auto; margin-right: auto; }
+.mn-pl { margin-top: 6px; }
 /* TUN:BOSH — avtomatik, qo'lda o'zgartirmang (tun_yasa.py) */
 html[data-tema="tun"] header.bosh { background: #5C5E28; }
 html[data-tema="tun"] .qidir input { background: #222419; }
@@ -1914,6 +1944,7 @@ html[data-tema="tun"] .mn-fl { border-top: 1px solid #3A3C2B; }
 html[data-tema="tun"] .mn-f { border-bottom: 1px solid #3A3C2B; }
 html[data-tema="tun"] .mn-hk { background: #222419; box-shadow: 0 0 0 1px #3A3C2B; }
 html[data-tema="tun"] .mn-lg { background: #222419; box-shadow: 0 0 0 1px #3A3C2B; }
+html[data-tema="tun"] .mn-pf { border-top: 1px solid #3A3C2B; }
 html[data-tema="tun"] { color-scheme: dark; --f: #17180E; --m: #ECE8D4; --ch: #3A3C2B; --z: #C3C67F; --zt: #D3D691; }
 html[data-tema="tun"] body { background: #17180E; color: #ECE8D4; }
 html[data-tema="tun"] .bs5-pt { background: #C3C67F; color: #17180E; }
