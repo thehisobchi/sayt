@@ -13,6 +13,15 @@
       g.hidden = !!v && !m; if (m) n++;
       if (v && m && !bank) g.open = true; else if (!v) g.open = false;
     });
+    // bank sahifasidagi filiallar
+    Array.prototype.forEach.call(document.querySelectorAll('.mn-fl2 .mn-f'), function (r) { var ok = !v || norm(r.getAttribute('data-q') + ' ' + r.textContent).indexOf(v) !== -1; r.hidden = !ok; if (ok) n++; });
+    // Banklar sahifasi: istalgan MFO (bosh ofis yoki filial) — natijalar ro'yxati
+    var nat = document.getElementById('mn-nat');
+    if (nat) {
+      var c = 0;
+      Array.prototype.forEach.call(nat.querySelectorAll('.mn-nr'), function (r) { var ok = v.length >= 2 && c < 12 && norm(r.getAttribute('data-q') + ' ' + r.textContent).indexOf(v) !== -1; r.hidden = !ok; if (ok) c++; });
+      nat.hidden = !c; n += c;
+    }
     if (yoq) yoq.hidden = n > 0;
     Array.prototype.forEach.call(document.querySelectorAll('.mn-g'), function (g) { g.hidden = !!v && !g.querySelector('.mn-k:not([hidden])'); });
   });

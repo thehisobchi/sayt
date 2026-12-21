@@ -1643,6 +1643,41 @@ html[data-tema="tun"] .mn-pf { border-top-color: #3A3C2B; }
 html[data-tema="tun"] .mn-pf .mn-m b, html[data-tema="tun"] .mn-pli .mn-pf .mn-n { color: #ECEBDD; }
 html[data-tema="tun"] .mn-fwj { background: #FFFFFF; border-radius: 8px; padding: 3px 8px; flex: 0 1 auto; margin-right: auto; }
 .mn-pl { margin-top: 6px; }
+/* Ma'lumotnoma — bank sahifalari va plitalar: faqat logotip, tungi rejimda tungi logotip (2026-12-22) */
+a.mn-ta { display: block; text-decoration: none; color: inherit; border-radius: 16px; }
+a.mn-ta:focus-visible { outline: 2px solid var(--bc, #696A30); outline-offset: 3px; }
+a.mn-ta .mn-pw { height: 104px; border-radius: 16px; }
+.mn-wt { display: none !important; }
+html[data-tema="tun"] .mn-wk { display: none !important; }
+html[data-tema="tun"] .mn-wt { display: block !important; }
+html[data-tema="tun"] .mn-pw { background: #2A2C21; }
+html[data-tema="tun"] .mn-fwj { background: none; padding: 0; }
+.mn-nat { display: grid; gap: 6px; margin: 2px 0 16px; }
+.mn-nat[hidden], .mn-nr[hidden] { display: none; }
+.mn-nr { display: flex; align-items: baseline; gap: 14px; padding: 11px 16px; border-radius: 12px; background: #FFFEF9; box-shadow: 0 0 0 1px #E6E2D0; text-decoration: none; color: inherit; font-size: .93rem; }
+.mn-nr:hover { box-shadow: 0 0 0 1.5px #696A30; }
+.mn-nr .mn-r { flex: none; font-variant-numeric: tabular-nums; letter-spacing: .03em; }
+html[data-tema="tun"] .mn-nr { background: #222419; box-shadow: 0 0 0 1px #3A3C2B; }
+.mn-bh { position: relative; overflow: hidden; border-radius: 20px; box-shadow: 0 0 0 1px #E6E2D0; margin: 6px 0 26px; }
+.mn-bh::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--bc, #8A8C5A); }
+.mn-bh .mn-pw { height: 170px; }
+.mn-bh .mn-wm { max-height: 76px; max-width: min(460px, 86%); }
+html[data-tema="tun"] .mn-bh { box-shadow: 0 0 0 1px #3A3C2B; }
+.mn-bs { margin: 0 0 30px; }
+.mn-bs h2 { font-size: 1.22rem; margin: 0 0 12px; display: flex; align-items: center; gap: 10px; }
+.mn-hn2 { font-size: .8rem; font-weight: 600; padding: 2px 9px; border-radius: 99px; background: rgba(105,106,48,.12); font-variant-numeric: tabular-nums; }
+.mn-dl { margin: 0; padding: 4px 18px 10px; border-radius: 16px; background: #FFFEF9; box-shadow: 0 0 0 1px #E6E2D0; display: grid; }
+html[data-tema="tun"] .mn-dl { background: #222419; box-shadow: 0 0 0 1px #3A3C2B; }
+.mn-bs > p { max-width: 70ch; line-height: 1.6; margin: 0 0 10px; }
+.mn-bm { font-size: .85rem; opacity: .8; }
+.mn-fl2 { border-radius: 16px; background: #FFFEF9; box-shadow: 0 0 0 1px #E6E2D0; padding: 4px 16px; }
+html[data-tema="tun"] .mn-fl2 { background: #222419; box-shadow: 0 0 0 1px #3A3C2B; }
+.mn-fl2 .mn-f:target { background: rgba(105,106,48,.12); border-radius: 10px; }
+.mn-fq { margin-bottom: 12px; }
+@media (max-width: 600px) { a.mn-ta .mn-pw { height: 80px; } .mn-bh .mn-pw { height: 120px; } .mn-bh .mn-wm { max-height: 54px; } }
+.mn-fl2 { border-top: 0; }
+.mn-h1 { font-size: clamp(1.25rem, 2.4vw, 1.6rem); line-height: 1.3; margin: -6px 0 26px; font-weight: 650; }
+.mn-bh { margin-top: 14px; }
 /* TUN:BOSH — avtomatik, qo'lda o'zgartirmang (tun_yasa.py) */
 html[data-tema="tun"] header.bosh { background: #5C5E28; }
 html[data-tema="tun"] .qidir input { background: #222419; }
