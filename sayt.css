@@ -1695,6 +1695,9 @@ html[data-tema="tun"] .mn-wk { display: block !important; }
 html[data-tema="tun"] .mn-wt { display: none !important; }
 html[data-tema="tun"] .mn-pl > .mn-k, html[data-tema="tun"] .mn-bh { box-shadow: 0 0 0 1px #3A3C2B; }
 html[data-tema="tun"] .mn-fwj { background: #F4EFDD; border-radius: 8px; padding: 3px 8px; flex: 0 1 auto; margin-right: auto; }
+a.mn-ti .mn-pw { border-radius: 16px 16px 0 0; height: 96px; }
+a.mn-ti .mn-pf { padding: 10px 16px 12px; min-height: 58px; }
+a.mn-ti .mn-wm { max-height: 54px; }
 /* TUN:BOSH — avtomatik, qo'lda o'zgartirmang (tun_yasa.py) */
 html[data-tema="tun"] header.bosh { background: #5C5E28; }
 html[data-tema="tun"] .qidir input { background: #222419; }
