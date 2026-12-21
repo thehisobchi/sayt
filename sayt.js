@@ -358,3 +358,15 @@
   setInterval(function () { if (!document.hidden) yangila(false); }, 60 * 1000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) yangila(false); });
 })();
+
+/* Bo'limlar menyusi (telefon): joriy bo'lim ko'rinadigan joyga suriladi, davomi bor tomonda chet xiralashadi (2026-12-21) */
+(function () {
+  function sozla() {
+    var m = document.querySelector('nav.yol .ich'); if (!m) return;
+    var j = m.querySelector('a[aria-current="page"]');
+    if (j && m.scrollWidth > m.clientWidth) { var x = j.offsetLeft - (m.clientWidth - j.offsetWidth) / 2; m.scrollLeft = Math.max(0, x); }
+    function chet() { var o = m.scrollWidth - m.clientWidth - m.scrollLeft > 4, c = m.scrollLeft > 4; m.classList.toggle('sur-o', o); m.classList.toggle('sur-c', c); }
+    chet(); m.addEventListener('scroll', chet, { passive: true }); window.addEventListener('resize', chet);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sozla); else sozla();
+})();
