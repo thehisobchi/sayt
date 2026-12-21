@@ -48,7 +48,7 @@
   document.addEventListener('DOMContentLoaded', function () {   // sarlavhadagi «onlayn» va til tanlagiç
     var o = document.querySelector('.onl'); if (o) o.textContent = L('onlayn');
     var n = document.getElementById('tilt'); if (!n) return;   // bitta tugma, bosilganda ro'yxat (2026-12-21)
-    var T = [['uz', 'Özbekça', 'lotin', 'uz', 'UZ'], ['kiril', 'Ўзбекча', 'кирилл', 'uz-Cyrl', 'ЎЗ'], ['ru', 'Русский', '', 'ru', 'RU'], ['en', 'English', '', 'en', 'EN']];
+    var T = [['uz', 'Özbekça', '', 'uz', 'UZ'], ['kiril', 'Ўзбекча', '', 'uz-Cyrl', 'ЎЗ'], ['ru', 'Русский', '', 'ru', 'RU'], ['en', 'English', '', 'en', 'EN']];
     var jr = T.filter(function (x) { return x[0] === til; })[0] || T[0];
     var d = document.createElement('details'); d.className = 'tilt-d';
     var sm = document.createElement('summary'); sm.setAttribute('aria-label', 'Til · Тил · Язык · Language');

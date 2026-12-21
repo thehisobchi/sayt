@@ -65,7 +65,7 @@
     hammasi(document);
     var joriy = EN ? 'en' : (til === 'ru' ? 'ru' : yozuv);
     var ta = document.querySelectorAll('.til a'); for (var j = 0; j < ta.length; j++) { var k = ta[j].getAttribute('data-til'); if (k === joriy) ta[j].setAttribute('aria-current', 'true'); else ta[j].removeAttribute('aria-current'); }
-    var sm = document.querySelector('.til summary'), NM = { yn: ['Özbekça (lotin)', 'UZ', 'uz'], oz: ['Ўзбекча (кирилл)', 'ЎЗ', 'uz-Cyrl'], ru: ['Русский', 'RU', 'ru'], en: ['English', 'EN', 'en'] };   // bitta tugma: joriy til nomi (2026-12-21)
+    var sm = document.querySelector('.til summary'), NM = { yn: ['Özbekça', 'UZ', 'uz'], oz: ['Ўзбекча', 'ЎЗ', 'uz-Cyrl'], ru: ['Русский', 'RU', 'ru'], en: ['English', 'EN', 'en'] };   // bitta tugma: joriy til nomi (2026-12-21)
     if (sm && NM[joriy]) { var v = NM[joriy], tu = sm.querySelector('.tu'), tq = sm.querySelector('.tq'); if (tu) { tu.textContent = v[0]; tu.lang = v[2]; } if (tq) tq.textContent = v[1]; }
     if (typeof chiz === 'function') chiz();
     if (EN && YAKKA) enYukla(); else if (EN && window.thEnHammasi) window.thEnHammasi();
