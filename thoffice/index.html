@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>THOffice onlayn — Word, Excel va PDF fayllar brauzerda</title>
+<meta name="description" content="THOffice onlayn: Word, Excel va PDF fayllarni telefon yoki kompyuter brauzerida ochish, tahrirlash va saqlash. Fayllar qurilmangizdan chiqmaydi.">
+<meta name="theme-color" content="#5B4A8A">
+<link rel="icon" href="thoffice.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="ust">
+  <a class="brend" href="./" data-act="bosh"><img src="thoffice.svg" alt="" width="30" height="30"><b>THOffice</b><span class="onl">onlayn</span></a>
+  <div class="ust-o" id="ustO"></div>
+  <nav class="tilt" id="tilt" aria-label="Til / Язык"></nav>
+  <a class="sayt" href="/office.html">THE HISOBCHI</a>
+</header>
+<main id="ilova"></main>
+<input type="file" id="fayl" hidden accept=".docx,.xlsx,.xls,.csv,.ods,.pdf,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+<div class="xabar" id="xabar" role="status" aria-live="polite"></div>
+<script src="til.js"></script>
+<script src="alifbo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

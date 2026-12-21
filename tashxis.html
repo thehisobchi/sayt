@@ -1,0 +1,11 @@
+<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ulanish tekshiruvi — THE HISOBCHI</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;margin:24px;background:#fff;color:#111}td{padding:4px 10px;border-bottom:1px solid #ddd}.ok{color:#1b6e2a}.yo{color:#a3241b}</style></head>
+<body><h1 style="font-size:22px">Ulanish tekshiruvi</h1><table id="t"></table><p id="u" style="color:#666;font-size:13px"></p>
+<script>
+var H=['https://thehisobchi.uz/favicon.ico','https://api.thehisobchi.uz/hisob/profil','https://kabinet.thehisobchi.workers.dev/hisob/profil','https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js','https://www.cloudflare.com/favicon.ico','https://one.one.one.one/favicon.ico','https://github.com/favicon.ico','https://accounts.google.com/gsi/client'];
+var t=document.getElementById('t'),log=[];document.getElementById('u').textContent=navigator.userAgent;
+function q(u){var tr=t.insertRow(),a=tr.insertCell(),b=tr.insertCell();a.textContent=u.replace('https://','').split('/')[0];b.textContent='…';var s=performance.now();
+return fetch(u+(u.indexOf('?')<0?'?':'&')+'t='+Date.now(),{mode:'no-cors',cache:'no-store'}).then(function(){b.className='ok';b.textContent='ULANDI ('+Math.round(performance.now()-s)+' ms)';log.push(a.textContent+':ok')},function(e){b.className='yo';b.textContent='XATO — '+(e&&e.message);log.push(a.textContent+':XATO')})}
+var p=Promise.resolve();H.forEach(function(u){p=p.then(function(){return q(u)})});
+p.then(function(){var b=JSON.stringify({joy:'tashxis2',xato:log.join(' | ')});['https://api.thehisobchi.uz','https://kabinet.thehisobchi.workers.dev'].forEach(function(a){try{navigator.sendBeacon(a+'/hisob/xato',new Blob([b],{type:'text/plain'}))}catch(e){}})});
+</script></body></html>

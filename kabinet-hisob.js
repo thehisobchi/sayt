@@ -1,0 +1,831 @@
+/* THE HISOBCHI hisobi — kabinet (2026-12-17, Google hisobi namunasida). kabinet.js dan OLDIN ulanadi.
+   Bölimlar: Asosiy (profil, tezkor xizmatlar, kiriş usullari) · Xizmatlarim (yoqiş/öçiriş; katalog anketasi şu yerda) ·
+   Obuna va tölovlar (hamyon, tasdiq belgisi, kelajakdagi obunalar) · Qurilmalar (ulangan dasturlar, çiqiş) · Boşqaruv (sayt egasi va xodimlar).
+   Dastur kirişi: kompyuter dasturi brauzerda kabinet.html?dastur=thijara&port=N&holat=S ni oçadi — foydalanuvçi kirgan bölsa,
+   belgi darhol faqat şu kompyuterning özidagi dasturga (127.0.0.1) qaytariladi, «Ruxsat beriş» oynasisiz.
+   Matnlar sayt yozuvida (yangi alifbo), sayt.js boşqa yozuvga ögiradi. Ism va poçta ögirilmaydi. */
+(function () {
+  'use strict';
+  var K = document.getElementById('kabinet'); if (!K) return;
+  window.thHisobQobiq = true;
+  var P = new URLSearchParams(location.search);
+  var DASTUR = /^(thijara|thtax|thoffice)$/.test(P.get('dastur') || '') ? P.get('dastur') : '';
+  var PORT = /^\d{4,5}$/.test(P.get('port') || '') && +P.get('port') > 1023 && +P.get('port') < 65536 ? P.get('port') : '';
+  var HOLAT = /^[A-Za-z0-9_-]{16,64}$/.test(P.get('holat') || '') ? P.get('holat') : '';
+  var QAYT = { thijara: '/thijara/' }[P.get('qayt') || ''] || '';   // brauzer ilovasi (şu sayt ichida) — kirgandan keyin qaytadi
+  var DNOM = { thijara: 'THIjara', thtax: 'THTax', thoffice: 'THOffice' };
+  // kod orqali ulaş (dastur o'zi 127.0.0.1 da kuta olmasa — masalan THOffice): kabinet.html?ulash=ABCD-EFGH
+  var ULASH = /^[A-Za-z0-9]{4}-[A-Za-z0-9]{4}$/.test(P.get('ulash') || '') ? P.get('ulash').toUpperCase() : '', ULNOM = '';
+  var ILOVA = !!(DASTUR || QAYT || ULASH);
+
+  function ru() { return /^(ru|en)$/.test(document.documentElement.lang); }
+  function el(tag, cls, uz, r) { var e = document.createElement(tag); if (cls) e.className = cls; if (uz != null) { e.textContent = ru() && r != null ? r : uz; if (r != null) { e.setAttribute('data-uz', uz); e.setAttribute('data-ru', r); } } return e; }
+  function belgi() { try { return localStorage.getItem('thKab') || ''; } catch (e) { return ''; } }
+  function sor(yol, tana) {
+    var o = { method: tana ? 'POST' : 'GET', headers: { authorization: 'Bearer ' + belgi() } }; if (tana) { o.headers['content-type'] = 'application/json'; o.body = JSON.stringify(tana); }
+    return window.thSor(yol, o).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j._kod = r.status; return j; }); });
+  }
+  function sana(s) { if (!s) return ''; var d = new Date(s * 1000); return ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.' + d.getFullYear(); }
+  var RANG = ['#696A30', '#2E6B5A', '#8A5A2E', '#3F6476', '#7A4E6B', '#4E6B2E'];
+  function rasm(p, o) {
+    var d = el('span', 'hsa-r'); d.style.width = d.style.height = o + 'px'; d.style.fontSize = Math.round(o * .44) + 'px';
+    var s = p.email || p.ism || '', n = 0; for (var i = 0; i < s.length; i++) n += s.charCodeAt(i);
+    d.style.background = RANG[n % RANG.length]; d.textContent = p.harf || 'T';
+    if (p.rasm) { var im = new Image(); im.alt = ''; im.referrerPolicy = 'no-referrer'; im.onload = function () { d.textContent = ''; d.style.background = 'transparent'; d.appendChild(im); }; im.src = p.rasm.replace(/=s\d+-c$/, '=s' + (o * 2) + '-c'); }
+    return d;
+  }
+
+  // ---- qobiq: kabinet.js dan oldin yaratiladi (kab-usul, kab-boshqaruv konteynerlarini u şu yerda topadi)
+  var D = el('div', 'hs-dastur'); D.hidden = true; K.parentNode.insertBefore(D, K);
+  var H = el('div', 'hs'); H.hidden = true; K.parentNode.insertBefore(H, K);
+  var BOSH = el('div', 'hs-bosh'); H.appendChild(BOSH);
+  var NAV = el('nav', 'hs-nav'); NAV.setAttribute('aria-label', 'Kabinet'); H.appendChild(NAV);
+  var BOL = {}, TAB = [['asosiy', 'Asosiy', 'Главная'], ['shaxs', 'Şaxsiy ma’lumotlar', 'Личные данные'], ['xizmatlar', 'Xizmatlarim', 'Мои сервисы'], ['qurilmalar', 'Qurilmalar va xavfsizlik', 'Устройства и безопасность'], ['jamoa', 'Jamoa', 'Команда'], ['raqamlar', 'TH-raqamlar', 'TH-номера'], ['boshqaruv', 'Boşqaruv', 'Управление'], ['obuna', 'Hamyon va obuna', 'Кошелёк и подписки']];   // hamyon — oxirida: unga avatar ostidagi balansdan bir bosişda kiriladi (2026-12-18)
+  var NB = {};
+  TAB.forEach(function (t) {
+    var b = el('a', 'hs-t', t[1], t[2]); b.href = '#' + t[0]; NB[t[0]] = b; NAV.appendChild(b);
+    var s = el('section', 'hs-b'); s.setAttribute('data-b', t[0]); BOL[t[0]] = s; H.appendChild(s);
+  });
+  NB.jamoa.hidden = true; NB.raqamlar.hidden = true;
+  // Asosiy
+  var HOL = el('div', 'hs-hol'); BOL.asosiy.appendChild(HOL);   // umumiy holat: kirgan zahoti hammasi bir qarashda (2026-12-19)
+  var TEZ = el('div', 'hs-q'); BOL.asosiy.appendChild(TEZ);
+  var USUL = el('div'); USUL.id = 'kab-usul'; BOL.asosiy.appendChild(USUL);
+  // Şaxsiy ma'lumotlar
+  var SX = el('div'); BOL.shaxs.appendChild(SX);
+  // Xizmatlarim
+  BOL.xizmatlar.appendChild(el('h2', 'hs-h', 'Xizmatlarim', 'Мои сервисы'));
+  BOL.xizmatlar.appendChild(el('p', 'hs-iz', 'Barça xizmatlardan bepul tarifda foydalanasiz. Ba’zilarining bepul tarifi ma’lum miqdorgaça (masalan, THIjara’da 5 tagaça obyekt) — u har birining ostida yozilgan va qançasi işlatilgani körinib turadi. Köproği «Hamyon va obuna» bölimida oldindan olinadi. Keraklisini yoqing — u yuqori burçakdagi menyuda ham turadi.', 'Все сервисы доступны на бесплатном тарифе. У некоторых бесплатный тариф ограничен количеством (например, в THIjara до 5 объектов) — это указано под каждым, и видно, сколько использовано. Больше — по подписке. Включите нужное — оно появится и в меню в правом верхнем углу.'));
+  var XR = el('div', 'hs-xr'); BOL.xizmatlar.appendChild(XR);
+  var KAT = el('div', 'hs-kat'); BOL.xizmatlar.appendChild(KAT);
+  // Obuna va to'lovlar
+  BOL.obuna.appendChild(el('h2', 'hs-h', 'Hamyon va obuna', 'Кошелёк и подписки'));
+  var TRF = el('div'); BOL.obuna.appendChild(TRF);
+  // Jamoa (faqat sayt egasi)
+  var JM = el('div'); BOL.jamoa.appendChild(JM);
+  var RM = el('div'); BOL.raqamlar.appendChild(RM);
+  // Qurilmalar
+  BOL.qurilmalar.appendChild(el('h2', 'hs-h', 'Qurilmalar va xavfsizlik', 'Устройства и безопасность'));
+  var QR = el('div'); BOL.qurilmalar.appendChild(QR);
+  // Boshqaruv
+  var BQ = el('div'); BQ.id = 'kab-boshqaruv'; BOL.boshqaruv.appendChild(BQ);
+
+  var men = null, prof = null, xiz = null, qur = null, band = false, joriy = '', shx = null;
+  try { prof = JSON.parse(localStorage.getItem('thMen') || 'null'); } catch (e) {}
+
+  function bolimTanla() {
+    var b = (location.hash || '').slice(1); if (!BOL[b] || NB[b].hidden) b = 'asosiy';
+    joriy = b;
+    Object.keys(BOL).forEach(function (k) { BOL[k].hidden = k !== b; if (k === b) NB[k].setAttribute('aria-current', 'page'); else NB[k].removeAttribute('aria-current'); });
+  }
+  window.addEventListener('hashchange', function () { bolimTanla(); window.scrollTo({ top: 0 }); });
+
+  var GAL = '<svg class="th-gal-k" viewBox="0 0 24 24" aria-hidden="true"><path fill="#1D9BF0" d="M12 1.5l2.6 2 3.2-.4 1.2 3 3 1.2-.4 3.2 2 2.6-2 2.6.4 3.2-3 1.2-1.2 3-3.2-.4-2.6 2-2.6-2-3.2.4-1.2-3-3-1.2.4-3.2-2-2.6 2-2.6-.4-3.2 3-1.2 1.2-3 3.2.4z"/><path d="M7.5 12.3l3 3 6-6.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var BELGILI = { katalog: 1, kalendar: 1, vositalar: 1, thijara: 1, thoffice: 1, thtax: 1 };
+  function ikon(x) { var ik = el('span', 'hsa-i hsa-i-' + x.k); if (!BELGILI[x.k]) ik.textContent = x.nom.replace(/^TH/, '').slice(0, 1); ik.setAttribute('aria-hidden', 'true'); return ik; }
+  function vipBelgi() { var v = el('span', 'hs-vip'); v.textContent = 'VIP'; v.title = ru() ? 'Владелец THE HISOBCHI: все возможности включены, без ограничений' : 'THE HISOBCHI egasi: barça imkoniyatlar yoqilgan, çeklovsiz'; return v; }
+  // bepul tarif: chegara oldindan oçiq, işlatilgani körinadi; 80% da ogohlantiradi, toʻlsa ham heç narsa öçmaydi
+  function tarifEl(x) {
+    var t = x.tarif || {}, w = el('div', 'hs-tf');
+    if (t.vip) { w.appendChild(vipBelgi()); w.appendChild(el('span', 'hs-tf-s', 'Çeklanmagan', 'Без ограничений')); return w; }
+    w.appendChild(el('span', 'hs-tf-b', 'BEPUL', 'БЕСПЛАТНО'));
+    if (t.limit > 1 && t.ishlatildi != null) {
+      var f = t.ishlatildi / t.limit, o = el('span', 'hs-tf-o'), i = document.createElement('i'); i.style.width = Math.min(100, Math.round(f * 100)) + '%'; o.appendChild(i); w.appendChild(o);
+      var b = t.birlik || ['', ''];
+      w.appendChild(el('span', 'hs-tf-s', t.ishlatildi + ' / ' + t.limit + ' ' + b[0], t.ishlatildi + ' / ' + t.limit + ' ' + b[1]));
+      if (f >= 1) { w.classList.add('tola'); w.appendChild(el('span', 'hs-tf-s', 'Barça joylar band. Qöşimça joy — «Hamyon va obuna» bölimida; ma’lumotlaringiz saqlanadi, heç narsa öçmaydi', 'Все места заняты. Дополнительные места — в разделе «Кошелёк и подписки»; данные сохраняются')); }
+      else if (f >= .8) { w.classList.add('yaqin'); w.appendChild(el('span', 'hs-tf-s', 'Joylar tugaşiga oz qoldi', 'Места почти закончились')); }
+    } else {
+      if (t.limit == null && t.ishlatildi != null && t.birlik) w.appendChild(el('span', 'hs-tf-s', t.ishlatildi + ' ta ' + t.birlik[0], t.birlik[1] + ': ' + t.ishlatildi));   // çegarasiz, lekin qançasi işlatilgani körinadi
+      if (t.izoh) w.appendChild(el('span', 'hs-tf-s', t.izoh[0], t.izoh[1]));
+    }
+    return w;
+  }
+  function tarifChiz() {
+    TRF.textContent = ''; var p = prof || {};
+    if (p.vip || (men && men.vip)) {
+      var v = el('div', 'hs-vipk'), h3 = el('h3'); h3.appendChild(vipBelgi()); h3.appendChild(el('span', '', 'THE HISOBCHI egasi', 'Владелец THE HISOBCHI')); v.appendChild(h3);
+      v.appendChild(el('p', 'hy-izoh', 'Hisobingizda barça imkoniyatlar oçiq, obuna talab qilinmaydi. Tasdiq belgisi saytda, kabinetda va barça TH dasturlarida doim körinadi.', 'В вашем аккаунте открыты все возможности, подписка не требуется. Отметка «Проверено» всегда видна на сайте, в кабинете и во всех программах TH.'));
+      var ul = el('ul'); [['Barça xizmat va dasturlar — çeklanmagan', 'Все сервисы и программы — без ограничений'], ['Tasdiq belgisi — doimiy', 'Отметка «Проверено» — постоянно'], ['Jamoa: xodim qöşiş va ruxsat beriş', 'Команда: добавление сотрудников и права'], ['Boşqaruv: mutaxassislar, murojaatlar, hamyonlar, jurnal', 'Управление: специалисты, обращения, кошельки, журнал']].forEach(function (a) { ul.appendChild(el('li', '', a[0], a[1])); });
+      v.appendChild(ul); TRF.appendChild(v);
+      var hq = el('div', 'qut'); hq.appendChild(el('h2', '', 'Hamyonlar', 'Кошельки'));
+      hq.appendChild(el('p', 'hy-izoh', 'Mutaxassislar hamyoniga pul kiritiş, bonus beriş, tasdiq belgisi tölovlari va barça amallar tarixi. Sizga hamyon kerak emas — hisobingizda heç narsa pullik emas.', 'Пополнение кошельков специалистов, бонусы, оплаты отметки «Проверено» и история всех операций. Ваш собственный кошелёк не нужен — в вашем аккаунте ничего не платно.'));
+      var ht = el('div', 'hs-tug'), ha = el('a', 'tugma asosiy', 'Hamyonlarni boşqariş', 'Управлять кошельками'); ha.href = '/boshqaruv.html#hamyonlar'; ht.appendChild(ha);
+      var hj = el('a', 'tugma', 'Amallar jurnali', 'Журнал операций'); hj.href = '/boshqaruv.html#jurnal'; ht.appendChild(hj); hq.appendChild(ht); TRF.appendChild(hq);
+      var hm0 = document.getElementById('kab-hamyon'); if (hm0) hm0.hidden = true;
+      return;
+    }
+    var q = el('div', 'qut'); q.appendChild(el('h2', '', 'Bepul tarif', 'Бесплатный тариф'));
+    q.appendChild(el('p', 'hy-izoh', 'Barça xizmatlardan bepul tarifda foydalanasiz. Ba’zilarining bepul tarifi ma’lum miqdorgaça — u şu yerda oldindan yozilgan va qançasi işlatilgani körinib turadi. Köproği kerak bölsa — obuna. Bepul tarif tölişiga yaqin qolganda oldindan ogohlantiramiz. Ma’lumotlaringiz heç qaçon öçmaydi.', 'Все сервисы доступны на бесплатном тарифе. У некоторых он ограничен количеством — это заранее указано здесь, и видно, сколько использовано. Нужно больше — подписка. Мы заранее предупредим, когда бесплатный тариф будет почти заполнен. Ваши данные никогда не удаляются.'));
+    var g = el('div', 'hs-tarif');
+    (xiz || []).forEach(function (x) { var r = el('div', 'hs-tr'); r.appendChild(ikon(x)); var m = el('div', 'hs-xm'); m.appendChild(el('b', '', x.nom, x.nom_ru)); m.appendChild(tarifEl(x)); r.appendChild(m); g.appendChild(r); });
+    q.appendChild(g); TRF.appendChild(q);
+  }
+  function boshChiz() {
+    BOSH.textContent = ''; var p = prof || {};
+    var av = rasm(p, 72); if (p.google && !p.rasm) av.title = ru() ? 'Фото из Google появится после следующего входа через Google' : 'Google’dagi rasmingiz keyingi kirişda özi qöyiladi'; BOSH.appendChild(av);
+    var t = el('div', 'hs-bt');
+    var h = el('h1'), n = document.createElement('span'); h.appendChild(el('span', '', 'Xush kelibsiz, ', 'Добро пожаловать, ')); n.textContent = (p.qisqa || (p.ism || '').split(' ')[0] || '') + '!'; h.appendChild(n);   // ism yozuvga ögirilmaydi
+    if (p.galochka) { var gs = document.createElement('span'); gs.innerHTML = GAL; gs.title = ru() ? 'Проверено THE HISOBCHI' : 'THE HISOBCHI tomonidan tasdiqlangan'; h.appendChild(gs.firstChild); }
+    if (p.vip) h.appendChild(vipBelgi());
+    t.appendChild(h);
+    if (p.email) { var e = el('div', 'hs-em'); e.textContent = p.email; t.appendChild(e); }
+    if (p.id) { var rq = p.raqam || ('TH-' + String(p.id).padStart(4, '0')), rr = el('div', 'hs-em hs-raq'); rr.appendChild(el('span', '', 'TH-raqamingiz: ', 'Ваш TH-номер: ')); var rb = el('b'); rb.textContent = rq; rr.appendChild(rb); rr.title = ru() ? 'Этот номер нужен, чтобы вас добавили в команду' : 'Sizni jamoaga qöşişlari uçun şu raqam kerak böladi'; t.appendChild(rr); }
+    var hb = el('a', 'hs-bal'); hb.href = '#obuna'; hb.hidden = true; t.appendChild(hb); balChiz(hb);
+    BOSH.appendChild(t);
+  }
+  // Balans va bonus — avatar ostida doim körinadi, bosilsa «Hamyon va obuna» bölimi oçiladi (Bratan, 2026-12-18). Sayt egasida hamyon yöq — körinmaydi.
+  var BAL = window.thHamyonBal || null;
+  function somF(n) { return String(Math.round(Math.abs(n || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+  function balChiz(hb) {
+    hb = hb || BOSH.querySelector('.hs-bal'); if (!hb) return; hb.textContent = '';
+    if (!BAL || (prof && prof.vip)) { hb.hidden = true; return; }
+    hb.hidden = false; hb.title = ru() ? 'Открыть кошелёк' : 'Hamyonni oçiş';
+    hb.appendChild(el('span', 'hs-bal-i', '💳')); hb.appendChild(el('b', '', somF(BAL.asosiy) + ' söm', somF(BAL.asosiy) + ' сум'));
+    if (BAL.bonus) { hb.appendChild(el('span', 'hs-bal-b', '+ ' + somF(BAL.bonus) + ' bonus', '+ ' + somF(BAL.bonus) + ' бонус')); }
+    hb.appendChild(el('span', 'hs-bal-o', 'Hamyon ›', 'Кошелёк ›'));
+  }
+  document.addEventListener('th-hamyon', function (e) { BAL = e.detail || null; balChiz(); holChiz(); });
+  function tezChiz() {
+    TEZ.textContent = ''; if (!xiz) return;
+    var y = xiz.filter(function (x) { return x.yoq; });
+    TEZ.appendChild(el('h2', 'hs-h', 'Xizmatlarim', 'Мои сервисы'));
+    var g = el('div', 'hs-tg');
+    y.forEach(function (x) {
+      var a = el('a', 'hs-tk'); a.href = (x.k === 'katalog' || !x.havola) ? '#xizmatlar' : x.havola;
+      a.appendChild(ikon(x));
+      var w = el('span', 'hs-tkm'); w.appendChild(el('b', '', x.nom, x.nom_ru)); w.appendChild(el('span', '', x.izoh, x.izoh_ru)); a.appendChild(w); g.appendChild(a);
+    });
+    // hamyon — doim köz oldida (2026-12-18, Bratan hamyonni topa olmadi): oddiy hisobda öz hamyoni, sayt egasida — mutaxassislar hamyonlari
+    var vipH = (prof && prof.vip) || (men && men.vip), hy = el('a', 'hs-tk'); hy.href = vipH ? '/boshqaruv.html#hamyonlar' : '#obuna';
+    hy.appendChild(el('span', 'hsa-i hsa-i-q', '💳')); var wh = el('span', 'hs-tkm');
+    wh.appendChild(el('b', '', vipH ? 'Hamyonlar' : 'Hamyon', vipH ? 'Кошельки' : 'Кошелёк'));
+    wh.appendChild(el('span', '', vipH ? 'Mutaxassislar hamyoni: pul kiritiş va bonus' : 'Balans, töldiriş va tasdiq belgisi', vipH ? 'Кошельки специалистов: пополнение и бонусы' : 'Баланс, пополнение и отметка «Проверено»'));
+    hy.appendChild(wh); if (vipH) g.appendChild(hy);   // oddiy hisobda balans avatar ostida turadi — plitka kerak emas
+    var bq = el('a', 'hs-tk hs-tk-q'); bq.href = '#xizmatlar'; bq.appendChild(el('span', 'hsa-i hsa-i-q', '+')); var w2 = el('span', 'hs-tkm'); w2.appendChild(el('b', '', 'Boşqa xizmatlar', 'Другие сервисы')); w2.appendChild(el('span', '', 'Yoqiş yoki öçiriş', 'Включить или выключить')); bq.appendChild(w2); g.appendChild(bq);
+    TEZ.appendChild(g);
+  }
+  function xizChiz() {
+    XR.textContent = ''; if (!xiz) return;
+    xiz.forEach(function (x) {
+      var r = el('div', 'hs-x' + (x.yoq ? ' on' : ''));
+      r.appendChild(ikon(x));
+      var m = el('div', 'hs-xm'); m.appendChild(el('b', '', x.nom, x.nom_ru)); m.appendChild(el('span', '', x.izoh, x.izoh_ru)); m.appendChild(tarifEl(x)); r.appendChild(m);
+      if (x.yoq && x.k !== 'katalog' && x.havola) { var a = el('a', 'kich', 'Oçiş', 'Открыть'); a.href = x.havola; r.appendChild(a); }
+      var s = el('button', 'hs-sw'); s.type = 'button'; s.setAttribute('role', 'switch'); s.setAttribute('aria-checked', x.yoq ? 'true' : 'false'); s.setAttribute('aria-label', (ru() ? x.nom_ru : x.nom)); s.disabled = band;
+      s.addEventListener('click', function () { almash(x.k, !x.yoq); }); r.appendChild(s);
+      XR.appendChild(r);
+      if (x.k === 'katalog') r.appendChild(KAT);   // anketa katalog qatori ostida
+    });
+    var kat = xiz.filter(function (x) { return x.k === 'katalog'; })[0];
+    window.thKatalogYoq = !!(kat && kat.yoq);
+    KAT.hidden = !window.thKatalogYoq;
+    if (!KAT.querySelector('.kab-bepul')) {
+      var bp = el('div', 'kab-bepul'); bp.appendChild(el('b', '', 'Xizmatlarni taklif qiliş va mijozlar bilan yozişiş — bepul', 'Предложение услуг и переписка с клиентами — бесплатно'));
+      bp.appendChild(el('span', '', 'E’lon 30 kun körinadi, keyin uni bot orqali bir tugma bilan yana 30 kunga uzaytirişingiz mumkin. Ixtiyoriy: tasdiq belgisi — nomingiz yonida belgi va röyxatda yuqorida turiş («Hamyon va obuna» bölimida).', 'Объявление видно 30 дней, затем продлевается одной кнопкой в боте ещё на 30 дней. По желанию: отметка «Проверено» — значок рядом с названием и место выше в списке (раздел «Кошелёк и подписки»).'));
+      KAT.appendChild(bp);
+    }
+    if (K.parentNode !== KAT) KAT.appendChild(K);
+  }
+  function almash(k, yoq) {
+    band = true; xizChiz();
+    sor('/hisob/xizmat', { k: k, yoq: yoq }).then(function (j) {
+      band = false; if (j.xizmatlar) { xiz = j.xizmatlar; profSaqla(); }
+      xizChiz(); tezChiz(); tarifChiz(); if (k === 'katalog' && window.thKabChiz) window.thKabChiz();
+    }).catch(function () { band = false; xizChiz(); });
+  }
+  function qurChiz() {
+    QR.textContent = '';
+    var q1 = el('div', 'qut'); q1.appendChild(el('h2', '', 'Ulangan dasturlar', 'Подключённые программы'));
+    q1.appendChild(el('p', 'hy-izoh', 'Kompyuter va telefondagi TH dasturlari hisobingizga şu yerda körinadi. Dasturga faqat ismingiz, poçtangiz, rasmingiz va «Şaxsiy ma’lumotlar» bölimidagi rekvizitlaringiz beriladi — mijozlaringiz va hujjatlaringiz qurilmaning özida qoladi.', 'Программы TH на компьютере и телефоне, вошедшие в ваш аккаунт. Программе передаются только имя, почта и фото — ваши клиенты и документы остаются на устройстве.'));
+    var l = (qur && qur.qurilmalar) || [];
+    if (!l.length) q1.appendChild(el('p', 'hs-bos', 'Hozirça heç qaysi dastur kirmagan.', 'Пока ни одна программа не вошла.'));
+    l.forEach(function (q) {
+      var r = el('div', 'hs-q1'); var n = el('div', 'hs-q1n'), b = document.createElement('b'); b.textContent = q.nom || q.dastur_nom; n.appendChild(b);
+      n.appendChild(el('span', '', q.dastur_nom + ' · kirgan ' + sana(q.ulandi) + (q.oxirgi ? ' · oxirgi faollik ' + sana(q.oxirgi) : ''), q.dastur_nom + ' · вход ' + sana(q.ulandi) + (q.oxirgi ? ' · активность ' + sana(q.oxirgi) : '')));
+      r.appendChild(n);
+      var u = el('button', 'kich', 'Çiqariş', 'Выйти'); u.type = 'button'; u.disabled = band;
+      u.addEventListener('click', function () { band = true; qurChiz(); sor('/hisob/qurilma/ochir', { id: q.id }).then(function () { band = false; qurOl(); }).catch(function () { band = false; qurChiz(); }); });
+      r.appendChild(u); q1.appendChild(r);
+    });
+    QR.appendChild(q1);
+    var q2 = el('div', 'qut'); q2.appendChild(el('h2', '', 'Çiqiş', 'Выход'));
+    var t = el('div', 'hs-ch');
+    var c1 = el('button', 'kich', 'Şu brauzerdan çiqiş', 'Выйти в этом браузере'); c1.type = 'button'; c1.addEventListener('click', chiqish); t.appendChild(c1);
+    var c2 = el('button', 'kich xavf', 'Barça qurilma va brauzerlardan çiqiş', 'Выйти на всех устройствах и в браузерах'); c2.type = 'button'; c2.disabled = band;
+    c2.addEventListener('click', function () {
+      if (!confirm(ru() ? 'Выйти на всех устройствах? Войти снова можно в любой момент — данные не пропадут.' : 'Barça qurilmalardan çiqilsinmi? Istalgan payt qayta kirişingiz mumkin — ma’lumotlar yöqolmaydi.')) return;
+      band = true; sor('/hisob/hammasidan', {}).then(function () { band = false; chiqish(); }).catch(function () { band = false; qurChiz(); });
+    });
+    t.appendChild(c2); q2.appendChild(t);
+    q2.appendChild(el('p', 'hy-izoh', 'Telefoningiz yöqolsa yoki boşqa kompyuterda çiqmay qolgan bölsangiz, «Barça qurilma va brauzerlardan çiqiş»ni bosing.', 'Если потеряли телефон или забыли выйти на чужом компьютере, нажмите «Выйти на всех устройствах и в браузерах».'));
+    QR.appendChild(q2);
+  }
+  // ---- Jamoa: sayt egasi xodim qöşadi va lavozim beradi (lavozim — ruxsatlar töplami; xohlasa alohida katakçalar bilan sozlaydi)
+  var LAV = {
+    operator: ['Operator', 'Оператор', ['murojaat'], 'Mijozlar murojaatlariga (sayt va Telegram) javob beradi', 'Отвечает на обращения клиентов (сайт и Telegram)'],
+    moderator: ['Moderator', 'Модератор', ['karta', 'hujjat', 'belgi'], 'Mutaxassis e’lonlari va hujjatlarini tekşiradi, tasdiq belgisi beradi', 'Проверяет объявления и документы специалистов, выдаёт отметку'],
+    kassir: ['Kassir', 'Кассир', ['pul', 'bonus', 'jurnal'], 'Hamyonlarga pul kiritadi, bonus beradi, jurnalni köradi', 'Пополняет кошельки, начисляет бонусы, видит журнал'],
+    buxgalter: ['Buxgalter', 'Бухгалтер', ['thtax'], 'THTax dasturida korxonalar bilan işlaydi', 'Работает с компаниями в программе THTax']
+  };
+  var JD = null, jxabar = null, jband = false, jyangi = { raqam: '', lav: {}, rx: {} };
+  function lavAniq(rl) { var t = []; Object.keys(LAV).forEach(function (k) { if (LAV[k][2].every(function (r) { return rl.indexOf(r) >= 0; })) t.push(k); }); return t; }
+  function jamoaOl() { sor('/admin/xodimlar').then(function (j) { if (j._kod === 200) { JD = j; jamoaChiz(); } }).catch(function () {}); }
+  function jamoaSaqla(raqam, rl, ok) {
+    if (jband) return; jband = true; jamoaChiz();
+    sor('/admin/xodim', { raqam: raqam, ruxsatlar: rl }).then(function (j) {
+      jband = false;
+      jxabar = j.ok ? { ok: 1, uz: ok[0].replace('{n}', j.nom || raqam), ru: ok[1].replace('{n}', j.nom || raqam) }
+        : j.xato === 'topilmadi' ? { uz: 'Bunday TH-raqamli foydalanuvçi topilmadi. Avval u saytga Google yoki Telegram orqali kirib, kabinetidagi TH-raqamini sizga aytsin.', ru: 'Пользователь с таким TH-номером не найден. Пусть сначала войдёт на сайт через Google или Telegram и сообщит вам свой TH-номер из кабинета.' }
+        : j.xato === 'ruxsat-tanlanmagan' ? { uz: 'Kamida bitta lavozim yoki ruxsat tanlang.', ru: 'Выберите хотя бы одну должность или право.' }
+        : { uz: 'Saqlab bölmadi. Qayta urinib köring.', ru: 'Не удалось сохранить. Попробуйте ещё раз.' };
+      if (j.ok) jyangi = { raqam: '', lav: {}, rx: {} };
+      jamoaOl(); jamoaChiz();
+    }).catch(function () { jband = false; jxabar = { uz: 'Serverga ulanib bölmadi. Qayta urinib köring.', ru: 'Не удалось подключиться к серверу. Попробуйте ещё раз.' }; jamoaChiz(); });
+  }
+  function jamoaChiz() {
+    JM.textContent = '';
+    JM.appendChild(el('h2', 'hs-h', 'Jamoa', 'Команда'));
+    JM.appendChild(el('p', 'hs-iz', 'Xodim saytga öz Google yoki Telegram hisobi bilan kiradi. Siz uni TH-raqami bilan qöşib, lavozim berasiz — u öz kabinetida faqat şu lavozimga tegişli bölimlarni köradi. Xodimning har bir amali jurnalga yoziladi.', 'Сотрудник входит на сайт через свой Google или Telegram. Вы добавляете его по TH-номеру и назначаете должность — в своём кабинете он видит только разделы этой должности. Каждое действие сотрудника записывается в журнал.'));
+    if (jxabar) JM.appendChild(el('div', 'hs-jx ' + (jxabar.ok ? 'ok' : 'x'), jxabar.uz, jxabar.ru));
+    var q = el('div', 'qut'); q.appendChild(el('h2', '', 'Xodimlar', 'Сотрудники'));
+    var l = (JD && JD.xodimlar) || [], g = el('div', 'hs-jm');
+    if (!JD) g.appendChild(el('p', 'hs-bos', 'Yuklanmoqda…', 'Загрузка…'));
+    else if (!l.length) g.appendChild(el('p', 'hs-bos', 'Hozirça xodim yöq. Pastda birinçisini qöşing.', 'Сотрудников пока нет. Добавьте первого ниже.'));
+    l.forEach(function (x) {
+      var r = el('div', 'hs-jr'), m = el('div', 'hs-xm'), b = document.createElement('b'); b.textContent = x.nom + ' · ' + x.raqam; m.appendChild(b);
+      var lv = lavAniq(x.ruxsatlar || []), qt = el('div', 'hs-tf');
+      lv.forEach(function (k) { qt.appendChild(el('span', 'hs-lv hs-lv-' + k, LAV[k][0], LAV[k][1])); });
+      var qol = (x.ruxsatlar || []).filter(function (r) { return !lv.some(function (k) { return LAV[k][2].indexOf(r) >= 0; }); });
+      qol.forEach(function (r) { var n = JD.ruxsatlar[r]; if (n) qt.appendChild(el('span', 'hs-lv', n[0], n[1])); });
+      m.appendChild(qt); r.appendChild(m);
+      var tz = el('button', 'kich', 'Özgartiriş', 'Изменить'); tz.type = 'button';
+      tz.addEventListener('click', function () { var lv2 = {}; lavAniq(x.ruxsatlar || []).forEach(function (k) { lv2[k] = 1; }); var rx2 = {}; (x.ruxsatlar || []).forEach(function (k) { rx2[k] = 1; }); jyangi = { raqam: x.raqam, lav: lv2, rx: rx2, tahrir: 1 }; jxabar = null; jamoaChiz(); var f = JM.querySelector('.hs-jf'); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+      var oc = el('button', 'kich xavf', 'Jamoadan çiqariş', 'Исключить'); oc.type = 'button'; oc.disabled = jband;
+      oc.addEventListener('click', function () {
+        if (!confirm(ru() ? x.nom + ' больше не будет сотрудником. Его личный аккаунт останется. Продолжить?' : x.nom + ' endi xodim bölmaydi. Uning şaxsiy hisobi saqlanadi. Davom etilsinmi?')) return;
+        jband = true; sor('/admin/xodim/ochir', { raqam: x.raqam }).then(function () { jband = false; jxabar = { ok: 1, uz: x.nom + ' jamoadan çiqarildi.', ru: x.nom + ' исключён из команды.' }; jamoaOl(); }).catch(function () { jband = false; jamoaChiz(); });
+      });
+      r.appendChild(tz); r.appendChild(oc); g.appendChild(r);
+    });
+    q.appendChild(g); JM.appendChild(q);
+    // qöşiş / özgartiriş
+    var f = el('div', 'hs-jf'); f.appendChild(el('h3', '', jyangi.tahrir ? 'Xodim lavozimini özgartiriş' : 'Xodim qöşiş', jyangi.tahrir ? 'Изменить должность сотрудника' : 'Добавить сотрудника'));
+    var lb = el('label', 'hs-jl'), inp = document.createElement('input'); inp.type = 'text'; inp.placeholder = 'TH-0000'; inp.value = jyangi.raqam; inp.autocomplete = 'off'; inp.readOnly = !!jyangi.tahrir;
+    inp.addEventListener('input', function () { jyangi.raqam = inp.value; }); lb.appendChild(el('span', '', 'TH-raqami', 'TH-номер')); lb.appendChild(inp); f.appendChild(lb);
+    f.appendChild(el('b', '', 'Lavozim', 'Должность'));
+    var rg = el('div', 'hs-rol');
+    Object.keys(LAV).forEach(function (k) {
+      var la = el('label'), c = document.createElement('input'); c.type = 'checkbox'; c.checked = !!jyangi.lav[k];
+      c.addEventListener('change', function () { if (c.checked) { jyangi.lav[k] = 1; LAV[k][2].forEach(function (r) { jyangi.rx[r] = 1; }); } else { delete jyangi.lav[k]; LAV[k][2].forEach(function (r) { delete jyangi.rx[r]; }); } jamoaChiz(); });
+      la.appendChild(c); var t = el('span'); t.appendChild(el('b', '', LAV[k][0], LAV[k][1])); t.appendChild(el('span', '', LAV[k][3], LAV[k][4])); la.appendChild(t); rg.appendChild(la);
+    });
+    f.appendChild(rg);
+    if (JD && JD.ruxsatlar) {
+      var d = el('details'); d.appendChild(el('summary', '', 'Ruxsatlarni alohida sozlaş', 'Настроить права по отдельности'));
+      var rx = el('div', 'hs-rx');
+      Object.keys(JD.ruxsatlar).forEach(function (k) { var la = el('label'), c = document.createElement('input'); c.type = 'checkbox'; c.checked = !!jyangi.rx[k]; c.addEventListener('change', function () { if (c.checked) jyangi.rx[k] = 1; else delete jyangi.rx[k]; }); la.appendChild(c); la.appendChild(el('span', '', JD.ruxsatlar[k][0], JD.ruxsatlar[k][1])); rx.appendChild(la); });
+      d.appendChild(rx); f.appendChild(d);
+    }
+    var tq = el('div', 'hs-tug'), sv = el('button', 'tugma asosiy', jyangi.tahrir ? 'Saqlaş' : 'Qöşiş', jyangi.tahrir ? 'Сохранить' : 'Добавить'); sv.type = 'button'; sv.disabled = jband;
+    sv.addEventListener('click', function () { jamoaSaqla(jyangi.raqam.trim(), Object.keys(jyangi.rx), jyangi.tahrir ? ['{n} — lavozimi saqlandi.', '{n} — должность сохранена.'] : ['{n} jamoaga qöşildi. U kabinetini yangilasa, yangi bölimlarni köradi.', '{n} добавлен в команду. Обновив кабинет, он увидит новые разделы.']); });
+    tq.appendChild(sv);
+    if (jyangi.tahrir) { var bk = el('button', 'tugma', 'Bekor qiliş', 'Отмена'); bk.type = 'button'; bk.addEventListener('click', function () { jyangi = { raqam: '', lav: {}, rx: {} }; jamoaChiz(); }); tq.appendChild(bk); }
+    f.appendChild(tq); JM.appendChild(f);
+    var jl = el('p', 'hy-izoh'); var ja = el('a', '', 'Xodimlar harakatlari jurnali', 'Журнал действий сотрудников'); ja.href = '/boshqaruv.html#jurnal'; jl.appendChild(ja); JM.appendChild(jl);
+  }
+  // ---- TH-raqamlar (faqat sayt egasi): band/böş raqamlar nazorati, istalgan kabinetga raqam beriş, zaxira
+  var RD = null, rx = null, rband = false, rf = { kim: '', yangi: '', eskiZ: true }, zf = { raqam: '', izoh: '' };
+  function rq(n) { return 'TH-' + String(n).padStart(4, '0'); }
+  function raqamOl() { sor('/admin/raqamlar').then(function (j) { if (j._kod === 200) { RD = j; raqamChiz(); } }).catch(function () {}); }
+  function rYubor(yol, tana, okM) {
+    if (rband) return; rband = true; raqamChiz();
+    sor(yol, tana).then(function (j) {
+      rband = false;
+      if (j.xato === 'zaxirada' && yol === '/admin/raqam/ber') {
+        if (confirm(ru() ? 'Этот номер в резерве. Всё равно назначить его этому кабинету?' : 'Bu raqam zaxirada turibdi. Baribir şu kabinetga berilsinmi?')) { tana.zaxiradan = true; return rYubor(yol, tana, okM); }
+        raqamChiz(); return;
+      }
+      rx = j.ok ? (j.band && j.band.length ? { uz: 'Zaxiraga olindi. Band bölgani uçun olinmadi: ' + j.band.join(', '), ru: 'Зарезервировано. Не взяты (уже заняты): ' + j.band.join(', ') } : { ok: 1, uz: okM[0].replace('{r}', j.raqam || '').replace('{e}', j.eski || ''), ru: okM[1].replace('{r}', j.raqam || '').replace('{e}', j.eski || '') })
+        : j.xato === 'band' ? { uz: 'Bu raqam boşqa kabinetda turibdi. Avval önikini özgartiring yoki boşqa raqam tanlang.', ru: 'Этот номер уже у другого кабинета. Сначала смените его там или выберите другой.' }
+        : j.xato === 'topilmadi' ? { uz: 'Bunday kabinet topilmadi. TH-raqami yoki poçtasini tekşiring.', ru: 'Кабинет не найден. Проверьте TH-номер или почту.' }
+        : j.xato === 'raqam-notogri' ? { uz: 'Raqam notögri. Masalan: TH-0002, 2 yoki 100-110.', ru: 'Неверный номер. Например: TH-0002, 2 или 100-110.' }
+        : { uz: 'Saqlab bölmadi. Qayta urinib köring.', ru: 'Не удалось сохранить. Попробуйте ещё раз.' };
+      if (j.ok && yol === '/admin/raqam/ber') { rf = { kim: '', yangi: '', eskiZ: true }; if (window.thHisobYangila) window.thHisobYangila(); }
+      if (j.ok && yol === '/admin/raqam/zaxira' && !tana.ochir) zf = { raqam: '', izoh: '' };
+      raqamOl(); raqamChiz();
+    }).catch(function () { rband = false; rx = { uz: 'Serverga ulanib bölmadi. Qayta urinib köring.', ru: 'Не удалось подключиться к серверу. Попробуйте ещё раз.' }; raqamChiz(); });
+  }
+  function maydon(nom, nomR, ph, qiy, oz) {
+    var lb = el('label', 'hs-jl'), i = document.createElement('input'); i.type = 'text'; i.placeholder = ph; i.value = qiy; i.autocomplete = 'off';
+    i.addEventListener('input', function () { oz(i.value); }); lb.appendChild(el('span', '', nom, nomR)); lb.appendChild(i); return lb;
+  }
+  function raqamChiz() {
+    RM.textContent = '';
+    RM.appendChild(el('h2', 'hs-h', 'TH-raqamlar', 'TH-номера'));
+    RM.appendChild(el('p', 'hs-iz', 'TH-raqam — kabinetning körinadigan raqami. Uni istalgan kabinetga berişingiz va raqamlarni zaxiraga olib qöyişingiz mumkin. Raqam özgarganda hisob, hamyon va tarix özgarmaydi — faqat raqam almaşadi. Eski raqam adaşib boşqa odamga berilmasligi uçun avtomatik zaxiraga tuşadi.', 'TH-номер — видимый номер кабинета. Его можно назначить любому кабинету, а номера — зарезервировать. При смене номера аккаунт, кошелёк и история не меняются — меняется только номер. Старый номер автоматически уходит в резерв, чтобы его по ошибке не выдали другому.'));
+    if (rx) RM.appendChild(el('div', 'hs-jx ' + (rx.ok ? 'ok' : 'x'), rx.uz, rx.ru));
+    if (!RD) { RM.appendChild(el('p', 'hs-bos', 'Yuklanmoqda…', 'Загрузка…')); return; }
+    // nazorat
+    var nz = el('div', 'qut'); nz.appendChild(el('h2', '', 'Nazorat', 'Контроль'));
+    var st = el('div', 'hs-rs');
+    [[RD.odamlar.length, 'kabinet', 'кабинетов'], [RD.zaxira.length, 'zaxirada', 'в резерве'], [RD.eng_katta ? rq(RD.eng_katta) : '—', 'oxirgi kabinet raqami', 'последний номер кабинета']].forEach(function (x) { var c = el('div', 'hs-rsk'), b = el('b'); b.textContent = x[0]; c.appendChild(b); c.appendChild(el('span', '', x[1], x[2])); st.appendChild(c); });
+    nz.appendChild(st);
+    nz.appendChild(el('b', 'hs-rsb', 'Böş raqamlar', 'Свободные номера'));
+    nz.appendChild(el('p', 'hy-izoh', 'Raqamni bosing — u pastdagi «Yangi raqam» maydoniga tuşadi.', 'Нажмите на номер — он подставится в поле «Новый номер» ниже.'));
+    var bs = el('div', 'hs-rch');
+    RD.bosh.forEach(function (n) { var c = el('button', 'hs-rc'); c.type = 'button'; c.textContent = rq(n); c.addEventListener('click', function () { rf.yangi = rq(n); raqamChiz(); var i = RM.querySelector('.hs-rf input[data-k=yangi]'); if (i) { i.focus(); i.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }); bs.appendChild(c); });
+    nz.appendChild(bs); RM.appendChild(nz);
+    // raqam beriş
+    var f = el('div', 'hs-jf hs-rf'); f.appendChild(el('h3', '', 'Kabinetga raqam beriş', 'Назначить номер кабинету'));
+    var g2 = el('div', 'hs-rg');
+    g2.appendChild(maydon('Kabinet (hozirgi TH-raqami yoki poçtasi)', 'Кабинет (текущий TH-номер или почта)', 'TH-0006 yoki ism@gmail.com', rf.kim, function (v) { rf.kim = v; }));
+    var ym = maydon('Yangi raqam', 'Новый номер', 'TH-0002', rf.yangi, function (v) { rf.yangi = v; }); ym.querySelector('input').setAttribute('data-k', 'yangi'); g2.appendChild(ym);
+    f.appendChild(g2);
+    var cl = el('label', 'hs-rck'), cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = rf.eskiZ; cb.addEventListener('change', function () { rf.eskiZ = cb.checked; });
+    cl.appendChild(cb); cl.appendChild(el('span', '', 'Eski raqamni zaxiraga olish (tavsiya etiladi)', 'Забрать старый номер в резерв (рекомендуется)')); f.appendChild(cl);
+    var tq = el('div', 'hs-tug'), sv = el('button', 'tugma asosiy', 'Raqamni beriş', 'Назначить номер'); sv.type = 'button'; sv.disabled = rband;
+    sv.addEventListener('click', function () {
+      if (!rf.kim.trim() || !rf.yangi.trim()) { rx = { uz: 'Kabinetni va yangi raqamni yozing.', ru: 'Укажите кабинет и новый номер.' }; raqamChiz(); return; }
+      rYubor('/admin/raqam/ber', { kim: rf.kim.trim(), yangi: rf.yangi.trim(), eski_zaxira: rf.eskiZ }, ['Tayyor: kabinet raqami endi {r} (eskisi {e}).', 'Готово: номер кабинета теперь {r} (был {e}).']);
+    });
+    tq.appendChild(sv); f.appendChild(tq); RM.appendChild(f);
+    // zaxira
+    var z = el('div', 'qut'); z.appendChild(el('h2', '', 'Zaxira', 'Резерв'));
+    z.appendChild(el('p', 'hy-izoh', 'Zaxiradagi raqam yangi kabinetlarga avtomatik berilmaydi. Uni faqat siz «Kabinetga raqam beriş» orqali berasiz.', 'Номер из резерва не выдаётся новым кабинетам автоматически. Его назначаете только вы через «Назначить номер кабинету».'));
+    var g3 = el('div', 'hs-rg');
+    g3.appendChild(maydon('Raqam yoki oraliq', 'Номер или диапазон', 'TH-0100 yoki 100-110', zf.raqam, function (v) { zf.raqam = v; }));
+    g3.appendChild(maydon('Izoh (kim uçun)', 'Заметка (для кого)', 'Masalan: hamkor uçun', zf.izoh, function (v) { zf.izoh = v; }));
+    z.appendChild(g3);
+    var tz = el('div', 'hs-tug'), zb = el('button', 'tugma', 'Zaxiraga olish', 'Зарезервировать'); zb.type = 'button'; zb.disabled = rband;
+    zb.addEventListener('click', function () { if (!zf.raqam.trim()) return; rYubor('/admin/raqam/zaxira', { raqam: zf.raqam.trim(), izoh: zf.izoh.trim() }, ['Zaxiraga olindi.', 'Зарезервировано.']); });
+    tz.appendChild(zb); z.appendChild(tz);
+    var zl = el('div', 'hs-jm');
+    if (!RD.zaxira.length) zl.appendChild(el('p', 'hs-bos', 'Zaxirada raqam yöq.', 'В резерве номеров нет.'));
+    RD.zaxira.forEach(function (x) {
+      var r = el('div', 'hs-jr'), m = el('div', 'hs-xm'), b = document.createElement('b'); b.textContent = x.raqam; m.appendChild(b); if (x.izoh) { var iz = el('span', 'hs-ri'); iz.textContent = x.izoh; m.appendChild(iz); } r.appendChild(m);
+      var oc = el('button', 'kich', 'Böşatiş', 'Освободить'); oc.type = 'button'; oc.disabled = rband;
+      oc.addEventListener('click', function () { if (!confirm(ru() ? x.raqam + ' снова станет свободным. Продолжить?' : x.raqam + ' yana böş raqamga aylanadi. Davom etilsinmi?')) return; rYubor('/admin/raqam/zaxira', { ochir: x.son }, [x.raqam + ' böşatildi.', x.raqam + ' освобождён.']); });
+      r.appendChild(oc); zl.appendChild(r);
+    });
+    z.appendChild(zl); RM.appendChild(z);
+    // barça kabinetlar
+    var k = el('div', 'qut'); k.appendChild(el('h2', '', 'Barça kabinetlar', 'Все кабинеты'));
+    var kl = el('div', 'hs-jm');
+    RD.odamlar.forEach(function (x) {
+      var r = el('div', 'hs-jr'), m = el('div', 'hs-xm'), b = document.createElement('b'); b.textContent = x.raqam + (x.nom ? ' · ' + x.nom : ''); m.appendChild(b);
+      var iz = el('span', 'hs-ri'); iz.textContent = x.email || x.telegram || '—'; m.appendChild(iz);
+      var qt = el('div', 'hs-tf'); if (x.egasi) qt.appendChild(el('span', 'hs-lv', 'Sayt egasi', 'Владелец сайта')); if (x.maxsus) qt.appendChild(el('span', 'hs-lv', 'Raqam qölda berilgan', 'Номер назначен вручную')); if (qt.firstChild) m.appendChild(qt);
+      r.appendChild(m);
+      var tz2 = el('button', 'kich', 'Raqamini özgartiriş', 'Сменить номер'); tz2.type = 'button';
+      tz2.addEventListener('click', function () { rf.kim = x.raqam; rx = null; raqamChiz(); var i = RM.querySelector('.hs-rf input[data-k=yangi]'); if (i) { i.focus(); i.scrollIntoView({ behavior: 'smooth', block: 'center' }); } });
+      r.appendChild(tz2); kl.appendChild(r);
+    });
+    k.appendChild(kl); RM.appendChild(k);
+  }
+  function chiqish() {
+    try { localStorage.removeItem('thKab'); localStorage.removeItem('thMen'); } catch (e) {}
+    if (window.thKabChiq) window.thKabChiq(); else location.reload();
+    if (window.thHisobYangila) window.thHisobYangila();
+    location.hash = '';
+  }
+  // ===== Umumiy holat (Asosiy): dasturlar, tariflar, şaxsiy ma'lumot, Telegram, qurilmalar, hamyon — bir qarashda
+  function holKarta(ik, sarl, qiymat, iz, havola, ogoh) {
+    var a = el('a', 'hs-hk' + (ogoh ? ' ogoh' : '')); a.href = havola;
+    a.appendChild(el('span', 'hs-hk-i', ik)); var m = el('span', 'hs-hk-m');
+    m.appendChild(el('span', 'hs-hk-s', sarl[0], sarl[1])); m.appendChild(el('b', '', qiymat[0], qiymat[1]));
+    if (iz) m.appendChild(el('span', 'hs-hk-z', iz[0], iz[1])); a.appendChild(m); return a;
+  }
+  function shaxsTola() { var x = shx || {}, n = ['fio', 'telefon', 'shahar', 'manzil'].filter(function (k) { return x[k]; }).length, z = nzOl(); return n + (z.pasport ? 1 : 0) + (z.jshshir ? 1 : 0); }
+  function holChiz() {
+    HOL.textContent = ''; if (!prof) return;
+    HOL.appendChild(el('h2', 'hs-h', 'Hisobingiz holati', 'Состояние аккаунта'));
+    var g = el('div', 'hs-hg'), y = (xiz || []).filter(function (x) { return x.yoq; });
+    var tf = y.filter(function (x) { return x.tarif && x.tarif.limit > 1 && x.tarif.ishlatildi != null; }).map(function (x) { return x.nom + ': ' + x.tarif.ishlatildi + ' / ' + x.tarif.limit; });
+    var tola = y.some(function (x) { return x.tarif && x.tarif.limit > 1 && x.tarif.ishlatildi >= x.tarif.limit; });
+    g.appendChild(holKarta('▦', ['Dasturlar va xizmatlar', 'Программы и сервисы'], [y.length + ' ta yoqilgan', 'Включено: ' + y.length],
+      prof.vip ? ['VIP — barçasi çeklanmagan', 'VIP — всё без ограничений'] : (tf.length ? [tf.join(' · '), tf.join(' · ')] : ['Bepul tarif', 'Бесплатный тариф']), '#xizmatlar', tola));
+    var n = shaxsTola();
+    g.appendChild(holKarta('👤', ['Şaxsiy ma’lumotlar', 'Личные данные'], n >= 6 ? ['Töliq', 'Заполнены'] : [n + ' / 6 töldirilgan', 'Заполнено: ' + n + ' из 6'],
+      n >= 6 ? ['Hujjatlarga özi qöyiladi', 'Подставляются в документы'] : ['Bir marta kiriting — barça dasturlar oladi', 'Введите один раз — получат все программы'], '#shaxs', n < 6));
+    g.appendChild(holKarta('✈', ['Telegram', 'Telegram'], prof.telegram ? ['Ulangan', 'Подключён'] : ['Ulanmagan', 'Не подключён'],
+      prof.telegram ? [prof.telegram === 'ulangan' ? 'Hujjat va eslatmalar şu yerga keladi' : prof.telegram, prof.telegram === 'ulangan' ? 'Документы и напоминания приходят сюда' : prof.telegram] : ['Ulasangiz, hujjatlar va eslatmalar Telegram’ga keladi', 'Подключите — документы и напоминания будут приходить в Telegram'], '#asosiy-usul', !prof.telegram));
+    var ql = (qur && qur.qurilmalar) || [];
+    g.appendChild(holKarta('▣', ['Qurilmalar', 'Устройства'], [ql.length + ' ta ulangan', 'Подключено: ' + ql.length], ['Kompyuter va telefondagi TH dasturlari', 'Программы TH на компьютере и телефоне'], '#qurilmalar', false));
+    if (!prof.vip && BAL) g.appendChild(holKarta('💳', ['Hamyon', 'Кошелёк'], [somF(BAL.asosiy) + ' söm', somF(BAL.asosiy) + ' сум'], BAL.bonus ? ['+ ' + somF(BAL.bonus) + ' bonus', '+ ' + somF(BAL.bonus) + ' бонус'] : ['Töldiriş va obunalar', 'Пополнение и подписки'], '#obuna', false));
+    HOL.appendChild(g);
+  }
+  // Telegram kartasi kiriş usullariga olib boradi (ular Asosiy bölimida)
+  window.addEventListener('hashchange', function () { if (location.hash === '#asosiy-usul') { history.replaceState(null, '', '#asosiy'); bolimTanla(); var u = document.getElementById('kab-usul'); if (u) u.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
+
+  // ===== Şaxsiy ma'lumotlar
+  // F.I.Ş., telefon, şahar, manzil — serverda (barça dasturlar oladi). Pasport va JŞŞIR — serverga YUBORILMAYDI:
+  // faqat foydalanuvçining öz Google Diskida («THE HISOBCHI shaxsiy ma'lumotlar.json», drive.file — boşqa fayllarga tegmaydi) va şu qurilmada.
+  var NZ_NOM = 'THE HISOBCHI shaxsiy ma\u2019lumotlar.json', DTOK = null, DISK = null;   // DISK — Google Disk holati (serverdan): { tayyor, ulangan, email, sinx }
+  function nzKey(t) { return 'thNozik' + (t || '') + (prof && prof.id || ''); }
+  function nzOl() { try { return JSON.parse(localStorage.getItem(nzKey()) || 'null') || {}; } catch (e) { return {}; } }
+  function nzQoy(v) { try { localStorage.setItem(nzKey(), JSON.stringify(v)); } catch (e) {} if (window.thDastur && window.thDastur.nozik) window.thDastur.nozik({ pasport: v.pasport || '', jshshir: v.jshshir || '' }); }   // dastur içida bölsa — hujjatlar uçun dasturga ham
+  function gsi() {
+    if (window.google && google.accounts && google.accounts.oauth2) return Promise.resolve();
+    return new Promise(function (ok, no) { var sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true; sc.onload = function () { ok(); }; sc.onerror = function () { no(new Error(ru() ? 'Не удалось связаться с Google' : 'Google bilan bog‘lanib bölmadi')); }; document.head.appendChild(sc); });
+  }
+  function dToken(jim) {   // Disk ulangan bölsa — serverdan (Google oynasisiz); aks holda Google ruxsati söraladi (jim=true bölsa söralmaydi)
+    if (DTOK && DTOK.g > Date.now() + 60000) return Promise.resolve(DTOK.t);
+    var srv = DISK && DISK.ulangan ? sor('/hisob/disk-token').then(function (j) {
+      if (j && j.token) { DTOK = { t: j.token, g: Date.now() + (Number(j.muddat) || 3000) * 1000 }; return DTOK.t; }
+      if (j && j.xato === 'qayta-ulash') { DISK.ulangan = false; diskKarta(); }
+      return null;
+    }, function () { return null; }) : Promise.resolve(null);
+    return srv.then(function (t) {
+      if (t) return t;
+      if (jim) throw new Error(ru() ? 'Google Диск не подключён' : 'Google Disk ulanmagan');
+      // dastur (THIjara, THTax…) içida: Google ruxsatini dasturning öz yöli beradi — Google dastur oynasida kirişga ruxsat bermaydi
+      if (window.thDastur && window.thDastur.diskToken) return window.thDastur.diskToken('').then(function (r) { if (!r || !r.token) throw new Error(r && r.xato === 'bekor' ? (ru() ? 'Окно Google закрыто' : 'Google oynasi yopildi') : (ru() ? 'Google не дал разрешение' : 'Google ruxsat bermadi')); DTOK = { t: r.token, g: Date.now() + (Number(r.muddat) || 3000) * 1000 }; return DTOK.t; });
+      var S = window.TH_KABINET || {};
+      return gsi().then(function () { return new Promise(function (ok, no) {
+        google.accounts.oauth2.initTokenClient({ client_id: S.google, scope: 'https://www.googleapis.com/auth/drive.file', hint: (prof && prof.email) || undefined,
+          callback: function (r) { if (r && r.access_token) { DTOK = { t: r.access_token, g: Date.now() + (Number(r.expires_in) || 3600) * 1000 }; ok(DTOK.t); } else no(new Error(ru() ? 'Google не дал разрешение' : 'Google ruxsat bermadi')); },
+          error_callback: function () { no(new Error(ru() ? 'Окно Google закрыто' : 'Google oynasi yopildi')); } }).requestAccessToken();
+      }); });
+    });
+  }
+  function dSor(usul, url, sarl, tana) { return fetch(url, { method: usul, headers: sarl, body: tana }).then(function (r) { return r.text().then(function (t) { var j = {}; try { j = JSON.parse(t || '{}'); } catch (e) {} return { kod: r.status, j: j, matn: t }; }); }); }
+  function dPapka(tok) {   // «THE HISOBCHI» papkasi (barça TH dasturlari uçun bitta): bor bölsa topadi, yöq bölsa yaratadi
+    var A = { authorization: 'Bearer ' + tok }, q = encodeURIComponent("name = 'THE HISOBCHI' and mimeType = 'application/vnd.google-apps.folder' and trashed = false");
+    return dSor('GET', 'https://www.googleapis.com/drive/v3/files?q=' + q + '&orderBy=createdTime&pageSize=1&fields=files(id)', A).then(function (r) {
+      var f = ((r.j || {}).files || [])[0]; if (f) return f.id;
+      return dSor('POST', 'https://www.googleapis.com/drive/v3/files?fields=id', Object.assign({ 'content-type': 'application/json' }, A), JSON.stringify({ name: 'THE HISOBCHI', mimeType: 'application/vnd.google-apps.folder', description: 'THE HISOBCHI dasturlari ma\'lumotlari (THIjara, THTax, kabinet)' })).then(function (r2) { return (r2.j || {}).id || ''; });
+    }, function () { return ''; });
+  }
+  function dTop(tok) {
+    var A = { authorization: 'Bearer ' + tok }, q = encodeURIComponent("name = '" + NZ_NOM.replace(/'/g, "\\'") + "' and trashed = false");
+    return dSor('GET', 'https://www.googleapis.com/drive/v3/files?q=' + q + '&orderBy=modifiedTime desc&pageSize=1&fields=files(id,modifiedTime)', A).then(function (r) {
+      if (r.kod === 401) { DTOK = null; throw new Error(ru() ? 'Разрешение Google истекло — нажмите снова' : 'Google ruxsati eskirdi — qayta bosing'); }
+      if (r.kod !== 200) throw new Error((ru() ? 'Google Диск не ответил (' : 'Google Disk javob bermadi (') + r.kod + ')');
+      return (r.j.files || [])[0] || null;
+    });
+  }
+  function nzDiskka(v) {   // Diskdagi faylda boşqa ma'lumot ham bölishi mumkin (masalan, THIjara olgan my.gov.uz hujjatlari) — ular saqlanib, faqat pasport va JŞŞIR yangilanadi
+    return dToken().then(function (tok) {
+      var A = { authorization: 'Bearer ' + tok };
+      return dTop(tok).then(function (f) {
+        var eski = f ? dSor('GET', 'https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(f.id) + '?alt=media', A).then(function (r) { return r.kod === 200 && r.j && typeof r.j === 'object' ? r.j : {}; }, function () { return {}; }) : Promise.resolve({});
+        return eski.then(function (e) {
+          var yangi = { tur: 'THE HISOBCHI shaxsiy', vaqt: new Date().toISOString() }; Object.keys(v).forEach(function (k) { if (k !== 'vaqt') yangi[k] = v[k] || ''; });
+          var matn = JSON.stringify(Object.assign({}, e, yangi));
+          if (f) return dSor('PATCH', 'https://www.googleapis.com/upload/drive/v3/files/' + encodeURIComponent(f.id) + '?uploadType=media', Object.assign({ 'content-type': 'application/json; charset=UTF-8' }, A), matn);
+          return dPapka(tok).then(function (pid) {
+          var ch = 'th' + Math.random().toString(36).slice(2), meta = JSON.stringify({ name: NZ_NOM, parents: pid ? [pid] : undefined, mimeType: 'application/json', description: 'THE HISOBCHI: Hujjatlarim — faqat sizning Diskingizda' });
+          return dSor('POST', 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', Object.assign({ 'content-type': 'multipart/related; boundary=' + ch }, A),
+            '--' + ch + '\r\ncontent-type: application/json; charset=UTF-8\r\n\r\n' + meta + '\r\n--' + ch + '\r\ncontent-type: application/json; charset=UTF-8\r\n\r\n' + matn + '\r\n--' + ch + '--');
+          });
+        });
+      }).then(function (r) { if (r.kod !== 200) throw new Error((ru() ? 'Не удалось сохранить в Google Диск (' : 'Google Diskka saqlab bölmadi (') + r.kod + ')'); });
+    });
+  }
+  function nzDiskdan() {
+    return dToken().then(function (tok) {
+      return dTop(tok).then(function (f) {
+        if (!f) throw new Error(ru() ? 'В вашем Google Диске пока нет этих данных' : 'Google Diskingizda bu ma’lumot hali yöq');
+        return dSor('GET', 'https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(f.id) + '?alt=media', { authorization: 'Bearer ' + tok }).then(function (r) {
+          if (r.kod !== 200) throw new Error((ru() ? 'Не удалось прочитать (' : 'Öqib bölmadi (') + r.kod + ')'); return r.j;
+        });
+      });
+    });
+  }
+  var SX_ISH = false, SX_XABAR = null, SXB = null;
+  // xabar yozilganda forma qayta çizilmaydi — foydalanuvçi yozgan (hali saqlanmagan) qiymatlar yöqolmasin; qayta=true faqat saqlangandan keyin
+  function sxXabar(m, xato, qayta) { SX_XABAR = m ? [m, !!xato] : null; if (qayta || !SXB) { shaxsChiz(); return; } SXB.hidden = !m; SXB.className = 'hs-sx-x' + (xato ? ' xato' : ''); SXB.textContent = m || ''; }
+  function shaxsChiz() {
+    SX.textContent = ''; if (!prof) return;
+    SX.appendChild(el('h2', 'hs-h', 'Şaxsiy ma’lumotlar', 'Личные данные'));
+    SX.appendChild(el('p', 'hs-iz', 'Bir marta kiriting — THIjara şartnomalari, dalolatnomalar va boşqa TH dasturlari özi oladi. Birini özgartirsangiz, hamma joyda yangilanadi.', 'Введите один раз — договоры THIjara, акты и другие программы TH возьмут их сами. Измените в одном месте — обновится везде.'));
+    // Google hisobi
+    var q0 = el('div', 'qut hs-sx-p'); q0.appendChild(rasm(prof, 48)); var m0 = el('div');
+    var nm = el('b'); nm.textContent = prof.ism || ''; m0.appendChild(nm);
+    var em = el('div', 'hs-em'); em.textContent = (prof.email || '') + (prof.raqam ? ' · ' + prof.raqam : ''); m0.appendChild(em);
+    m0.appendChild(el('div', 'hs-iz', prof.google ? 'Ism, poçta va rasm Google hisobingizdan olinadi' : 'Ism va poçta kiriş usulingizdan olinadi', prof.google ? 'Имя, почта и фото берутся из вашего аккаунта Google' : 'Имя и почта берутся из способа входа'));
+    q0.appendChild(m0); SX.appendChild(q0);
+    // rekvizitlar (serverda)
+    var x = shx || {}, f = el('form', 'qut hs-sx'); f.noValidate = true;
+    f.appendChild(el('h3', '', 'Rekvizitlar', 'Реквизиты'));
+    f.appendChild(el('p', 'hs-iz', 'Hujjatlarda «Ijaraga beruvçi» yoki «Ijaraçi» sifatida yoziladi. Korxona bölsangiz — korxona nomini yozing.', 'Пишутся в документах как «Арендодатель» или «Арендатор». Если вы компания — укажите её название.'));
+    var M = [['fio', 'F.I.Ş. yoki korxona nomi', 'Ф.И.О. или название компании', 'text', 'name', 120], ['telefon', 'Telefon', 'Телефон', 'tel', 'tel', 30], ['shahar', 'Şahar (şartnoma tuziladigan joy)', 'Город (место заключения договора)', 'text', 'address-level2', 60], ['manzil', 'Manzil', 'Адрес', 'text', 'street-address', 200]];
+    var gr = el('div', 'hs-sx-g'), inp = {};
+    M.forEach(function (d) { var l = el('label', 'hs-sx-m'); l.appendChild(el('span', '', d[1], d[2])); var i = document.createElement('input'); i.type = d[3]; i.autocomplete = d[4]; i.maxLength = d[5]; i.value = x[d[0]] || ''; if (d[0] === 'telefon') i.placeholder = '+998 90 123 45 67'; inp[d[0]] = i; l.appendChild(i); gr.appendChild(l); });
+    f.appendChild(gr);
+    var tq = el('div', 'hs-tug'), sb = el('button', 'tugma asosiy', 'Saqlaş', 'Сохранить'); sb.type = 'submit'; tq.appendChild(sb);
+    if (x.vaqt) tq.appendChild(el('span', 'hs-iz', 'Oxirgi özgartiriş: ' + sana(x.vaqt), 'Последнее изменение: ' + sana(x.vaqt)));
+    f.appendChild(tq);
+    f.addEventListener('submit', function (e) {
+      e.preventDefault(); if (SX_ISH) return; SX_ISH = true; sb.disabled = true; var tik = function () { SX_ISH = false; sb.disabled = false; };
+      var t = {}; Object.keys(inp).forEach(function (k) { t[k] = inp[k].value.trim(); });
+      if (t.telefon && t.telefon.replace(/\D/g, '').length < 9) { tik(); sxXabar(ru() ? 'Телефон указан не полностью' : 'Telefon raqami töliq emas', true); inp.telefon.focus(); return; }
+      sor('/hisob/shaxs', t).then(function (j) { SX_ISH = false; if (j._kod === 200 && j.shaxs) { shx = j.shaxs; sxXabar(ru() ? 'Сохранено. Программы TH получат при следующем открытии.' : 'Saqlandi. TH dasturlari keyingi oçilişda oladi.', false, true); holChiz(); } else { tik(); sxXabar(ru() ? 'Не удалось сохранить — попробуйте снова' : 'Saqlab bölmadi — qayta urinib köring', true); } })
+        .catch(function () { tik(); sxXabar(ru() ? 'Нет связи с сервером — попробуйте снова' : 'Server bilan aloqa yöq — qayta urinib köring', true); });
+    });
+    SX.appendChild(f);
+    // Hujjatlarim (2026-12-20, Bratan qarori): foydalanuvçi özi kiritadi (davlat saytlaridan olinmaydi) — ID karta va haydovçilik guvohnomasi hujjatning özidagi tartibda.
+    // Bular THE HISOBCHI serveriga yuborilmaydi: faqat şu qurilmada va xohlasa öz Google Diskida.
+    var z = nzOl(), q2 = el('div', 'qut hs-sx');
+    q2.appendChild(el('h3', '', 'Hujjatlarim', 'Мои документы'));
+    q2.appendChild(el('p', 'hs-iz hs-sx-xav', sinxOn() ? '🔒 Bu ma’lumotlarni özingiz kiritasiz. Ular THE HISOBCHI serveriga yuborilmaydi — şu qurilmada va Google Diskingizda saqlanadi, boşqa qurilmalarga özi keladi.' : '🔒 Bu ma’lumotlarni özingiz kiritasiz. Ular THE HISOBCHI serveriga yuborilmaydi — faqat şu qurilmada va xohlasangiz öz Google Diskingizda saqlanadi. Boşqa qurilmada «Diskdan oliş»ni bosing.', sinxOn() ? '🔒 Эти данные вы вводите сами. Они не отправляются на сервер THE HISOBCHI — хранятся на этом устройстве и в вашем Google Диске, на другие устройства приходят сами.' : '🔒 Эти данные вы вводите сами. Они не отправляются на сервер THE HISOBCHI — хранятся только на этом устройстве и, по желанию, в вашем Google Диске. На другом устройстве нажмите «Загрузить с Диска».'));
+    var ip = {};
+    var KOZ = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+      KOZY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7c2 0 3.8.7 5.2 1.6M22 12s-3.6 7-10 7c-2 0-3.8-.7-5.2-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M3 3l18 18"/></svg>';
+    function maydon(joy, d) {   // d: [kalit, uz, ru, namuna, uzunlik, tur: 'sir' | 'sana' | '', keng]
+      var l = el('label', 'hs-sx-m' + (d[6] ? ' hs-doc-keng' : '')); l.appendChild(el('span', '', d[1], d[2]));
+      var w = el('span', 'hs-sx-iw'), i = document.createElement('input'); i.autocomplete = 'off'; i.spellcheck = false; i.value = z[d[0]] || ''; ip[d[0]] = i;
+      if (d[5] === 'sana') {   // sana har doim kk.oo.yyyy (brauzer tiliga bog'liq emas); ichida yyyy-oo-kk
+        i.type = 'text'; i.inputMode = 'numeric'; i.maxLength = 10; i.placeholder = ru() ? 'дд.мм.гггг' : 'kk.oo.yyyy'; i.value = z[d[0]] ? String(z[d[0]]).split('-').reverse().join('.') : ''; i.dataset.sana = '1';
+        i.addEventListener('input', function () { var r = i.value.replace(/\D/g, '').slice(0, 8); i.value = r.length > 4 ? r.slice(0, 2) + '.' + r.slice(2, 4) + '.' + r.slice(4) : r.length > 2 ? r.slice(0, 2) + '.' + r.slice(2) : r; });
+      } else { i.type = d[5] === 'sir' ? 'password' : 'text'; i.maxLength = d[4] + 2; i.placeholder = d[3]; }
+      w.appendChild(i);
+      if (d[5] === 'sir') {   // ko'z tugmasi: maydon içida, bosilsa körinadi, yana bosilsa yaşirinadi
+        var kb = el('button', 'hs-sx-koz'); kb.type = 'button';
+        var yoz = function (kor) { i.type = kor ? 'text' : 'password'; kb.innerHTML = kor ? KOZY : KOZ; kb.setAttribute('aria-pressed', String(kor)); var t = kor ? (ru() ? 'Скрыть' : 'Yaşiriş') : (ru() ? 'Показать' : 'Körsatiş'); kb.setAttribute('aria-label', t); kb.title = t; };
+        yoz(false); kb.addEventListener('click', function (ev) { ev.preventDefault(); yoz(i.type === 'password'); }); w.appendChild(kb);
+      }
+      l.appendChild(w); joy.appendChild(l);
+    }
+    function muddat(v) {   // amal qiliş muddati holati
+      if (!v) return null; var k = Math.round((Date.parse(v) - Date.parse(new Date().toISOString().slice(0, 10))) / 86400000);
+      return k < 0 ? ['kech', ru() ? 'срок истёк' : 'muddati ötgan'] : k <= 60 ? ['yaqin', (ru() ? 'осталось дней: ' : 'qolgan kun: ') + k] : ['ok', (ru() ? 'действует до ' : 'amal qiladi: ') + v.split('-').reverse().join('.')];
+    }
+    function hujjat(sar, sarRu, kalitlar, muddatKalit) {
+      var k = el('div', 'hs-doc'), b = el('div', 'hs-doc-b'); b.appendChild(el('b', '', sar, sarRu));
+      var m = muddat(z[muddatKalit]); if (m) b.appendChild(el('span', 'hs-doc-h ' + m[0], m[1]));
+      k.appendChild(b); var g = el('div', 'hs-sx-g hs-doc-g'); kalitlar.forEach(function (d) { maydon(g, d); }); k.appendChild(g); q2.appendChild(k);
+    }
+    hujjat('ID karta (pasport)', 'ID-карта (паспорт)', [['pasport', 'Seriya va raqami', 'Серия и номер', 'AA1234567', 9, 'sir'], ['jshshir', 'JŞŞIR (14 ta raqam)', 'ПИНФЛ (14 цифр)', '12345678901234', 14, 'sir'],
+      ['tugilgan', 'Tuğilgan sana', 'Дата рождения', '', 10, 'sana'], ['idBerilgan', 'Berilgan sana', 'Дата выдачи', '', 10, 'sana'], ['idMuddat', 'Amal qiliş muddati', 'Действителен до', '', 10, 'sana'], ['idKim', 'Kim tomonidan berilgan', 'Кем выдан', 'IIV …', 80, '']], 'idMuddat');
+    hujjat('Haydovçilik guvohnomasi', 'Водительское удостоверение', [['prRaqam', 'Seriya va raqami', 'Серия и номер', 'AF1234567', 12, 'sir'], ['prToifa', 'Toifalari', 'Категории', 'B, C', 20, ''],
+      ['prBerilgan', 'Berilgan sana', 'Дата выдачи', '', 10, 'sana'], ['prMuddat', 'Amal qiliş muddati', 'Действительно до', '', 10, 'sana']], 'prMuddat');
+    var KAL = ['pasport', 'jshshir', 'tugilgan', 'idBerilgan', 'idMuddat', 'idKim', 'prRaqam', 'prToifa', 'prBerilgan', 'prMuddat'];
+    function yigish() {
+      var v = {}; KAL.forEach(function (k) { v[k] = String(ip[k].value || '').trim(); });
+      for (var n = 0; n < KAL.length; n++) { var ii = ip[KAL[n]]; if (ii.dataset.sana && v[KAL[n]]) { var m = v[KAL[n]].match(/^(\d{2})\.(\d{2})\.(\d{4})$/); if (!m || isNaN(Date.parse(m[3] + '-' + m[2] + '-' + m[1]))) return (ru() ? 'Дата в формате дд.мм.гггг: ' : 'Sana kk.oo.yyyy shaklida bölsin: ') + v[KAL[n]]; v[KAL[n]] = m[3] + '-' + m[2] + '-' + m[1]; } }
+      v.pasport = v.pasport.replace(/\s+/g, '').toUpperCase(); v.jshshir = v.jshshir.replace(/\D/g, ''); v.prRaqam = v.prRaqam.replace(/\s+/g, '').toUpperCase();
+      if (v.pasport && !/^[A-Z]{2}\d{7}$/.test(v.pasport)) return ru() ? 'Паспорт / ID: 2 буквы и 7 цифр (например, AA1234567)' : 'Pasport / ID: 2 ta harf va 7 ta raqam (masalan, AA1234567)';
+      if (v.jshshir && v.jshshir.length !== 14) return ru() ? 'ПИНФЛ — ровно 14 цифр' : 'JŞŞIR — aniq 14 ta raqam';
+      return v;
+    }
+    var t2 = el('div', 'hs-tug'), bs = el('button', 'tugma asosiy', 'Saqlaş', 'Сохранить'), bd = el('button', 'tugma', 'Google Diskka saqlaş', 'Сохранить в Google Диск'), bo = el('button', 'tugma', 'Diskdan oliş', 'Загрузить с Диска');
+    (sinxOn() ? [bs] : [bs, bd, bo]).forEach(function (b) { b.type = 'button'; b.disabled = SX_ISH; t2.appendChild(b); });
+    if (sinxOn()) t2.appendChild(el('span', 'hs-iz', z.disk ? '✓ Google Disk bilan sinxron · ' + sana(Date.parse(z.disk) / 1000) : 'Saqlaşda Google Diskka ham yoziladi', z.disk ? '✓ Синхронизировано с Google Диском · ' + sana(Date.parse(z.disk) / 1000) : 'При сохранении записывается и в Google Диск'));
+    else if (z.disk) t2.appendChild(el('span', 'hs-iz', 'Diskka saqlangan: ' + sana(Date.parse(z.disk) / 1000), 'Сохранено в Диск: ' + sana(Date.parse(z.disk) / 1000)));
+    q2.appendChild(t2);
+    function ish(b) { SX_ISH = b; bs.disabled = bd.disabled = bo.disabled = b; }
+    bs.addEventListener('click', function () {
+      var v = yigish(); if (typeof v === 'string') { sxXabar(v, true); return; }
+      v.vaqt = new Date().toISOString(); v.disk = z.disk || ''; nzQoy(v);
+      if (!sinxOn()) { sxXabar(ru() ? 'Сохранено на этом устройстве' : 'Şu qurilmada saqlandi', false, true); holChiz(); return; }
+      ish(true); nzDiskka(v).then(function () { v.disk = new Date().toISOString(); nzQoy(v); ish(false); sxXabar(ru() ? 'Сохранено — на этом устройстве и в Google Диске' : 'Saqlandi — şu qurilmada va Google Diskda', false, true); holChiz(); },
+        function (e) { ish(false); sxXabar((ru() ? 'Сохранено на этом устройстве. Google Диск: ' : 'Şu qurilmada saqlandi. Google Disk: ') + e.message, true); });
+    });
+    bd.addEventListener('click', function () {
+      var v = yigish(); if (typeof v === 'string') { sxXabar(v, true); return; }
+      ish(true); sxXabar(ru() ? 'Открывается окно Google — разрешите доступ…' : 'Google oynasi oçilmoqda — ruxsat bering…');
+      nzDiskka(v).then(function () { v.vaqt = v.disk = new Date().toISOString(); nzQoy(v); ish(false); sxXabar(ru() ? 'Сохранено в ваш Google Диск и на этом устройстве' : 'Google Diskingizga va şu qurilmaga saqlandi', false, true); holChiz(); },
+        function (e) { ish(false); sxXabar(e.message, true); });
+    });
+    bo.addEventListener('click', function () {
+      ish(true); sxXabar(ru() ? 'Открывается окно Google…' : 'Google oynasi oçilmoqda…');
+      nzDiskdan().then(function (j) { var v = { vaqt: j.vaqt || '', disk: new Date().toISOString() }; KAL.forEach(function (k) { v[k] = j[k] || ''; }); nzQoy(v); ish(false); sxXabar(ru() ? 'Загружено из Google Диска' : 'Google Diskdan olindi', false, true); holChiz(); },
+        function (e) { ish(false); sxXabar(e.message, true); });
+    });
+    SX.appendChild(q2);
+    diskKarta();
+    SXB = el('p', 'hs-sx-x' + (SX_XABAR && SX_XABAR[1] ? ' xato' : '')); SXB.setAttribute('role', 'status'); SXB.textContent = SX_XABAR ? SX_XABAR[0] : ''; SXB.hidden = !SX_XABAR; SX.insertBefore(SXB, SX.children[2] || null);
+  }
+  // ---- Google Disk (2026-12-20, Bratan: «bitta poçta, bitta kiriş»): kabinetning öz Google hisobi Diski, «THE HISOBCHI» papkasi.
+  // Bir marta «Google Diskni ulaş» — keyin THIjara, THTax va kabinet Google ruxsatini qayta söramaydi.
+  // «Avtomatik sinxronlaş» — hisobdagi BITTA sozlama: şu yerda yoki istalgan dasturda yoqilsa, hamma dastur va kompyuterda yoqiladi.
+  var DK = null, DK_ISH = false, DK_X = null;
+  function sinxOn() { return !!(DISK && DISK.sinx); }
+  function hajm(b) { b = Number(b) || 0; return b >= 1073741824 ? (b / 1073741824).toFixed(1).replace('.', ',') + ' GB' : b >= 1048576 ? (b / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
+  function vaqtS(iso) { var d = new Date(iso); if (isNaN(d)) return ''; var n = function (x) { return (x < 10 ? '0' : '') + x; }; return n(d.getDate()) + '.' + n(d.getMonth() + 1) + '.' + d.getFullYear() + ' ' + n(d.getHours()) + ':' + n(d.getMinutes()); }
+  function dkFayllar(tok) {   // Diskdagi TH fayllari (faqat THE HISOBCHI dasturlari yaratganlari körinadi) va joy — dastur böyiça jamlab
+    var A = { authorization: 'Bearer ' + tok }, q = encodeURIComponent("trashed = false and mimeType != 'application/vnd.google-apps.folder'"), hammasi = [];
+    function bet(t, n) {
+      return dSor('GET', 'https://www.googleapis.com/drive/v3/files?q=' + q + '&pageSize=1000&fields=nextPageToken,files(name,modifiedTime,size,appProperties)' + (t ? '&pageToken=' + encodeURIComponent(t) : ''), A).then(function (r) {
+        if (r.kod === 401) { DTOK = null; throw new Error(ru() ? 'Разрешение Google истекло — нажмите снова' : 'Google ruxsati eskirdi — qayta bosing'); }
+        if (r.kod !== 200) throw new Error((ru() ? 'Google Диск не ответил (' : 'Google Disk javob bermadi (') + r.kod + ')');
+        hammasi = hammasi.concat(r.j.files || []); return r.j.nextPageToken && n < 10 ? bet(r.j.nextPageToken, n + 1) : null;
+      });
+    }
+    return Promise.all([dSor('GET', 'https://www.googleapis.com/drive/v3/about?fields=storageQuota', A), bet('', 0)]).then(function (r) {
+      var G = {};
+      hammasi.forEach(function (f) {
+        var d = (f.appProperties && f.appProperties.th) || (/^THIjara/i.test(f.name) ? 'THIjara' : /shaxsiy/i.test(f.name) ? 'Hujjatlarim' : 'THTax');
+        var g = G[d] || (G[d] = { nom: d === 'Hujjatlarim' ? (ru() ? 'Мои документы (кабинет)' : 'Hujjatlarim (kabinet)') : d, n: 0, hajm: 0, vaqt: '' });
+        g.n++; g.hajm += Number(f.size) || 0; if (f.modifiedTime > g.vaqt) g.vaqt = f.modifiedTime;
+      });
+      return { joy: (r[0].j || {}).storageQuota || null, guruh: Object.keys(G).map(function (k) { return G[k]; }) };
+    });
+  }
+  function dkKor() {
+    if (DK_ISH) return; DK_ISH = true; DK_X = null; diskKarta();
+    dToken().then(dkFayllar).then(function (x) { DK = x; DK_ISH = false; diskKarta(); }, function (e) { DK_ISH = false; DK_X = e.message; diskKarta(); });
+  }
+  var ULA_XATO = { 'boshqa-pochta': ['Google oynasida kabinetingiz poçtasini tanlang: ', 'В окне Google выберите почту вашего кабинета: '], 'ruxsat-yoq': ['Google oynasida «Google Disk» belgisini olib tashlamang — usiz dasturlar Diskka yoza olmaydi', 'В окне Google не снимайте отметку «Google Диск» — без неё программы не смогут записывать в Диск'],
+    qayta: ['Google ruxsatni yangiladi — «Google Diskni ulaş»ni yana bir marta bosing', 'Google обновил разрешение — нажмите «Подключить Google Диск» ещё раз'], kop: ['Juda köp urinish — birozdan keyin qayta bosing', 'Слишком много попыток — повторите чуть позже'] };
+  function diskUla() {
+    if (DK_ISH) return; var S = window.TH_KABINET || {};
+    DK_ISH = true; DK_X = null; diskKarta();
+    gsi().then(function () { return new Promise(function (ok, no) {
+      google.accounts.oauth2.initCodeClient({ client_id: S.google, scope: 'openid email https://www.googleapis.com/auth/drive.file', ux_mode: 'popup', login_hint: (prof && prof.email) || undefined,
+        callback: function (r) { if (r && r.code) ok(r.code); else no(new Error(ru() ? 'Google не дал разрешение' : 'Google ruxsat bermadi')); },
+        error_callback: function () { no(new Error(ru() ? 'Окно Google закрыто' : 'Google oynasi yopildi')); } }).requestCode();
+    }); }).then(function (code) { return sor('/hisob/disk-ulash', { code: code }); }).then(function (j) {
+      DK_ISH = false;
+      if (j._kod === 200 && j.disk) { DISK = j.disk; DTOK = null; DK = null; sxXabar(ru() ? 'Google Диск подключён. Автосинхронизация включена во всех программах.' : 'Google Disk ulandi. Avtomatik sinxronlaş barça dasturlarda yoqildi.', false, true); nzSinx(); return; }
+      var m = ULA_XATO[j.xato]; DK_X = m ? (ru() ? m[1] : m[0]) + (j.xato === 'boshqa-pochta' ? (prof && prof.email || '') : '') : (ru() ? 'Не удалось подключить — попробуйте снова' : 'Ulab bölmadi — qayta urinib köring'); diskKarta();
+    }, function (e) { DK_ISH = false; DK_X = e.message; diskKarta(); });
+  }
+  function diskUz() {
+    if (!window.confirm(ru() ? 'Отключить Google Диск? Файлы в Диске не удалятся; программы перестанут синхронизироваться, пока не подключите снова.' : 'Google Disk uzilsinmi? Diskdagi fayllar öçmaydi; qayta ulamaguningizça dasturlar sinxronlaşni töxtatadi.')) return;
+    sor('/hisob/disk-uzish', {}).then(function (j) { if (j._kod === 200 && j.disk) { DISK = j.disk; DTOK = null; DK = null; sxXabar(ru() ? 'Google Диск отключён' : 'Google Disk uzildi', false, true); } });
+  }
+  function sinxAlmash(yoq) {
+    sor('/hisob/sinx', { yoq: !!yoq }).then(function (j) {
+      if (j._kod === 200 && j.disk) { DISK = j.disk; sxXabar(yoq ? (ru() ? 'Автосинхронизация включена — во всех программах и на всех компьютерах' : 'Avtomatik sinxronlaş yoqildi — barça dasturlar va kompyuterlarda') : (ru() ? 'Автосинхронизация выключена во всех программах' : 'Avtomatik sinxronlaş barça dasturlarda öçirildi'), false, true); if (yoq) nzSinx(); }
+      else { sxXabar(ru() ? 'Не удалось сохранить — попробуйте снова' : 'Saqlab bölmadi — qayta urinib köring', true); diskKarta(); }
+    }, function () { sxXabar(ru() ? 'Нет связи с сервером' : 'Server bilan aloqa yöq', true); diskKarta(); });
+  }
+  // «Hujjatlarim» va Google Disk: sinxron yoqilgan bölsa — kabinet oçilganda Diskdagi yangiroq nusxa olinadi yoki bu yerdagisi yoziladi
+  var NZ_SINX = false;
+  function nzSinx() {
+    if (NZ_SINX || !sinxOn() || !(DISK && DISK.ulangan)) return; NZ_SINX = true;
+    var KAL = ['pasport', 'jshshir', 'tugilgan', 'idBerilgan', 'idMuddat', 'idKim', 'prRaqam', 'prToifa', 'prBerilgan', 'prMuddat'];
+    dToken(true).then(function (tok) { return dTop(tok).then(function (f) {
+      var z = nzOl(), bor = KAL.some(function (k) { return z[k]; });
+      if (!f) { if (!bor) return; return nzDiskka(z).then(function () { z.disk = new Date().toISOString(); nzQoy(z); shaxsChiz(); }); }
+      return dSor('GET', 'https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(f.id) + '?alt=media', { authorization: 'Bearer ' + tok }).then(function (r) {
+        var j = r.kod === 200 && r.j ? r.j : null; if (!j) return;
+        if (!bor || (j.vaqt && (!z.vaqt || j.vaqt > z.vaqt))) { var v = { vaqt: j.vaqt || '', disk: new Date().toISOString() }; KAL.forEach(function (k) { v[k] = j[k] || ''; }); nzQoy(v); shaxsChiz(); holChiz(); }
+        else if (z.vaqt && (!j.vaqt || z.vaqt > j.vaqt)) return nzDiskka(z).then(function () { z.disk = new Date().toISOString(); nzQoy(z); shaxsChiz(); });
+      });
+    }); }).catch(function () {}).then(function () { NZ_SINX = false; });
+  }
+  function diskKarta() {
+    var eski = document.getElementById('hs-dk'), q = el('div', 'qut hs-sx'); q.id = 'hs-dk';
+    var D0 = DISK || { tayyor: false, ulangan: false, sinx: false };
+    q.appendChild(el('h3', '', 'Google Disk', 'Google Диск'));
+    q.appendChild(el('p', 'hs-iz', 'THIjara, THTax va «Hujjatlarim» Google Diskingizda — «THE HISOBCHI» papkasida saqlanadi. Dasturlar Diskda faqat özlari yaratgan fayllarni köradi, boşqa fayllaringizga tegmaydi.', 'THIjara, THTax и «Мои документы» хранятся в вашем Google Диске — в папке «THE HISOBCHI». Программы видят в Диске только созданные ими файлы и не трогают остальные.'));
+    if (D0.tayyor) {
+      var hr = el('div', 'hs-dk-u');
+      if (D0.ulangan) {
+        hr.appendChild(el('span', 'hs-dk-ok', '✓ Ulangan', '✓ Подключён')); var em = el('span', 'hs-iz'); em.textContent = (D0.email || (prof && prof.email) || '') + (D0.ulandi ? ' · ' + sana(D0.ulandi) : ''); hr.appendChild(em);
+        var uz = el('button', 'tugma kich', 'Uziş', 'Отключить'); uz.type = 'button'; uz.addEventListener('click', diskUz); hr.appendChild(uz);
+      } else if (window.thDastur) {   // dastur oynasida Google kirişi işlamaydi — ulaş brauzerda (bir marta)
+        hr.appendChild(el('span', 'hs-iz', 'Bir marta ulaysiz — brauzerda oçilgan kabinetda. Keyin dasturlar Google ruxsatini qayta söramaydi.', 'Подключаете один раз — в кабинете, открывшемся в браузере. Потом программы не спрашивают разрешение Google снова.'));
+        var a = el('a', 'tugma asosiy', 'Google Diskni ulaş', 'Подключить Google Диск'); a.href = 'https://thehisobchi.uz/kabinet.html#shaxs'; a.target = '_blank'; a.rel = 'noopener'; hr.appendChild(a);
+      } else {
+        hr.appendChild(el('span', 'hs-iz', 'Bir marta ulaysiz — keyin THIjara, THTax va kabinet Google ruxsatini qayta söramaydi.', 'Подключаете один раз — потом THIjara, THTax и кабинет не спрашивают разрешение Google снова.'));
+        var ub = el('button', 'tugma asosiy', DK_ISH ? 'Kuting…' : 'Google Diskni ulaş', DK_ISH ? 'Подождите…' : 'Подключить Google Диск'); ub.type = 'button'; ub.disabled = DK_ISH; ub.addEventListener('click', diskUla); hr.appendChild(ub);
+      }
+      q.appendChild(hr);
+    }
+    var sl = el('label', 'hs-dk-sx'), cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!D0.sinx; cb.addEventListener('change', function () { sinxAlmash(cb.checked); });
+    sl.appendChild(cb); var st = el('span'); st.appendChild(el('b', '', 'Avtomatik sinxronlaş — barça dasturlarda', 'Автосинхронизация — во всех программах'));
+    st.appendChild(el('span', 'hs-iz', 'Bitta sozlama: şu yerda yoqsangiz, THIjara, THTax va kabinetda, hamma kompyuterda yoqiladi. Har bir özgariş Diskka özi yoziladi; boşqa kompyuterda hisobingizga kirsangiz — hammasi özi keladi, faqat özgargan joylari yangilanadi.', 'Одна настройка: включите здесь — включится в THIjara, THTax и кабинете на всех компьютерах. Каждое изменение само записывается в Диск; войдёте на другом компьютере — всё придёт само, обновятся только изменённые места.'));
+    sl.appendChild(st); q.appendChild(sl);
+    // Telegram'ga oylik zaxira — ikkinçi, mustaqil nusxa (THTax korxonalari ma'lumoti, siqilgan arxiv)
+    var tz = el('label', 'hs-dk-sx'), tc = document.createElement('input'); tc.type = 'checkbox'; tc.checked = !!D0.tgZaxira; tc.disabled = !D0.telegram;
+    tc.addEventListener('change', function () { tc.disabled = true; sor('/hisob/tg-zaxira', { yoq: tc.checked }).then(function (j) { if (j._kod === 200 && j.disk) { DISK = j.disk; sxXabar(tc.checked ? (ru() ? 'Ежемесячная копия в Telegram включена — первая придёт в ближайшее время' : 'Telegram’ga oylik zaxira yoqildi — birinçisi tez orada keladi') : (ru() ? 'Ежемесячная копия в Telegram выключена' : 'Telegram’ga oylik zaxira öçirildi'), false, true); } else diskKarta(); }, function () { diskKarta(); }); });
+    tz.appendChild(tc); var ts = el('span'); ts.appendChild(el('b', '', 'Har oy Telegram’ga zaxira nusxa', 'Ежемесячная копия в Telegram'));
+    ts.appendChild(el('span', 'hs-iz', D0.telegram ? 'THTax korxonalari ma’lumoti oyiga bir marta siqilgan arxiv bölib Telegram’ingizga keladi — Diskdan mustaqil ikkinçi nusxa. Tiklaş: THTax → «Nusxadan tiklaş».' : 'Buning uçun avval «Asosiy» bölimidagi kiriş usullarida Telegram’ni ulang.', D0.telegram ? 'Данные организаций THTax раз в месяц приходят в ваш Telegram сжатым архивом — вторая копия, независимая от Диска. Восстановление: THTax → «Восстановить из копии».' : 'Для этого сначала подключите Telegram в способах входа раздела «Главная».'));
+    tz.appendChild(ts); q.appendChild(tz);
+    if (D0.sinx && D0.tayyor && !D0.ulangan) q.appendChild(el('p', 'hs-sx-x', 'Sinxronlaş yoqilgan, lekin Google Disk hali ulanmagan — yuqoridagi tugmani bir marta bosing.', 'Синхронизация включена, но Google Диск ещё не подключён — нажмите кнопку выше один раз.'));
+    // Disk holati
+    var dh = el('div', 'hs-dk-h');
+    if (DK) {
+      if (DK.joy && DK.joy.limit) {
+        var b = Number(DK.joy.usage) || 0, l = Number(DK.joy.limit), f = Math.min(100, Math.round(b * 100 / l));
+        var bar = el('div', 'hs-dk-bar' + (f >= 80 ? ' tola' : '')), ic = el('span'); ic.style.width = f + '%'; bar.appendChild(ic); dh.appendChild(bar);
+        dh.appendChild(el('div', 'hs-iz', hajm(b) + ' / ' + hajm(l) + ' band (' + f + '%)' + (f >= 80 ? ' — Disk tölişiga oz qoldi: Google Diskdagi keraksiz fayllarni öçiring yoki joyni kengaytiring' : ''), 'занято ' + hajm(b) + ' из ' + hajm(l) + ' (' + f + '%)' + (f >= 80 ? ' — Диск почти заполнен: удалите ненужные файлы в Google Диске или расширьте место' : '')));
+      }
+      if (DK.guruh.length) {
+        var tb = el('table', 'hs-dk-t'), hd = el('tr'); [ru() ? 'Программа' : 'Dastur', ru() ? 'Обновлено' : 'Yangilangan', ru() ? 'Файлов' : 'Fayllar', ru() ? 'Размер' : 'Hajmi'].forEach(function (v) { var th = el('th'); th.textContent = v; hd.appendChild(th); }); tb.appendChild(hd);
+        DK.guruh.forEach(function (g) { var tr = el('tr'); [g.nom, vaqtS(g.vaqt), String(g.n), hajm(g.hajm)].forEach(function (v) { var td = el('td'); td.textContent = v; tr.appendChild(td); }); tb.appendChild(tr); });
+        dh.appendChild(tb);
+      } else dh.appendChild(el('p', 'hs-iz', 'Diskda hali TH ma’lumotlari yöq — sinxronlaş yoqilgandan keyin dasturlar özi yozadi.', 'В Диске пока нет данных TH — после включения синхронизации программы запишут сами.'));
+    }
+    if (DK_X) dh.appendChild(el('p', 'hs-sx-x xato', DK_X, DK_X));   // ikkala qiymat — sayt yozuvi (kirill/lotin) ögiriladi
+    var kb = el('button', 'tugma kich', DK_ISH && DK ? 'Kuting…' : DK ? 'Yangilaş' : 'Disk holatini körish', DK_ISH && DK ? 'Подождите…' : DK ? 'Обновить' : 'Показать состояние Диска'); kb.type = 'button'; kb.disabled = DK_ISH; kb.addEventListener('click', dkKor); dh.appendChild(kb);
+    q.appendChild(dh);
+    if (eski) eski.replaceWith(q); else SX.appendChild(q);
+  }
+  function profSaqla() { if (!prof) return; prof.xizmatlar = xiz; prof.t = Date.now(); try { localStorage.setItem('thMen', JSON.stringify(prof)); } catch (e) {} if (window.thHisobYangila) window.thHisobYangila(); }
+  function qurOl() { sor('/hisob/qurilmalar').then(function (j) { if (j._kod === 200) { qur = j; qurChiz(); holChiz(); } }).catch(function () {}); }
+  function profOl() {
+    return sor('/hisob/profil').then(function (j) {
+      if (j._kod !== 200 || !j.profil) return;
+      prof = j.profil; xiz = j.xizmatlar || []; if (j.shaxs) shx = j.shaxs; if (j.disk) DISK = j.disk;
+      if (/[?&]h=1/.test(location.search)) { var k = xiz.filter(function (x) { return x.k === 'katalog'; })[0]; if (k && !k.yoq) { almash('katalog', true); location.hash = '#xizmatlar'; } else if (!location.hash) location.hash = '#xizmatlar'; }
+      profSaqla(); boshChiz(); tezChiz(); xizChiz(); tarifChiz(); shaxsChiz(); holChiz(); if (window.thKabChiz) window.thKabChiz(); if (window.thDastur && window.thDastur.nozik) { var nz0 = nzOl(); if (nz0.pasport || nz0.jshshir) window.thDastur.nozik(nz0); } nzSinx();
+    }).catch(function () {});
+  }
+
+  // ---- dastur kirişi (kompyuter dasturi yoki brauzer ilovasi)
+  function dasturChiz(holat) {
+    D.textContent = ''; if (!ILOVA) return; D.hidden = false;
+    var nom = DNOM[DASTUR] || ULNOM || 'Dastur', q = el('div', 'qut hs-dk');
+    if (holat === 'kir') { q.appendChild(el('h2', '', nom + '’ga kiriş', 'Вход в ' + nom)); q.appendChild(el('p', 'hy-izoh', 'Pastda hisobingizga kiring — dastur özi davom etadi.', 'Войдите в аккаунт ниже — программа продолжит сама.')); }
+    else if (holat === 'jarayon') q.appendChild(el('h2', '', nom + '’ga kirilmoqda…', 'Выполняется вход в ' + nom + '…'));
+    else if (holat === 'tayyor') { q.appendChild(el('h2', '', '✓ ' + nom + '’ga kirdingiz', '✓ Вы вошли в ' + nom)); q.appendChild(el('p', 'hy-izoh', 'Dasturga qayting. Bu sahifani yopişingiz mumkin.', 'Вернитесь в программу. Эту страницу можно закрыть.')); }
+    else if (holat === 'bekor') { q.appendChild(el('h2', '', 'Ulaniş bekor qilindi', 'Подключение отменено')); q.appendChild(el('p', 'hy-izoh', 'Bu sahifani yopişingiz mumkin.', 'Эту страницу можно закрыть.')); }
+    else { q.appendChild(el('h2', '', 'Kirib bölmadi', 'Не удалось войти')); q.appendChild(el('p', 'hy-izoh', 'Dasturda «Kiriş»ni qayta bosing.', 'Нажмите «Войти» в программе ещё раз.')); }
+    D.appendChild(q);
+  }
+  var dasturBajarildi = false;
+  function dasturDavom() {
+    if (dasturBajarildi) return;
+    if (QAYT) { dasturBajarildi = true; dasturChiz('jarayon'); location.replace(QAYT); return; }
+    if (ULASH) { dasturBajarildi = true; ulashDavom(); return; }
+    if (!DASTUR || !PORT || !HOLAT) return;
+    dasturBajarildi = true;
+    var nom = (P.get('nom') || '').replace(/[<>\u0000-\u001f]/g, ' ').slice(0, 60);
+    // Google kabi ruxsat: hisob kompyuterdagi dasturga faqat egasi «Ruxsat beriş»ni bossa ulanadi (begona havola orqali jim ulab bölmaydi)
+    D.textContent = ''; D.hidden = false;
+    var rq = el('div', 'qut hs-dk'), dn = DNOM[DASTUR];
+    rq.appendChild(el('h2', '', dn + ' hisobingizga ulanmoqçi', dn + ' хочет подключиться к вашему аккаунту'));
+    var ki = document.createElement('p'); ki.className = 'hy-izoh'; var kim = (men && (men.email || men.ism)) || (prof && (prof.email || prof.ism)) || ''; ki.textContent = kim + (kim && nom ? ' · ' : '') + (nom || ''); rq.appendChild(ki);
+    rq.appendChild(el('p', 'hy-izoh', 'Ruxsat bersangiz, ' + dn + ' şu kompyuterda ismingiz va rasmingizni körsatadi. Dastur ma’lumotlari hisobga yuborilmaydi. Istalgan payt «Qurilmalar va xavfsizlik» bölimida uzişingiz mumkin.', 'Если разрешите, ' + dn + ' покажет на этом компьютере ваше имя и фото. Данные программы в аккаунт не отправляются. Отключить можно в любой момент в разделе «Устройства и безопасность».'));
+    var tq = el('div', 'hs-tug'), ha = el('button', 'tugma asosiy', 'Ruxsat beriş', 'Разрешить'), yo = el('button', 'tugma', 'Bekor qiliş', 'Отмена');
+    ha.type = yo.type = 'button'; tq.appendChild(ha); tq.appendChild(yo); rq.appendChild(tq); D.appendChild(rq); ha.focus();
+    yo.addEventListener('click', function () { dasturChiz('bekor'); });
+    ha.addEventListener('click', function () { dasturChiz('jarayon'); dasturUla(nom); });
+  }
+  function ulashDavom() {
+    sor('/hisob/qurilma/malumot?kod=' + encodeURIComponent(ULASH)).then(function (j) {
+      if (j._kod !== 200 || !j.dastur_nom) { D.textContent = ''; var q = el('div', 'qut hs-dk'); q.appendChild(el('h2', '', 'Kod eskirgan yoki notöğri', 'Код устарел или неверен')); q.appendChild(el('p', 'hy-izoh', 'Dasturda «Kiriş»ni qayta bosing.', 'Нажмите «Войти» в программе ещё раз.')); D.appendChild(q); return; }
+      ULNOM = j.dastur_nom; D.textContent = ''; D.hidden = false;
+      var rq = el('div', 'qut hs-dk'), dn = j.dastur_nom;
+      rq.appendChild(el('h2', '', dn + ' hisobingizga ulanmoqçi', dn + ' хочет подключиться к вашему аккаунту'));
+      var ki = document.createElement('p'); ki.className = 'hy-izoh'; var kim = (men && (men.email || men.ism)) || ''; ki.textContent = kim + (kim ? ' · ' : '') + (j.nom || dn); rq.appendChild(ki);
+      var kd = el('p', 'hs-kod'); kd.textContent = ULASH; rq.appendChild(el('p', 'hy-izoh', 'Dasturdagi kod şu bilan bir xil ekanini tekşiring:', 'Убедитесь, что код в программе совпадает:')); rq.appendChild(kd);
+      var tq = el('div', 'hs-tug'), ha = el('button', 'tugma asosiy', 'Ruxsat beriş', 'Разрешить'), yo = el('button', 'tugma', 'Bekor qiliş', 'Отмена');
+      ha.type = yo.type = 'button'; tq.appendChild(ha); tq.appendChild(yo); rq.appendChild(tq); D.appendChild(rq);
+      function jav(rad) { ha.disabled = yo.disabled = true; sor('/hisob/qurilma/tasdiq', rad ? { kod: ULASH, rad: true } : { kod: ULASH }).then(function (r) { if (rad) return dasturChiz('bekor'); if (r.ok) dasturChiz('tayyor'); else dasturChiz('xato'); }).catch(function () { dasturChiz('xato'); }); }
+      ha.addEventListener('click', function () { jav(false); }); yo.addEventListener('click', function () { jav(true); });
+    }).catch(function () { dasturChiz('xato'); });
+  }
+  function dasturUla(nom) {
+    sor('/hisob/dastur/belgi', { dastur: DASTUR, nom: nom || DNOM[DASTUR] }).then(function (j) {
+      if (!j.belgi) { dasturChiz('xato'); return; }
+      // belgi faqat şu kompyuterning özidagi dasturga boradi (127.0.0.1) — boşqa manzilga yuborib bölmaydi
+      var qayt = 'http://127.0.0.1:' + PORT + '/th-hisob?belgi=' + encodeURIComponent(j.belgi) + '&holat=' + encodeURIComponent(HOLAT);
+      dasturChiz('tayyor');
+      var q = D.querySelector('.qut'); q.textContent = '';   // brauzer özi ötmasa — bitta tugma bilan
+      q.appendChild(el('h2', '', (DNOM[DASTUR] || '') + '’ga kirilmoqda…', 'Вход в ' + (DNOM[DASTUR] || '') + '…'));
+      q.appendChild(el('p', 'hy-izoh', 'Agar dastur özi kirmasa, pastdagi tugmani bosing.', 'Если программа не вошла сама, нажмите кнопку ниже.'));
+      var a = el('a', 'tugma asosiy', 'Dasturga qaytiş', 'Вернуться в программу'); a.href = qayt; q.appendChild(a);
+      location.replace(qayt);
+    }).catch(function () { dasturChiz('xato'); });
+  }
+
+  function holatQoy(m) {
+    men = m;
+    if (!men) { H.hidden = true; if (K.parentNode !== H.parentNode) H.parentNode.insertBefore(K, H.nextSibling); K.hidden = false; dasturChiz('kir'); if (!ILOVA) D.hidden = true; return; }
+    if (ILOVA) { H.hidden = true; K.hidden = true; var hmy = document.getElementById('kab-hamyon'); if (hmy) hmy.hidden = true; dasturDavom(); return; }
+    H.hidden = false; D.hidden = true; K.hidden = false;
+    document.title = (ru() ? 'Мой кабинет' : (document.documentElement.lang === 'uz-Cyrl' && window.thKir ? window.thKir('Kabinetim') : 'Kabinetim')) + ' — THE HISOBCHI';
+    NB.boshqaruv.hidden = !(men.egasi || men.operator || (men.xodim && men.xodim.length));
+    NB.jamoa.hidden = !men.egasi; NB.raqamlar.hidden = !men.egasi; if (men.egasi) { jamoaOl(); raqamOl(); }
+    if (!prof || prof.id !== men.id) prof = { id: men.id, ism: men.ism || men.nom || (men.tg_user ? '@' + men.tg_user : men.email), email: men.email, rasm: men.rasm, harf: ((men.ism || men.nom || men.email || men.tg_user || 'T')[0] || 'T').toUpperCase() };
+    xiz = xiz || prof.xizmatlar || null;
+    boshChiz(); tezChiz(); xizChiz(); tarifChiz(); qurChiz(); shaxsChiz(); holChiz(); bolimTanla();
+    profOl().then(googleYangila); qurOl();
+    var hm = document.getElementById('kab-hamyon'); if (hm && (hm.parentNode !== BOL.obuna || hm.nextSibling !== TRF)) BOL.obuna.insertBefore(hm, TRF);   // hamyon bölim boşida — balansdan kelgan odam darhol köradi
+    if (window.thHisobYangila) window.thHisobYangila();
+  }
+  var oxirgiId;
+  // server yoki tarmoq javob bermasa — böş sahifa emas, tuşunarli xabar (kabinet.js özi qayta urinadi)
+  document.addEventListener('th-men-xato', function () {
+    if (men) return; H.hidden = true; D.hidden = false; D.textContent = '';
+    var q = el('div', 'qut hs-dk'); q.appendChild(el('h2', '', 'Serverga ulanib bölmadi', 'Не удалось подключиться к серверу'));
+    q.appendChild(el('p', 'hy-izoh', 'Internet provayderingiz THE HISOBCHI serveriga ulanişni vaqtinça uzib turibdi. Sahifani yopmang — u bir neça soniyada özi qayta urinadi.', 'Ваш интернет-провайдер временно обрывает соединение с сервером THE HISOBCHI. Не закрывайте страницу — она сама повторит попытку через несколько секунд.'));
+    var b = el('button', 'tugma asosiy', 'Qayta urinish', 'Повторить'); b.type = 'button'; b.addEventListener('click', function () { location.reload(); }); q.appendChild(b);
+    D.appendChild(q);
+  });
+  // Google'dagi ism va rasm: kabinet oçilganda kuniga bir marta jim yangilanadi (faqat şu hisobga ulangan Google hisobi bölsa)
+  function googleYangila() {
+    var S = window.TH_KABINET || {}; if (!S.google || !prof || !prof.google) return;
+    var k = 'thGoogleT'; try { if (Date.now() - Number(localStorage.getItem(k) || 0) < 24 * 3600 * 1000) return; localStorage.setItem(k, String(Date.now())); } catch (e) { return; }
+    function bosh() {
+      try {
+        window.google.accounts.id.initialize({ client_id: S.google, auto_select: true, cancel_on_tap_outside: true, use_fedcm_for_prompt: true,
+          callback: function (r) { sor('/hisob/google-yangila', { credential: r.credential }).then(function (j) { if (j.ok && j.profil) { prof = Object.assign(prof || {}, j.profil); profSaqla(); boshChiz(); } }).catch(function () {}); } });
+        window.google.accounts.id.prompt();
+      } catch (e) {}
+    }
+    if (window.google && window.google.accounts) bosh(); else { var sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true; sc.onload = bosh; document.head.appendChild(sc); }
+  }
+  document.addEventListener('th-men', function (e) { var m = e.detail || null; var id = m ? m.id : null;
+    if (!m && belgi() && oxirgiId === undefined) return;   // sahifa endi oçildi, hisob tekşirilmoqda — kiriş formasi miltillamasin
+    if (m && id === oxirgiId) { men = m; NB.boshqaruv.hidden = !(men.egasi || men.operator || (men.xodim && men.xodim.length)); NB.jamoa.hidden = !men.egasi; NB.raqamlar.hidden = !men.egasi; bolimTanla(); return; } oxirgiId = id; holatQoy(m); });
+  if (ILOVA && !belgi()) dasturChiz('kir');
+  if (belgi()) { K.hidden = true; if (ILOVA) dasturChiz('jarayon'); else if (prof && prof.ism) { H.hidden = false; boshChiz(); bolimTanla(); } }   // kirgan foydalanuvçi uçun darhol (miltillamasin)
+})();

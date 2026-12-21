@@ -1,0 +1,2 @@
+{"name":"THIjara — ijara hisobi","short_name":"THIjara","id":"./","start_url":"./index.html","scope":"./","display":"standalone","background_color":"#f4f4ee","theme_color":"#1F6F78","lang":"uz",
+"icons":[{"src":"belgi-192.png","sizes":"192x192","type":"image/png"},{"src":"belgi-512.png","sizes":"512x512","type":"image/png"},{"src":"belgi-mask-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"},{"src":"belgi.svg","sizes":"any","type":"image/svg+xml"}]}

@@ -1,0 +1,122 @@
+/* THE HISOBCHI sayti — hamkor mutaxassislar katalogi.
+   Har yo'nalish uchun:
+     nom / nom_ru, izoh / izoh_ru — sarlavha va izoh;
+     oz: true      — tepada «THE HISOBCHI — o'z xizmatimiz» bloki chiqadi (faqat o'zimiz qiladigan xizmatlarda);
+     rasmiy: {...} — tepada «THE HISOBCHI rasmiy hamkori» bloki (nom, izoh, izoh_ru, tg); bo'lmasa null;
+     royxat: [...] — hamkorlar: nom, shahar, shahar_ru, tur, tur_ru, tg (https://t.me/...), tek (tekshirilgan), yuqori (pullik yuqori o'rin).
+   Yuqori o'rinlar soni cheklangan (3 ta); talabgor ko'p bo'lsa va qolgan hamma — tartib har kuni o'zi almashadi. */
+window.TH_HAMKOR = {
+  "yuqori_soni": 3,
+  "yonalish": {
+    "buxgalteriya": {
+      "nom": "Buxgalteriya",
+      "nom_ru": "Бухгалтерия",
+      "izoh": "Mutaxassisni özingiz tanlang va töğridan-töğri kelişing.",
+      "izoh_ru": "Выберите специалиста сами и договоритесь напрямую.",
+      "oz": true,
+      "tavsif": "Korxona hisobini boşidan oxirigaça yuritiş: birlamçi hujjatlar, provodkalar, balans.",
+      "tavsif_ru": "Ведение учёта компании от начала до конца: первичные документы, проводки, баланс.",
+      "rasmiy": null,
+      "royxat": []
+    },
+    "soliq-hisobotlari": {
+      "nom": "Soliq hisobotlari",
+      "nom_ru": "Налоговая отчётность",
+      "izoh": "Mutaxassisni özingiz tanlang va töğridan-töğri kelişing.",
+      "izoh_ru": "Выберите специалиста сами и договоритесь напрямую.",
+      "oz": true,
+      "tavsif": "Barça soliq hisobotlarini öz vaqtida tayyorlaş va topşiriş. Muddat va jarima haqida öylamaysiz.",
+      "tavsif_ru": "Подготовка и сдача всех налоговых отчётов в срок. Вам не нужно думать о сроках и штрафах.",
+      "rasmiy": null,
+      "royxat": []
+    },
+    "kadr-va-ish-haqi": {
+      "nom": "Kadr va iş haqi",
+      "nom_ru": "Кадры и зарплата",
+      "izoh": "Mutaxassisni özingiz tanlang va töğridan-töğri kelişing.",
+      "izoh_ru": "Выберите специалиста сами и договоритесь напрямую.",
+      "oz": true,
+      "tavsif": "Işga qabul, böşatiş, ta’til buyruqlari, mehnat şartnomalari va oylik hisob-kitobini yuritiş.",
+      "tavsif_ru": "Приём, увольнение, приказы об отпусках, трудовые договоры и расчёт заработной платы.",
+      "rasmiy": null,
+      "royxat": []
+    },
+    "tekshiruv-va-xulosa": {
+      "nom": "Tekşiruv va xulosa",
+      "nom_ru": "Проверка и заключение",
+      "izoh": "Mutaxassisni özingiz tanlang va töğridan-töğri kelişing.",
+      "izoh_ru": "Выберите специалиста сами и договоритесь напрямую.",
+      "oz": true,
+      "tavsif": "Korxona hujjatlari va hisobini tekşiriş, xatolar va xavflar böyiça yozma xulosa.",
+      "tavsif_ru": "Проверка документов и учёта компании, письменное заключение об ошибках и рисках.",
+      "rasmiy": null,
+      "royxat": []
+    },
+    "huquqiy-xizmat": {
+      "nom": "Huquqiy xizmat",
+      "nom_ru": "Юридические услуги",
+      "izoh": "Mutaxassisni özingiz tanlang va töğridan-töğri kelişing.",
+      "izoh_ru": "Выберите специалиста сами и договоритесь напрямую.",
+      "oz": true,
+      "tavsif": "Şartnoma, nizom, buyruq va boşqa hujjatlarni tayyorlaş, biznes böyiça yuridik maslahat.",
+      "tavsif_ru": "Подготовка договоров, уставов, приказов и других документов, консультации по вопросам бизнеса.",
+      "rasmiy": null,
+      "royxat": []
+    },
+    "bojxona-tif": {
+      "nom": "Bojxona (TIF)",
+      "nom_ru": "Таможня (ВЭД)",
+      "izoh": "Mutaxassisni özingiz tanlang va töğridan-töğri kelişing.",
+      "izoh_ru": "Выберите специалиста сами и договоритесь напрямую.",
+      "oz": false,
+      "tavsif": "Import va eksport uçun bojxona deklaratsiyalari va taşqi savdo hujjatlari.",
+      "tavsif_ru": "Таможенные декларации и внешнеторговые документы для импорта и экспорта.",
+      "rasmiy": null,
+      "royxat": []
+    },
+    "tenderlar": {
+      "nom": "Tenderlar",
+      "nom_ru": "Тендеры",
+      "izoh": "Mutaxassisni özingiz tanlang va töğridan-töğri kelişing.",
+      "izoh_ru": "Выберите специалиста сами и договоритесь напрямую.",
+      "oz": false,
+      "tavsif": "Davlat xaridlari va tenderlarni kuzatiş, mosini topiş, ariza va hujjatlarni tayyorlaş.",
+      "tavsif_ru": "Отслеживание госзакупок и тендеров, подбор подходящих, подготовка заявок и документов.",
+      "rasmiy": null,
+      "royxat": []
+    },
+    "intellektual-mulk": {
+      "nom": "Intellektual mulk",
+      "nom_ru": "Интеллектуальная собственность",
+      "izoh": "Mutaxassisni özingiz tanlang va töğridan-töğri kelişing.",
+      "izoh_ru": "Выберите специалиста сами и договоритесь напрямую.",
+      "oz": false,
+      "tavsif": "Brend va nomni himoyalaş: nom band emasligini tekşiriş, tovar belgisini röyxatdan ötkaziş va muddatlarini kuzatib boriş.",
+      "tavsif_ru": "Защита бренда и названия: проверка, свободно ли имя, регистрация товарного знака и контроль сроков.",
+      "rasmiy": null,
+      "royxat": []
+    },
+    "ruxsatnomalar": {
+      "nom": "Ruxsatnomalar",
+      "nom_ru": "Разрешения",
+      "izoh": "Mutaxassisni özingiz tanlang va töğridan-töğri kelişing.",
+      "izoh_ru": "Выберите специалиста сами и договоритесь напрямую.",
+      "oz": false,
+      "tavsif": "Litsenziya va sertifikat olişda hujjat tayyorlaş va kuzatib boriş.",
+      "tavsif_ru": "Подготовка документов и сопровождение при получении лицензий и сертификатов.",
+      "rasmiy": null,
+      "royxat": []
+    },
+    "korxona-ochish": {
+      "nom": "Korxona oçiş",
+      "nom_ru": "Открытие компании",
+      "izoh": "Mutaxassisni özingiz tanlang va töğridan-töğri kelişing.",
+      "izoh_ru": "Выберите специалиста сами и договоритесь напрямую.",
+      "oz": false,
+      "tavsif": "YaTT yoki MÇJ sifatida röyxatdan ötiş: korxona nomi böş yoki bandligini tekşiriş va nomni oldindan zaxiraga oliş.",
+      "tavsif_ru": "Регистрация ИП или ООО: проверка, свободно ли название компании, и его предварительное резервирование.",
+      "rasmiy": null,
+      "royxat": []
+    }
+  }
+};
