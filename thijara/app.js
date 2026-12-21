@@ -835,6 +835,9 @@
   }
   var BRAUZERDA = !window.thBaza && !(window.matchMedia && matchMedia('(display-mode: standalone)').matches) && !navigator.standalone, IMENYU = false;
   var SAYT = SAYTDA ? '' : 'https://thehisobchi.uz';
+  // Tepadagi til tugmasi — hisob (kabinet) tugmasi yonida, barça TH dasturlarida bir xil joyda (2026-12-21)
+  function tilChiz() { var J = $('tilJoy'); if (!J) return;
+    J.innerHTML = '<label class="tiltepa" title="Til · Тил · Язык · Language"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9s1.3-6.4 3.8-9z"/></svg><select data-til aria-label="Til · Тил · Язык · Language">' + [['uz', 'Özbekça'], ['kiril', 'Ўзбекча'], ['ru', 'Русский'], ['en', 'English']].map(function (t) { return '<option value="' + t[0] + '"' + ((window.THtil || 'uz') === t[0] ? ' selected' : '') + ' data-asl>' + t[1] + '</option>'; }).join('') + '</select></label>'; }
   function ilovaChiz() { var J = $('ilovaJoy'); if (J) J.textContent = ''; }   // dasturlar ro'yxati hisob oynasida körsatilmaydi — Google kabi; hammasi kabinetda (2026-12-20)
 
   document.addEventListener('click', function (ev) { if (IMENYU && !ev.target.closest('#ilovaJoy')) { IMENYU = false; ilovaChiz(); } });
@@ -865,6 +868,7 @@
       else if (j._kod === 401) hisobQoy(null);
     }).catch(function () { setTimeout(function () { hisobOxirgi = 0; hisobYangila(false); }, 20000); });   // internet provayderi ulanişni uzsa — 20 soniyadan söng yana
   }
+  tilChiz();
   setTimeout(function () { hisobChiz(); hisobYangila(true); }, 300);
   setInterval(function () { hisobYangila(false); }, 120000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) hisobYangila(false); });

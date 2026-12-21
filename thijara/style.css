@@ -147,3 +147,7 @@ body.darvozada .hskir{display:none}
 .darvoza-til{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:6px 6px 6px 12px;border:1px solid var(--ch,#E3E0CC);border-radius:999px;color:var(--zt,#5C5D44);font-size:14px}
 .darvoza-til select{border:0;background:transparent;font:inherit;color:inherit;padding:2px 4px;cursor:pointer}
 .darvoza-til:focus-within{outline:2px solid #1F6F78;outline-offset:2px}
+
+.tiltepa{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 4px 0 11px;border:1px solid rgba(255,255,255,.75);border-radius:999px;color:#fff;cursor:pointer;box-sizing:border-box}.tiltepa:hover{background:rgba(255,255,255,.14)}.tiltepa:focus-within{outline:2px solid #fff;outline-offset:2px}.tiltepa svg{flex:0 0 16px}.tiltepa select{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:#fff;font:inherit;font-size:14px;font-weight:600;padding:0 20px 0 2px;height:32px;cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 9px) 52%,calc(100% - 5px) 52%;background-size:4px 4px;background-repeat:no-repeat}.tiltepa select option{color:#23241A;background:#fff}
+body.darvozada #tilJoy{display:none}
+@media (max-width:700px){header .yangi{margin-left:auto}.tiltepa{padding:0 2px 0 8px;height:34px}.tiltepa select{font-size:13px;padding-right:18px}}
