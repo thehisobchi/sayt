@@ -1705,6 +1705,12 @@ a.mn-ti .mn-n, html[data-tema="tun"] a.mn-ti .mn-n, html[data-tema="tun"] .mn-pl
 html[data-tema="tun"] a.mn-ti { box-shadow: 0 0 0 1px #3A3C2B; }
 .es-m { justify-content: flex-end; }
 a.mn-ti .mn-wm { max-height: 66px; max-width: 86%; }
+/* kartochka: nom markazda, fon biroz to'qroq qaymoq */
+a.mn-ti .mn-pf { justify-content: center; text-align: center; }
+a.mn-ti .mn-n { text-align: center; width: 100%; }
+.mn-pw, html[data-tema="tun"] .mn-pw, a.mn-ti, html[data-tema="tun"] a.mn-ti { background: #ECE4CB; }
+a.mn-ti .mn-pf, html[data-tema="tun"] a.mn-ti .mn-pf { border-top-color: rgba(60,58,30,.16); }
+a.mn-ti .mn-pf { padding-left: 16px; padding-right: 16px; }
 /* TUN:BOSH — avtomatik, qo'lda o'zgartirmang (tun_yasa.py) */
 html[data-tema="tun"] header.bosh { background: #5C5E28; }
 html[data-tema="tun"] .qidir input { background: #222419; }
