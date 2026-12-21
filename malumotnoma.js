@@ -1,0 +1,19 @@
+/* THE HISOBCHI — Ma'lumotnoma sahifasi (2026-12-22): qidiruv va rekvizitni nusxalash. */
+(function () {
+  'use strict';
+  var q = document.getElementById('mn-q'); if (!q) return;
+  var K = Array.prototype.slice.call(document.querySelectorAll('.mn-k')), yoq = document.getElementById('mn-yoq');
+  function norm(s) { return String(s || '').toLowerCase().replace(/[‘’ʻʼ'`"“”]/g, '').replace(/\s+/g, ' ').trim(); }
+  q.addEventListener('input', function () {
+    var v = norm(q.value), n = 0;
+    K.forEach(function (k) { var ok = !v || norm(k.getAttribute('data-q') + ' ' + k.textContent).indexOf(v) !== -1; k.hidden = !ok; if (ok) n++; });
+    if (yoq) yoq.hidden = n > 0;
+    Array.prototype.forEach.call(document.querySelectorAll('.mn-g'), function (g) { g.hidden = !!v && !g.querySelector('.mn-k:not([hidden])'); });
+  });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.mn-c'); if (!b) return;
+    var t = b.getAttribute('data-c'), asl = b.textContent;
+    function tayyor() { b.classList.add('ok'); b.textContent = '✓'; setTimeout(function () { b.classList.remove('ok'); b.textContent = asl; }, 1400); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(tayyor, function () {});
+  });
+})();
