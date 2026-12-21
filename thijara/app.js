@@ -762,7 +762,9 @@
     document.body.classList.add('darvozada');   // kirilmaguncha «+ Yangi» va böş bölimlar körinmaydi
     J.innerHTML = '<div class="panel darvoza"><img class="darvoza-b" src="belgi.svg" alt="" width="64" height="64"><h1>THIjara\'ga xuş kelibsiz</h1><p>Ma\'lumotlaringizni köriş uçun THE HISOBCHI hisobingizga kiring. Bitta kompyuterda bir neçta kişi işlasa, har kim faqat öz obyekt va şartnomalarini köradi.</p>' +
       '<div class="tugmalar"><button class="btn" data-act="hisobKir"' + (KIRMOQDA ? ' disabled' : '') + '>' + (KIRMOQDA ? 'Kutilmoqda…' : 'THE HISOBCHI hisobi bilan kiriş') + '</button></div>' +
-      '<p class="izoh">Ma\'lumotlar şu qurilmada saqlanadi, hisobga yuborilmaydi.</p></div>';
+      '<p class="izoh">Ma\'lumotlar şu qurilmada saqlanadi, hisobga yuborilmaydi.</p>' +
+      // kirişdan oldin ham til tanlanadi — bitta tugma, ro'yxatdan tanlaş (2026-12-21)
+      '<label class="darvoza-til"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9s1.3-6.4 3.8-9z"/></svg><select data-til aria-label="Til · Тил · Язык · Language">' + [['uz', 'Özbekça (lotin)'], ['kiril', 'Ўзбекча (кирилл)'], ['ru', 'Русский'], ['en', 'English']].map(function (t) { return '<option value="' + t[0] + '"' + ((window.THtil || 'uz') === t[0] ? ' selected' : '') + ' data-asl>' + t[1] + '</option>'; }).join('') + '</select></label></div>';
   }
   function eskiTekshir() {   // hisoblarga ajratilmagan eski umumiy baza — bir marta, egasi biriktiradi
     if (B.eskiRad || B.obyektlar.length || B.shartnomalar.length) return;
