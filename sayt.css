@@ -1698,6 +1698,13 @@ html[data-tema="tun"] .mn-fwj { background: #F4EFDD; border-radius: 8px; padding
 a.mn-ti .mn-pw { border-radius: 16px 16px 0 0; height: 96px; }
 a.mn-ti .mn-pf { padding: 10px 16px 12px; min-height: 58px; }
 a.mn-ti .mn-wm { max-height: 54px; }
+/* Idora plitalari: logo va nom bitta qaymoq plitada — kun va tun rejimida bir xil (Bratan, 2026-12-22) */
+a.mn-ti, html[data-tema="tun"] a.mn-ti { background: #F4EFDD; color: #22231A; }
+a.mn-ti .mn-pf, html[data-tema="tun"] a.mn-ti .mn-pf { border-top: 1px solid rgba(60,58,30,.12); background: transparent; }
+a.mn-ti .mn-n, html[data-tema="tun"] a.mn-ti .mn-n, html[data-tema="tun"] .mn-pli .mn-pf .mn-n { color: #22231A; }
+html[data-tema="tun"] a.mn-ti { box-shadow: 0 0 0 1px #3A3C2B; }
+.es-m { justify-content: flex-end; }
+a.mn-ti .mn-wm { max-height: 66px; max-width: 86%; }
 /* TUN:BOSH — avtomatik, qo'lda o'zgartirmang (tun_yasa.py) */
 html[data-tema="tun"] header.bosh { background: #5C5E28; }
 html[data-tema="tun"] .qidir input { background: #222419; }
