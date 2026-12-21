@@ -6,6 +6,7 @@
    Matnlar sayt yozuvida (yangi alifbo), sayt.js boşqa yozuvga ögiradi. Ism va poçta ögirilmaydi. */
 (function () {
   'use strict';
+  var ISM = function (x) { return window.thIsm ? window.thIsm(x) : String(x == null ? '' : x); };   // ism/nom ögirilmasin (2026-12-22)
   var K = document.getElementById('kabinet'); if (!K) return;
   window.thHisobQobiq = true;
   var P = new URLSearchParams(location.search);
@@ -235,7 +236,7 @@
     if (jband) return; jband = true; jamoaChiz();
     sor('/admin/xodim', { raqam: raqam, ruxsatlar: rl }).then(function (j) {
       jband = false;
-      jxabar = j.ok ? { ok: 1, uz: ok[0].replace('{n}', j.nom || raqam), ru: ok[1].replace('{n}', j.nom || raqam) }
+      jxabar = j.ok ? { ok: 1, uz: ok[0].replace('{n}', ISM(j.nom || raqam)), ru: ok[1].replace('{n}', ISM(j.nom || raqam)) }
         : j.xato === 'topilmadi' ? { uz: 'Bunday TH-raqamli foydalanuvçi topilmadi. Avval u saytga Google yoki Telegram orqali kirib, kabinetidagi TH-raqamini sizga aytsin.', ru: 'Пользователь с таким TH-номером не найден. Пусть сначала войдёт на сайт через Google или Telegram и сообщит вам свой TH-номер из кабинета.' }
         : j.xato === 'ruxsat-tanlanmagan' ? { uz: 'Kamida bitta lavozim yoki ruxsat tanlang.', ru: 'Выберите хотя бы одну должность или право.' }
         : { uz: 'Saqlab bölmadi. Qayta urinib köring.', ru: 'Не удалось сохранить. Попробуйте ещё раз.' };
@@ -264,7 +265,7 @@
       var oc = el('button', 'kich xavf', 'Jamoadan çiqariş', 'Исключить'); oc.type = 'button'; oc.disabled = jband;
       oc.addEventListener('click', function () {
         if (!confirm(ru() ? x.nom + ' больше не будет сотрудником. Его личный аккаунт останется. Продолжить?' : x.nom + ' endi xodim bölmaydi. Uning şaxsiy hisobi saqlanadi. Davom etilsinmi?')) return;
-        jband = true; sor('/admin/xodim/ochir', { raqam: x.raqam }).then(function () { jband = false; jxabar = { ok: 1, uz: x.nom + ' jamoadan çiqarildi.', ru: x.nom + ' исключён из команды.' }; jamoaOl(); }).catch(function () { jband = false; jamoaChiz(); });
+        jband = true; sor('/admin/xodim/ochir', { raqam: x.raqam }).then(function () { jband = false; jxabar = { ok: 1, uz: ISM(x.nom) + ' jamoadan çiqarildi.', ru: ISM(x.nom) + ' исключён из команды.' }; jamoaOl(); }).catch(function () { jband = false; jamoaChiz(); });
       });
       r.appendChild(tz); r.appendChild(oc); g.appendChild(r);
     });

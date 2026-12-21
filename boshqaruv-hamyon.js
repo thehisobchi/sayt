@@ -4,6 +4,7 @@
    Matnlar ikki tilda (data-uz yangi alifboda / data-ru) — sayt.js tanlangan yozuv va tilga o'giradi. sayt.js dan OLDIN ulanadi. */
 (function () {
   'use strict';
+  var ISM = function (x) { return window.thIsm ? window.thIsm(x) : String(x == null ? '' : x); };   // ism/nom ögirilmasin (2026-12-22)
   var J = document.getElementById('bosh-hamyon'); if (!J) return;
   var D = null, xabar = null, izla = '', tanlangan = {}, ochiq = {}, tarixlar = {}, bonusKut = false, band = false, bonusQiymat = { s: '', c: '' };
   function til() { return /^(ru|en)$/.test(document.documentElement.lang) ? 'ru' : 'uz'; }
@@ -92,7 +93,7 @@
     var g = h.tek ? el('button', 'kich', 'Belgini olib taşlaş', 'Снять отметку') : el('button', 'kich', 'Hujjatlar tekşirildi — belgi beriş', 'Документы проверены — выдать отметку'); g.type = 'button';
     g.addEventListener('click', function () {
       if (h.tek) { ochiq[h.id] = ochiq[h.id] === 'ol' ? 0 : 'ol'; chiz(); return; }
-      amal('/admin/galochka', { id: h.id, amal: 'ber' }, g, function (j) { return j.yondi ? { uz: '✓ ' + h.nom + ': belgi yondi.', ru: '✓ ' + h.nom + ': отметка включена.' } : { uz: h.nom + ': belgiga ruxsat berildi. Hamyonda ' + som(D.narx) + ' söm bölganda özi yonadi.', ru: h.nom + ': отметка разрешена. Включится сама, когда на кошельке будет ' + som(D.narx) + ' сум.' }; });
+      amal('/admin/galochka', { id: h.id, amal: 'ber' }, g, function (j) { return j.yondi ? { uz: '✓ ' + ISM(h.nom) + ': belgi yondi.', ru: '✓ ' + ISM(h.nom) + ': отметка включена.' } : { uz: ISM(h.nom) + ': belgiga ruxsat berildi. Hamyonda ' + som(D.narx) + ' söm bölganda özi yonadi.', ru: ISM(h.nom) + ': отметка разрешена. Включится сама, когда на кошельке будет ' + som(D.narx) + ' сум.' }; });
     });
     var p = el('button', 'kich', 'Kiritiş / yechiş', 'Внести / списать'); p.type = 'button'; p.addEventListener('click', function () { ochiq[h.id] = ochiq[h.id] === 'pul' ? 0 : 'pul'; chiz(); });
     var t = ochiq[h.id] === 'tarix' ? el('button', 'kich', 'Tarixni yopiş', 'Скрыть историю') : el('button', 'kich', 'Tarix', 'История'); t.type = 'button';
@@ -113,8 +114,8 @@
         if (ye && sm > bor) { xabar = { x: 1, uz: 'Balansda ' + som(bor) + ' söm bor — undan ortiq yechib bölmaydi.', ru: 'На балансе ' + som(bor) + ' сум — больше списать нельзя.' }; chiz(); return; }
         if (ye && !window.confirm(ru ? h.nom + ': списать ' + som(sm) + ' сум с ' + bn + ' баланса?\n\nПричина: ' + iz.value.trim() + '\n\nСпециалист получит сообщение с причиной. Запись в истории не удаляется.' : h.nom + ': ' + bn + ' balansdan ' + som(sm) + ' söm yechib olinsinmi?\n\nSababi: ' + iz.value.trim() + '\n\nMutaxassisga sababi bilan xabar boradi. Tarixdagi yozuv öçirilmaydi.')) return;
         amal('/admin/hamyon', { id: h.id, summa: sm, amal: A.amal, balans: A.bal, izoh: iz.value.trim() }, sb, function (j) { ochiq[h.id] = 0; delete pulAmal[h.id]; delete tarixlar[h.id];
-          return ye ? { uz: h.nom + ': ' + bn + ' balansdan ' + som(sm) + ' söm yechib olindi. Mutaxassisga sababi bilan xabar ketdi.', ru: h.nom + ': с ' + bn + ' баланса списано ' + som(sm) + ' сум. Специалисту отправлена причина.' }
-            : { uz: h.nom + ': ' + bn + ' balansga ' + som(sm) + ' söm kiritildi.' + (j.yondi ? ' Belgi yondi.' : '') + ' Mutaxassisga botda xabar ketdi.', ru: h.nom + ': на ' + bn + ' баланс внесено ' + som(sm) + ' сум.' + (j.yondi ? ' Отметка включена.' : '') + ' Специалисту отправлено сообщение.' }; });
+          return ye ? { uz: ISM(h.nom) + ': ' + bn + ' balansdan ' + som(sm) + ' söm yechib olindi. Mutaxassisga sababi bilan xabar ketdi.', ru: ISM(h.nom) + ': с ' + bn + ' баланса списано ' + som(sm) + ' сум. Специалисту отправлена причина.' }
+            : { uz: ISM(h.nom) + ': ' + bn + ' balansga ' + som(sm) + ' söm kiritildi.' + (j.yondi ? ' Belgi yondi.' : '') + ' Mutaxassisga botda xabar ketdi.', ru: ISM(h.nom) + ': на ' + bn + ' баланс внесено ' + som(sm) + ' сум.' + (j.yondi ? ' Отметка включена.' : '') + ' Специалисту отправлено сообщение.' }; });
       });
       var bk0 = el('button', 'tg-b', 'Bekor qiliş', 'Отмена'); bk0.type = 'button'; bk0.addEventListener('click', function () { ochiq[h.id] = 0; delete pulAmal[h.id]; chiz(); });
       var qr = el('div', 'bh-f'); qr.appendChild(s); qr.appendChild(iz); qr.appendChild(sb); qr.appendChild(bk0); f.appendChild(qr); li.appendChild(f);
@@ -124,7 +125,7 @@
       var f2 = el('div', 'bh-f'), sbb = kirit('', 'Sababi (hamkorga yuboriladi)', 'Причина (будет отправлена партнёру)'); sbb.maxLength = 200;
       var ob = el('button', 'tg-a ogoh', 'Belgini olib taşlaş', 'Снять отметку'); ob.type = 'button';
       var bk = el('button', 'tg-b', 'Bekor qiliş', 'Отмена'); bk.type = 'button'; bk.addEventListener('click', function () { ochiq[h.id] = 0; chiz(); });
-      ob.addEventListener('click', function () { amal('/admin/galochka', { id: h.id, amal: 'ol', sabab: sbb.value.trim() }, ob, function () { ochiq[h.id] = 0; return { uz: h.nom + ': belgi olib taşlandi.', ru: h.nom + ': отметка снята.' }; }); });
+      ob.addEventListener('click', function () { amal('/admin/galochka', { id: h.id, amal: 'ol', sabab: sbb.value.trim() }, ob, function () { ochiq[h.id] = 0; return { uz: ISM(h.nom) + ': belgi olib taşlandi.', ru: ISM(h.nom) + ': отметка снята.' }; }); });
       f2.appendChild(sbb); f2.appendChild(ob); f2.appendChild(bk); li.appendChild(f2);
     }
     if (ochiq[h.id] === 'tarix') {

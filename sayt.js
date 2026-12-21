@@ -12,7 +12,8 @@
   var YAKKA = !!document.querySelector('.til a[href^="?"]');   // faqat ildizda bo'lgan sahifa (kabinet): til joyida almashadi
   var EN = SAHIFA_TIL === 'en';   // inglizça (2026-12-21): ruscha matn asosida, data-en yoki en.js lug'ati bilan
   var til = (SAHIFA_TIL === 'ru' || EN) ? 'ru' : 'uz', yozuv = (SAHIFA_TIL === 'ru' || EN) ? 'yn' : SAHIFA_TIL;
-  var HIMOYA = /https?:\/\/\S+|\b(?:[a-z0-9-]+\.)+(?:uz|com|ru|org|net)\b|[\w.+-]+@[\w-]+\.[\w.]+|@\w+|\bTHE HISOBCHI\b|\bthehisobchi(?:\.uz)?\b|\bITECHNOLOGY\b|\bTH[A-Z][A-Za-z]*\b|\bTH(?=[-\s])|\bVIP\b|\bE-IMZO\b|\bUzQR\b|\bIFRS\b|\b(?:Office|Word|Excel|PowerPoint|PDF|Windows|Telegram|Google|Instagram|YouTube|Android|iOS|OLX|QR|API|Jost|Payme|Click|Uzum|Didox|GitHub|Facebook|Gmail|Viber|WhatsApp|Linux|macOS|ChatGPT|Microsoft|Cloudflare|username|email|e-mail|HTTPS|HTML|ID|IP|IT|SMS|TH)\b|\b(?:I{1,3}|IV|VI{0,3}|IX|X)\b|\b[A-Za-z]*(?:w|c(?!h))[A-Za-z]*\b/g;
+  // \u2068…\u2069 (ko'rinmas «ajratiş» belgilari) ichidagi matn — foydalanuvçi kiritgan ism/nom: hech qaysi yozuvga ögirilmaydi (Bratan, 2026-12-22)
+  var HIMOYA = /\u2068[^\u2069]*\u2069|https?:\/\/\S+|\b(?:[a-z0-9-]+\.)+(?:uz|com|ru|org|net)\b|[\w.+-]+@[\w-]+\.[\w.]+|@\w+|\bTHE HISOBCHI\b|\bthehisobchi(?:\.uz)?\b|\bITECHNOLOGY\b|\bTH[A-Z][A-Za-z]*\b|\bTH(?=[-\s])|\bVIP\b|\bE-IMZO\b|\bUzQR\b|\bIFRS\b|\b(?:Office|Word|Excel|PowerPoint|PDF|Windows|Telegram|Google|Instagram|YouTube|Android|iOS|OLX|QR|API|Jost|Payme|Click|Uzum|Didox|GitHub|Facebook|Gmail|Viber|WhatsApp|Linux|macOS|ChatGPT|Microsoft|Cloudflare|username|email|e-mail|HTTPS|HTML|ID|IP|IT|SMS|TH)\b|\b(?:I{1,3}|IV|VI{0,3}|IX|X)\b|\b[A-Za-z]*(?:w|c(?!h))[A-Za-z]*\b/g;
   function parcha(s, f) { var o = '', i = 0, m; HIMOYA.lastIndex = 0; while ((m = HIMOYA.exec(s))) { o += f(s.slice(i, m.index)) + m[0]; i = m.index + m[0].length; } return o + f(s.slice(i)); }
   var QOLSIN = { MChJ: 1, JShDS: 1, JShShIR: 1, YaTT: 1, JShSh: 1 };
   function lat1(t) {
@@ -49,6 +50,7 @@
   }
   function thKir(s) { return parcha(thLat(s), function (t) { return kir1(lug(t)); }); }
   window.thLat = thLat; window.thKir = thKir;
+  window.thIsm = function (x) { x = String(x == null ? '' : x); return x ? '\u2068' + x.replace(/[\u2068\u2069]/g, '') + '\u2069' : x; };
   function uzMatn(s) { return yozuv === 'oz' ? thKir(s) : s; }
   function bitta(el) {
     if (til === 'ru') { if (EN && el.hasAttribute('data-en')) el.textContent = el.getAttribute('data-en'); else if (el.hasAttribute('data-ru')) el.textContent = EN && window.thEn ? window.thEn(el.getAttribute('data-ru')) : el.getAttribute('data-ru'); return; }
