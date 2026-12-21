@@ -3,49 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: https:; connect-src 'self' https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <title>THIjara — Google Disk</title>
 <link rel="icon" href="belgi.svg">
 <style>
 body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f4ee;font:16px/1.5 system-ui,"Segoe UI",Arial,sans-serif;color:#23251a}
 .k{background:#fff;border:1px solid #dcdccb;border-radius:20px;padding:32px 36px;max-width:460px;margin:16px;text-align:center}
+.b{width:56px;height:56px;margin:0 auto 14px;display:block}
 h1{font-size:22px;font-weight:600;margin:0 0 10px;color:#155058}
 p{margin:0 0 18px;color:#66684f}
+.iz{font-size:14px;margin-top:-8px}
 button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:12px 22px;background:#155058;color:#fff;cursor:pointer}
 button:disabled{opacity:.5;cursor:default}
 button:focus-visible{outline:3px solid #9cc3c8;outline-offset:2px}
 .x{color:#a03a2a}
+.ok{color:#1d6b3a}
 </style>
 </head>
 <body>
 <div class="k">
+  <img class="b" src="belgi.svg" alt="">
   <h1>THIjara → Google Disk</h1>
-  <p id="m">Zaxira nusxani Google Diskingizga saqlash uchun ruxsat bering. THIjara Diskingizda faqat o'zi yaratgan zaxira faylini ko'radi va yangilaydi — boshqa fayllaringizga tegmaydi.</p>
-  <p style="font-size:14px;margin-top:-8px">Ruxsat tugaguncha THIjara dasturi ochiq tursin.</p>
-  <button id="b" disabled>Google bilan ruxsat berish</button>
+  <p id="m" aria-live="polite"></p>
+  <p class="iz" id="iz"></p>
+  <button id="b" disabled></button>
 </div>
-<script src="https://accounts.google.com/gsi/client" async onload="tayyor()"></script>
-<script>
-var CID = '1064358932314-qc3e0l8lvp3hfjefqek4b7v50c7ajr06.apps.googleusercontent.com';
-var q = new URLSearchParams(location.search), PORT = q.get('port') || '', HOLAT = q.get('holat') || '', HINT = /^[^\s@<>"']+@[^\s@<>"']+$/.test(q.get('hint') || '') ? q.get('hint') : '', m = document.getElementById('m'), b = document.getElementById('b');
-var togri = /^\d{2,5}$/.test(PORT) && /^[0-9a-f]{48}$/.test(HOLAT);
-function xato(t) { m.textContent = t; m.className = 'x'; b.disabled = true; }
-if (!togri) xato("Bu sahifa THIjara dasturidan ochiladi: dasturda Sozlamalar → «Google Diskka saqlash»ni bosing.");
-function tayyor() {
-  if (!togri) return;
-  var tc = google.accounts.oauth2.initTokenClient({
-    client_id: CID, scope: 'https://www.googleapis.com/auth/drive.file', hint: HINT || undefined,
-    callback: function (r) {
-      if (r.error || !r.access_token) { m.textContent = 'Ruxsat berilmadi. Qayta urinib ko\'rish uchun tugmani bosing.'; b.disabled = false; return; }
-      m.textContent = 'Ruxsat olindi — dasturga qaytilmoqda…';
-      // kalit faqat shu kompyuterning o'zidagi THIjara dasturiga (127.0.0.1) boradi
-      location.href = 'http://127.0.0.1:' + PORT + '/th-disk?token=' + encodeURIComponent(r.access_token) + '&muddat=' + encodeURIComponent(r.expires_in || 3600) + '&holat=' + HOLAT;
-    },
-    error_callback: function () { m.textContent = 'Google oynasi yopildi. Qayta urinib ko\'rish uchun tugmani bosing.'; b.disabled = false; }
-  });
-  b.disabled = false;
-  b.onclick = function () { b.disabled = true; tc.requestAccessToken(); };
-}
-</script>
+<script src="disk.js"></script>
+<script src="https://accounts.google.com/gsi/client" async></script>
 </body>
 </html>
