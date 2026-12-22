@@ -1777,6 +1777,7 @@ html[data-tema="tun"] .mn-yb:first-child { border-top: 0; }
 html[data-tema="tun"] .mn-yb-s { color: #A9AA85; }
 html[data-tema="tun"] a.mn-yb-m { color: #C3C67F; }
 h2.mn-gh { font-size: 1.05rem; font-weight: 600; margin: 22px 0 10px; color: var(--m); } html[data-tema="tun"] h2.mn-gh { color: #EFEBD6; }
+.mn-hk .mn-hn { min-width: 2ch; text-align: right; } .mn-hk { gap: 14px; }
 /* TUN:BOSH — avtomatik, qo'lda o'zgartirmang (tun_yasa.py) */
 html[data-tema="tun"] header.bosh { background: #5C5E28; }
 html[data-tema="tun"] .qidir input { background: #222419; }
