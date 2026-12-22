@@ -1747,6 +1747,16 @@ section.mn-vz { padding: 0; margin: 18px 0 20px; }
 section.mn-vz .mn-d { font-size: 1rem; line-height: 1.6; max-width: 70ch; margin: 0; }
 html[data-tema="tun"] .mn-vh { color: #EFEBD6; }
 .mn-bs h2.mn-vh, section.mn-vz h2.mn-vh { font-size: 1.05rem; font-weight: 600; margin: 0 0 10px; }
+/* Davlat idoralari: guruh tugmachalari */
+.mn-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px; }
+.mn-chip { font: inherit; font-size: .88rem; padding: 7px 14px; border-radius: 999px; border: 1px solid #DCD6BF; background: #FFFEF8; color: var(--m); cursor: pointer; transition: background .15s, border-color .15s; }
+.mn-chip:hover { border-color: #B9B38F; }
+.mn-chip.on { background: #174A5C; border-color: #174A5C; color: #F7F3DF; }
+.mn-chip:focus-visible { outline: 2px solid #174A5C; outline-offset: 2px; }
+html[data-tema="tun"] .mn-chip { background: #22241A; border-color: #3A3C2B; color: #EFEBD6; }
+html[data-tema="tun"] .mn-chip.on { background: #C3C67F; border-color: #C3C67F; color: #1B1C12; }
+@media (max-width: 600px) { .mn-chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; } .mn-chip { flex: 0 0 auto; } }
+.mn-chips { margin-bottom: 18px; }
 /* TUN:BOSH — avtomatik, qo'lda o'zgartirmang (tun_yasa.py) */
 html[data-tema="tun"] header.bosh { background: #5C5E28; }
 html[data-tema="tun"] .qidir input { background: #222419; }
@@ -2051,6 +2061,7 @@ html[data-tema="tun"] .mn-lg { background: #222419; box-shadow: 0 0 0 1px #3A3C2
 html[data-tema="tun"] .mn-pf { border-top: 1px solid #3A3C2B; }
 html[data-tema="tun"] .mn-ilst { border: 1px solid #3A3C2B; }
 html[data-tema="tun"] a.mn-ir { border-top: 1px solid #3A3C2B; }
+html[data-tema="tun"] .mn-chip { border: 1px solid #3A3C2B; }
 html[data-tema="tun"] { color-scheme: dark; --f: #17180E; --m: #ECE8D4; --ch: #3A3C2B; --z: #C3C67F; --zt: #D3D691; }
 html[data-tema="tun"] body { background: #17180E; color: #ECE8D4; }
 html[data-tema="tun"] .bs5-pt { background: #C3C67F; color: #17180E; }

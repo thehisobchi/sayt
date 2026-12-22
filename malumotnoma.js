@@ -25,6 +25,19 @@
     if (yoq) yoq.hidden = n > 0;
     Array.prototype.forEach.call(document.querySelectorAll('.mn-g'), function (g) { g.hidden = !!v && !g.querySelector('.mn-k:not([hidden])'); });
   });
+  // Guruh tugmachalari (davlat idoralari): bittasi tanlansa — faqat o'sha guruh
+  var G = '';
+  function guruh() {
+    if (q.value.trim() && G) { G = ''; Array.prototype.forEach.call(document.querySelectorAll('.mn-chip'), function (x) { var on = !x.getAttribute('data-g'); x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); }); }   // qidiruv doim hamma guruhdan izlaydi
+    Array.prototype.forEach.call(document.querySelectorAll('.mn-idl .mn-g'), function (g) { if (G && g.getAttribute('data-g') !== G) g.hidden = true; }); }
+  Array.prototype.forEach.call(document.querySelectorAll('.mn-chip'), function (b) {
+    b.addEventListener('click', function () {
+      G = b.getAttribute('data-g') || ''; if (G) q.value = '';
+      Array.prototype.forEach.call(document.querySelectorAll('.mn-chip'), function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      q.dispatchEvent(new Event('input'));
+    });
+  });
+  q.addEventListener('input', guruh);
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('.mn-c'); if (!b) return;
     var t = b.getAttribute('data-c'), asl = b.textContent;
