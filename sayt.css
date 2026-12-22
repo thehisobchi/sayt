@@ -1757,6 +1757,26 @@ html[data-tema="tun"] .mn-chip { background: #22241A; border-color: #3A3C2B; col
 html[data-tema="tun"] .mn-chip.on { background: #C3C67F; border-color: #C3C67F; color: #1B1C12; }
 @media (max-width: 600px) { .mn-chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; } .mn-chip { flex: 0 0 auto; } }
 .mn-chips { margin-bottom: 18px; }
+/* Yopilgan va nomi o'zgargan banklar */
+a.mn-yopl { display: inline-block; margin: 18px 0 4px; font-weight: 600; color: #174A5C; text-decoration: none; border-bottom: 1px solid rgba(23,74,92,.35); }
+a.mn-yopl:hover { border-bottom-color: #174A5C; }
+html[data-tema="tun"] a.mn-yopl { color: #C3C67F; border-bottom-color: rgba(195,198,127,.4); }
+.mn-ylst { border: 1px solid #E6E1CF; border-radius: 14px; overflow: hidden; background: #FFFEF8; margin-bottom: 8px; }
+.mn-yb { padding: 14px 18px; border-top: 1px solid #EEEADB; }
+.mn-yb:first-child { border-top: 0; }
+.mn-yb-b { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+.mn-yb-n { font-size: .98rem; }
+.mn-yb-s { font-size: .84rem; color: #6E6B4F; }
+.mn-yb-s a { color: inherit; font-weight: 600; }
+.mn-yb-t { margin: 6px 0 6px; font-size: .92rem; line-height: 1.55; max-width: 75ch; }
+a.mn-yb-m { font-size: .82rem; color: #174A5C; }
+.mn-gh2 { margin-top: 26px; }
+html[data-tema="tun"] .mn-ylst { background: #22241A; border-color: #3A3C2B; }
+html[data-tema="tun"] .mn-yb { border-top-color: #3A3C2B; }
+html[data-tema="tun"] .mn-yb:first-child { border-top: 0; }
+html[data-tema="tun"] .mn-yb-s { color: #A9AA85; }
+html[data-tema="tun"] a.mn-yb-m { color: #C3C67F; }
+h2.mn-gh { font-size: 1.05rem; font-weight: 600; margin: 22px 0 10px; color: var(--m); } html[data-tema="tun"] h2.mn-gh { color: #EFEBD6; }
 /* TUN:BOSH — avtomatik, qo'lda o'zgartirmang (tun_yasa.py) */
 html[data-tema="tun"] header.bosh { background: #5C5E28; }
 html[data-tema="tun"] .qidir input { background: #222419; }
@@ -2062,6 +2082,8 @@ html[data-tema="tun"] .mn-pf { border-top: 1px solid #3A3C2B; }
 html[data-tema="tun"] .mn-ilst { border: 1px solid #3A3C2B; }
 html[data-tema="tun"] a.mn-ir { border-top: 1px solid #3A3C2B; }
 html[data-tema="tun"] .mn-chip { border: 1px solid #3A3C2B; }
+html[data-tema="tun"] .mn-ylst { border: 1px solid #3A3C2B; }
+html[data-tema="tun"] .mn-yb { border-top: 1px solid #3A3C2B; }
 html[data-tema="tun"] { color-scheme: dark; --f: #17180E; --m: #ECE8D4; --ch: #3A3C2B; --z: #C3C67F; --zt: #D3D691; }
 html[data-tema="tun"] body { background: #17180E; color: #ECE8D4; }
 html[data-tema="tun"] .bs5-pt { background: #C3C67F; color: #17180E; }
