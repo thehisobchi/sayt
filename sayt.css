@@ -1791,6 +1791,22 @@ html[data-tema="tun"] .mn-ybd { color: #F1B5A8; background: #4A2620; }
 .mn-yh { min-height: 170px; } .mn-yh .mn-ywn { font-size: 1.9rem; }
 .mn-yf0 { margin: -14px 0 14px; }
 a.mn-yt .mn-wm { max-width: 76%; }
+/* EHF operatorlari ro'yxati (2026-12-22) */
+.mn-opl { display: flex; flex-direction: column; border-radius: 18px; overflow: hidden; box-shadow: 0 0 0 1px #E6E2D0; background: #FFFEF8; }
+.mn-op { display: grid; grid-template-columns: 2.4em 1fr auto; align-items: center; gap: 14px; padding: 14px 18px; border-top: 1px solid #EEEADB; }
+.mn-op:first-child { border-top: 0; }
+.mn-opn { color: #8A8C5A; font-variant-numeric: tabular-nums; font-size: .9rem; text-align: right; }
+.mn-opt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+a.mn-ops { font-weight: 700; color: #174A5C; text-decoration: none; overflow-wrap: anywhere; }
+a.mn-ops:hover { text-decoration: underline; }
+.mn-opj { font-size: .86rem; color: #6F6C5E; }
+.mn-opq { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mn-opq a { color: inherit; text-decoration: none; } .mn-opq a:hover { text-decoration: underline; }
+@media (max-width: 600px) { .mn-op { grid-template-columns: 2em 1fr; } .mn-opq { grid-column: 2; align-items: flex-start; } }
+html[data-tema="tun"] .mn-opl { background: #222419; box-shadow: 0 0 0 1px #3A3C2B; }
+html[data-tema="tun"] .mn-op { border-top-color: #3A3C2B; }
+html[data-tema="tun"] a.mn-ops { color: #C3C67F; } html[data-tema="tun"] .mn-opj { color: #A9AA85; }
+.mn-opl .mn-op.mn-k { border-radius: 0; box-shadow: none; background: transparent; }
 /* TUN:BOSH — avtomatik, qo'lda o'zgartirmang (tun_yasa.py) */
 html[data-tema="tun"] header.bosh { background: #5C5E28; }
 html[data-tema="tun"] .qidir input { background: #222419; }
@@ -2099,6 +2115,7 @@ html[data-tema="tun"] .mn-chip { border: 1px solid #3A3C2B; }
 html[data-tema="tun"] .mn-ylst { border: 1px solid #3A3C2B; }
 html[data-tema="tun"] .mn-yb { border-top: 1px solid #3A3C2B; }
 html[data-tema="tun"] .mn-ywn { color: #B3B09A; }
+html[data-tema="tun"] .mn-op { border-top: 1px solid #3A3C2B; }
 html[data-tema="tun"] { color-scheme: dark; --f: #17180E; --m: #ECE8D4; --ch: #3A3C2B; --z: #C3C67F; --zt: #D3D691; }
 html[data-tema="tun"] body { background: #17180E; color: #ECE8D4; }
 html[data-tema="tun"] .bs5-pt { background: #C3C67F; color: #17180E; }
