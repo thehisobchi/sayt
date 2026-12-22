@@ -1741,6 +1741,12 @@ html[data-tema="tun"] .mn-il:not(:empty) { background: #ECE4CB; }
 @media (max-width: 600px) { a.mn-ir { grid-template-columns: 56px minmax(0,1fr); } .mn-il { width: 56px; height: 36px; } .mn-il:not(:empty) { padding: 4px 5px; } .mn-il .mn-iw { max-height: 26px; } }
 .mn-idl section.mn-g:first-child { margin-top: 22px; }
 @media (max-width: 600px) { a.mn-ir { row-gap: 4px; } }
+/* idora sahifasi: vazifa bloki */
+section.mn-vz { padding: 0; margin: 18px 0 20px; }
+.mn-vh { font-size: 1.02rem; font-weight: 600; margin: 0 0 8px; color: var(--m); }
+section.mn-vz .mn-d { font-size: 1rem; line-height: 1.6; max-width: 70ch; margin: 0; }
+html[data-tema="tun"] .mn-vh { color: #EFEBD6; }
+.mn-bs h2.mn-vh, section.mn-vz h2.mn-vh { font-size: 1.05rem; font-weight: 600; margin: 0 0 10px; }
 /* TUN:BOSH — avtomatik, qo'lda o'zgartirmang (tun_yasa.py) */
 html[data-tema="tun"] header.bosh { background: #5C5E28; }
 html[data-tema="tun"] .qidir input { background: #222419; }
