@@ -1790,6 +1790,7 @@ html[data-tema="tun"] .mn-ybd { color: #F1B5A8; background: #4A2620; }
 .mn-avv { font-size: .82rem; font-weight: 500; }
 .mn-yh { min-height: 170px; } .mn-yh .mn-ywn { font-size: 1.9rem; }
 .mn-yf0 { margin: -14px 0 14px; }
+a.mn-yt .mn-wm { max-width: 76%; }
 /* TUN:BOSH — avtomatik, qo'lda o'zgartirmang (tun_yasa.py) */
 html[data-tema="tun"] header.bosh { background: #5C5E28; }
 html[data-tema="tun"] .qidir input { background: #222419; }
@@ -2127,4 +2128,3 @@ html[data-tema="tun"] .tugma.asosiy span, html[data-tema="tun"] .bs2-t1 span, ht
 html[data-tema="tun"] input, html[data-tema="tun"] select, html[data-tema="tun"] textarea { background-color: #222419; color: #ECE8D4; border-color: #3A3C2B; }
 html[data-tema="tun"] input::placeholder, html[data-tema="tun"] textarea::placeholder { color: #8C8A76; }
 /* TUN:OXIR */
-a.mn-yt .mn-wm { max-width: 76%; }
