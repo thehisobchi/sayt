@@ -1780,16 +1780,16 @@ h2.mn-gh { font-size: 1.05rem; font-weight: 600; margin: 22px 0 10px; color: var
 .mn-hk .mn-hn { min-width: 2ch; text-align: right; } .mn-hk { gap: 14px; }
 /* Yopilgan banklar: shakli bank tugmasidek, lekin rangsiz va qizil belgi bilan */
 a.mn-yt { filter: none; }
-a.mn-yt::before { background: #B9B4A0 !important; }
-.mn-yw, html[data-tema="tun"] .mn-yw { background: #E9E6DC !important; }
+a.mn-yt .mn-yw, html[data-tema="tun"] a.mn-yt .mn-yw { background: #E9E6DC !important; }
 .mn-ywn { font-weight: 700; font-size: 1.05rem; color: #6F6C5E; letter-spacing: .01em; text-align: center; padding: 0 10px; }
 .mn-yf { display: flex; justify-content: center; padding: 8px 10px 10px; }
 .mn-ybd { display: inline-block; font-size: .78rem; font-weight: 600; color: #A23A2A; background: #F6E3DE; border-radius: 999px; padding: 3px 10px; }
 html[data-tema="tun"] .mn-ybd { color: #F1B5A8; background: #4A2620; }
-.mn-yh { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: #E9E6DC !important; }
+.mn-yh { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
 .mn-yh .mn-ywn { font-size: 1.6rem; }
 .mn-avv { font-size: .82rem; font-weight: 500; }
 .mn-yh { min-height: 170px; } .mn-yh .mn-ywn { font-size: 1.9rem; }
+.mn-yf0 { margin: -14px 0 14px; }
 /* TUN:BOSH — avtomatik, qo'lda o'zgartirmang (tun_yasa.py) */
 html[data-tema="tun"] header.bosh { background: #5C5E28; }
 html[data-tema="tun"] .qidir input { background: #222419; }
@@ -2098,7 +2098,6 @@ html[data-tema="tun"] .mn-chip { border: 1px solid #3A3C2B; }
 html[data-tema="tun"] .mn-ylst { border: 1px solid #3A3C2B; }
 html[data-tema="tun"] .mn-yb { border-top: 1px solid #3A3C2B; }
 html[data-tema="tun"] .mn-ywn { color: #B3B09A; }
-html[data-tema="tun"] .mn-yh { background: #2A2C1F !important; }
 html[data-tema="tun"] { color-scheme: dark; --f: #17180E; --m: #ECE8D4; --ch: #3A3C2B; --z: #C3C67F; --zt: #D3D691; }
 html[data-tema="tun"] body { background: #17180E; color: #ECE8D4; }
 html[data-tema="tun"] .bs5-pt { background: #C3C67F; color: #17180E; }
@@ -2128,3 +2127,4 @@ html[data-tema="tun"] .tugma.asosiy span, html[data-tema="tun"] .bs2-t1 span, ht
 html[data-tema="tun"] input, html[data-tema="tun"] select, html[data-tema="tun"] textarea { background-color: #222419; color: #ECE8D4; border-color: #3A3C2B; }
 html[data-tema="tun"] input::placeholder, html[data-tema="tun"] textarea::placeholder { color: #8C8A76; }
 /* TUN:OXIR */
+a.mn-yt .mn-wm { max-width: 76%; }
