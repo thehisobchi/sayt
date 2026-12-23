@@ -47,7 +47,8 @@ LUG = [('yanvar','январ',1),('fevral','феврал',1),('aprel','апре�
  ('oktabr','октябр',1),('noyabr','ноябр',1),('dekabr','декабр',1),('kalendar','календар',1),('parol','парол',1),('profil','профил',1),
  ('portfel','портфел',1),('model','модел',1),('kalkulyator','калькулятор',0),('kompyuter','компьютер',0),('litsenz','лиценз',0),
  ('koeffitsiyent','коэффициент',0),('aksiz','акциз',0),('obyekt','объект',0),('subyekt','субъект',0),('protsent','процент',0),
- ('protsess','процесс',0),('konsult','консульт',0),('kontrol','контрол',1),('fayl','файл',0),('avtomobil','автомобил',1),('konsept','концепт',0),('tsentr','центр',0),('spetsial','специал',0),('sotsial','социал',0)]
+ ('protsess','процесс',0),('konsult','консульт',0),('kontrol','контрол',1),('fayl','файл',0),('avtomobil','автомобил',1),('konsept','концепт',0),('tsentr','центр',0),('spetsial','специал',0),('sotsial','социал',0),
+ ('assots','ассоц',0),('retsept','рецепт',0),('shveytsar','швейцар',0),('federats','федерац',0),('organizats','организац',0),('kvitants','квитанц',0)]
 ICHKI = [('tsiya','ция'),('tsion','цион'),('ksiya','кция')]
 _LUG_RE = re.compile(r"(?<![A-Za-z‘’])(" + "|".join(a for a,_,_ in LUG) + r")([A-Za-z‘’]*)", re.I)
 _ICH_RE = re.compile("|".join(a for a,_ in ICHKI), re.I)

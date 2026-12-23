@@ -256,6 +256,26 @@ for _js in _g.glob(os.path.join(ild, 'kabinet*.js')):
         x(os.path.basename(_js) + f': belgi örnida «{_m.group(1)}» — rangli SVG belgi işlatilsin (HK_IK)')
     for _m in re.finditer(r"'([\U0001F300-\U0001FAFF\u2600-\u2712\u2714-\u2716\u2718-\u27BF])\ufe0f? [A-ZА-ЯЎҚҒҲÖĞŞÇa-zа-я]", _t):
         x(os.path.basename(_js) + f': matn boşida emoji «{_m.group(1)}» — CSS/SVG belgi işlatilsin')
+# Ma'lumotnoma röyxatlari böş qolmasin (2026-12-23: «Jamoat taşkilotlari» sahifasida röyxat örnida faqat telefonlar çiqib qolgan edi —
+# yasa2.py da özgaruvçi nomi takrorlangan). Bosh sahifadagi har bir yönaliş sonini öşa sahifadagi haqiqiy yozuvlar soni bilan solişitiradi.
+_SAN = {'malumotnoma-idoralar.html': 'class="mn-k', 'malumotnoma-elektron.html': 'class="mn-k', 'malumotnoma-tashkilotlar.html': 'class="mn-k',
+        'malumotnoma-ehf.html': 'class="mn-opn"', 'malumotnoma-banklar.html': 'class="mn-wm mn-wk"', 'malumotnoma-raqamlar.html': 'class="mn-tqn"'}
+for _p in ['', 'oz/', 'ru/', 'en/']:
+    _hp = os.path.join(ild, _p + 'malumotnoma.html')
+    if not os.path.exists(_hp): continue
+    _ht = open(_hp, encoding='utf-8').read()
+    for _href, _n in re.findall(r'<a class="mn-hk" href="([^"]+)"[^>]*>.*?<span class="mn-hn">(\d+)</span>', _ht, re.S):
+        _fp = os.path.join(ild, _p + _href)
+        if _href not in _SAN or not os.path.exists(_fp): continue
+        _bor = open(_fp, encoding='utf-8').read().count(_SAN[_href])
+        if _bor == 0: x(f'{_p}{_href}: röyxat böş — sahifada birorta ham yozuv yöq')
+        elif _bor != int(_n): x(f'{_p}{_href}: bosh sahifada {_n} ta deyilgan, sahifada {_bor} ta yozuv bor')
+# Kirill imlosi (2026-12-23: «Ассотсиациялар» xatosi): ruschadan özlaşgan sözlarda «ц» örniga «тс» bölmasin (ассоциация, рецепт, Швейцария, федерация)
+_TSX = re.compile(r'[А-Яа-яЁёЎўҚқҒғҲҳ]*[а-яўқғҳ]тс(?:ия|ион|иа|епт|ар|ент)[А-Яа-яЁёЎўҚқҒғҲҳ]*')
+_tsb = {}
+for fp in sorted(_g.glob(os.path.join(ild, 'oz', '*.html'))):
+    for _w in _TSX.findall(re.sub(r'<[^>]+>', ' ', open(fp, encoding='utf-8').read())): _tsb.setdefault(_w, os.path.relpath(fp, ild))
+for _w, _f in sorted(_tsb.items()): x(f'{_f}: kirill imlosi xato — «{_w}» («тс» örniga «ц» bölishi kerak; kirill.py LUG ga qöşing)')
 for s in OGOH: print('OGOHLANTIRISH:', s)
 for s in XATO: print('XATO:', s)
 print('Kartalar: %d, ochiq: %d, tarjima juftlari: %d' % (len(nom), len(hol), len(uz)))
