@@ -46,7 +46,8 @@
   function karta(w, o) {
     var t0 = TAN[o.k] || (TAN[o.k] = { oy: 1, son: o.k === 'galochka' ? 1 : Math.max(1, o.son || Math.max(1, (o.ishlatildi || 0) - (o.bepul || 0))) });
     var r = el('div', 'hy-xiz hy-ob' + (o.faol ? ' hy-on' : '')), ik = el('span', 'hy-gal-ik');
-    if (o.k === 'galochka') ik.innerHTML = GAL; else ik.textContent = o.k === 'thijara' ? '▦' : '▤'; r.appendChild(ik);
+    if (o.k === 'galochka') ik.innerHTML = GAL; else { var lg = { thijara: 'THIjara', thtax: 'THTax', thoffice: 'THOffice' }[o.k]; if (lg) { var im = document.createElement('img'); im.src = '/belgi/' + lg + '.svg'; im.alt = ''; im.className = 'hy-ik-img'; ik.appendChild(im); } }   // dastur öz logotipi bilan (2026-12-23: ▦/▤ örniga)
+    r.appendChild(ik);
     var t = el('div', 'hy-xiz-t');
     var b1 = el('div', 'hy-xiz-b'); b1.appendChild(el('b', '', NOM[o.k][0], NOM[o.k][1]));
     b1.appendChild(el('span', 'hy-narx', som(o.birlik) + ' söm / ' + (o.k === 'galochka' ? 'oy' : BIRLIK[o.k][0] + ' / oy'), som(o.birlik) + ' сум / ' + (o.k === 'galochka' ? 'мес.' : BIRLIK[o.k][1] + ' / мес.'))); t.appendChild(b1);

@@ -249,6 +249,11 @@ for _f in ['vositalar.html', 'oz/vositalar.html', 'ru/vositalar.html', 'en/vosit
     if not os.path.exists(_fp): continue
     _r = [c.upper() for c in re.findall(r'<svg class="ik"[^>]*>\s*<rect[^>]*fill="(#[0-9A-Fa-f]{6})"', open(_fp, encoding='utf-8').read())]
     if len(set(_r)) != len(_r): x(_f + ': kalkulyator belgilarida rang takrorlangan: ' + ', '.join(sorted({c for c in _r if _r.count(c) > 1})))
+# Kabinet belgilari (2026-12-23): belgi örnida emoji yoki tasodifiy belgi (▦ ✈ 💳 …) bölmasin — faqat bir uslubdagi SVG
+for _js in _g.glob(os.path.join(ild, 'kabinet*.js')):
+    _t = open(_js, encoding='utf-8').read()
+    for _m in re.finditer(r"(?:holKarta\(|el\('span', '[\w -]*?(?:-i|hsa-i)[\w -]*', )'([^'\x00-\x7f\u0400-\u04ff]{1,2})'", _t):
+        x(os.path.basename(_js) + f': belgi örnida «{_m.group(1)}» — rangli SVG belgi işlatilsin (HK_IK)')
 for s in OGOH: print('OGOHLANTIRISH:', s)
 for s in XATO: print('XATO:', s)
 print('Kartalar: %d, ochiq: %d, tarjima juftlari: %d' % (len(nom), len(hol), len(uz)))
