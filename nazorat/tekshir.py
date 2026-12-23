@@ -314,6 +314,15 @@ _sm = o('sitemap.xml')
 for _r in json.load(open(os.path.join(ild, 'izla.json'), encoding='utf-8')):
     if _r['s'] not in ('kabinet.html', 'boshqaruv.html', 'operator.html') and f'<loc>https://thehisobchi.uz/{_r["s"]}</loc>' not in _sm: x(f'sitemap.xml da yöq: {_r["s"]} (sitemap_yasa.py ni işga tuşiring)')
 if 'class="tema izla-b"' not in open(os.path.join(ild, 'index.html'), encoding='utf-8').read(): x('bosh sahifada qidiruv tugmasi (lupa) yöq')
+# Sayt skriptlari ishga tushadimi (2026-12-24: sayt.js da ICHKI tushib qolib, til almashtirish va boshqa skriptlar bir kun ishlamagan — hech bir qoida ushlamagan edi)
+import subprocess as _sp, shutil as _sh
+if _sh.which('node'):
+    _js = sorted(f for f in _g.glob(os.path.join(ild, '*.js')) if os.path.basename(f) not in ('sw.js', 'operator-sw.js'))
+    _r = _sp.run(['node', os.path.join(ild, 'nazorat', 'js_sinov.js')] + _js, capture_output=True, text=True, timeout=120)
+    for _l in _r.stdout.splitlines():
+        if _l.startswith('XATO'): x('skript işlamaydi — ' + _l[5:])
+    if _r.returncode and 'XATO' not in _r.stdout: x('js_sinov.js işlamadi: ' + (_r.stderr or '')[:200])
+else: OGOH.append('node topilmadi — skriptlar sinovi ötkazilmadi')
 for s in OGOH: print('OGOHLANTIRISH:', s)
 for s in XATO: print('XATO:', s)
 print('Kartalar: %d, ochiq: %d, tarjima juftlari: %d' % (len(nom), len(hol), len(uz)))
