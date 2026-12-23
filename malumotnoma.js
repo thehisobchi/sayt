@@ -40,9 +40,22 @@
   });
   q.addEventListener('input', guruh);
   document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('.mn-c'); if (!b) return;
+    var b = e.target.closest && e.target.closest('.mn-c'); if (!b || b.classList.contains('mn-cr')) return;
     var t = b.getAttribute('data-c'), asl = b.textContent;
     function tayyor() { b.classList.add('ok'); b.textContent = '✓'; setTimeout(function () { b.classList.remove('ok'); b.textContent = asl; }, 1400); }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(tayyor, function () {});
+  });
+  // Bank rekvizitlari — bitta bosishda (nomi, MFO, STIR, manzil), sahifa tilida
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.mn-cr'); if (!b) return;
+    var bs = b.closest('.mn-bs'), qat = [];
+    Array.prototype.forEach.call(bs.querySelectorAll('[data-rk]'), function (r) {
+      var dd = r.querySelector('dd').cloneNode(true);
+      Array.prototype.forEach.call(dd.querySelectorAll('button, .mn-x'), function (x) { x.remove(); });
+      qat.push(r.querySelector('dt').textContent.trim() + ': ' + dd.textContent.replace(/\s+/g, ' ').trim());
+    });
+    var asl = b.innerHTML;
+    function tayyor() { b.classList.add('ok'); b.textContent = '✓'; setTimeout(function () { b.classList.remove('ok'); b.innerHTML = asl; }, 1600); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(qat.join('\n')).then(tayyor, function () {});
   });
 })();
