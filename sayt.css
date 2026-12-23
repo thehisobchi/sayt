@@ -1726,6 +1726,8 @@ html[data-tema="tun"] .mn-il:not(:empty) { background: #F1EEE2; box-shadow: none
 html[data-tema="tun"] .mn-il:empty { background: #2A2D20; }
 html[data-tema="tun"] .mn-il:empty::before { background: #A9AC72; }
 @media (max-width: 600px) { .mn-il:empty::before { width: 20px; height: 20px; } }
+/* EHF operatorlari: logotip ustuni (2026-12-24); logotipi topilmaganida «hujjat» belgisi */
+.mn-ilh:empty::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10.500a.5.5 0 0 1-.5-.5V4a.5.5 0 0 1 .5-.5Z'/%3E%3Cpath d='M14 3.500V8h4'/%3E%3Cpath d='M9.500 12.500h5M9.500 16h5'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10.500a.5.5 0 0 1-.5-.5V4a.5.5 0 0 1 .5-.5Z'/%3E%3Cpath d='M14 3.500V8h4'/%3E%3Cpath d='M9.500 12.500h5M9.500 16h5'/%3E%3C/svg%3E"); }
 /* Davlat idoralari — ro'yxat ko'rinishi (guruhlar tuzilma bo'yicha) */
 .mn-idl { display: block; }
 .mn-idl .mn-g { margin: 0 0 26px; }
@@ -1807,7 +1809,7 @@ html[data-tema="tun"] .mn-ybd { color: #F1B5A8; background: #4A2620; }
 a.mn-yt .mn-wm { max-width: 76%; }
 /* EHF operatorlari ro'yxati (2026-12-22) */
 .mn-opl { display: flex; flex-direction: column; border-radius: 18px; overflow: hidden; box-shadow: 0 0 0 1px #E6E2D0; background: #FFFEF8; }
-.mn-op { display: grid; grid-template-columns: 2.4em 1fr auto; align-items: center; gap: 14px; padding: 14px 18px; border-top: 1px solid #EEEADB; }
+.mn-op { display: grid; grid-template-columns: 2.4em 104px 1fr auto; align-items: center; gap: 14px; padding: 14px 18px; border-top: 1px solid #EEEADB; }
 .mn-op:first-child { border-top: 0; }
 .mn-opn { color: #8A8C5A; font-variant-numeric: tabular-nums; font-size: .9rem; text-align: right; }
 .mn-opt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -1816,7 +1818,7 @@ a.mn-ops:hover { text-decoration: underline; }
 .mn-opj { font-size: .86rem; color: #6F6C5E; }
 .mn-opq { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .mn-opq a { color: inherit; text-decoration: none; } .mn-opq a:hover { text-decoration: underline; }
-@media (max-width: 600px) { .mn-op { grid-template-columns: 2em 1fr; } .mn-opq { grid-column: 2; align-items: flex-start; } }
+@media (max-width: 600px) { .mn-op { grid-template-columns: 1.6em 56px 1fr; gap: 10px; } .mn-opq { grid-column: 3; align-items: flex-start; } }
 html[data-tema="tun"] .mn-opl { background: #222419; box-shadow: 0 0 0 1px #3A3C2B; }
 html[data-tema="tun"] .mn-op { border-top-color: #3A3C2B; }
 html[data-tema="tun"] a.mn-ops { color: #C3C67F; } html[data-tema="tun"] .mn-opj { color: #A9AA85; }
