@@ -1826,6 +1826,13 @@ a.mn-bgl { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14p
 a.mn-bgl::after { content: "→"; opacity: .55; font-weight: 400; }
 a.mn-bgl:hover { box-shadow: 0 0 0 1.5px #696A30; }
 html[data-tema="tun"] a.mn-bgl { background: #222419; box-shadow: 0 0 0 1px #3A3C2B; color: #C3C67F; }
+/* Summa so'z bilan (2026-12-23) */
+.ssoz-n { display: flex; flex-direction: column; gap: 10px; margin-top: 22px; }
+.ssoz-q { display: grid; grid-template-columns: 7.5em 1fr auto; align-items: center; gap: 14px; background: #fff; border: 1px solid var(--ch); border-radius: 16px; padding: 14px 18px; }
+.ssoz-t { font-size: 13px; opacity: .6; }
+.ssoz-m { margin: 0; font-size: 1.05rem; font-weight: 500; line-height: 1.45; color: var(--m); }
+@media (max-width: 640px) { .ssoz-q { grid-template-columns: 1fr auto; } .ssoz-t { grid-column: 1 / -1; } }
+html[data-tema="tun"] .ssoz-q { background: #222419; }
 /* TUN:BOSH — avtomatik, qo'lda o'zgartirmang (tun_yasa.py) */
 html[data-tema="tun"] header.bosh { background: #5C5E28; }
 html[data-tema="tun"] .qidir input { background: #222419; }
