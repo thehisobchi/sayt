@@ -132,7 +132,7 @@
   function chiz() {
     joy.textContent = '';
     var t = tepa.filter(mos), q = qolgan.filter(mos), k = el('div', 'kr');
-    if (q.some(function (x) { return x.gal; })) { var hg = el('div', 'gal-q'), gi = galBelgi(); gi.removeAttribute('tabindex'); hg.appendChild(gi); hg.appendChild(el('span', '', 'Belgili hamkorlarning hujjatlari tekşirilgan — ular röyxat boşida', 'У партнёров с отметкой проверены документы — они в начале списка')); joy.appendChild(hg); }
+    if (q.some(function (x) { return x.gal; })) { var hg = el('div', 'gal-q'), gi = galBelgi(); gi.removeAttribute('tabindex'); hg.appendChild(gi); hg.appendChild(el('span', '', 'Belgili hamkorlarning hujjatlari tekşirilgan — ular röyxat boşida', 'У партнёров со знаком подтверждения проверены документы — они в начале списка')); joy.appendChild(hg); }
     if (q.length > 1) { var h2 = el('div', 'hb alm-q'); h2.appendChild(el('span', 'alm', 'Tartib har kuni almaşadi — hammaga teng', 'Порядок меняется каждый день — поровну для всех')); joy.appendChild(h2); }
     if (bizMi()) k.appendChild(bizniki()); t.forEach(function (x) { k.appendChild(karta(x, true)); }); q.forEach(function (x) { k.appendChild(karta(x, false)); }); joy.appendChild(k);
     if (!t.length && !q.length && (R.length || !bizMi())) joy.appendChild(el('p', 'boshq', R.length ? 'Tanlovga mos mutaxassis topilmadi.' : 'Bu yönalişda hozirça mutaxassislar yöq.', R.length ? 'По выбранным условиям специалистов нет.' : 'В этом направлении пока нет специалистов.'));

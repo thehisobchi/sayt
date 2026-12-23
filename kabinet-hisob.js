@@ -106,11 +106,11 @@
     TRF.textContent = ''; var p = prof || {};
     if (p.vip || (men && men.vip)) {
       var v = el('div', 'hs-vipk'), h3 = el('h3'); h3.appendChild(vipBelgi()); h3.appendChild(el('span', '', 'THE HISOBCHI egasi', 'Владелец THE HISOBCHI')); v.appendChild(h3);
-      v.appendChild(el('p', 'hy-izoh', 'Hisobingizda barça imkoniyatlar oçiq, obuna talab qilinmaydi. Tasdiq belgisi saytda, kabinetda va barça TH dasturlarida doim körinadi.', 'В вашем аккаунте открыты все возможности, подписка не требуется. Отметка «Проверено» всегда видна на сайте, в кабинете и во всех программах TH.'));
-      var ul = el('ul'); [['Barça xizmat va dasturlar — çeklanmagan', 'Все сервисы и программы — без ограничений'], ['Tasdiq belgisi — doimiy', 'Отметка «Проверено» — постоянно'], ['Jamoa: xodim qöşiş va ruxsat beriş', 'Команда: добавление сотрудников и права'], ['Boşqaruv: mutaxassislar, murojaatlar, hamyonlar, jurnal', 'Управление: специалисты, обращения, кошельки, журнал']].forEach(function (a) { ul.appendChild(el('li', '', a[0], a[1])); });
+      v.appendChild(el('p', 'hy-izoh', 'Hisobingizda barça imkoniyatlar oçiq, obuna talab qilinmaydi. Tasdiq belgisi saytda, kabinetda va barça TH dasturlarida doim körinadi.', 'В вашем аккаунте открыты все возможности, подписка не требуется. Знак подтверждения всегда видна на сайте, в кабинете и во всех программах TH.'));
+      var ul = el('ul'); [['Barça xizmat va dasturlar — çeklanmagan', 'Все сервисы и программы — без ограничений'], ['Tasdiq belgisi — doimiy', 'Знак подтверждения — постоянно'], ['Jamoa: xodim qöşiş va ruxsat beriş', 'Команда: добавление сотрудников и права'], ['Boşqaruv: mutaxassislar, murojaatlar, hamyonlar, jurnal', 'Управление: специалисты, обращения, кошельки, журнал']].forEach(function (a) { ul.appendChild(el('li', '', a[0], a[1])); });
       v.appendChild(ul); TRF.appendChild(v);
       var hq = el('div', 'qut'); hq.appendChild(el('h2', '', 'Hamyonlar', 'Кошельки'));
-      hq.appendChild(el('p', 'hy-izoh', 'Mutaxassislar hamyoniga pul kiritiş, bonus beriş, tasdiq belgisi tölovlari va barça amallar tarixi. Sizga hamyon kerak emas — hisobingizda heç narsa pullik emas.', 'Пополнение кошельков специалистов, бонусы, оплаты отметки «Проверено» и история всех операций. Ваш собственный кошелёк не нужен — в вашем аккаунте ничего не платно.'));
+      hq.appendChild(el('p', 'hy-izoh', 'Mutaxassislar hamyoniga pul kiritiş, bonus beriş, tasdiq belgisi tölovlari va barça amallar tarixi. Sizga hamyon kerak emas — hisobingizda heç narsa pullik emas.', 'Пополнение кошельков специалистов, бонусы, оплаты знака подтверждения и история всех операций. Ваш собственный кошелёк не нужен — в вашем аккаунте ничего не платно.'));
       var ht = el('div', 'hs-tug'), ha = el('a', 'tugma asosiy', 'Hamyonlarni boşqariş', 'Управлять кошельками'); ha.href = '/boshqaruv.html#hamyonlar'; ht.appendChild(ha);
       var hj = el('a', 'tugma', 'Amallar jurnali', 'Журнал операций'); hj.href = '/boshqaruv.html#jurnal'; ht.appendChild(hj); hq.appendChild(ht); TRF.appendChild(hq);
       var hm0 = document.getElementById('kab-hamyon'); if (hm0) hm0.hidden = true;
@@ -127,7 +127,7 @@
     var av = rasm(p, 72); if (p.google && !p.rasm) av.title = ru() ? 'Фото из Google появится после следующего входа через Google' : 'Google’dagi rasmingiz keyingi kirişda özi qöyiladi'; BOSH.appendChild(av);
     var t = el('div', 'hs-bt');
     var h = el('h1'), n = document.createElement('span'); h.appendChild(el('span', '', 'Xush kelibsiz, ', 'Добро пожаловать, ')); n.textContent = (p.qisqa || (p.ism || '').split(' ')[0] || '') + '!'; h.appendChild(n);   // ism yozuvga ögirilmaydi
-    if (p.galochka) { var gs = document.createElement('span'); gs.innerHTML = GAL; gs.title = ru() ? 'Проверено THE HISOBCHI' : 'THE HISOBCHI tomonidan tasdiqlangan'; h.appendChild(gs.firstChild); }
+    if (p.galochka) { var gs = document.createElement('span'); gs.innerHTML = GAL; gs.title = ru() ? 'Подтверждено THE HISOBCHI' : 'THE HISOBCHI tomonidan tasdiqlangan'; h.appendChild(gs.firstChild); }
     if (p.vip) h.appendChild(vipBelgi());
     t.appendChild(h);
     if (p.email) { var e = el('div', 'hs-em'); e.textContent = p.email; t.appendChild(e); }
@@ -161,7 +161,7 @@
     var vipH = (prof && prof.vip) || (men && men.vip), hy = el('a', 'hs-tk'); hy.href = vipH ? '/boshqaruv.html#hamyonlar' : '#obuna';
     var hyi = el('span', 'hsa-i hsa-i-q'); hyi.innerHTML = HK_IK.hamyon; hy.appendChild(hyi); var wh = el('span', 'hs-tkm');
     wh.appendChild(el('b', '', vipH ? 'Hamyonlar' : 'Hamyon', vipH ? 'Кошельки' : 'Кошелёк'));
-    wh.appendChild(el('span', '', vipH ? 'Mutaxassislar hamyoni: pul kiritiş va bonus' : 'Balans, töldiriş va tasdiq belgisi', vipH ? 'Кошельки специалистов: пополнение и бонусы' : 'Баланс, пополнение и отметка «Проверено»'));
+    wh.appendChild(el('span', '', vipH ? 'Mutaxassislar hamyoni: pul kiritiş va bonus' : 'Balans, töldiriş va tasdiq belgisi', vipH ? 'Кошельки специалистов: пополнение и бонусы' : 'Баланс, пополнение и знак подтверждения'));
     hy.appendChild(wh); if (vipH) g.appendChild(hy);   // oddiy hisobda balans avatar ostida turadi — plitka kerak emas
     var bq = el('a', 'hs-tk hs-tk-q'); bq.href = '#xizmatlar'; bq.appendChild(el('span', 'hsa-i hsa-i-q', '+')); var w2 = el('span', 'hs-tkm'); w2.appendChild(el('b', '', 'Boşqa xizmatlar', 'Другие сервисы')); w2.appendChild(el('span', '', 'Yoqiş yoki öçiriş', 'Включить или выключить')); bq.appendChild(w2); g.appendChild(bq);
     TEZ.appendChild(g);
@@ -183,7 +183,7 @@
     KAT.hidden = !window.thKatalogYoq;
     if (!KAT.querySelector('.kab-bepul')) {
       var bp = el('div', 'kab-bepul'); bp.appendChild(el('b', '', 'Xizmatlarni taklif qiliş va mijozlar bilan yozişiş — bepul', 'Предложение услуг и переписка с клиентами — бесплатно'));
-      bp.appendChild(el('span', '', 'E’lon 30 kun körinadi, keyin uni bot orqali bir tugma bilan yana 30 kunga uzaytirişingiz mumkin. Ixtiyoriy: tasdiq belgisi — nomingiz yonida belgi va röyxatda yuqorida turiş («Hamyon va obuna» bölimida).', 'Объявление видно 30 дней, затем продлевается одной кнопкой в боте ещё на 30 дней. По желанию: отметка «Проверено» — значок рядом с названием и место выше в списке (раздел «Кошелёк и подписки»).'));
+      bp.appendChild(el('span', '', 'E’lon 30 kun körinadi, keyin uni bot orqali bir tugma bilan yana 30 kunga uzaytirişingiz mumkin. Ixtiyoriy: tasdiq belgisi — nomingiz yonida belgi va röyxatda yuqorida turiş («Hamyon va obuna» bölimida).', 'Объявление видно 30 дней, затем продлевается одной кнопкой в боте ещё на 30 дней. По желанию: знак подтверждения — значок рядом с названием и место выше в списке (раздел «Кошелёк и подписки»).'));
       KAT.appendChild(bp);
     }
     if (K.parentNode !== KAT) KAT.appendChild(K);
@@ -225,7 +225,7 @@
   // ---- Jamoa: sayt egasi xodim qöşadi va lavozim beradi (lavozim — ruxsatlar töplami; xohlasa alohida katakçalar bilan sozlaydi)
   var LAV = {
     operator: ['Operator', 'Оператор', ['murojaat'], 'Mijozlar murojaatlariga (sayt va Telegram) javob beradi', 'Отвечает на обращения клиентов (сайт и Telegram)'],
-    moderator: ['Moderator', 'Модератор', ['karta', 'hujjat', 'belgi'], 'Mutaxassis e’lonlari va hujjatlarini tekşiradi, tasdiq belgisi beradi', 'Проверяет объявления и документы специалистов, выдаёт отметку'],
+    moderator: ['Moderator', 'Модератор', ['karta', 'hujjat', 'belgi'], 'Mutaxassis e’lonlari va hujjatlarini tekşiradi, tasdiq belgisi beradi', 'Проверяет объявления и документы специалистов, выдаёт знак'],
     kassir: ['Kassir', 'Кассир', ['pul', 'bonus', 'jurnal'], 'Hamyonlarga pul kiritadi, bonus beradi, jurnalni köradi', 'Пополняет кошельки, начисляет бонусы, видит журнал'],
     buxgalter: ['Buxgalter', 'Бухгалтер', ['thtax'], 'THTax dasturida korxonalar bilan işlaydi', 'Работает с компаниями в программе THTax']
   };

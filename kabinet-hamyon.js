@@ -17,7 +17,7 @@
   function kun(ms) { var d = new Date(ms); return ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.' + d.getFullYear(); }
   // tasdiq belgisi — katalogdagi bilan bir xil rasm (harf emas: klaviaturadan yozib bo'lmaydi)
   var GAL = '<svg class="th-gal" viewBox="0 0 24 24" aria-hidden="true"><path fill="#1D9BF0" d="M12 1.5l2.6 2 3.2-.4 1.2 3 3 1.2-.4 3.2 2 2.6-2 2.6.4 3.2-3 1.2-1.2 3-3.2-.4-2.6 2-2.6-2-3.2.4-1.2-3-3-1.2.4-3.2-2-2.6 2-2.6-.4-3.2 3-1.2 1.2-3 3.2.4z"/><path d="M7.5 12.3l3 3 6-6.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  var TUR = { yechish: ['Yechib olindi', 'Списано'], toldirish: ['Hamyon töldirildi', 'Пополнение'], bonus: ['THE HISOBCHI bonusi', 'Бонус THE HISOBCHI'], galochka: ['Tasdiq belgisi', 'Отметка «Проверено»'], thijara: ['THIjara obunasi', 'Подписка THIjara'], thtax: ['THTax obunasi', 'Подписка THTax'], qaytarish: ['Obuna puli qaytarildi', 'Возврат за подписку'], tuzatish: ['Tuzatiş', 'Корректировка'], ochish: ['Ariza oçiş', 'Открытие заявки'], qaytarish: ['Qaytarildi', 'Возврат'], otkazma: ['Ötkazma', 'Перевод'] };
+  var TUR = { yechish: ['Yechib olindi', 'Списано'], toldirish: ['Hamyon töldirildi', 'Пополнение'], bonus: ['THE HISOBCHI bonusi', 'Бонус THE HISOBCHI'], galochka: ['Tasdiq belgisi', 'Знак подтверждения'], thijara: ['THIjara obunasi', 'Подписка THIjara'], thtax: ['THTax obunasi', 'Подписка THTax'], qaytarish: ['Obuna puli qaytarildi', 'Возврат за подписку'], tuzatish: ['Tuzatiş', 'Корректировка'], ochish: ['Ariza oçiş', 'Открытие заявки'], qaytarish: ['Qaytarildi', 'Возврат'], otkazma: ['Ötkazma', 'Перевод'] };
 
   // avatar ostidagi balans uçun (kabinet-hisob.js): faqat raqamlar, sayt egasiga — yöq
   function xabarla() { var d = D && !D.egasi ? { asosiy: D.asosiy || 0, bonus: D.bonus || 0 } : null; window.thHamyonBal = d; try { document.dispatchEvent(new CustomEvent('th-hamyon', { detail: d })); } catch (e) {} }
@@ -35,8 +35,8 @@
   // Pullik xizmatlar (Bratan, 2026-12-18): hammasi bir joyda — nomi, narxi, nima uçunligi va yoqiş/öçiriş. Hech narsa mutaxassis özi yoqmaguncha yechilmaydi.
   // Obunalar (Bratan, 2026-12-20): har bir pullik xizmat bitta kartada — nima beradi, narxi, holati; muddatidan oldin uzaytiriş (1/3/6/12 oy, uzoq muddatga çegirma),
   // bepul çegaraga yetmasdan qöşimça joy oliş, avto-uzaytiriş va bekor qiliş (işlatilmagan töliq oylar puli hamyonga qaytadi). Pul faqat foydalanuvçi tasdiqlaganda yechiladi.
-  var NOM = { galochka: ['Tasdiq belgisi', 'Отметка «Проверено»'], thijara: ['THIjara — qöşimça obyektlar', 'THIjara — дополнительные объекты'], thtax: ['THTax — qöşimça korxonalar', 'THTax — дополнительные организации'] };
-  var NIMA = { galochka: ['«Xizmatlar» bölimida nomingiz yonida tasdiq belgisi, röyxatda boşqalardan yuqorida turasiz, e’loningiz 30 kunda yaşirinmaydi.', 'Отметка рядом с названием в разделе «Услуги», вы выше других в списке, объявление не скрывается через 30 дней.'],
+  var NOM = { galochka: ['Tasdiq belgisi', 'Знак подтверждения'], thijara: ['THIjara — qöşimça obyektlar', 'THIjara — дополнительные объекты'], thtax: ['THTax — qöşimça korxonalar', 'THTax — дополнительные организации'] };
+  var NIMA = { galochka: ['«Xizmatlar» bölimida nomingiz yonida tasdiq belgisi, röyxatda boşqalardan yuqorida turasiz, e’loningiz 30 kunda yaşirinmaydi.', 'Знак рядом с названием в разделе «Услуги», вы выше других в списке, объявление не скрывается через 30 дней.'],
     thijara: ['Bepul tarifdan ortiq obyektlar uçun joy. Obyekt boşiga oyiga.', 'Места для объектов сверх бесплатного тарифа. Цена за объект в месяц.'], thtax: ['Bepul korxonalardan ortiqlari uçun joy. Korxona boşiga oyiga.', 'Места для организаций сверх бесплатных. Цена за организацию в месяц.'] };
   var BIRLIK = { thijara: ['obyekt', 'объект'], thtax: ['korxona', 'организация'] };
   function ru() { return til() === 'ru'; }
@@ -59,7 +59,7 @@
     else hol = ['Faol emas.', 'Не активна.'];
     t.appendChild(el('span', 'hy-xiz-h', hol[0], hol[1]));
     if (o.k === 'galochka' && !o.tek) {
-      t.appendChild(el('span', '', 'Belgi faqat YaTT yoki MÇJ guvohnomasi tekşirilgan mutaxassisga beriladi.', 'Отметка выдаётся только после проверки свидетельства ИП или ООО.'));
+      t.appendChild(el('span', '', 'Belgi faqat YaTT yoki MÇJ guvohnomasi tekşirilgan mutaxassisga beriladi.', 'Знак выдаётся только после проверки свидетельства ИП или ООО.'));
       var h = el('a', 'kich', 'Hujjat yuboriş', 'Отправить документ'); h.href = ALOQA + 'galochka'; h.target = '_blank'; h.rel = 'noopener'; t.appendChild(h);
       r.appendChild(t); w.appendChild(r); return;
     }
@@ -132,7 +132,7 @@
     w.appendChild(el('p', 'hy-izoh', 'Pul faqat siz tasdiqlaganingizda yechiladi. Muddatini istalgan payt oldindan uzaytirişingiz mumkin — yangi muddat hozirgisining oxiridan qöşiladi. 3, 6 va 12 oyga olsangiz arzonroq. Bekor qilsangiz, işlatilmagan töliq oylar puli hamyonga qaytadi.', 'Деньги списываются только после вашего подтверждения. Продлить можно заранее в любой момент — новый срок добавится к концу текущего. На 3, 6 и 12 месяцев дешевле. При отмене деньги за неиспользованные полные месяцы вернутся в кошелёк.'));
     if (!OB) { w.appendChild(el('p', 'hs-bos', 'Obunalar yuklanmadi — sahifani yangilang.', 'Подписки не загрузились — обновите страницу.')); q.appendChild(w); return; }
     (OB.obunalar || []).forEach(function (o) { if (o.k === 'thtax' && !o.ochiq) return; if (o.k === 'galochka' && D.holat === 'qoralama' && !o.faol) return; karta(w, o); });
-    w.appendChild(el('p', 'hy-izoh', 'Narxlar BHMga bog‘liq (tasdiq belgisi — 10%, THIjara obyekti — 2%, THTax korxonasi — 10%). BHM özgarsa, tölangan muddat narxi özgarmaydi.', 'Цены привязаны к БРВ (отметка — 10%, объект THIjara — 2%, организация THTax — 10%). При изменении БРВ цена оплаченного срока не меняется.'));
+    w.appendChild(el('p', 'hy-izoh', 'Narxlar BHMga bog‘liq (tasdiq belgisi — 10%, THIjara obyekti — 2%, THTax korxonasi — 10%). BHM özgarsa, tölangan muddat narxi özgarmaydi.', 'Цены привязаны к БРВ (знак — 10%, объект THIjara — 2%, организация THTax — 10%). При изменении БРВ цена оплаченного срока не меняется.'));
     w.appendChild(el('p', 'hy-izoh', 'Boşqa hamma narsa bepul: e’lon joylaştiriş va uzaytiriş, mijozlar bilan yozişiş, soliq kalendari, kalkulyatorlar, THOffice, THIjara (5 tagaça obyekt).', 'Всё остальное бесплатно: размещение и продление объявления, переписка с клиентами, налоговый календарь, калькуляторы, THOffice, THIjara (до 5 объектов).'));
     q.appendChild(w);
   }
@@ -199,7 +199,7 @@
     var q = el('div', 'qut hy'); q.id = 'hamyon';
     q.appendChild(el('h2', '', 'Hamyon', 'Кошелёк'));
     balans(q); pullik(q); otkazma(q); tarix(q);
-    q.appendChild(el('p', 'hy-izoh hy-oxir', 'Hamyonga tuşgan mablağ THE HISOBCHI xizmatlari uçun oldindan tölov hisoblanadi va faqat platforma içida — tasdiq belgisi va boşqa xizmatlarimiz uçun işlatiladi. Mablağ heç qanday şaklda qaytarilmaydi: naqd pulda ham, kartaga yoki hisob raqamiga ötkazma orqali ham. Bonus balans boşqa mutaxassisga ötkazilmaydi. Şu sababli hamyonni kerakli summaga töldirişingizni tavsiya qilamiz.', 'Средства, поступившие на кошелёк, — предоплата за услуги THE HISOBCHI и используются только внутри платформы: для отметки «Проверено» и других наших услуг. Средства не возвращаются ни в какой форме — ни наличными, ни переводом на карту или банковский счёт. Бонусный баланс другому специалисту не передаётся. Поэтому рекомендуем пополнять кошелёк на нужную сумму.'));
+    q.appendChild(el('p', 'hy-izoh hy-oxir', 'Hamyonga tuşgan mablağ THE HISOBCHI xizmatlari uçun oldindan tölov hisoblanadi va faqat platforma içida — tasdiq belgisi va boşqa xizmatlarimiz uçun işlatiladi. Mablağ heç qanday şaklda qaytarilmaydi: naqd pulda ham, kartaga yoki hisob raqamiga ötkazma orqali ham. Bonus balans boşqa mutaxassisga ötkazilmaydi. Şu sababli hamyonni kerakli summaga töldirişingizni tavsiya qilamiz.', 'Средства, поступившие на кошелёк, — предоплата за услуги THE HISOBCHI и используются только внутри платформы: для знака подтверждения и других наших услуг. Средства не возвращаются ни в какой форме — ни наличными, ни переводом на карту или банковский счёт. Бонусный баланс другому специалисту не передаётся. Поэтому рекомендуем пополнять кошелёк на нужную сумму.'));
     var of = el('a', 'hy-of', 'Mutaxassislar uçun ommaviy oferta', 'Публичная оферта для специалистов'); of.href = 'hamkor-oferta.html'; q.appendChild(of);
     J.appendChild(q);
   }

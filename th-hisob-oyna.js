@@ -16,6 +16,7 @@
     '.tho-r img{width:100%;height:100%;object-fit:cover;display:block}' +
     '.tho .tho-r.kat{margin-top:16px;box-shadow:0 0 0 3px var(--tho-bg,#F7F6EE),0 0 0 4px var(--tho-ch,#D6D9B3)}' +
     '.tho-s{font-size:21px;font-weight:600;margin:10px 0 2px;max-width:100%;overflow-wrap:anywhere}' +
+    '.tho-sg{display:flex;align-items:center;justify-content:center;gap:6px}.tho-sg svg{flex:none}' +
     '.tho-v{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;color:var(--tho-x,#5C5E48);margin-top:4px}' +
     '.tho-vip{background:#B8923A;color:#fff;font-weight:700;font-size:11px;letter-spacing:.06em;border-radius:999px;padding:2px 8px}' +
     '.tho-d{width:100%;margin-top:14px;background:var(--tho-k,#fff);border-radius:18px;padding:12px 14px;text-align:left;display:flex;gap:12px;align-items:flex-start}' +
@@ -41,7 +42,7 @@
     '.tho.tun .tho-dh.ogoh{color:#F0B44C}.tho.tun .tho-dh.tola{color:#FF8A80}';
   function uslub() { if (document.getElementById('tho-css')) return; var s = document.createElement('style'); s.id = 'tho-css'; s.textContent = CSS; (document.head || document.documentElement).appendChild(s); }
   // Inglizça (2026-12-21): til 'en' bölsa ruscha matn şu lug'at bilan inglizçaga
-  var EN = { 'Аккаунт THE HISOBCHI': 'THE HISOBCHI account', 'Без ограничений — VIP': 'Unlimited — VIP', 'Бесплатно': 'Free', 'Бесплатный тариф': 'Free plan', 'Все возможности включены': 'All features on', 'Выйти': 'Sign out', 'Здравствуйте!': 'Hello!', 'Здравствуйте, ': 'Hello, ', 'Конфиденциальность': 'Privacy', 'Места': 'Slots', 'Организации': 'Companies', 'Объекты': 'Properties', 'Оферта': 'Offer', 'Подписка до ': 'Subscription until ', 'Подтверждённый аккаунт': 'Verified account', 'Управление аккаунтом': 'Manage account', ' — заняты': ' — full' };
+  var EN = { 'Аккаунт THE HISOBCHI': 'THE HISOBCHI account', 'Без ограничений — VIP': 'Unlimited — VIP', 'Бесплатно': 'Free', 'Бесплатный тариф': 'Free plan', 'Все возможности включены': 'All features on', 'Выйти': 'Sign out', 'Здравствуйте!': 'Hello!', 'Здравствуйте, ': 'Hello, ', 'Конфиденциальность': 'Privacy', 'Места': 'Slots', 'Организации': 'Companies', 'Объекты': 'Properties', 'Оферта': 'Offer', 'Подписка до ': 'Subscription until ', 'Управление аккаунтом': 'Manage account', ' — заняты': ' — full' };
   function en(r) { if (r == null) return r; r = String(r); if (EN[r] != null) return EN[r]; for (var k in EN) if (k.length > 3 && r.indexOf(k) >= 0) r = r.split(k).join(EN[k]); return window.thEn ? window.thEn(r) : r; }
   function el(t, c, uz, ru, til) {
     var e = document.createElement(t); if (c) e.className = c;
@@ -72,10 +73,11 @@
     var r = avatar(p, 72); r.classList.add('kat'); M.appendChild(r);
     var qs = p.qisqa || (p.ism || '').split(' ')[0];
     var sl = el('div', 'tho-s'); sl.appendChild(el('span', '', qs ? 'Salom, ' : 'Salom!', qs ? 'Здравствуйте, ' : 'Здравствуйте!', til)); if (qs) { var sn = document.createElement('span'); sn.textContent = qs + '!'; sn.setAttribute('data-asl', ''); sn.setAttribute('translate', 'no'); sl.appendChild(sn); } M.appendChild(sl);
-    if (p.vip || p.galochka) {
+    if (p.galochka && !p.vip) { sl.insertAdjacentHTML('beforeend', GAL); sl.classList.add('tho-sg'); }   // belgi ism yonida, yozuvsiz (Bratan, 2026-12-23)
+    if (p.vip) {
       var v = el('div', 'tho-v'); if (p.galochka) v.insertAdjacentHTML('beforeend', GAL);
       if (p.vip) { var vb = el('span', 'tho-vip'); vb.textContent = 'VIP'; v.appendChild(vb); v.appendChild(el('span', '', 'Barça imkoniyatlar yoqilgan', 'Все возможности включены', til)); }
-      else v.appendChild(el('span', '', 'Tasdiqlangan hisob', 'Подтверждённый аккаунт', til));
+      // Tasdiq belgisi yonida yozuv kerak emas — belgining özi yetarli (Bratan, 2026-12-23)
       M.appendChild(v);
     }
     var d = o.dastur;

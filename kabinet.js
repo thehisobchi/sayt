@@ -298,7 +298,7 @@
       var h2 = el('a', 'tugma', 'Jurnal', 'Журнал'); h2.href = 'boshqaruv.html#jurnal'; t2.appendChild(h2); qh.appendChild(t2); K.appendChild(qh);
     }
     if (!men.egasi && men.xodim && men.xodim.length) {   // ---- THE HISOBCHI xodimi: faqat sayt egasi bergan vazifalar
-      var VZ = { karta: ['Mutaxassis e’lonlarini tekşiriş', 'Проверка объявлений специалистов', 'boshqaruv.html'], hujjat: ['Hujjatlarni tekşirib, tasdiq belgisi beriş', 'Проверка документов и отметка', 'boshqaruv.html'], belgi: ['Tasdiq belgisini olib taşlaş', 'Снятие отметки', 'boshqaruv.html'],
+      var VZ = { karta: ['Mutaxassis e’lonlarini tekşiriş', 'Проверка объявлений специалистов', 'boshqaruv.html'], hujjat: ['Hujjatlarni tekşirib, tasdiq belgisi beriş', 'Проверка документов и знак', 'boshqaruv.html'], belgi: ['Tasdiq belgisini olib taşlaş', 'Снятие знака', 'boshqaruv.html'],
         pul: ['Hamyonlarga pul kiritiş', 'Пополнение кошельков', 'boshqaruv.html#hamyonlar'], bonus: ['Bonus beriş', 'Начисление бонусов', 'boshqaruv.html#hamyonlar'], jurnal: ['Jurnalni köriş', 'Просмотр журнала', 'boshqaruv.html#jurnal'],
         murojaat: ['Mijozlar murojaatlari', 'Обращения клиентов', 'operator.html'], thtax: ['THTax dasturi (buxgalter)', 'Программа THTax (бухгалтер)', '#xizmatlar'] };
       var qx = el('div', 'qut'); qx.appendChild(el('h2', '', 'THE HISOBCHI xodimi', 'Сотрудник THE HISOBCHI'));
