@@ -1718,6 +1718,14 @@ html[data-tema="tun"] .mn-pw, html[data-tema="tun"] a.mn-ti { --pl: #F1EEE2; }
 .mn-pl > .mn-k, .mn-bh { box-shadow: 0 0 0 1px color-mix(in oklab, var(--bc, #8A8C5A) 20%, #E6E2D0), 0 1px 2px rgba(40,38,20,.05); }
 html[data-tema="tun"] .mn-pl > .mn-k, html[data-tema="tun"] .mn-bh { box-shadow: 0 0 0 1px color-mix(in oklab, var(--bc, #8A8C5A) 35%, #3A3C2B); }
 html[data-tema="tun"] .mn-fwj { background: #F1EEE2; }
+/* Idoralar ro'yxati (2026-12-24): logotip plitasi ham chinni-oq; logotipi yo'q idorada bo'sh joy o'rniga sokin «idora» belgisi turadi — ro'yxat bir tekis o'qiladi */
+.mn-il:not(:empty), html[data-tema="tun"] .mn-il:not(:empty) { background: #FFFEFA; box-shadow: 0 0 0 1px #E9E4D2; }
+html[data-tema="tun"] .mn-il:not(:empty) { background: #F1EEE2; box-shadow: none; }
+.mn-il:empty { background: #F3F1E4; }
+.mn-il:empty::before { content: ''; width: 24px; height: 24px; background: #8A8C5A; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9.5 12 4l9 5.5'/%3E%3Cpath d='M4.5 9.5h15'/%3E%3Cpath d='M6.5 12.5v5M10.2 12.5v5M13.8 12.5v5M17.5 12.5v5'/%3E%3Cpath d='M3.5 20h17'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9.5 12 4l9 5.5'/%3E%3Cpath d='M4.5 9.5h15'/%3E%3Cpath d='M6.5 12.5v5M10.2 12.5v5M13.8 12.5v5M17.5 12.5v5'/%3E%3Cpath d='M3.5 20h17'/%3E%3C/svg%3E") center / contain no-repeat; }
+html[data-tema="tun"] .mn-il:empty { background: #2A2D20; }
+html[data-tema="tun"] .mn-il:empty::before { background: #A9AC72; }
+@media (max-width: 600px) { .mn-il:empty::before { width: 20px; height: 20px; } }
 /* Davlat idoralari — ro'yxat ko'rinishi (guruhlar tuzilma bo'yicha) */
 .mn-idl { display: block; }
 .mn-idl .mn-g { margin: 0 0 26px; }
@@ -1728,7 +1736,7 @@ a.mn-ir:first-child { border-top: 0; }
 a.mn-ir:hover { background: #F6F2E4; }
 a.mn-ir[hidden] { display: none; }
 .mn-il { width: 104px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 10px; }
-.mn-il:not(:empty) { background: #ECE4CB; padding: 6px 8px; }
+.mn-il:not(:empty) { padding: 6px 8px; }
 .mn-il .mn-iw { max-width: 100%; max-height: 36px; width: auto; height: auto; object-fit: contain; }
 .mn-it { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .mn-ir .mn-n { font-weight: 600; font-size: .95rem; line-height: 1.3; }
@@ -1744,7 +1752,6 @@ html[data-tema="tun"] .mn-is { color: #A9AA85; }
 html[data-tema="tun"] .mn-itl { color: #C3C67F; }
 .mn-idl section.mn-g { padding: 0; margin: 0 0 28px; min-height: 0; border: 0; }
 .mn-idl section.mn-g:first-child { margin-top: 8px; }
-html[data-tema="tun"] .mn-il:not(:empty) { background: #ECE4CB; }
 @media (max-width: 600px) { a.mn-ir { grid-template-columns: 56px minmax(0,1fr); } .mn-il { width: 56px; height: 36px; } .mn-il:not(:empty) { padding: 4px 5px; } .mn-il .mn-iw { max-height: 26px; } }
 .mn-idl section.mn-g:first-child { margin-top: 22px; }
 @media (max-width: 600px) { a.mn-ir { row-gap: 4px; } }
