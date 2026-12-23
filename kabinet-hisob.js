@@ -202,7 +202,7 @@
     var l = (qur && qur.qurilmalar) || [];
     if (!l.length) q1.appendChild(el('p', 'hs-bos', 'Hozirça heç qaysi dastur kirmagan.', 'Пока ни одна программа не вошла.'));
     l.forEach(function (q) {
-      var r = el('div', 'hs-q1'); var n = el('div', 'hs-q1n'), b = document.createElement('b'); b.textContent = q.nom || q.dastur_nom; n.appendChild(b);
+      var r = el('div', 'hs-q1'); var n = el('div', 'hs-q1n'), b = document.createElement('b'); b.textContent = qurNom(q.nom || q.dastur_nom); n.appendChild(b);
       n.appendChild(el('span', '', q.dastur_nom + ' · kirgan ' + sana(q.ulandi) + (q.oxirgi ? ' · oxirgi faollik ' + sana(q.oxirgi) : ''), q.dastur_nom + ' · вход ' + sana(q.ulandi) + (q.oxirgi ? ' · активность ' + sana(q.oxirgi) : '')));
       r.appendChild(n);
       var u = el('button', 'kich', 'Çiqariş', 'Выйти'); u.type = 'button'; u.disabled = band;
@@ -392,6 +392,9 @@
   }
   // ===== Umumiy holat (Asosiy): dasturlar, tariflar, şaxsiy ma'lumot, Telegram, qurilmalar, hamyon — bir qarashda
   var RU_KOP = { 'объект': 'объектов', 'организация': 'организаций', 'документ': 'документов', 'сотрудник': 'сотрудников' };   // «из N …» dan keyin ko'plik qaratqich
+  // Qurilma nomi dastur tomonidan özbekça yuboriladi («THIjara — brauzer»): ruscha/inglizcha sahifada oxirgi söz tarjima qilinadi (2026-12-23)
+  var QUR_SOZ = { brauzer: ['браузер', 'browser'], telefon: ['телефон', 'phone'], kompyuter: ['компьютер', 'computer'], planşet: ['планшет', 'tablet'], planshet: ['планшет', 'tablet'] };
+  function qurNom(s) { s = String(s || ''); var m = s.match(/^(.*— )(\S+)$/); if (!m || !QUR_SOZ[m[2]]) return s; var L = document.documentElement.getAttribute('data-til'); return L === 'en' ? m[1] + QUR_SOZ[m[2]][1] : ru() ? m[1] + QUR_SOZ[m[2]][0] : s; }
   // Holat kartalari belgilari (2026-12-23): emoji/belgi örniga bir uslubdagi SVG, har biri öz rangida (kun va tun uçun)
   var HK_IK = {"dastur": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3.5\" y=\"3.5\" width=\"7\" height=\"7\" rx=\"1.6\"/><rect x=\"13.5\" y=\"3.5\" width=\"7\" height=\"7\" rx=\"1.6\"/><rect x=\"3.5\" y=\"13.5\" width=\"7\" height=\"7\" rx=\"1.6\"/><path d=\"M17 13.5v7M13.5 17h7\"/></svg>", "shaxs": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"8\" r=\"3.6\"/><path d=\"M4.5 20.5a7.5 7.5 0 0 1 15 0\"/></svg>", "telegram": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 4 3 11l6.5 2.5L18 7l-6.5 8 7 5z\"/></svg>", "qurilma": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2.5\" y=\"5\" width=\"13\" height=\"9.5\" rx=\"1.5\"/><path d=\"M6 18h6\"/><rect x=\"17.5\" y=\"8\" width=\"4.5\" height=\"10.5\" rx=\"1\"/></svg>", "hamyon": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 7.5h14.5a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2H5.5A2.5 2.5 0 0 1 3 17.5v-11A2.5 2.5 0 0 1 5.5 4H16v3.5\"/><circle cx=\"16.3\" cy=\"13.8\" r=\"1.2\" fill=\"currentColor\" stroke=\"none\"/></svg>"};
   var HK_RANG = {"dastur": ["#4E6194", "#A8BDF2"], "shaxs": ["#7D517C", "#DBACD8"], "telegram": ["#04707C", "#7DCDD9"], "qurilma": ["#776022", "#D3BB82"], "hamyon": ["#3F7047", "#9BCCA1"]};

@@ -202,7 +202,7 @@
     if (men.holat === 'tasdiq' && !men.egasi && men.muddat) {
       var tug = men.muddat <= Date.now(), sana = new Date(men.muddat), ss = ('0' + sana.getDate()).slice(-2) + '.' + ('0' + (sana.getMonth() + 1)).slice(-2) + '.' + sana.getFullYear();
       var mq = el('div', 'hol elon' + (tug ? ' xt' : (men.muddat - Date.now() < 3 * 864e5 ? ' tez' : '')));
-      mq.appendChild(el('span', '', tug ? 'E’loningiz muddati tugagan, u hozir saytda körinmayapti.' : 'E’loningiz ' + ss + ' gaça saytda turadi.', tug ? 'Срок объявления истёк, сейчас его не видно на сайте.' : 'Объявление на сайте до ' + ss + '.'));
+      mq.appendChild(el('span', '', tug ? 'E’loningiz muddati tugagan, u hozir saytda körinmayapti.' : (men.telegram ? 'E’loningiz ' + ss + ' gaça saytda turadi.' : 'E’lon muddati: ' + ss + ' gaça.'), tug ? 'Срок объявления истёк, сейчас его не видно на сайте.' : (men.telegram ? 'Объявление на сайте до ' + ss + '.' : 'Срок объявления — до ' + ss + '.')));
       var yb = el('button', 'tugma asosiy kich-t', 'Yangilaş', 'Обновить'); yb.type = 'button'; yb.disabled = band;
       yb.addEventListener('click', function () { band = true; yb.disabled = true; sor('/yangila', {}).then(function (j) { band = false; if (j.xato) return xato(j.xato); men = j.men; chiz(); }); });
       mq.appendChild(yb); mq.appendChild(el('small', '', 'Bir marta bossangiz, e’lon yana 30 kun saytda turadi.', 'Одно нажатие — и объявление ещё 30 дней на сайте.')); K.appendChild(mq);
