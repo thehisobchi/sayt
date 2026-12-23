@@ -254,6 +254,8 @@ for _js in _g.glob(os.path.join(ild, 'kabinet*.js')):
     _t = open(_js, encoding='utf-8').read()
     for _m in re.finditer(r"(?:holKarta\(|el\('span', '[\w -]*?(?:-i|hsa-i)[\w -]*', )'([^'\x00-\x7f\u0400-\u04ff]{1,2})'", _t):
         x(os.path.basename(_js) + f': belgi örnida «{_m.group(1)}» — rangli SVG belgi işlatilsin (HK_IK)')
+    for _m in re.finditer(r"'([\U0001F300-\U0001FAFF\u2600-\u2712\u2714-\u2716\u2718-\u27BF])\ufe0f? [A-ZА-ЯЎҚҒҲÖĞŞÇa-zа-я]", _t):
+        x(os.path.basename(_js) + f': matn boşida emoji «{_m.group(1)}» — CSS/SVG belgi işlatilsin')
 for s in OGOH: print('OGOHLANTIRISH:', s)
 for s in XATO: print('XATO:', s)
 print('Kartalar: %d, ochiq: %d, tarjima juftlari: %d' % (len(nom), len(hol), len(uz)))

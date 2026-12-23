@@ -1836,6 +1836,9 @@ html[data-tema="tun"] .ssoz-q { background: #222419; }
 .kl-izoh.kl-hamma { margin: 0 0 12px; }
 .mn-hk:hover { box-shadow: 0 0 0 1.5px var(--hc, var(--z)); } [data-tema="tun"] .mn-hk:hover { box-shadow: 0 0 0 1.5px var(--hcn, var(--z)); }
 .hy-ik-img { width: 40px; height: 40px; border-radius: 10px; display: block; }
+/* Mening hujjatlarim izohi: qulf belgisi (2026-12-23, emoji örniga) */
+.hs-sx-xav { position: relative; padding-left: 26px; }
+.hs-sx-xav::before { content: ""; position: absolute; left: 0; top: .2em; width: 17px; height: 17px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.5' y='10.5' width='15' height='10' rx='2'/%3E%3Cpath d='M8 10.5V7.5a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.5' y='10.5' width='15' height='10' rx='2'/%3E%3Cpath d='M8 10.5V7.5a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E") center / contain no-repeat; }
 /* TUN:BOSH — avtomatik, qo'lda o'zgartirmang (tun_yasa.py) */
 html[data-tema="tun"] header.bosh { background: #5C5E28; }
 html[data-tema="tun"] .qidir input { background: #222419; }
