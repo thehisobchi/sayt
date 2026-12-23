@@ -1711,6 +1711,13 @@ a.mn-ti .mn-n { text-align: center; width: 100%; }
 .mn-pw, html[data-tema="tun"] .mn-pw, a.mn-ti, html[data-tema="tun"] a.mn-ti { background: #ECE4CB; }
 a.mn-ti .mn-pf, html[data-tema="tun"] a.mn-ti .mn-pf { border-top-color: rgba(60,58,30,.16); }
 a.mn-ti .mn-pf { padding-left: 16px; padding-right: 16px; }
+/* Logotip plitalari (2026-12-24, Bratan: «logolar ostidagi fon yoqmayapti»): xira qaymoq o'rniga toza chinni-oq plita,
+   tepadan har bir tashkilotning o'z rangidagi yengil shu'la (--bc). Logotip o'z asl ranglarida aniq ko'rinadi; tunda plita biroz sokinroq. */
+.mn-pw, html[data-tema="tun"] .mn-pw, a.mn-ti, html[data-tema="tun"] a.mn-ti { --pl: #FFFEFA; background: var(--pl); background: radial-gradient(130% 150% at 50% -30%, color-mix(in oklab, var(--bc, #8A8C5A) 13%, var(--pl)) 0%, var(--pl) 62%); }
+html[data-tema="tun"] .mn-pw, html[data-tema="tun"] a.mn-ti { --pl: #F1EEE2; }
+.mn-pl > .mn-k, .mn-bh { box-shadow: 0 0 0 1px color-mix(in oklab, var(--bc, #8A8C5A) 20%, #E6E2D0), 0 1px 2px rgba(40,38,20,.05); }
+html[data-tema="tun"] .mn-pl > .mn-k, html[data-tema="tun"] .mn-bh { box-shadow: 0 0 0 1px color-mix(in oklab, var(--bc, #8A8C5A) 35%, #3A3C2B); }
+html[data-tema="tun"] .mn-fwj { background: #F1EEE2; }
 /* Davlat idoralari — ro'yxat ko'rinishi (guruhlar tuzilma bo'yicha) */
 .mn-idl { display: block; }
 .mn-idl .mn-g { margin: 0 0 26px; }
