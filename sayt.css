@@ -1599,13 +1599,13 @@ nav.yol .ich.sur-o.sur-c { -webkit-mask-image: linear-gradient(90deg, transparen
 .mn-hk { display: flex; align-items: center; gap: 16px; padding: 20px; border-radius: 20px; background: #FFFEF9; box-shadow: 0 0 0 1px #E6E2D0; color: var(--m); text-decoration: none; transition: box-shadow .15s, transform .15s; }
 .mn-hk:hover { box-shadow: 0 0 0 1px var(--z); transform: translateY(-1px); }
 .mn-hk:focus-visible { outline: 2px solid var(--z); outline-offset: 2px; }
-.mn-hi { flex: none; width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; background: #696A30; color: #F3EFD9; }
+.mn-hi { flex: none; width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; background: var(--hc, #696A30); color: #F7F5EA; }
 .mn-ht { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
 .mn-ht b { font-size: 18px; font-weight: 600; }
 .mn-ht span { font-size: 14px; color: var(--zt); line-height: 1.4; }
 .mn-hn { font-size: 15px; font-weight: 600; color: var(--zt); font-variant-numeric: tabular-nums; }
 [data-tema="tun"] .mn-hk { background: #1B1C13; box-shadow: 0 0 0 1px #2F3124; }
-[data-tema="tun"] .mn-hi { background: #C3C67F; color: #17180E; }
+[data-tema="tun"] .mn-hi { background: var(--hcn, #C3C67F); color: #17180E; }
 .mn-k > summary { justify-content: flex-start; }
 .mn-k > summary .mn-n { flex: 1; min-width: 0; }
 .mn-lg { flex: none; width: 36px; height: 36px; border-radius: 10px; object-fit: contain; background: #fff; box-shadow: 0 0 0 1px #E6E2D0; }
@@ -1834,6 +1834,7 @@ html[data-tema="tun"] a.mn-bgl { background: #222419; box-shadow: 0 0 0 1px #3A3
 @media (max-width: 640px) { .ssoz-q { grid-template-columns: 1fr auto; } .ssoz-t { grid-column: 1 / -1; } }
 html[data-tema="tun"] .ssoz-q { background: #222419; }
 .kl-izoh.kl-hamma { margin: 0 0 12px; }
+.mn-hk:hover { box-shadow: 0 0 0 1.5px var(--hc, var(--z)); } [data-tema="tun"] .mn-hk:hover { box-shadow: 0 0 0 1.5px var(--hcn, var(--z)); }
 /* TUN:BOSH — avtomatik, qo'lda o'zgartirmang (tun_yasa.py) */
 html[data-tema="tun"] header.bosh { background: #5C5E28; }
 html[data-tema="tun"] .qidir input { background: #222419; }

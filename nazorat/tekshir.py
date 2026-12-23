@@ -234,6 +234,21 @@ for fp in sorted(_g.glob(os.path.join(ild, '*.html')) + _g.glob(os.path.join(ild
     for _mm in re.findall(r'<meta (?:name|http-equiv)="([^"]+)"', _t): _sn[_mm] = _sn.get(_mm, 0) + 1
     for _k, _v in _sn.items():
         if _v > 1: x(os.path.relpath(fp, ild) + f': <meta {_k}> {_v} marta takrorlangan')
+# Rangli belgilar (2026-12-23, Bratan: «yönalişlar tugmasi bir xil rangda — zerikarli»): bir guruhdagi tugma/karta belgilari
+# har biri öz rangida bölsin — rangsiz (standart) belgi qolmasin va ikki belgi bir xil rangda bölmasin.
+for _f in ['malumotnoma.html', 'oz/malumotnoma.html', 'ru/malumotnoma.html', 'en/malumotnoma.html']:
+    _fp = os.path.join(ild, _f)
+    if not os.path.exists(_fp): continue
+    for _hub in re.findall(r'<div class="mn-hub">(.*?)</div>\s*(?:</|<p|$)', open(_fp, encoding='utf-8').read(), re.S):
+        _k = re.findall(r'<a class="mn-hk"[^>]*>', _hub); _r = [re.search(r'--hc:(#[0-9A-Fa-f]{6})', a) for a in _k]
+        if any(r is None for r in _r): x(_f + ': Ma\'lumotnoma yönaliş tugmasiga rang berilmagan (yasa2.py _HKR)')
+        _r = [r.group(1).upper() for r in _r if r]
+        if len(set(_r)) != len(_r): x(_f + ': Ma\'lumotnoma yönaliş tugmalarida rang takrorlangan: ' + ', '.join(sorted({c for c in _r if _r.count(c) > 1})))
+for _f in ['vositalar.html', 'oz/vositalar.html', 'ru/vositalar.html', 'en/vositalar.html']:
+    _fp = os.path.join(ild, _f)
+    if not os.path.exists(_fp): continue
+    _r = [c.upper() for c in re.findall(r'<svg class="ik"[^>]*>\s*<rect[^>]*fill="(#[0-9A-Fa-f]{6})"', open(_fp, encoding='utf-8').read())]
+    if len(set(_r)) != len(_r): x(_f + ': kalkulyator belgilarida rang takrorlangan: ' + ', '.join(sorted({c for c in _r if _r.count(c) > 1})))
 for s in OGOH: print('OGOHLANTIRISH:', s)
 for s in XATO: print('XATO:', s)
 print('Kartalar: %d, ochiq: %d, tarjima juftlari: %d' % (len(nom), len(hol), len(uz)))
