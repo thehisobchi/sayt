@@ -66,17 +66,20 @@
     if (d === 1) return ['Ertaga', 'Завтра', 'shosh']; return [d + ' kun qoldi', 'Осталось ' + d + ' дн.', d <= 3 ? 'shosh' : ''];
   }
   function yukla() {
-    var u = new URLSearchParams({ oy: Y + '-' + (M < 10 ? '0' : '') + M, tur: p.tur.join(',') });
+    var hammasi = !p.tur.length;   // hech narsa belgilanmagan — barça muddatlar, izoh bilan (sahifa böş turmasin)
+    var oyS = Y + '-' + (M < 10 ? '0' : '') + M;
+    var u = new URLSearchParams(hammasi ? { oy: oyS } : { oy: oyS, tur: p.tur.join(',') });
     try { history.replaceState(null, '', 'kalendar.html?' + u.toString()); } catch (e) { /* shart emas */ }
+    var su = hammasi ? new URLSearchParams({ oy: oyS, tur: KALIT.join(',') }) : u;
     royxat.textContent = '';
-    if (!p.tur.length) { royxat.appendChild(el('p', 'kl-bos', 'Muddatlarni köriş uçun yuqorida sizga tegişli soliq va hisobotlarni belgilang.', 'Чтобы увидеть сроки, отметьте выше ваши налоги и отчёты.')); return; }
     royxat.appendChild(el('p', 'kl-bos', 'Yuklanmoqda…', 'Загрузка…'));
-    window.thSor('/kalendar?' + u.toString(), { method: 'GET' }).then(function (r) { return r.json(); }).then(function (j) {
+    window.thSor('/kalendar?' + su.toString(), { method: 'GET' }).then(function (r) { return r.json(); }).then(function (j) {
       royxat.textContent = '';
+      if (hammasi) royxat.appendChild(el('p', 'kl-izoh kl-hamma', 'Barça muddatlar körsatilmoqda. Faqat özingizga tegişlilarini köriş uçun yuqorida soliq va hisobotlarni belgilang.', 'Показаны все сроки. Чтобы видеть только свои, отметьте выше ваши налоги и отчёты.'));
       var l = j.muddatlar || [];
       if (!l.length) { royxat.appendChild(el('p', 'kl-bos', 'Bu oyda sizga tegişli muddat yöq.', 'В этом месяце у вас нет сроков.'));
         // foyda soliği faqat çorak va yil oxirida — nega körinmayotganini tuşuntiramiz
-        if (p.tur.indexOf('foyda') >= 0) royxat.appendChild(el('p', 'kl-izoh', 'Foyda soliği hisob-kitobi çorakda bir marta topşiriladi: 20-aprel, 20-iyul, 20-oktyabr, yillik hisobot — 1-mart. Jami daromadi 20 mlrd sömdan oşgan korxonalar har oy 23-sanagaça bönak tölaydi — buning uçun «Foyda soliği bönaklari»ni ham belgilang.', 'Расчёт по налогу на прибыль сдаётся раз в квартал: 20 апреля, 20 июля, 20 октября, годовой отчёт — 1 марта. Компании с совокупным доходом свыше 20 млрд сум ежемесячно до 23-го платят авансы — для этого отметьте также «Авансы по налогу на прибыль».'));
+        if (!hammasi && p.tur.indexOf('foyda') >= 0) royxat.appendChild(el('p', 'kl-izoh', 'Foyda soliği hisob-kitobi çorakda bir marta topşiriladi: 20-aprel, 20-iyul, 20-oktyabr, yillik hisobot — 1-mart. Jami daromadi 20 mlrd sömdan oşgan korxonalar har oy 23-sanagaça bönak tölaydi — buning uçun «Foyda soliği bönaklari»ni ham belgilang.', 'Расчёт по налогу на прибыль сдаётся раз в квартал: 20 апреля, 20 июля, 20 октября, годовой отчёт — 1 марта. Компании с совокупным доходом свыше 20 млрд сум ежемесячно до 23-го платят авансы — для этого отметьте также «Авансы по налогу на прибыль».'));
         return; }
       l.forEach(function (x) {
         var d = new Date(x.sana + 'T00:00:00Z'), qq = qoldi(x.sana);

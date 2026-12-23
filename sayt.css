@@ -1833,6 +1833,7 @@ html[data-tema="tun"] a.mn-bgl { background: #222419; box-shadow: 0 0 0 1px #3A3
 .ssoz-m { margin: 0; font-size: 1.05rem; font-weight: 500; line-height: 1.45; color: var(--m); }
 @media (max-width: 640px) { .ssoz-q { grid-template-columns: 1fr auto; } .ssoz-t { grid-column: 1 / -1; } }
 html[data-tema="tun"] .ssoz-q { background: #222419; }
+.kl-izoh.kl-hamma { margin: 0 0 12px; }
 /* TUN:BOSH — avtomatik, qo'lda o'zgartirmang (tun_yasa.py) */
 html[data-tema="tun"] header.bosh { background: #5C5E28; }
 html[data-tema="tun"] .qidir input { background: #222419; }
