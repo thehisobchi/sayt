@@ -1807,6 +1807,16 @@ html[data-tema="tun"] .mn-opl { background: #222419; box-shadow: 0 0 0 1px #3A3C
 html[data-tema="tun"] .mn-op { border-top-color: #3A3C2B; }
 html[data-tema="tun"] a.mn-ops { color: #C3C67F; } html[data-tema="tun"] .mn-opj { color: #A9AA85; }
 .mn-opl .mn-op.mn-k { border-radius: 0; box-shadow: none; background: transparent; }
+/* Qisqa raqamlar (2026-12-23) */
+.mn-tq { display: grid; grid-template-columns: 5.4em 1fr; align-items: center; gap: 14px; padding: 13px 18px; border-top: 1px solid #EEEADB; }
+.mn-tq:first-child { border-top: 0; }
+a.mn-tqr { font-weight: 700; font-size: 1.25rem; color: #174A5C; text-decoration: none; font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+a.mn-tqr:hover { text-decoration: underline; }
+.mn-tqn { font-weight: 600; color: var(--m); text-decoration: none; overflow-wrap: anywhere; }
+a.mn-tqn:hover { text-decoration: underline; }
+.mn-opl .mn-tq.mn-k { border-radius: 0; box-shadow: none; background: transparent; }
+html[data-tema="tun"] .mn-tq { border-top-color: #3A3C2B; }
+html[data-tema="tun"] a.mn-tqr { color: #C3C67F; } html[data-tema="tun"] .mn-tqn { color: #EFEBD6; }
 /* TUN:BOSH — avtomatik, qo'lda o'zgartirmang (tun_yasa.py) */
 html[data-tema="tun"] header.bosh { background: #5C5E28; }
 html[data-tema="tun"] .qidir input { background: #222419; }
@@ -2116,6 +2126,7 @@ html[data-tema="tun"] .mn-ylst { border: 1px solid #3A3C2B; }
 html[data-tema="tun"] .mn-yb { border-top: 1px solid #3A3C2B; }
 html[data-tema="tun"] .mn-ywn { color: #B3B09A; }
 html[data-tema="tun"] .mn-op { border-top: 1px solid #3A3C2B; }
+html[data-tema="tun"] .mn-tq { border-top: 1px solid #3A3C2B; }
 html[data-tema="tun"] { color-scheme: dark; --f: #17180E; --m: #ECE8D4; --ch: #3A3C2B; --z: #C3C67F; --zt: #D3D691; }
 html[data-tema="tun"] body { background: #17180E; color: #ECE8D4; }
 html[data-tema="tun"] .bs5-pt { background: #C3C67F; color: #17180E; }
