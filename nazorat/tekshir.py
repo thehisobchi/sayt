@@ -301,6 +301,19 @@ for fp in _g.glob(os.path.join(ild, 'en', '*.html')):
         _l = _l.strip()
         if _l and _l not in _TILN and re.search(r'[А-Яа-яЁё][а-яё]{2,}', _l): _enq.setdefault(_l[:80], os.path.relpath(fp, ild))
 for _l, _f in sorted(_enq.items()): x(f'{_f}: inglizça sahifada tarjimasiz matn — «{_l}» (til/en.json ga qöşing)')
+# Butun sayt qidiruvi (2026-12-24): har tilda izla.json bor, bo'sh emas, har yozuvi mavjud sahifaga olib boradi; har sahifada lupa tugmasi bor
+for _px in ('', 'oz/', 'ru/', 'en/'):
+    _if = os.path.join(ild, _px + 'izla.json')
+    if not os.path.exists(_if): x(f'{_px}izla.json yöq — sayt qidiruvi işlamaydi'); continue
+    _il = json.load(open(_if, encoding='utf-8'))
+    if len(_il) < 150: x(f'{_px}izla.json juda qisqa ({len(_il)} ta sahifa)')
+    for _r in _il:
+        if not _r.get('n') or not os.path.exists(os.path.join(ild, _px + (_r['s'] or 'index.html'))): x(f'{_px}izla.json: yöq sahifa yoki böş nom — {_r.get("s")}'); break
+    if _px == 'en/' and any(re.search(r'[А-Яа-яЁё][а-яё]{2,}', _r['n'] + ' ' + _r.get('d', '')) for _r in _il): x('en/izla.json: tarjimasiz ruscha matn bor')
+_sm = o('sitemap.xml')
+for _r in json.load(open(os.path.join(ild, 'izla.json'), encoding='utf-8')):
+    if _r['s'] not in ('kabinet.html', 'boshqaruv.html', 'operator.html') and f'<loc>https://thehisobchi.uz/{_r["s"]}</loc>' not in _sm: x(f'sitemap.xml da yöq: {_r["s"]} (sitemap_yasa.py ni işga tuşiring)')
+if 'class="tema izla-b"' not in open(os.path.join(ild, 'index.html'), encoding='utf-8').read(): x('bosh sahifada qidiruv tugmasi (lupa) yöq')
 for s in OGOH: print('OGOHLANTIRISH:', s)
 for s in XATO: print('XATO:', s)
 print('Kartalar: %d, ochiq: %d, tarjima juftlari: %d' % (len(nom), len(hol), len(uz)))

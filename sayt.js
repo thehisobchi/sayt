@@ -372,3 +372,47 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sozla); else sozla();
 })();
+
+/* Butun sayt bo'yicha qidiruv (Bratan, 2026-12-24): tepadagi lupa — sahifalar ro'yxati (izla.json) birinchi ochilganda yuklanadi */
+(function () {
+  var PX = (location.pathname.match(/^\/(oz|ru|en)\//) || [0, ''])[1], PFX = PX ? '/' + PX : '';
+  var S = { '': ['Sayt böyiça qidiruv', 'Nima qidiryapsiz? Masalan: QQS, bank, buyruq', 'Hech narsa topilmadi. Boşqa söz bilan sinab köring.', 'Yopiş', 'Yuklanmoqda…', 'Röyxatni yuklab bölmadi. Internetni tekşirib, qayta urinib köring.'],
+    oz: ['Сайт бўйича қидирув', 'Нима қидиряпсиз? Масалан: ҚҚС, банк, буйруқ', 'Ҳеч нарса топилмади. Бошқа сўз билан синаб кўринг.', 'Ёпиш', 'Юкланмоқда…', 'Рўйхатни юклаб бўлмади. Интернетни текшириб, қайта уриниб кўринг.'],
+    ru: ['Поиск по сайту', 'Что ищете? Например: НДС, банк, приказ', 'Ничего не найдено. Попробуйте другое слово.', 'Закрыть', 'Загрузка…', 'Не удалось загрузить список. Проверьте интернет и попробуйте ещё раз.'],
+    en: ['Search the site', 'What are you looking for? E.g. VAT, bank, order', 'Nothing found. Try another word.', 'Close', 'Loading…', 'Could not load the list. Check your connection and try again.'] }[PX];
+  var oyna = null, kir, nat, R = null, yuk = false;
+  function sodda(s) { return String(s).toLowerCase().replace(/ö/g, 'o').replace(/ğ/g, 'g').replace(/ş/g, 'sh').replace(/ç/g, 'ch').replace(/ё/g, 'е').replace(/[‘’ʻ'`ʼ"«»]/g, '').replace(/\s+/g, ' ').trim(); }
+  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+  function chiz() {
+    var q = sodda(kir.value); nat.textContent = '';
+    if (!R) { nat.appendChild(el('p', 'izla-xb', yuk ? S[4] : S[5])); return; }
+    if (q.length < 2) return;
+    var soz = q.split(' '), t = [];
+    for (var i = 0; i < R.length; i++) {
+      var r = R[i], b = 0, ok = true;
+      for (var j = 0; j < soz.length; j++) { var w = soz[j], a = r._n.indexOf(w); if (a === 0) b += 6; else if (a > 0) b += 4; else if (r._d.indexOf(w) >= 0) b += 1; else { ok = false; break; } }
+      if (ok) t.push([b - r._n.length / 400, r]);
+    }
+    t.sort(function (x, y) { return y[0] - x[0]; });
+    if (!t.length) { nat.appendChild(el('p', 'izla-xb', S[2])); return; }
+    t.slice(0, 30).forEach(function (x) { var a = el('a', 'izla-n'); a.href = PFX + '/' + x[1].s; a.appendChild(el('b', null, x[1].n)); if (x[1].d) a.appendChild(el('span', null, x[1].d)); nat.appendChild(a); });
+  }
+  function yop() { if (oyna) { oyna.hidden = true; document.documentElement.classList.remove('izla-ochiq'); } }
+  function och() {
+    if (!oyna) {
+      oyna = el('div', 'izla-o'); oyna.setAttribute('role', 'dialog'); oyna.setAttribute('aria-modal', 'true'); oyna.setAttribute('aria-label', S[0]);
+      var q = el('div', 'izla-q'), ust = el('div', 'izla-u');
+      kir = el('input', 'izla-k'); kir.type = 'search'; kir.placeholder = S[1]; kir.autocomplete = 'off'; kir.setAttribute('aria-label', S[0]);
+      var x = el('button', 'izla-x', S[3]); x.type = 'button'; x.addEventListener('click', yop);
+      nat = el('div', 'izla-r'); ust.appendChild(kir); ust.appendChild(x); q.appendChild(ust); q.appendChild(nat); oyna.appendChild(q); document.body.appendChild(oyna);
+      oyna.addEventListener('click', function (e) { if (e.target === oyna) yop(); });
+      kir.addEventListener('input', chiz);
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && oyna && !oyna.hidden) yop(); });
+    }
+    oyna.hidden = false; document.documentElement.classList.add('izla-ochiq'); kir.focus(); kir.select();
+    if (!R && !yuk) { yuk = true; chiz();
+      fetch(PFX + '/izla.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { d.forEach(function (r) { r._n = sodda(r.n); r._d = sodda(r.d || ''); }); R = d; yuk = false; chiz(); }).catch(function () { yuk = false; chiz(); });
+    } else chiz();
+  }
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.izla-b'); if (b) { e.preventDefault(); och(); } });
+})();
