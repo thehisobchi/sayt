@@ -276,6 +276,31 @@ _tsb = {}
 for fp in sorted(_g.glob(os.path.join(ild, 'oz', '*.html'))):
     for _w in _TSX.findall(re.sub(r'<[^>]+>', ' ', open(fp, encoding='utf-8').read())): _tsb.setdefault(_w, os.path.relpath(fp, ild))
 for _w, _f in sorted(_tsb.items()): x(f'{_f}: kirill imlosi xato — «{_w}» («тс» örniga «ц» bölishi kerak; kirill.py LUG ga qöşing)')
+# Barça sahifalarda ichki havola va yönaltiriş manzili mavjud faylga olib borişi şart (2026-12-24: lotin/_sinov_rang.html yöq sahifaga yönaltirar edi)
+_bor = set(os.path.relpath(f, ild).replace(os.sep, '/') for f in _g.glob(os.path.join(ild, '**', '*'), recursive=True))
+_sinq = {}
+for fp in _g.glob(os.path.join(ild, '**', '*.html'), recursive=True):
+    _r = os.path.relpath(fp, ild).replace(os.sep, '/')
+    if _r.startswith(('nazorat/', 'yordamchi/', 'thijara/')) or '/node_modules/' in _r: continue
+    _d = os.path.dirname(_r); _t = open(fp, encoding='utf-8', errors='ignore').read()
+    for _h in re.findall(r'(?:href|src)="([^"#?:]+)(?:[?#][^"]*)?"', _t) + re.findall(r'http-equiv="refresh" content="0; url=([^"#?:]+)"', _t):
+        if _h.startswith('//') or _h in ('.', './'): continue
+        _q = _h.lstrip('/') if _h.startswith('/') else os.path.normpath(os.path.join(_d, _h)).replace(os.sep, '/')
+        if _q in ('', '.') or _q.endswith('/'): _q = (_q.rstrip('/') + '/index.html').lstrip('./') if _q not in ('', '.') else 'index.html'
+        if _q not in _bor and _q + '/index.html' not in _bor: _sinq.setdefault(_h, _r)
+for _h, _r in sorted(_sinq.items()): x(f'{_r}: havola yöq faylga olib boradi — {_h}')
+# Inglizça sahifalarda tarjimasiz ruscha matn qolmasin (2026-12-24: THTax narxi va «12 образцов» tarjimasiz edi).
+# Istisno: til tugmasidagi tillar nomi va manzillardagi harf (15/АБВ).
+_TILN = {'Русский', 'Ўзбекча', 'Кирилл', 'Ўзбек', 'Кириллча'}
+_enq = {}
+for fp in _g.glob(os.path.join(ild, 'en', '*.html')):
+    _t = open(fp, encoding='utf-8').read()
+    if 'http-equiv="refresh"' in _t: continue
+    _t = html.unescape(re.sub(r'<[^>]+>', '\n', re.sub(r'<(script|style)\b[^>]*>.*?</\1>', '', _t, flags=re.S)))
+    for _l in _t.split('\n'):
+        _l = _l.strip()
+        if _l and _l not in _TILN and re.search(r'[А-Яа-яЁё][а-яё]{2,}', _l): _enq.setdefault(_l[:80], os.path.relpath(fp, ild))
+for _l, _f in sorted(_enq.items()): x(f'{_f}: inglizça sahifada tarjimasiz matn — «{_l}» (til/en.json ga qöşing)')
 for s in OGOH: print('OGOHLANTIRISH:', s)
 for s in XATO: print('XATO:', s)
 print('Kartalar: %d, ochiq: %d, tarjima juftlari: %d' % (len(nom), len(hol), len(uz)))
