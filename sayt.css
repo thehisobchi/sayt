@@ -1821,6 +1821,11 @@ html[data-tema="tun"] a.mn-tqr { color: #C3C67F; } html[data-tema="tun"] .mn-tqn
 .mn-bs h2 .mn-cr { margin-left: auto; font-size: 13px; font-weight: 500; }
 .mn-vcn { opacity: .65; font-variant-numeric: tabular-nums; margin-left: 2px; } .mn-fq + .mn-chips { margin-top: 10px; }
 .mn-esk { display: block; margin-top: 4px; font-size: .86rem; color: #6F6C5E; } html[data-tema="tun"] .mn-esk { color: #A9AA85; }
+.mn-bgs { display: flex; flex-wrap: wrap; gap: 8px; }
+a.mn-bgl { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 12px; background: #FFFEF8; box-shadow: 0 0 0 1px #E6E2D0; color: #174A5C; font-weight: 600; text-decoration: none; font-size: .93rem; }
+a.mn-bgl::after { content: "→"; opacity: .55; font-weight: 400; }
+a.mn-bgl:hover { box-shadow: 0 0 0 1.5px #696A30; }
+html[data-tema="tun"] a.mn-bgl { background: #222419; box-shadow: 0 0 0 1px #3A3C2B; color: #C3C67F; }
 /* TUN:BOSH — avtomatik, qo'lda o'zgartirmang (tun_yasa.py) */
 html[data-tema="tun"] header.bosh { background: #5C5E28; }
 html[data-tema="tun"] .qidir input { background: #222419; }
