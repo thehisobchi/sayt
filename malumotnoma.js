@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   var q = document.getElementById('mn-q'); if (!q) return;
+  var V = '';   // bank sahifasi: tanlangan viloyat
   var K = Array.prototype.slice.call(document.querySelectorAll('.mn-k:not(.mn-kf)')), F = Array.prototype.slice.call(document.querySelectorAll('.mn-kf')), yoq = document.getElementById('mn-yoq');
   function norm(s) { return String(s || '').toLowerCase().replace(/[‘’ʻʼ'`"“”]/g, '').replace(/\s+/g, ' ').trim(); }
   q.addEventListener('input', function () {
@@ -14,7 +15,7 @@
       if (v && m && !bank) g.open = true; else if (!v) g.open = false;
     });
     // bank sahifasidagi filiallar
-    Array.prototype.forEach.call(document.querySelectorAll('.mn-fl2 .mn-f'), function (r) { var ok = !v || norm(r.getAttribute('data-q') + ' ' + r.textContent).indexOf(v) !== -1; r.hidden = !ok; if (ok) n++; });
+    Array.prototype.forEach.call(document.querySelectorAll('.mn-fl2 .mn-f'), function (r) { var ok = (!V || r.getAttribute('data-v') === V) && (!v || norm(r.getAttribute('data-q') + ' ' + r.textContent).indexOf(v) !== -1); r.hidden = !ok; if (ok) n++; });
     // Banklar sahifasi: istalgan MFO (bosh ofis yoki filial) — natijalar ro'yxati
     var nat = document.getElementById('mn-nat');
     if (nat) {
@@ -31,7 +32,7 @@
   function guruh() {
     if (q.value.trim() && G) { G = ''; Array.prototype.forEach.call(document.querySelectorAll('.mn-chip'), function (x) { var on = !x.getAttribute('data-g'); x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); }); }   // qidiruv doim hamma guruhdan izlaydi
     Array.prototype.forEach.call(document.querySelectorAll('.mn-idl .mn-g'), function (g) { if (G && g.getAttribute('data-g') !== G) g.hidden = true; }); }
-  Array.prototype.forEach.call(document.querySelectorAll('.mn-chip'), function (b) {
+  Array.prototype.forEach.call(document.querySelectorAll('.mn-chip:not(.mn-vc)'), function (b) {
     b.addEventListener('click', function () {
       G = b.getAttribute('data-g') || ''; if (G) q.value = '';
       Array.prototype.forEach.call(document.querySelectorAll('.mn-chip'), function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
@@ -57,5 +58,12 @@
     var asl = b.innerHTML;
     function tayyor() { b.classList.add('ok'); b.textContent = '✓'; setTimeout(function () { b.classList.remove('ok'); b.innerHTML = asl; }, 1600); }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(qat.join('\n')).then(tayyor, function () {});
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.mn-vc'), function (b) {
+    b.addEventListener('click', function () {
+      V = b.getAttribute('data-v') || '';
+      Array.prototype.forEach.call(document.querySelectorAll('.mn-vc'), function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      q.dispatchEvent(new Event('input'));
+    });
   });
 })();
