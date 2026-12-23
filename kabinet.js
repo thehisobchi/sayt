@@ -214,7 +214,7 @@
     if (QOBIQ && men.google) q1.appendChild(usulQator('Google', true, men.email, 'google'));
     q1.appendChild(usulQator('Telegram', men.telegram, men.tg_user ? '@' + men.tg_user : '', 'telegram'));
     q1.appendChild(telQator());
-    (QOBIQ ? A : K).appendChild(q1); q1.appendChild(el('p', 'eslat', 'Saytga Google yoki Telegram orqali kirasiz. Telefon raqami esa Telegram orqali ulaşiladi — şunda u sizniki ekani tasdiqlanadi. Raqam saytda faqat «Raqamni körsatiş» bosilganda körinadi.', 'Вы входите на сайт через Google или Telegram. Номер телефона же передаётся через Telegram — так подтверждается, что он ваш. На сайте номер виден только после нажатия «Показать номер».'));
+    (QOBIQ ? A : K).appendChild(q1); q1.appendChild(el('p', 'eslat', 'Saytga Google yoki Telegram orqali kirasiz. Telefon raqami esa Telegram orqali ulaşiladi — şunda u sizniki ekani tasdiqlanadi. Raqam saytda faqat «Raqamni körsatiş» bosilganda körinadi.', 'Вы входите на сайт через Google или Telegram. А номер телефона передаётся через Telegram — так подтверждается, что он ваш. На сайте номер виден только после нажатия «Показать номер».'));
     if (!mutBor && QOBIQ) { adminChiz(); return; }   // katalog xizmati öçiq — anketa körinmaydi (yoqiş «Xizmatlarim»da)
     if (!mutBor) {
       var mq = el('div', 'qut mut'), mc = el('div'); mc.appendChild(el('h2', '', 'Xizmat körsatasizmi?', 'Оказываете услуги?'));

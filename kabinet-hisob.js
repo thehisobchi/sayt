@@ -142,7 +142,7 @@
     hb = hb || BOSH.querySelector('.hs-bal'); if (!hb) return; hb.textContent = '';
     if (!BAL || (prof && prof.vip)) { hb.hidden = true; return; }
     hb.hidden = false; hb.title = ru() ? 'Открыть кошелёк' : 'Hamyonni oçiş';
-    hb.appendChild(el('span', 'hs-bal-i', '💳')); hb.appendChild(el('b', '', somF(BAL.asosiy) + ' söm', somF(BAL.asosiy) + ' сум'));
+    var hbi = el('span', 'hs-bal-i'); hbi.innerHTML = HK_IK.hamyon; hb.appendChild(hbi); hb.appendChild(el('b', '', somF(BAL.asosiy) + ' söm', somF(BAL.asosiy) + ' сум'));
     if (BAL.bonus) { hb.appendChild(el('span', 'hs-bal-b', '+ ' + somF(BAL.bonus) + ' bonus', '+ ' + somF(BAL.bonus) + ' бонус')); }
     hb.appendChild(el('span', 'hs-bal-o', 'Hamyon ›', 'Кошелёк ›'));
   }
@@ -159,7 +159,7 @@
     });
     // hamyon — doim köz oldida (2026-12-18, Bratan hamyonni topa olmadi): oddiy hisobda öz hamyoni, sayt egasida — mutaxassislar hamyonlari
     var vipH = (prof && prof.vip) || (men && men.vip), hy = el('a', 'hs-tk'); hy.href = vipH ? '/boshqaruv.html#hamyonlar' : '#obuna';
-    hy.appendChild(el('span', 'hsa-i hsa-i-q', '💳')); var wh = el('span', 'hs-tkm');
+    var hyi = el('span', 'hsa-i hsa-i-q'); hyi.innerHTML = HK_IK.hamyon; hy.appendChild(hyi); var wh = el('span', 'hs-tkm');
     wh.appendChild(el('b', '', vipH ? 'Hamyonlar' : 'Hamyon', vipH ? 'Кошельки' : 'Кошелёк'));
     wh.appendChild(el('span', '', vipH ? 'Mutaxassislar hamyoni: pul kiritiş va bonus' : 'Balans, töldiriş va tasdiq belgisi', vipH ? 'Кошельки специалистов: пополнение и бонусы' : 'Баланс, пополнение и отметка «Проверено»'));
     hy.appendChild(wh); if (vipH) g.appendChild(hy);   // oddiy hisobda balans avatar ostida turadi — plitka kerak emas
@@ -391,9 +391,12 @@
     location.hash = '';
   }
   // ===== Umumiy holat (Asosiy): dasturlar, tariflar, şaxsiy ma'lumot, Telegram, qurilmalar, hamyon — bir qarashda
+  // Holat kartalari belgilari (2026-12-23): emoji/belgi örniga bir uslubdagi SVG, har biri öz rangida (kun va tun uçun)
+  var HK_IK = {"dastur": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3.5\" y=\"3.5\" width=\"7\" height=\"7\" rx=\"1.6\"/><rect x=\"13.5\" y=\"3.5\" width=\"7\" height=\"7\" rx=\"1.6\"/><rect x=\"3.5\" y=\"13.5\" width=\"7\" height=\"7\" rx=\"1.6\"/><path d=\"M17 13.5v7M13.5 17h7\"/></svg>", "shaxs": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"8\" r=\"3.6\"/><path d=\"M4.5 20.5a7.5 7.5 0 0 1 15 0\"/></svg>", "telegram": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 4 3 11l6.5 2.5L18 7l-6.5 8 7 5z\"/></svg>", "qurilma": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2.5\" y=\"5\" width=\"13\" height=\"9.5\" rx=\"1.5\"/><path d=\"M6 18h6\"/><rect x=\"17.5\" y=\"8\" width=\"4.5\" height=\"10.5\" rx=\"1\"/></svg>", "hamyon": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 7.5h14.5a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2H5.5A2.5 2.5 0 0 1 3 17.5v-11A2.5 2.5 0 0 1 5.5 4H16v3.5\"/><circle cx=\"16.3\" cy=\"13.8\" r=\"1.2\" fill=\"currentColor\" stroke=\"none\"/></svg>"};
+  var HK_RANG = {"dastur": ["#4E6194", "#A8BDF2"], "shaxs": ["#7D517C", "#DBACD8"], "telegram": ["#04707C", "#7DCDD9"], "qurilma": ["#776022", "#D3BB82"], "hamyon": ["#3F7047", "#9BCCA1"]};
   function holKarta(ik, sarl, qiymat, iz, havola, ogoh) {
     var a = el('a', 'hs-hk' + (ogoh ? ' ogoh' : '')); a.href = havola;
-    a.appendChild(el('span', 'hs-hk-i', ik)); var m = el('span', 'hs-hk-m');
+    var bi = el('span', 'hs-hk-i'); bi.innerHTML = HK_IK[ik] || ''; if (HK_RANG[ik]) { bi.style.setProperty('--hc', HK_RANG[ik][0]); bi.style.setProperty('--hcn', HK_RANG[ik][1]); } a.appendChild(bi); var m = el('span', 'hs-hk-m');
     m.appendChild(el('span', 'hs-hk-s', sarl[0], sarl[1])); m.appendChild(el('b', '', qiymat[0], qiymat[1]));
     if (iz) m.appendChild(el('span', 'hs-hk-z', iz[0], iz[1])); a.appendChild(m); return a;
   }
@@ -404,16 +407,16 @@
     var g = el('div', 'hs-hg'), y = (xiz || []).filter(function (x) { return x.yoq; });
     var tf = y.filter(function (x) { return x.tarif && x.tarif.limit > 1 && x.tarif.ishlatildi != null; }).map(function (x) { return x.nom + ': ' + x.tarif.ishlatildi + ' / ' + x.tarif.limit; });
     var tola = y.some(function (x) { return x.tarif && x.tarif.limit > 1 && x.tarif.ishlatildi >= x.tarif.limit; });
-    g.appendChild(holKarta('▦', ['Dasturlar va xizmatlar', 'Программы и сервисы'], [y.length + ' ta yoqilgan', 'Включено: ' + y.length],
+    g.appendChild(holKarta('dastur', ['Dasturlar va xizmatlar', 'Программы и сервисы'], [y.length + ' ta yoqilgan', 'Включено: ' + y.length],
       prof.vip ? ['VIP — barçasi çeklanmagan', 'VIP — всё без ограничений'] : (tf.length ? [tf.join(' · '), tf.join(' · ')] : ['Bepul tarif', 'Бесплатный тариф']), '#xizmatlar', tola));
     var n = shaxsTola();
-    g.appendChild(holKarta('👤', ['Şaxsiy ma’lumotlar', 'Личные данные'], n >= 6 ? ['Töliq', 'Заполнены'] : [n + ' / 6 töldirilgan', 'Заполнено: ' + n + ' из 6'],
+    g.appendChild(holKarta('shaxs', ['Şaxsiy ma’lumotlar', 'Личные данные'], n >= 6 ? ['Töliq', 'Заполнены'] : [n + ' / 6 töldirilgan', 'Заполнено: ' + n + ' из 6'],
       n >= 6 ? ['Hujjatlarga özi qöyiladi', 'Подставляются в документы'] : ['Bir marta kiriting — barça dasturlar oladi', 'Введите один раз — получат все программы'], '#shaxs', n < 6));
-    g.appendChild(holKarta('✈', ['Telegram', 'Telegram'], prof.telegram ? ['Ulangan', 'Подключён'] : ['Ulanmagan', 'Не подключён'],
+    g.appendChild(holKarta('telegram', ['Telegram', 'Telegram'], prof.telegram ? ['Ulangan', 'Подключён'] : ['Ulanmagan', 'Не подключён'],
       prof.telegram ? [prof.telegram === 'ulangan' ? 'Hujjat va eslatmalar şu yerga keladi' : prof.telegram, prof.telegram === 'ulangan' ? 'Документы и напоминания приходят сюда' : prof.telegram] : ['Ulasangiz, hujjatlar va eslatmalar Telegram’ga keladi', 'Подключите — документы и напоминания будут приходить в Telegram'], '#asosiy-usul', !prof.telegram));
     var ql = (qur && qur.qurilmalar) || [];
-    g.appendChild(holKarta('▣', ['Qurilmalar', 'Устройства'], [ql.length + ' ta ulangan', 'Подключено: ' + ql.length], ['Kompyuter va telefondagi TH dasturlari', 'Программы TH на компьютере и телефоне'], '#qurilmalar', false));
-    if (!prof.vip && BAL) g.appendChild(holKarta('💳', ['Hamyon', 'Кошелёк'], [somF(BAL.asosiy) + ' söm', somF(BAL.asosiy) + ' сум'], BAL.bonus ? ['+ ' + somF(BAL.bonus) + ' bonus', '+ ' + somF(BAL.bonus) + ' бонус'] : ['Töldiriş va obunalar', 'Пополнение и подписки'], '#obuna', false));
+    g.appendChild(holKarta('qurilma', ['Qurilmalar', 'Устройства'], [ql.length + ' ta ulangan', 'Подключено: ' + ql.length], ['Kompyuter va telefondagi TH dasturlari', 'Программы TH на компьютере и телефоне'], '#qurilmalar', false));
+    if (!prof.vip && BAL) g.appendChild(holKarta('hamyon', ['Hamyon', 'Кошелёк'], [somF(BAL.asosiy) + ' söm', somF(BAL.asosiy) + ' сум'], BAL.bonus ? ['+ ' + somF(BAL.bonus) + ' bonus', '+ ' + somF(BAL.bonus) + ' бонус'] : ['Töldiriş va obunalar', 'Пополнение и подписки'], '#obuna', false));
     HOL.appendChild(g);
   }
   // Telegram kartasi kiriş usullariga olib boradi (ular Asosiy bölimida)
