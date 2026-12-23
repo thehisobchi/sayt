@@ -1817,6 +1817,7 @@ a.mn-tqn:hover { text-decoration: underline; }
 .mn-opl .mn-tq.mn-k { border-radius: 0; box-shadow: none; background: transparent; }
 html[data-tema="tun"] .mn-tq { border-top-color: #3A3C2B; }
 html[data-tema="tun"] a.mn-tqr { color: #C3C67F; } html[data-tema="tun"] .mn-tqn { color: #EFEBD6; }
+.mn-hub[hidden] { display: none; } .mn-gnat { margin-top: 4px; }
 /* TUN:BOSH — avtomatik, qo'lda o'zgartirmang (tun_yasa.py) */
 html[data-tema="tun"] header.bosh { background: #5C5E28; }
 html[data-tema="tun"] .qidir input { background: #222419; }

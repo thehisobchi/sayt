@@ -19,10 +19,11 @@
     var nat = document.getElementById('mn-nat');
     if (nat) {
       var c = 0;
-      Array.prototype.forEach.call(nat.querySelectorAll('.mn-nr'), function (r) { var ok = v.length >= 2 && c < 12 && norm(r.getAttribute('data-q') + ' ' + r.textContent).indexOf(v) !== -1; r.hidden = !ok; if (ok) c++; });
+      Array.prototype.forEach.call(nat.querySelectorAll('.mn-nr'), function (r) { var ok = v.length >= 2 && c < (+nat.getAttribute('data-max') || 12) && norm(r.getAttribute('data-q') + ' ' + r.textContent).indexOf(v) !== -1; r.hidden = !ok; if (ok) c++; });
       nat.hidden = !c; n += c;
     }
-    if (yoq) yoq.hidden = n > 0;
+    if (yoq) yoq.hidden = !v || n > 0;
+    var hub = document.querySelector('.mn-hub'); if (hub && document.getElementById('mn-nat')) hub.hidden = v.length >= 2;
     Array.prototype.forEach.call(document.querySelectorAll('.mn-g'), function (g) { g.hidden = !!v && !g.querySelector('.mn-k:not([hidden])'); });
   });
   // Guruh tugmachalari (davlat idoralari): bittasi tanlansa — faqat o'sha guruh
