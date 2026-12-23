@@ -228,6 +228,12 @@ except Exception as _e: OGOH.append('brend nomlari nazorati ishlamadi: %s' % str
 _SKIP = re.compile(r'\.kut|ochmas|\.otdi|grayscale|disabled|hover|cancel-button|rj-yoq|::after|data-tema')
 for _i, _l in enumerate(open(os.path.join(ild, 'sayt.css'), encoding='utf-8').read().split('\n'), 1):
     if not _SKIP.search(_l) and re.search(r'opacity: *\.[0-6]\d*\s*[;}]', _l): x(f'sayt.css:{_i}: matn juda xira (opacity < .7) — kunduzgi rejimda öqiş qiyin: ' + _l.strip()[:70])
+# Takroriy meta (2026-12-23): bitta sahifada bir xil <meta name=...> bir necha marta bölmasin
+for fp in sorted(_g.glob(os.path.join(ild, '*.html')) + _g.glob(os.path.join(ild, '*', '*.html'))):
+    _t = open(fp, encoding='utf-8').read(); _sn = {}
+    for _mm in re.findall(r'<meta (?:name|http-equiv)="([^"]+)"', _t): _sn[_mm] = _sn.get(_mm, 0) + 1
+    for _k, _v in _sn.items():
+        if _v > 1: x(os.path.relpath(fp, ild) + f': <meta {_k}> {_v} marta takrorlangan')
 for s in OGOH: print('OGOHLANTIRISH:', s)
 for s in XATO: print('XATO:', s)
 print('Kartalar: %d, ochiq: %d, tarjima juftlari: %d' % (len(nom), len(hol), len(uz)))

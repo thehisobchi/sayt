@@ -5,7 +5,7 @@
   'use strict';
   var J = document.getElementById('bosh-xodim'); if (!J) return;
   var men = null, X = null, JR = null, filtr = { oy: '', kim: '' }, xabar = null, band = false, yangi = { raqam: '', r: {} }, tahrir = {};
-  function til() { return document.documentElement.lang === 'ru' ? 'ru' : 'uz'; }
+  function til() { return /^(ru|en)$/.test(document.documentElement.lang) ? 'ru' : 'uz'; }
   function el(tag, cls, uz, ru) { var e = document.createElement(tag); if (cls) e.className = cls; if (uz != null) { e.textContent = til() === 'ru' && ru != null ? ru : uz; if (ru != null) { e.setAttribute('data-uz', uz); e.setAttribute('data-ru', ru); } } return e; }
   function belgi() { try { return localStorage.getItem('thKab') || ''; } catch (e) { return ''; } }
   function sor(yol, tana) {
