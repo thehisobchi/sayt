@@ -1960,6 +1960,9 @@ html[data-tema="tun"] .qm td, html[data-tema="tun"] .qm th { border-color: #3A3C
 html[data-tema="tun"] .qn-asl, html[data-tema="tun"] .qn-b li a:hover, html[data-tema="tun"] .qn-nat li a:hover { background: #26281C; }
 html[data-tema="tun"] .qn-meta a, html[data-tema="tun"] .qm-l a, html[data-tema="tun"] .qn-nav a { color: #C3C67F; }
 .qn-meta + .mn-iz-q { display: block; margin-top: 16px; }
+.qn-ih { margin-top: 34px; }
+.qn-hub { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 700px) { .qn-hub { grid-template-columns: 1fr; } }
 /* TUN:BOSH — avtomatik, qo'lda o'zgartirmang (tun_yasa.py) */
 html[data-tema="tun"] header.bosh { background: #5C5E28; }
 html[data-tema="tun"] .qidir input { background: #222419; }

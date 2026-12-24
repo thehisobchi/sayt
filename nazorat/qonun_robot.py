@@ -123,8 +123,27 @@ def yigish(h, til, d, olingan, izohlar):
 def yoz(til, fayllar, k):
     p = os.path.join(ILD, til) if til else ILD
     for f in glob.glob(os.path.join(p, f'qonun-{k}-*.html')):   # endi yo'q boblar sahifasi qolib ketmasin
-        if os.path.basename(f) not in fayllar: os.remove(f)
+        # faqat shu hujjatning o'z sahifalari: «jinoyat» qolipi «jinoyat-ijroiya» sahifalariga tegmasligi kerak
+        if re.fullmatch(rf'qonun-{re.escape(k)}-\d+\.html', os.path.basename(f)) and os.path.basename(f) not in fayllar: os.remove(f)
     for f, s in fayllar.items(): open(os.path.join(p, f), 'w', encoding='utf-8', newline='\n').write(s)
+
+
+def til_havola(kalitlar):
+    # Tillarda boblar soni har xil bo'lishi mumkin (tarjima boshqa tahrirda yoki hali olinmagan). Boshqa tildagi shu raqamli sahifa
+    # yo'q bo'lsa, til almashtirgich va hreflang havolasi o'sha tildagi hujjat mundarijasiga olib boradi — bo'sh havola qolmaydi.
+    n = 0   # kalit aniq ro'yxatdan: «qonun-fuqarolik-2.html» — mundarija, bob sahifasi emas
+    qol = re.compile(r'(/(?:oz/|ru/|en/)?)(qonun-(?:' + '|'.join(re.escape(k) for k in sorted(kalitlar, key=len, reverse=True)) + r')-\d+\.html)')
+    for til in TILLAR:
+        for f in glob.glob(os.path.join(ILD, til, 'qonun-*.html')):
+            if f.endswith('qonun-qolip.html'): continue
+            s = open(f, encoding='utf-8').read()
+            def alm(m):
+                yol = m.group(1) + m.group(2)
+                if os.path.exists(os.path.join(ILD, yol.lstrip('/'))): return m.group(0)
+                return m.group(1) + re.sub(r'-\d+\.html$', '.html', m.group(2))
+            s2 = qol.sub(alm, s)
+            if s2 != s: open(f, 'w', encoding='utf-8', newline='\n').write(s2); n += 1
+    return n
 
 
 def sitemap(holat):
@@ -185,6 +204,7 @@ def main():
                 if olindi: kesh_yoz(kp, d)
                 holat.setdefault(k, {})[til] = {'tahrir': d['tahrir'], 'olingan': sana, 'modda': nm, 'sahifa': ns, 'qolip': qh[til]}
                 yangi.append(f"{k}/{til or 'yn'}: {'yangi matn' if olindi else 'qayta yig‘ildi'}, tahrir {d['tahrir'] or '—'}, {nm} modda, {ns} sahifa")
+                print('+', yangi[-1], flush=True)   # jarayon jurnalda ko'rinib tursin
             except Exception as e:
                 xato.append(f"{k}/{til or 'yn'}: {str(e)[:140]}")
                 p0 = os.path.join(ILD, til, f'qonun-{k}.html')
@@ -193,6 +213,8 @@ def main():
                         m = M[til]; nom = h['nom'][til or 'yn']
                         open(p0, 'w', encoding='utf-8', newline='\n').write(sahifa(qolip(til), m['tolq'].format(nom=nom) + ' | THE HISOBCHI', m['tavsif'].format(nom=nom, t='—'), nom, '', f'<p class="qn-meta"><a href="{E(url)}" target="_blank" rel="noopener">{E(m["rasmiy"])}</a></p><p class="mn-manba">{E(m["eslat"])}</p>', f'qonun-{k}.html', til))
                     except Exception as e2: xato.append(f"{k}/{til or 'yn'} (vaqtincha sahifa): {str(e2)[:100]}")
+    tn = til_havola([h['k'] for h in royxat['hujjatlar']])
+    if tn: print(f'til havolalari moslandi: {tn} sahifa')
     json.dump(holat, open(hp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1, sort_keys=True)
     sitemap(holat)
     print('YANGILANDI:', len(yangi)); [print(' ', x) for x in yangi]
