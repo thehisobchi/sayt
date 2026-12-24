@@ -350,7 +350,7 @@ def main():
                     except Exception:
                         if til != 'en' or not h.get('en'): raise
                         h = dict(h, en=None); url, _ = manzil(h, til); sah = ol(url)   # inglizcha tarjima ochilmadi — rasmiy o'zbekcha matn
-                    time.sleep(3); d = lexoqi.ajrat(sah); olindi = True
+                    time.sleep(3); d = lexoqi.ajrat(sah) if (not qonun or 'id="divCont"' in sah) else {'tahrir': '', 'qismlar': []}; olindi = True   # yangi qonunning matni lex.uz da hali yo'q bo'lishi mumkin
                     if til == 'en' and h.get('en') and lexoqi.sanoq(d)['modda'] < 5:   # inglizcha sahifa bo'sh yoki boshqacha — rasmiy o'zbekcha matn
                         h = dict(h, en=None); url, _ = manzil(h, til); sah = ol(url); time.sleep(3); d = lexoqi.ajrat(sah)
                     d['en_yoq'] = (til == 'en' and not h.get('en')); d['oq'] = lexoqi.NUSXA

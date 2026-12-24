@@ -140,7 +140,7 @@ def main():
     a = sys.argv[1:]; boshi = time.time(); O = os.path.abspath(a[a.index('--ombor') + 1])
     turlar = [x for x in (a[a.index('--tur') + 1].split(',') if '--tur' in a else TUR) if x in TUR]
     daqiqa = float(os.environ.get('HUJJAT_DAQIQA', '45')); bs = datetime.date.today().strftime('%d.%m.%Y')
-    ogoh = []; xato = []; qxato = []; yangi = 0; tekshirildi = 0
+    ogoh = []; xato = []; qxato = []; yangi = 0; tekshirildi = 0; matnsiz = 0
     # 1) ro'yxatlar: umumiy vaqtning ko'pi bilan 40 foizi
     hammasi = {}   # id → (tur, yozuv)
     for n, tur in enumerate(turlar):
@@ -177,10 +177,15 @@ def main():
                 bosh = ol(url, 150000); mm = re.search(r'lx_date_selected stopProp">\s*(\d\d\.\d\d\.\d{4})', bosh); time.sleep(1.5)
                 eski['tek'] = bs; tekshirildi += 1
                 if (mm.group(1) if mm else '') == eski.get('tahrir', ''): ketma = 0; continue
-            d = lexoqi.ajrat(ol(url)); time.sleep(2.5)
+            sah = ol(url); time.sleep(2.5)
+            # Yangi qabul qilingan hujjatning lex.uz da matni bir necha kun bo'lmaydi (faqat rasmiy PDF): bu xato emas — «matnsiz» deb belgilanadi,
+            # sahifada rasmiy manbaga havola chiqadi va keyingi safarlar qayta ko'riladi.
+            d = lexoqi.ajrat(sah) if 'id="divCont"' in sah else {'tahrir': '', 'qismlar': []}
             if not d['qismlar']:
-                if eski: raise ValueError('matn bo\'sh keldi — eski nusxa saqlandi')
-                hs[til] = {'tahrir': '', 'tek': bs, 'matnsiz': 1, 'oq': ''}; ketma = 0; continue   # lex.uz da matn hali yo'q — keyinroq qayta ko'riladi
+                if 'lex.uz' not in sah.lower() or len(sah) < 3000: raise ValueError('sahifa ochilmadi')
+                if eski and not eski.get('matnsiz'): raise ValueError('matn bo\'sh keldi — eski nusxa saqlandi')
+                matn_yoz(matn_yol(O, lid, til), {'id': lid, 'tur': tur, 'til': til, 'nom': v['nom'].get(til) or v['nom']['yn'], 'belgi': v['belgi'].get(til) or v['belgi']['yn'], 'sana': v['sana'], 'olingan': bs, 'manba': url, 'ru': v.get('ru'), 'tahrir': '', 'qismlar': [], 'matnsiz': 1})
+                hs[til] = {'tahrir': '', 'tek': bs, 'matnsiz': 1, 'oq': ''}; ketma = 0; matnsiz += 1; continue
             hajm = sum(len(json.dumps(x, ensure_ascii=False)) for x in d['qismlar'])
             if eski and not eski.get('matnsiz') and hajm < eski.get('hajm', 0) * 0.5: raise ValueError(f"matn keskin qisqardi: {eski.get('hajm')} → {hajm}")
             d.update({'id': lid, 'tur': tur, 'til': til, 'nom': v['nom'].get(til) or v['nom']['yn'], 'belgi': v['belgi'].get(til) or v['belgi']['yn'], 'sana': v['sana'], 'olingan': bs, 'manba': url, 'ru': v.get('ru'), 'oq': lexoqi.NUSXA})
@@ -210,7 +215,7 @@ def main():
         open(os.path.join(O, 'sitemap', f'{tur}.xml'), 'w', encoding='utf-8', newline='\n').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + '\n'.join(sm) + '\n</urlset>\n')
     j_yoz(os.path.join(O, 'holat.json'), {'yangilangan': bs, 'vaqt': int(time.time()), 'hujjat': jami, 'matnli': jami_bor, 'tur': {tur: j_oq(os.path.join(O, 'royxat', tur, 'index.json'), {}).get('jami', 0) for tur in TUR}})
     if len(qxato) > max(8, urinish * 0.15): xato.append(f'{len(qxato)} ta hujjat olinmadi ({urinish} urinishdan)')
-    print(f'HUJJATLAR: {jami} ta, lotincha matni bor: {jami_bor}; bu safar yangi matn: {yangi}, tahriri tekshirildi: {tekshirildi}')
+    print(f'HUJJATLAR: {jami} ta, lotincha matni bor: {jami_bor}; bu safar yangi matn: {yangi}, lex.uz da matni hali yoʻq: {matnsiz}, tahriri tekshirildi: {tekshirildi}')
     print('OGOHLANTIRISH:', len(ogoh)); [print(' ', x) for x in ogoh[:60]]
     print('HUJJAT XATOLARI:', len(qxato)); [print(' ', x) for x in qxato[:60]]
     print('XATO:', len(xato)); [print(' ', x) for x in xato]
