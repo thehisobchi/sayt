@@ -52,7 +52,7 @@ for f, s in H.items():
         if tg not in s: x(f + ': ' + tg + ' ulanmagan')
     # ichki havolalar
     for u in re.findall(r'href="([a-z0-9-]+\.html)(?:#[^"]*)?"', s):
-        if u not in SAH and u not in ('kabinet.html', 'hamkorlar.html', 'maxfiylik.html', 'ofertalar.html', 'oferta.html', 'hamkor-oferta.html', 'hamjamiyat.html', 'malumot.html', 'malumotnoma.html', 'malumotnoma-banklar.html', 'malumotnoma-filiallar.html', 'malumotnoma-idoralar.html', 'malumotnoma-elektron.html', 'malumotnoma-yopilgan.html', 'malumotnoma-tashkilotlar.html', 'malumotnoma-ehf.html', 'malumotnoma-raqamlar.html', 'kalendar.html', 'korxona.html', 'biz-haqimizda.html', 'ariza.html', 'oferta.html', 'hamkor-oferta.html', 'oylik-kalkulyator.html', 'penya-kalkulyator.html', 'kasallik-kalkulyator.html', 'tatil-kalkulyator.html', 'aliment-kalkulyator.html', 'soliq-rejimi-kalkulyator.html', 'asosiy-raqamlar.html', 'qqs-kalkulyator.html', 'summa-soz.html', 'ish-vaqti-kalendari.html', 'hujjat-namunalari.html', 'nsfo-2027.html', 'mol-mulk-kalkulyator.html', 'vositalar.html', 'bepul-dasturlar.html', 'ijara.html', 'thtax.html', 'ornatish.html') and not re.match(r'(bank|idora|yopilgan)-[a-z0-9-]+\.html$', u): x(f + ': yo\'q sahifaga havola: ' + u)
+        if u not in SAH and u not in ('kabinet.html', 'hamkorlar.html', 'maxfiylik.html', 'ofertalar.html', 'oferta.html', 'hamkor-oferta.html', 'hamjamiyat.html', 'malumot.html', 'malumotnoma.html', 'malumotnoma-banklar.html', 'malumotnoma-filiallar.html', 'malumotnoma-idoralar.html', 'malumotnoma-elektron.html', 'malumotnoma-yopilgan.html', 'malumotnoma-tashkilotlar.html', 'malumotnoma-moliya.html', 'malumotnoma-ehf.html', 'malumotnoma-raqamlar.html', 'kalendar.html', 'korxona.html', 'biz-haqimizda.html', 'ariza.html', 'oferta.html', 'hamkor-oferta.html', 'oylik-kalkulyator.html', 'penya-kalkulyator.html', 'kasallik-kalkulyator.html', 'tatil-kalkulyator.html', 'aliment-kalkulyator.html', 'soliq-rejimi-kalkulyator.html', 'asosiy-raqamlar.html', 'qqs-kalkulyator.html', 'summa-soz.html', 'ish-vaqti-kalendari.html', 'hujjat-namunalari.html', 'nsfo-2027.html', 'mol-mulk-kalkulyator.html', 'vositalar.html', 'bepul-dasturlar.html', 'ijara.html', 'thtax.html', 'ornatish.html') and not re.match(r'(bank|idora|yopilgan)-[a-z0-9-]+\.html$', u): x(f + ': yo\'q sahifaga havola: ' + u)
     nom += [html.unescape(n) for n in re.findall(r'class="karta[^"]*" id="[^"]*" data-nom="([^"]*)"', s)]
 if len(uz) < 150: x('tarjima juftlari kam: %d' % len(uz))
 # 3) kartalar, holat.js va qidiruv
@@ -168,7 +168,7 @@ for _h in _g.glob(os.path.join(ild, '**', '*.html'), recursive=True):
         _fp = os.path.join(ild, _m.group(1))
         if os.path.exists(_fp) and _hl.md5(open(_fp, 'rb').read()).hexdigest()[:8] != _m.group(2): x('%s: %s eski versiya belgisi bilan (saytni qayta yig\'ing)' % (os.path.relpath(_h, ild), _m.group(1))); break
 # bo'limlar menyusi (2026-12-21): bo'lim, kalkulyator va namuna sahifalarida joriy bo'lim menyuda belgilangan bölişi kerak
-_JORIY = ['xizmatlar', 'hamkorlar', 'vositalar', 'kalendar', 'malumotnoma', 'malumotnoma-banklar', 'malumotnoma-filiallar', 'malumotnoma-idoralar', 'malumotnoma-elektron', 'malumotnoma-yopilgan', 'malumotnoma-tashkilotlar', 'malumotnoma-ehf', 'malumotnoma-raqamlar', 'bepul-dasturlar', 'biz-haqimizda', 'ijara', 'office', 'thtax', 'ornatish',
+_JORIY = ['xizmatlar', 'hamkorlar', 'vositalar', 'kalendar', 'malumotnoma', 'malumotnoma-banklar', 'malumotnoma-filiallar', 'malumotnoma-idoralar', 'malumotnoma-elektron', 'malumotnoma-yopilgan', 'malumotnoma-tashkilotlar', 'malumotnoma-moliya', 'malumotnoma-ehf', 'malumotnoma-raqamlar', 'bepul-dasturlar', 'biz-haqimizda', 'ijara', 'office', 'thtax', 'ornatish',
           'oylik-kalkulyator', 'penya-kalkulyator', 'kasallik-kalkulyator', 'tatil-kalkulyator', 'aliment-kalkulyator', 'asosiy-raqamlar',
           'qqs-kalkulyator', 'mol-mulk-kalkulyator', 'soliq-rejimi-kalkulyator', 'ish-vaqti-kalendari', 'nsfo-2027', 'hujjat-namunalari']
 for _t in ('', 'oz/', 'ru/', 'en/'):
@@ -258,7 +258,7 @@ for _js in _g.glob(os.path.join(ild, 'kabinet*.js')):
         x(os.path.basename(_js) + f': matn boşida emoji «{_m.group(1)}» — CSS/SVG belgi işlatilsin')
 # Ma'lumotnoma röyxatlari böş qolmasin (2026-12-23: «Jamoat taşkilotlari» sahifasida röyxat örnida faqat telefonlar çiqib qolgan edi —
 # yasa2.py da özgaruvçi nomi takrorlangan). Bosh sahifadagi har bir yönaliş sonini öşa sahifadagi haqiqiy yozuvlar soni bilan solişitiradi.
-_SAN = {'malumotnoma-idoralar.html': 'class="mn-k', 'malumotnoma-elektron.html': 'class="mn-k', 'malumotnoma-tashkilotlar.html': 'class="mn-k',
+_SAN = {'malumotnoma-idoralar.html': 'class="mn-k', 'malumotnoma-elektron.html': 'class="mn-k', 'malumotnoma-tashkilotlar.html': 'class="mn-k', 'malumotnoma-moliya.html': 'class="mn-k',
         'malumotnoma-ehf.html': 'class="mn-opn"', 'malumotnoma-banklar.html': 'class="mn-wm mn-wk"', 'malumotnoma-raqamlar.html': 'class="mn-tqn"'}
 for _p in ['', 'oz/', 'ru/', 'en/']:
     _hp = os.path.join(ild, _p + 'malumotnoma.html')
