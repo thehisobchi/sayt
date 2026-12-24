@@ -3,6 +3,16 @@
 import re, sys, os, json, html, urllib.request, urllib.error
 XATO = []; OGOH = []
 def x(s): XATO.append(s)
+# Rasmiy qonun matni (qonun roboti uni <!--QM-->…<!--/QM--> orasiga qo'yadi) imlo, alifbo va matn qoidalari bilan tekshirilmaydi:
+# u lex.uz dagi rasmiy matn — unda «budjet» ham, aralash yozuvli so'z ham bo'lishi mumkin va uni o'zgartirib bo'lmaydi (2026-12-24).
+import builtins as _bi, io as _io
+_asl_open = _bi.open
+def open(fp, mode='r', *a, **k):
+    f = _asl_open(fp, mode, *a, **k)
+    if 'b' not in mode and 'w' not in mode and 'a' not in mode and re.search(r'qonun-[a-z0-9-]+\.html$', str(fp)) and not str(fp).endswith('qonun-qolip.html'):
+        s = f.read(); f.close(); return _io.StringIO(re.sub(r'<!--QM-->.*?<!--/QM-->', '', s, flags=re.S))
+    return f
+
 ild = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def o(n):
     with open(os.path.join(ild, n), encoding='utf-8') as f: return f.read()
@@ -164,6 +174,8 @@ for fp in sorted(_g.glob(os.path.join(ild, '*.js'))):
 import hashlib as _hl
 for _h in _g.glob(os.path.join(ild, '**', '*.html'), recursive=True):
     if '/nazorat/' in _h: continue
+    # qonun roboti yig'gan sahifalar: sayt qobig'i yangilangach robot ularni bir necha daqiqada o'zi qayta yig'adi (qonun.yml, push)
+    if re.search(r'qonun-[a-z0-9-]+\.html$', _h) and not _h.endswith('qonun-qolip.html'): continue
     for _m in re.finditer(r'(?:src|href)="/([a-z0-9-]+\.(?:js|css))\?v=([0-9a-f]{8})"', open(_h, encoding='utf-8').read()):
         _fp = os.path.join(ild, _m.group(1))
         if os.path.exists(_fp) and _hl.md5(open(_fp, 'rb').read()).hexdigest()[:8] != _m.group(2): x('%s: %s eski versiya belgisi bilan (saytni qayta yig\'ing)' % (os.path.relpath(_h, ild), _m.group(1))); break
@@ -287,6 +299,8 @@ for fp in _g.glob(os.path.join(ild, '**', '*.html'), recursive=True):
         if _h.startswith('//') or _h in ('.', './'): continue
         _q = _h.lstrip('/') if _h.startswith('/') else os.path.normpath(os.path.join(_d, _h)).replace(os.sep, '/')
         if _q in ('', '.') or _q.endswith('/'): _q = (_q.rstrip('/') + '/index.html').lstrip('./') if _q not in ('', '.') else 'index.html'
+        # qonun-<kalit>.html sahifalarini qonun roboti omborning o'zida yig'adi; robot hali ishlamagan nusxada (holat.json yo'q) ular bo'lmaydi
+        if re.fullmatch(r'(?:(?:oz|ru|en)/)?qonun-[a-z0-9-]+\.html', _q) and not os.path.exists(os.path.join(ild, 'nazorat', 'qonun', 'holat.json')): continue
         if _q not in _bor and _q + '/index.html' not in _bor: _sinq.setdefault(_h, _r)
 for _h, _r in sorted(_sinq.items()): x(f'{_r}: havola yöq faylga olib boradi — {_h}')
 # Inglizça sahifalarda tarjimasiz ruscha matn qolmasin (2026-12-24: THTax narxi va «12 образцов» tarjimasiz edi).

@@ -1,0 +1,203 @@
+#!/usr/bin/env python3
+# THE HISOBCHI — QONUN ROBOTI (2026-12-24). Konstitutsiya va kodekslarning TO'LIQ rasmiy matnini lex.uz dan oladi va sayt sahifalarini yig'adi.
+# Hech kimning ishtirokisiz ishlaydi (GitHub Actions, .github/workflows/qonun.yml): har kuni har bir hujjatning tahrir sanasini tekshiradi,
+# o'zgargan bo'lsa matnni qayta oladi, sahifalarni qayta yig'adi. Faqat standart kutubxona.
+# Xavfsizlik va sifat qoidalari:
+#   - faqat https://lex.uz dan o'qiladi; matn ichidagi teglar tozalanadi (nazorat/qonun/lexoqi.py: skript va atributlar o'tmaydi);
+#   - qonun matni O'ZGARTIRILMAYDI (alifbo ham): rasmiy matn lex.uz dagidek chiqadi;
+#   - yangi matn eski nusxadan keskin kichik bo'lsa (moddalar 3% dan ko'p kamaysa) yoki bo'sh bo'lsa — YOZILMAYDI, eski sahifalar qoladi, robot xato bilan tugaydi;
+#   - har bir hujjat alohida: bittasi olinmasa, qolganlari yangilanaveradi.
+# Ishlatish (sayt ildizidan):  python3 nazorat/qonun_robot.py [--hammasi] [--faqat kalit,kalit] [--manba PAPKA]
+import sys, os, re, json, html, time, ssl, glob, datetime, urllib.request
+ILD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ILD, 'nazorat', 'qonun'))
+import lexoqi
+QP = os.path.join(ILD, 'nazorat', 'qonun')
+UA = {'User-Agent': 'Mozilla/5.0 (compatible; THE HISOBCHI qonunchilik; +https://thehisobchi.uz)'}
+CTX = ssl.create_default_context()
+TILLAR = ['', 'oz', 'ru', 'en']   # papka: '' — lotin, oz — kirill, ru, en
+M = {   # sahifa yozuvlari (lotin yozuvi — saytning yangi alifbosida)
+ '':   dict(modda='{r}-modda.', mund='Mundarija', tahrir='Tahrir sanasi', oraliq='{a}–{b}-moddalar', rasmiy='Rasmiy matn — lex.uz', old='Oldingi', key='Keyingi', izla="Modda raqami yoki nomi", yoq='Heç narsa topilmadi.', hammasi='Barça kodekslar', izoh='THE HISOBCHI izohi', eslat="Matn lex.uz — Qonunçilik ma’lumotlari milliy bazasidan özgarişsiz olingan. Rasmiy manba — lex.uz; qaror qabul qilişdan oldin amaldagi tahrirni öşa yerda tekşiring.", olingan='Olingan sana', modsoni='{n} ta modda', tolq="{nom}: töliq matn", tavsif="{nom}ning töliq rasmiy matni: barça moddalar, mundarija va modda raqami böyiça qidiruv. Tahrir sanasi: {t}.", lang='uz-Latn'),
+ 'oz': dict(modda='{r}-модда.', mund='Мундарижа', tahrir='Таҳрир санаси', oraliq='{a}–{b}-моддалар', rasmiy='Расмий матн — lex.uz', old='Олдинги', key='Кейинги', izla='Модда рақами ёки номи', yoq='Ҳеч нарса топилмади.', hammasi='Барча кодекслар', izoh='THE HISOBCHI изоҳи', eslat='Матн lex.uz — Қонунчилик маълумотлари миллий базасидан ўзгаришсиз олинган. Расмий манба — lex.uz; қарор қабул қилишдан олдин амалдаги таҳрирни ўша ерда текширинг.', olingan='Олинган сана', modsoni='{n} та модда', tolq='{nom}: тўлиқ матн', tavsif='{nom}нинг тўлиқ расмий матни: барча моддалар, мундарижа ва модда рақами бўйича қидирув. Таҳрир санаси: {t}.', lang='uz-Cyrl'),
+ 'ru': dict(modda='Статья {r}.', mund='Оглавление', tahrir='Дата редакции', oraliq='статьи {a}–{b}', rasmiy='Официальный текст — lex.uz', old='Назад', key='Далее', izla='Номер или название статьи', yoq='Ничего не найдено.', hammasi='Все кодексы', izoh='Пояснение THE HISOBCHI', eslat='Текст взят без изменений с lex.uz — Национальной базы данных законодательства. Официальный источник — lex.uz; перед принятием решения проверьте там действующую редакцию.', olingan='Дата получения', modsoni='Статей: {n}', tolq='{nom}: полный текст', tavsif='{nom}: полный официальный текст — все статьи, оглавление и поиск по номеру статьи. Дата редакции: {t}.', lang='ru'),
+ 'en': dict(modda='Article {r}.', mund='Contents', tahrir='Edition date', oraliq='Articles {a}–{b}', rasmiy='Official text — lex.uz', old='Previous', key='Next', izla='Article number or title', yoq='Nothing found.', hammasi='All codes', izoh='THE HISOBCHI note', eslat='The text is taken unchanged from lex.uz, the National Database of Legislation. The official source is lex.uz; check the edition in force there before making a decision.', olingan='Retrieved on', modsoni='{n} articles', tolq='{nom}: full text', tavsif='{nom}: full official text — all articles, contents and search by article number. Edition date: {t}.', lang='en', asl="There is no official English translation of this code on lex.uz, so the official Uzbek text is shown."),
+}
+E = lambda s: html.escape(str(s), quote=True)
+import hashlib
+QJS = hashlib.md5(open(os.path.join(ILD, 'qonun.js'), 'rb').read()).hexdigest()[:8]   # kesh belgisi: qonun.js o'zgarsa brauzer yangisini oladi
+
+
+def ol(url, n=None, t=90):
+    if not url.startswith('https://lex.uz/'): raise ValueError('faqat lex.uz')
+    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=t, context=CTX) as r:
+        return (r.read(n) if n else r.read()).decode('utf-8', 'ignore')
+
+
+def manzil(h, til):
+    if til == '': return f"https://lex.uz/uz/docs/-{h['uz']}", 'uz-Latn'
+    if til == 'oz': return f"https://lex.uz/uz/docs/{h['uz']}", 'uz-Cyrl'
+    if til == 'ru': return f"https://lex.uz/ru/docs/{h['ru']}", 'ru'
+    if h.get('en'): return f"https://lex.uz/en/docs/{h['en']}", 'en'
+    return f"https://lex.uz/uz/docs/-{h['uz']}", 'uz-Latn'   # inglizcha rasmiy tarjima yo'q — rasmiy o'zbekcha matn
+
+
+def rq(r): return re.sub(r'\^(\d+)', r'<sup>\1</sup>', E(r))
+def anchor(r): return 'm' + r.replace('^', '-')
+
+
+def bolaklar(q):
+    """Qismlarni sahifalarga bo'ladi: har bir bob (3-daraja) — alohida sahifa; bob bo'lmasa bo'lim, u ham bo'lmasa 30 moddadan."""
+    dar = {x[1] for x in q if x[0] == 's'}; chegara = 3 if 3 in dar else (2 if 2 in dar else None)
+    b = []; joriy = []; modbor = False; n = 0
+    for x in q:
+        yangi = (x[0] == 's' and chegara and x[1] <= chegara and modbor) or (not chegara and x[0] == 'm' and n and n % 30 == 0 and modbor)
+        if yangi: b.append(joriy); joriy = []; modbor = False
+        joriy.append(x)
+        if x[0] == 'm': modbor = True; n += 1
+    if joriy:
+        if modbor or not b: b.append(joriy)
+        else: b[-1].extend(joriy)
+    return b
+
+
+def qolip(til):
+    p = os.path.join(ILD, til, 'qonun-qolip.html'); s = open(p, encoding='utf-8').read()
+    for i in '1235':
+        if f'@@{i}@@' not in s: raise ValueError(f'qolipda @@{i}@@ yo\'q: {p}')
+    return s
+
+
+def sahifa(q, sarlavha, tavsif, h1, kirish, tana, fayl, til):
+    # kirish (bob nomi — rasmiy matn) qolipdagi <p class="mn-lid" data-uz=… data-ru=…> o'rniga atributsiz qo'yiladi: atribut ichiga teg sig'maydi
+    q, n = re.subn(r'<p class="mn-lid"[^>]*>@@4@@</p>', lambda _: f'<p class="mn-lid">{kirish}</p>', q, count=1)
+    if n != 1: raise ValueError('qolipda mn-lid topilmadi')
+    s = q.replace('@@1@@', E(sarlavha)).replace('@@2@@', E(tavsif)).replace('@@3@@', E(h1)).replace('@@4@@', '').replace('@@5@@', tana + f'<script src="/qonun.js?v={QJS}" defer></script>')
+    s = s.replace('qonun-qolip.html', fayl)   # canonical, hreflang va til almashtirgich havolalari
+    s = s.replace('<meta name="robots" content="noindex">', '')
+    if '@@' in s: raise ValueError('qolip to\'liq to\'ldirilmadi')
+    return s
+
+
+def kesh_oq(p):
+    import gzip
+    return json.loads(gzip.open(p, 'rb').read().decode('utf-8'))
+
+
+def kesh_yoz(p, d):
+    import gzip
+    with open(p, 'wb') as f:   # mtime=0: mazmun o'zgarmasa fayl ham o'zgarmaydi (git'da ortiqcha o'zgarish bo'lmaydi)
+        with gzip.GzipFile(fileobj=f, mode='wb', mtime=0) as g: g.write(json.dumps(d, ensure_ascii=False, separators=(',', ':')).encode('utf-8'))
+
+
+def yigish(h, til, d, olingan, izohlar):
+    """Bitta hujjatning bitta tildagi barcha sahifalari: {fayl nomi: matn}."""
+    m = M[til]; k = h['k']; nom = h['nom'][til or 'yn']; url, mlang = manzil(h, til); q = qolip(til)
+    bl = bolaklar(d['qismlar']); out = {}; idx = []; mund = ''
+    asl = f'<p class="qn-asl">{E(M["en"]["asl"])}</p>' if (til == 'en' and mlang != 'en') else ''
+    meta = f'<p class="qn-meta">{E(m["tahrir"])}: <b>{E(d["tahrir"] or "—")}</b> · {E(m["olingan"])}: {E(olingan)} · <a href="{E(url)}" target="_blank" rel="noopener">{E(m["rasmiy"])}</a></p>'
+    for n, b in enumerate(bl, 1):
+        fayl = f'qonun-{k}-{n}.html'; t = ''; sar = [x[2] for x in b if x[0] == 's']; mods = [x for x in b if x[0] == 'm']
+        for x in b:
+            if x[0] == 's': t += f'<h{min(2 + max(x[1] - 2, 0), 4)} class="qn-s qn-s{x[1]}">{E(x[2])}</h{min(2 + max(x[1] - 2, 0), 4)}>'
+            elif x[0] == 't': t += f'<p>{x[1]}</p>'
+            else:
+                r = x[1]; iz = izohlar.get(r)
+                t += f'<article class="qm" id="{anchor(r) if r else "e" + x[3]}"><h3 class="qm-h">' + (f'<span class="qm-n">{m["modda"].format(r=rq(r))}</span> ' if r else '') + f'{E(x[2])}</h3>' + ''.join((p if p.startswith('<table') else f'<p>{p}</p>') for p in x[4]) + f'<p class="qm-l"><a href="{E(url)}#{"-" if til == "" or mlang == "uz-Latn" else ""}{E(x[3])}" target="_blank" rel="noopener">lex.uz</a>' + (f'<a href="{E(iz)}">{E(m["izoh"])}</a>' if iz else '') + '</p></article>'
+                if r: idx.append([r, x[2], n])
+        nav = '<nav class="qn-nav">' + (f'<a href="qonun-{k}-{n - 1}.html">← {E(m["old"])}</a>' if n > 1 else '<span></span>') + f'<a href="qonun-{k}.html">{E(m["mund"])}</a>' + (f'<a href="qonun-{k}-{n + 1}.html">{E(m["key"])} →</a>' if n < len(bl) else '<span></span>') + '</nav>'
+        bob = sar[-1] if sar else (m['modda'].format(r=mods[0][1]) if mods else nom)
+        # <!--QM-->…<!--/QM--> — rasmiy matn chegarasi: sayt tekshiruvchisi (tekshir.py) bu oraliqni imlo qoidalari bilan tekshirmaydi
+        tana = f'{meta}{asl}{nav}<div class="qn-matn" lang="{mlang}" translate="no"><!--QM-->{t}<!--/QM--></div>{nav}<p class="mn-manba">{E(m["eslat"])}</p>'
+        rr = [x[1].replace('^', '.') for x in mods if x[1]]; orl = (m['oraliq'].format(a=rr[0], b=rr[-1]) if len(rr) > 1 else m['modda'].format(r=rr[0]).rstrip('.')) if rr else str(n)
+        out[fayl] = sahifa(q, f'{nom}: {orl} | THE HISOBCHI', m['tavsif'].format(nom=nom, t=d['tahrir'] or '—') + ' ' + orl + '.', nom, f'<span lang="{mlang}" translate="no"><!--QM-->{E(bob)}<!--/QM--></span>', tana, fayl, til)
+        mund += '<section class="qn-b">' + ''.join(f'<p class="qn-bs qn-s{x[1]}">{E(x[2])}</p>' for x in b if x[0] == 's') + '<ul>' + ''.join(f'<li><a href="{fayl}#{anchor(x[1])}"><span class="qm-n">{rq(x[1])}</span> {E(x[2])}</a></li>' for x in mods if x[1]) + '</ul></section>'
+    nm = sum(1 for x in d['qismlar'] if x[0] == 'm')
+    tana = (f'{meta}{asl}<label class="mn-iz-q"><span class="sr">{E(m["izla"])}</span><input id="qn-q" type="search" autocomplete="off" placeholder="{E(m["izla"])}" data-idx="qonun-{k}.json" data-k="{k}"></label>'
+            f'<p class="mn-yoq" id="qn-yoq" hidden>{E(m["yoq"])}</p><ul class="qn-nat" id="qn-nat" hidden></ul>'
+            f'<div class="qn-mund" id="qn-mund" lang="{mlang}" translate="no"><!--QM-->{mund}<!--/QM--></div><p class="mn-manba">{E(m["eslat"])}</p>')
+    out[f'qonun-{k}.html'] = sahifa(q, m['tolq'].format(nom=nom) + ' | THE HISOBCHI', m['tavsif'].format(nom=nom, t=d['tahrir'] or '—'), nom, E(m['modsoni'].format(n=nm)), tana, f'qonun-{k}.html', til)
+    out[f'qonun-{k}.json'] = json.dumps(idx, ensure_ascii=False, separators=(',', ':'))
+    return out, nm, len(bl)
+
+
+def yoz(til, fayllar, k):
+    p = os.path.join(ILD, til) if til else ILD
+    for f in glob.glob(os.path.join(p, f'qonun-{k}-*.html')):   # endi yo'q boblar sahifasi qolib ketmasin
+        if os.path.basename(f) not in fayllar: os.remove(f)
+    for f, s in fayllar.items(): open(os.path.join(p, f), 'w', encoding='utf-8', newline='\n').write(s)
+
+
+def sitemap(holat):
+    u = []
+    for k, hk in sorted(holat.items()):
+        for til, x in sorted(hk.items()):
+            px = (til + '/') if til else ''; sana = datetime.datetime.strptime(x['olingan'], '%d.%m.%Y').strftime('%Y-%m-%d')
+            for f in [f'qonun-{k}.html'] + [f'qonun-{k}-{n}.html' for n in range(1, x['sahifa'] + 1)]:
+                u.append(f'<url><loc>https://thehisobchi.uz/{px}{f}</loc><lastmod>{sana}</lastmod></url>')
+    open(os.path.join(ILD, 'sitemap-qonun.xml'), 'w', encoding='utf-8', newline='\n').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + '\n'.join(u) + '\n</urlset>\n')
+
+
+def main():
+    a = sys.argv[1:]; hammasi = '--hammasi' in a
+    faqat = [x for x in a[a.index('--faqat') + 1].split(',') if re.fullmatch(r'[a-z0-9-]{2,30}', x)] if '--faqat' in a else None
+    manba = a[a.index('--manba') + 1] if '--manba' in a else None
+    royxat = json.load(open(os.path.join(QP, 'royxat.json'), encoding='utf-8'))
+    hp = os.path.join(QP, 'holat.json'); holat = json.load(open(hp, encoding='utf-8')) if os.path.exists(hp) else {}
+    bugun = datetime.date.today().strftime('%d.%m.%Y'); xato = []; yangi = []
+    qh = {til: hashlib.sha256((qolip(til) + QJS).encode('utf-8')).hexdigest()[:16] for til in TILLAR}   # qolip (sayt qobig'i, CSS/JS belgisi) o'zgarsa — sahifalar keshdan qayta yig'iladi
+    MP = os.path.join(QP, 'matn'); os.makedirs(MP, exist_ok=True)
+    for h0 in royxat['hujjatlar']:
+        k = h0['k']
+        if faqat and k not in faqat: continue
+        for til in TILLAR:
+            h = h0; url, _ = manzil(h, til); eski = holat.get(k, {}).get(til); kp = os.path.join(MP, f'{k}-{til or "yn"}.json.gz'); d = None; olindi = False
+            try:
+                if til == 'en' and h.get('en') and not hammasi and os.path.exists(kp) and kesh_oq(kp).get('en_yoq'):
+                    h = dict(h, en=None); url, _ = manzil(h, til)   # inglizcha tarjima avval ham ochilmagan: rasmiy o'zbekcha matn kuzatiladi
+                if manba:
+                    fp = os.path.join(manba, f'{k}-{til or "yn"}.html')
+                    if os.path.exists(fp): d = lexoqi.ajrat(open(fp, encoding='utf-8', errors='ignore').read()); olindi = True
+                    elif not os.path.exists(kp): continue
+                else:
+                    kerak = hammasi or not eski or not os.path.exists(kp)
+                    if not kerak:   # avval faqat sahifa boshi: tahrir sanasi o'zgarmagan bo'lsa, og'ir matnni qayta olmaymiz
+                        bosh = ol(url, 150000); mm = re.search(r'lx_date_selected stopProp">\s*(\d\d\.\d\d\.\d{4})', bosh); time.sleep(1.5)
+                        kerak = (mm.group(1) if mm else '') != eski['tahrir']
+                    if kerak:
+                        try: sah = ol(url)
+                        except Exception:
+                            if til != 'en' or not h.get('en'): raise
+                            h = dict(h, en=None); url, _ = manzil(h, til); sah = ol(url)   # inglizcha tarjima ochilmadi — rasmiy o'zbekcha matn
+                        time.sleep(3); d = lexoqi.ajrat(sah); olindi = True
+                        if til == 'en' and h.get('en') and lexoqi.sanoq(d)['modda'] < 5:   # inglizcha sahifa bo'sh yoki boshqacha — rasmiy o'zbekcha matn
+                            h = dict(h, en=None); url, _ = manzil(h, til); sah = ol(url); time.sleep(3); d = lexoqi.ajrat(sah)
+                        d['en_yoq'] = (til == 'en' and not h.get('en'))
+                if d is None:
+                    if eski and eski.get('qolip') == qh[til] and os.path.exists(os.path.join(ILD, til, f'qonun-{k}.html')): continue   # hech narsa o'zgarmagan
+                    d = kesh_oq(kp)
+                if til == 'en' and d.get('en_yoq'): h = dict(h, en=None)
+                sq = lexoqi.sanoq(d)
+                if sq['modda'] < 5 or sq['bosh_modda'] > sq['modda'] * 0.2: raise ValueError(f"matn shubhali: {sq}")
+                if olindi and eski and sq['modda'] < eski['modda'] * 0.97: raise ValueError(f"moddalar keskin kamaydi: {eski['modda']} → {sq['modda']}")
+                sana = bugun if olindi or not eski else eski['olingan']
+                fayllar, nm, ns = yigish(h, til, d, sana, h.get('izoh', {}))
+                yoz(til, fayllar, k)
+                if olindi: kesh_yoz(kp, d)
+                holat.setdefault(k, {})[til] = {'tahrir': d['tahrir'], 'olingan': sana, 'modda': nm, 'sahifa': ns, 'qolip': qh[til]}
+                yangi.append(f"{k}/{til or 'yn'}: {'yangi matn' if olindi else 'qayta yig‘ildi'}, tahrir {d['tahrir'] or '—'}, {nm} modda, {ns} sahifa")
+            except Exception as e:
+                xato.append(f"{k}/{til or 'yn'}: {str(e)[:140]}")
+                p0 = os.path.join(ILD, til, f'qonun-{k}.html')
+                if not os.path.exists(p0):   # hali hech qachon olinmagan: Qonunchilik sahifasidagi havola bo'sh qolmasin — rasmiy manbaga yo'llovchi sahifa
+                    try:
+                        m = M[til]; nom = h['nom'][til or 'yn']
+                        open(p0, 'w', encoding='utf-8', newline='\n').write(sahifa(qolip(til), m['tolq'].format(nom=nom) + ' | THE HISOBCHI', m['tavsif'].format(nom=nom, t='—'), nom, '', f'<p class="qn-meta"><a href="{E(url)}" target="_blank" rel="noopener">{E(m["rasmiy"])}</a></p><p class="mn-manba">{E(m["eslat"])}</p>', f'qonun-{k}.html', til))
+                    except Exception as e2: xato.append(f"{k}/{til or 'yn'} (vaqtincha sahifa): {str(e2)[:100]}")
+    json.dump(holat, open(hp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1, sort_keys=True)
+    sitemap(holat)
+    print('YANGILANDI:', len(yangi)); [print(' ', x) for x in yangi]
+    print('XATO:', len(xato)); [print(' ', x) for x in xato]
+    if xato: sys.exit(1)
+
+
+if __name__ == '__main__': main()

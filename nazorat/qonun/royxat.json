@@ -1,0 +1,350 @@
+{
+ "qolip": "2026-12-24a",
+ "hujjatlar": [
+  {
+   "k": "konstitutsiya",
+   "uz": 6445145,
+   "ru": 6445147,
+   "en": null,
+   "nom": {
+    "yn": "Özbekiston Respublikasi Konstitutsiyasi",
+    "oz": "Ўзбекистон Республикаси Конституцияси",
+    "ru": "Конституция Республики Узбекистан",
+    "en": "Constitution of the Republic of Uzbekistan"
+   },
+   "izoh": {}
+  },
+  {
+   "k": "soliq",
+   "uz": 4674902,
+   "ru": 4674893,
+   "en": null,
+   "nom": {
+    "yn": "Soliq kodeksi",
+    "oz": "Солиқ кодекси",
+    "ru": "Налоговый кодекс",
+    "en": "Tax Code"
+   },
+   "izoh": {
+    "237": "soliq-kodeksi.html",
+    "258": "soliq-kodeksi.html",
+    "273": "soliq-kodeksi.html",
+    "461": "soliq-kodeksi.html",
+    "462": "soliq-kodeksi.html",
+    "467": "soliq-kodeksi.html",
+    "470": "soliq-kodeksi.html",
+    "337": "soliq-kodeksi.html",
+    "339": "soliq-kodeksi.html",
+    "340": "soliq-kodeksi.html",
+    "381": "soliq-kodeksi.html",
+    "389": "soliq-kodeksi.html",
+    "405": "soliq-kodeksi.html",
+    "407": "soliq-kodeksi.html",
+    "110": "soliq-kodeksi.html",
+    "483": "soliq-kodeksi.html"
+   }
+  },
+  {
+   "k": "bojxona",
+   "uz": 2876354,
+   "ru": 2876352,
+   "en": 5535133,
+   "nom": {
+    "yn": "Bojxona kodeksi",
+    "oz": "Божхона кодекси",
+    "ru": "Таможенный кодекс",
+    "en": "Customs Code"
+   },
+   "izoh": {}
+  },
+  {
+   "k": "byudjet",
+   "uz": 2304138,
+   "ru": 2304140,
+   "en": 5535058,
+   "nom": {
+    "yn": "Byudjet kodeksi",
+    "oz": "Бюджет кодекси",
+    "ru": "Бюджетный кодекс",
+    "en": "Budget Code"
+   },
+   "izoh": {}
+  },
+  {
+   "k": "fuqarolik-1",
+   "uz": 111189,
+   "ru": 111181,
+   "en": null,
+   "nom": {
+    "yn": "Fuqarolik kodeksi (birinçi qism)",
+    "oz": "Фуқаролик кодекси (биринчи қисм)",
+    "ru": "Гражданский кодекс (часть первая)",
+    "en": "Civil Code (Part One)"
+   },
+   "izoh": {
+    "108": "fuqarolik-kodeksi.html",
+    "138": "fuqarolik-kodeksi.html",
+    "139": "fuqarolik-kodeksi.html",
+    "150": "fuqarolik-kodeksi.html",
+    "154": "fuqarolik-kodeksi.html",
+    "260": "fuqarolik-kodeksi.html",
+    "326": "fuqarolik-kodeksi.html",
+    "327": "fuqarolik-kodeksi.html",
+    "333": "fuqarolik-kodeksi.html",
+    "358": "fuqarolik-kodeksi.html",
+    "369": "fuqarolik-kodeksi.html",
+    "384": "fuqarolik-kodeksi.html"
+   }
+  },
+  {
+   "k": "fuqarolik-2",
+   "uz": 180552,
+   "ru": 180550,
+   "en": null,
+   "nom": {
+    "yn": "Fuqarolik kodeksi (ikkinçi qism)",
+    "oz": "Фуқаролик кодекси (иккинчи қисм)",
+    "ru": "Гражданский кодекс (часть вторая)",
+    "en": "Civil Code (Part Two)"
+   },
+   "izoh": {
+    "539": "fuqarolik-kodeksi.html",
+    "540": "fuqarolik-kodeksi.html",
+    "551": "fuqarolik-kodeksi.html",
+    "553": "fuqarolik-kodeksi.html",
+    "574": "fuqarolik-kodeksi.html"
+   }
+  },
+  {
+   "k": "mehnat",
+   "uz": 6257288,
+   "ru": 6257291,
+   "en": null,
+   "nom": {
+    "yn": "Mehnat kodeksi",
+    "oz": "Меҳнат кодекси",
+    "ru": "Трудовой кодекс",
+    "en": "Labour Code"
+   },
+   "izoh": {
+    "106": "mehnat-kodeksi.html",
+    "108": "mehnat-kodeksi.html",
+    "110": "mehnat-kodeksi.html",
+    "129": "mehnat-kodeksi.html",
+    "130": "mehnat-kodeksi.html",
+    "160": "mehnat-kodeksi.html",
+    "165": "mehnat-kodeksi.html",
+    "172": "mehnat-kodeksi.html",
+    "173": "mehnat-kodeksi.html",
+    "182": "mehnat-kodeksi.html",
+    "190": "mehnat-kodeksi.html",
+    "262": "mehnat-kodeksi.html",
+    "263": "mehnat-kodeksi.html",
+    "264": "mehnat-kodeksi.html",
+    "217": "mehnat-kodeksi.html",
+    "227": "mehnat-kodeksi.html",
+    "233": "mehnat-kodeksi.html",
+    "234": "mehnat-kodeksi.html",
+    "253": "mehnat-kodeksi.html",
+    "270": "mehnat-kodeksi.html",
+    "489": "mehnat-kodeksi.html",
+    "506": "mehnat-kodeksi.html",
+    "508": "mehnat-kodeksi.html",
+    "511": "mehnat-kodeksi.html"
+   }
+  },
+  {
+   "k": "yer",
+   "uz": 152653,
+   "ru": 149947,
+   "en": null,
+   "nom": {
+    "yn": "Yer kodeksi",
+    "oz": "Ер кодекси",
+    "ru": "Земельный кодекс",
+    "en": "Land Code"
+   },
+   "izoh": {}
+  },
+  {
+   "k": "uy-joy",
+   "uz": 106136,
+   "ru": 106134,
+   "en": null,
+   "nom": {
+    "yn": "Uy-joy kodeksi",
+    "oz": "Уй-жой кодекси",
+    "ru": "Жилищный кодекс",
+    "en": "Housing Code"
+   },
+   "izoh": {}
+  },
+  {
+   "k": "shaharsozlik",
+   "uz": 5307951,
+   "ru": 5307955,
+   "en": 5437769,
+   "nom": {
+    "yn": "Şaharsozlik kodeksi",
+    "oz": "Шаҳарсозлик кодекси",
+    "ru": "Градостроительный кодекс",
+    "en": "Urban Planning Code"
+   },
+   "izoh": {}
+  },
+  {
+   "k": "suv",
+   "uz": 7655343,
+   "ru": 7658581,
+   "en": 7658590,
+   "nom": {
+    "yn": "Suv kodeksi",
+    "oz": "Сув кодекси",
+    "ru": "Водный кодекс",
+    "en": "Water Code"
+   },
+   "izoh": {}
+  },
+  {
+   "k": "havo",
+   "uz": 55594,
+   "ru": 55599,
+   "en": 4850395,
+   "nom": {
+    "yn": "Havo kodeksi",
+    "oz": "Ҳаво кодекси",
+    "ru": "Воздушный кодекс",
+    "en": "Air Code"
+   },
+   "izoh": {}
+  },
+  {
+   "k": "oila",
+   "uz": 104720,
+   "ru": 104723,
+   "en": 5712113,
+   "nom": {
+    "yn": "Oila kodeksi",
+    "oz": "Оила кодекси",
+    "ru": "Семейный кодекс",
+    "en": "Family Code"
+   },
+   "izoh": {}
+  },
+  {
+   "k": "saylov",
+   "uz": 4386848,
+   "ru": 4386846,
+   "en": 4458857,
+   "nom": {
+    "yn": "Saylov kodeksi",
+    "oz": "Сайлов кодекси",
+    "ru": "Избирательный кодекс",
+    "en": "Election Code"
+   },
+   "izoh": {}
+  },
+  {
+   "k": "mjtk",
+   "uz": 97664,
+   "ru": 97661,
+   "en": null,
+   "nom": {
+    "yn": "Ma’muriy javobgarlik töğrisidagi kodeks",
+    "oz": "Маъмурий жавобгарлик тўғрисидаги кодекс",
+    "ru": "Кодекс об административной ответственности",
+    "en": "Code on Administrative Liability"
+   },
+   "izoh": {
+    "174": "mamuriy-jarimalar.html",
+    "175": "mamuriy-jarimalar.html",
+    "175^1": "mamuriy-jarimalar.html",
+    "175^4": "mamuriy-jarimalar.html",
+    "175^5": "mamuriy-jarimalar.html",
+    "49": "mamuriy-jarimalar.html",
+    "176": "mamuriy-jarimalar.html",
+    "176^2": "mamuriy-jarimalar.html",
+    "215": "mamuriy-jarimalar.html",
+    "164": "mamuriy-jarimalar.html"
+   }
+  },
+  {
+   "k": "jinoyat",
+   "uz": 111453,
+   "ru": 111457,
+   "en": null,
+   "nom": {
+    "yn": "Jinoyat kodeksi",
+    "oz": "Жиноят кодекси",
+    "ru": "Уголовный кодекс",
+    "en": "Criminal Code"
+   },
+   "izoh": {}
+  },
+  {
+   "k": "jinoyat-ijroiya",
+   "uz": 163629,
+   "ru": 163627,
+   "en": null,
+   "nom": {
+    "yn": "Jinoyat-ijroiya kodeksi",
+    "oz": "Жиноят-ижроия кодекси",
+    "ru": "Уголовно-исполнительный кодекс",
+    "en": "Penal Enforcement Code"
+   },
+   "izoh": {}
+  },
+  {
+   "k": "fpk",
+   "uz": 3517337,
+   "ru": 3517334,
+   "en": 5535095,
+   "nom": {
+    "yn": "Fuqarolik protsessual kodeksi",
+    "oz": "Фуқаролик процессуал кодекси",
+    "ru": "Гражданский процессуальный кодекс",
+    "en": "Civil Procedure Code"
+   },
+   "izoh": {}
+  },
+  {
+   "k": "ipk",
+   "uz": 3523891,
+   "ru": 3523895,
+   "en": 5535151,
+   "nom": {
+    "yn": "Iqtisodiy protsessual kodeksi",
+    "oz": "Иқтисодий процессуал кодекси",
+    "ru": "Экономический процессуальный кодекс",
+    "en": "Economic Procedure Code"
+   },
+   "izoh": {}
+  },
+  {
+   "k": "jpk",
+   "uz": 111460,
+   "ru": 111463,
+   "en": null,
+   "nom": {
+    "yn": "Jinoyat-protsessual kodeksi",
+    "oz": "Жиноят-процессуал кодекси",
+    "ru": "Уголовно-процессуальный кодекс",
+    "en": "Criminal Procedure Code"
+   },
+   "izoh": {}
+  },
+  {
+   "k": "msiytk",
+   "uz": 3527353,
+   "ru": 3527365,
+   "en": 5695786,
+   "nom": {
+    "yn": "Ma’muriy sud işlarini yuritiş töğrisidagi kodeks",
+    "oz": "Маъмурий суд ишларини юритиш тўғрисидаги кодекс",
+    "ru": "Кодекс об административном судопроизводстве",
+    "en": "Code on Administrative Court Proceedings"
+   },
+   "izoh": {}
+  }
+ ]
+}
