@@ -33,3 +33,17 @@
   q.addEventListener('focus', yukla);
 })();
 /* Modda havolasi (#m237) bilan kelganda o'sha modda ajratib ko'rsatiladi — CSS :target orqali; bu yerda kod kerak emas. */
+/* Qonunlar ro'yxati (qonun-royxat.html): nom, raqam yoki yil bo'yicha qidiruv — sahifadagi tayyor ro'yxat ustida, serverga so'rovsiz. */
+(function () {
+  var q = document.getElementById('ql-q'), ql = document.getElementById('ql'); if (!q || !ql) return;
+  var yoq = document.getElementById('ql-yoq'), li = null, vaqt = 0;
+  function sodda(s) { return String(s).toLowerCase().replace(/[ʻʼ‘’'`]/g, '').replace(/ё/g, 'е').replace(/\s+/g, ' ').trim(); }
+  function chiz() {
+    if (!li) li = Array.prototype.map.call(ql.querySelectorAll('li'), function (x) { return [x, sodda(x.getAttribute('data-q') || '')]; });
+    var s = sodda(q.value).split(' ').filter(Boolean), n = 0;
+    li.forEach(function (x) { var k = s.every(function (w) { return x[1].indexOf(w) >= 0; }); x[0].hidden = !k; if (k) n++; });
+    Array.prototype.forEach.call(ql.querySelectorAll('section'), function (b) { b.hidden = !b.querySelector('li:not([hidden])'); });
+    yoq.hidden = n > 0;
+  }
+  q.addEventListener('input', function () { clearTimeout(vaqt); vaqt = setTimeout(chiz, 120); });
+})();

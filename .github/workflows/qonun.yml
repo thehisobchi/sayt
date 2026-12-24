@@ -1,5 +1,5 @@
 name: Qonun roboti
-# Har kuni: Konstitutsiya va kodekslarning lex.uz dagi tahrir sanasini tekshiradi; o'zgargan hujjatning to'liq matnini qayta oladi,
+# Har 3 soatda: Konstitutsiya, kodekslar va amaldagi barcha qonunlarning lex.uz dagi tahrir sanasini tekshiradi; o'zgargan hujjatning to'liq matnini qayta oladi,
 # sahifalarni yig'adi, sayt tekshiruvchisidan o'tkazadi va saytga o'zi qo'yadi. Kompyuter ham, odam ham kerak emas.
 # Xato bo'lsa hech narsa saytga chiqmaydi (eski sahifalar qoladi) va serverdagi qorovul egaga Telegram orqali xabar beradi.
 on:
@@ -14,7 +14,7 @@ on:
         type: string
         default: ""
   schedule:
-    - cron: '41 21 * * *'   # har kuni 02:41 (Toshkent)
+    - cron: '41 */3 * * *'   # har 3 soatda: kodekslar — har safar; qonunlar — navbat bilan (bir ishga tushishda ~50 daqiqa)
   push:               # sayt qobig'i (qolip, CSS, JS) yangilanganda sahifalar keshdagi matndan darhol qayta yig'iladi
     paths: ['qonun-qolip.html', 'oz/qonun-qolip.html', 'ru/qonun-qolip.html', 'en/qonun-qolip.html', 'nazorat/qonun_robot.py', 'nazorat/qonun/lexoqi.py', 'nazorat/qonun/royxat.json', 'qonun.js']
 permissions:
@@ -47,7 +47,7 @@ jobs:
         run: |
           git config user.name "qonun-roboti"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A -- 'qonun-*' 'oz/qonun-*' 'ru/qonun-*' 'en/qonun-*' sitemap-qonun.xml nazorat/qonun/holat.json nazorat/qonun/matn
+          git add -A -- 'qonun-*' 'oz/qonun-*' 'ru/qonun-*' 'en/qonun-*' sitemap-qonun.xml nazorat/qonun
           if git diff --cached --quiet; then echo "O'zgarish yo'q"; exit 0; fi
           git commit -q -m "Qonun roboti: matnlar yangilandi ($(date -u +%d.%m.%Y))"
           for i in 1 2 3; do git pull -q --rebase origin main && git push && exit 0; sleep 15; done

@@ -10,7 +10,11 @@ _asl_open = _bi.open
 def open(fp, mode='r', *a, **k):
     f = _asl_open(fp, mode, *a, **k)
     if 'b' not in mode and 'w' not in mode and 'a' not in mode and re.search(r'qonun-[a-z0-9-]+\.html$', str(fp)) and not str(fp).endswith('qonun-qolip.html'):
-        s = f.read(); f.close(); return _io.StringIO(re.sub(r'<!--QM-->.*?<!--/QM-->', '', s, flags=re.S))
+        s = f.read(); f.close(); s = re.sub(r'<!--QM-->.*?<!--/QM-->', '', s, flags=re.S)
+        if re.search(r'qonun-q\d+(-\d+)?\.html$', str(fp)):   # alohida qonun: nomi ham rasmiy matn (sarlavha, tavsif va h1 da takrorlanadi)
+            _n = re.search(r'<h1[^>]*>(.*?)</h1>', s, flags=re.S)
+            if _n and len(_n.group(1).strip()) > 3: s = s.replace(_n.group(1).strip(), 'Qonun')
+        return _io.StringIO(s)
     return f
 
 ild = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -322,11 +326,13 @@ for _px in ('', 'oz/', 'ru/', 'en/'):
     _il = json.load(open(_if, encoding='utf-8'))
     if len(_il) < 150: x(f'{_px}izla.json juda qisqa ({len(_il)} ta sahifa)')
     for _r in _il:
+        if _r.get('n') and re.fullmatch(r'qonun-[a-z0-9-]+\.html', _r['s']) and not os.path.exists(os.path.join(ild, 'nazorat', 'qonun', 'holat.json')): continue   # robot sahifasi: yig'ish joyida hali yo'q, saytda robot yaratadi
         if not _r.get('n') or not os.path.exists(os.path.join(ild, _px + (_r['s'].split('#')[0] or 'index.html'))): x(f'{_px}izla.json: yöq sahifa yoki böş nom — {_r.get("s")}'); break
     if _px == 'en/' and any(re.search(r'[А-Яа-яЁё][а-яё]{2,}', _r['n'] + ' ' + _r.get('d', '')) for _r in _il): x('en/izla.json: tarjimasiz ruscha matn bor')
 _sm = o('sitemap.xml')
 for _r in json.load(open(os.path.join(ild, 'izla.json'), encoding='utf-8')):
     if '#' in _r['s']: continue
+    if re.fullmatch(r'qonun-[a-z0-9-]+\.html', _r['s']): continue   # qonun roboti sahifalari o'z xaritasida: sitemap-qonun.xml
     if _r['s'] not in ('kabinet.html', 'boshqaruv.html', 'operator.html') and f'<loc>https://thehisobchi.uz/{_r["s"]}</loc>' not in _sm: x(f'sitemap.xml da yöq: {_r["s"]} (sitemap_yasa.py ni işga tuşiring)')
 if 'class="tema izla-b"' not in open(os.path.join(ild, 'index.html'), encoding='utf-8').read(): x('bosh sahifada qidiruv tugmasi (lupa) yöq')
 # Sayt skriptlari ishga tushadimi (2026-12-24: sayt.js da ICHKI tushib qolib, til almashtirish va boshqa skriptlar bir kun ishlamagan — hech bir qoida ushlamagan edi)
