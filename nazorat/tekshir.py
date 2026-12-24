@@ -324,6 +324,19 @@ if _sh.which('node'):
     if _r.returncode and 'XATO' not in _r.stdout: x('js_sinov.js işlamadi: ' + (_r.stderr or '')[:200])
 else: OGOH.append('node topilmadi — skriptlar sinovi ötkazilmadi')
 for s in OGOH: print('OGOHLANTIRISH:', s)
+# Qidiruv maydoni bor sahifada qidiruv skripti taniydigan kamida bitta ro'yxat elementi bo'lishi shart
+# (2026-12-24: «Soliq kodeksi» sahifasida maydon bor edi, ammo skript moddalarni ko'rmagani uchun hech narsa topmasdi)
+try:
+    _mj = open(os.path.join(ild, 'malumotnoma.js'), encoding='utf-8').read()
+    _qs = set(re.findall(r"querySelectorAll\('([^']+)'\)", _mj))
+    _qc = set(c for q_ in _qs for c in re.findall(r'\.((?:mn|sk)-[a-z0-9]+)', q_)) - {'mn-chip', 'mn-vc', 'mn-g', 'mn-hub', 'mn-idl', 'mn-fl2'}
+    for _d in ('', 'oz', 'ru', 'en'):
+        for _f in _g.glob(os.path.join(ild, _d, '*.html')):
+            _t = open(_f, encoding='utf-8').read()
+            if 'id="mn-q"' not in _t: continue
+            _bor = set(re.findall(r'class="([^"]+)"', _t)); _bor = set(c for b_ in _bor for c in b_.split())
+            if not (_bor & _qc): x((_d + '/' if _d else '') + os.path.basename(_f) + ": qidiruv maydoni bor, ammo qidiruv skripti taniydigan ro'yxat yo'q")
+except Exception as _e: x('qidiruv tekshiruvi işlamadi: ' + str(_e)[:120])
 for s in XATO: print('XATO:', s)
 print('Kartalar: %d, ochiq: %d, tarjima juftlari: %d' % (len(nom), len(hol), len(uz)))
 sys.exit(1 if XATO else 0)

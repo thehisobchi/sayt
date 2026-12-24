@@ -3,7 +3,7 @@
   'use strict';
   var q = document.getElementById('mn-q'); if (!q) return;
   var V = '';   // bank sahifasi: tanlangan viloyat
-  var K = Array.prototype.slice.call(document.querySelectorAll('.mn-k:not(.mn-kf)')), F = Array.prototype.slice.call(document.querySelectorAll('.mn-kf')), yoq = document.getElementById('mn-yoq');
+  var K = Array.prototype.slice.call(document.querySelectorAll('.mn-k:not(.mn-kf), .sk-m')), F = Array.prototype.slice.call(document.querySelectorAll('.mn-kf')), yoq = document.getElementById('mn-yoq');
   function norm(s) { return String(s || '').toLowerCase().replace(/[‘’ʻʼ'`"“”]/g, '').replace(/\s+/g, ' ').trim(); }
   q.addEventListener('input', function () {
     var v = norm(q.value), n = 0;
