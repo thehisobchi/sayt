@@ -1920,6 +1920,12 @@ html[data-tema="tun"] .sk-n { color: #E2B48C; } html[data-tema="tun"] .sk-r a { 
 .n-imt b { display: block; margin-bottom: 2px; }
 .n-imt a { color: var(--z); font-weight: 500; text-underline-offset: 4px; white-space: nowrap; }
 html[data-tema="tun"] .n-imt { background: #26281C; } html[data-tema="tun"] .n-imt a { color: #C3C67F; }
+/* Qonunchilik: Konstitutsiya va kodekslar (2026-12-24) */
+.qn-l { display: flex; flex-direction: column; gap: 10px; }
+.qn-k > summary { justify-content: space-between; }
+.qn-k .mn-q dd a + a { padding-left: 12px; border-left: 1px solid #D9D5BF; }
+.qn-k:target { box-shadow: 0 0 0 2px var(--z); }
+html[data-tema="tun"] .qn-k .mn-q dd a + a { border-left-color: #3A3C2B; }
 /* TUN:BOSH — avtomatik, qo'lda o'zgartirmang (tun_yasa.py) */
 html[data-tema="tun"] header.bosh { background: #5C5E28; }
 html[data-tema="tun"] .qidir input { background: #222419; }
@@ -2233,6 +2239,7 @@ html[data-tema="tun"] .mn-tq { border-top: 1px solid #3A3C2B; }
 html[data-tema="tun"] .izla-u { border-bottom: 1px solid #3A3C2B; }
 html[data-tema="tun"] .izla-x { border: 1px solid #3A3C2B; }
 html[data-tema="tun"] .yo-q { border-top: 1px solid #3A3C2B; }
+html[data-tema="tun"] .qn-k .mn-q dd a + a { border-left: 1px solid #3A3C2B; }
 html[data-tema="tun"] { color-scheme: dark; --f: #17180E; --m: #ECE8D4; --ch: #3A3C2B; --z: #C3C67F; --zt: #D3D691; }
 html[data-tema="tun"] body { background: #17180E; color: #ECE8D4; }
 html[data-tema="tun"] .bs5-pt { background: #C3C67F; color: #17180E; }

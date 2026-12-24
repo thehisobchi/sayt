@@ -1,6 +1,9 @@
 /* THE HISOBCHI — Ma'lumotnoma sahifasi (2026-12-22): qidiruv (banklar, filiallar, idoralar) va rekvizitni nusxalash. */
 (function () {
   'use strict';
+  // Havola #kalit bilan kelgan bo'lsa (sayt qidiruvidan) — o'sha qator ochiladi va ko'rinadigan joyga keltiriladi
+  function hashOch() { try { var h = decodeURIComponent(location.hash.slice(1)); if (!/^[a-z0-9-]+$/.test(h)) return; var d = document.getElementById(h); if (d && d.tagName === 'DETAILS') { d.open = true; d.scrollIntoView({ block: 'center' }); } } catch (e) { /* shart emas */ } }
+  hashOch(); window.addEventListener('hashchange', hashOch);
   var q = document.getElementById('mn-q'); if (!q) return;
   var V = '';   // bank sahifasi: tanlangan viloyat
   var K = Array.prototype.slice.call(document.querySelectorAll('.mn-k:not(.mn-kf), .sk-m')), F = Array.prototype.slice.call(document.querySelectorAll('.mn-kf')), yoq = document.getElementById('mn-yoq');

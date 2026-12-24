@@ -22,7 +22,7 @@
   function eslabQol() { try { return JSON.parse(localStorage.getItem('th-kalendar') || 'null'); } catch (e) { return null; } }
 
   var q = new URLSearchParams(location.search), es = eslabQol() || {};
-  var TURLAR = [['ayl', 'Aylanma soliq', 'Налог с оборота'], ['qqs', 'QQS', 'НДС'], ['foyda', 'Foyda soliği', 'Налог на прибыль'], ['bonak', 'Foyda soliği bönaklari (daromad 20 mlrd+)', 'Авансы по налогу на прибыль (доход 20 млрд+)'], ['ish', 'Iş haqi soliqlari', 'Налоги с зарплаты'], ['mulk', 'Mol-mulk va yer soliği', 'Имущество и земля'], ['moliya', 'Yillik moliyaviy hisobot', 'Годовая фин. отчётность']];
+  var TURLAR = [['ayl', 'Aylanma soliq', 'Налог с оборота'], ['qqs', 'QQS', 'НДС'], ['foyda', 'Foyda soliği', 'Налог на прибыль'], ['bonak', 'Foyda soliği bönaklari (daromad 20 mlrd+)', 'Авансы по налогу на прибыль (доход 20 млрд+)'], ['ish', 'Iş haqi soliqlari', 'Налоги с зарплаты'], ['mulk', 'Mol-mulk va yer soliği', 'Имущество и земля'], ['qx', 'Qişloq xöjaligi yeri', 'Сельхозземли'], ['moliya', 'Yillik moliyaviy hisobot', 'Годовая фин. отчётность']];
   var KALIT = TURLAR.map(function (t) { return t[0]; });
   function eskidan(o) {   // eski profil (rejim/xodim/mulk) → turlar
     var t = []; if (!o) return t;
