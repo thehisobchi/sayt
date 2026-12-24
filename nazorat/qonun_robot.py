@@ -38,7 +38,7 @@ MQ = {   # qonunlar (alohida hujjatlar) uchun yozuvlar
 }
 E = lambda s: html.escape(str(s), quote=True)
 import hashlib
-YIGUV = '2026-12-24c'   # sahifa yig'ish tartibi o'zgarganda shu belgi yangilanadi — hamma sahifa keshdagi matndan qayta yig'iladi
+YIGUV = '2026-12-24d'   # sahifa yig'ish tartibi o'zgarganda shu belgi yangilanadi — hamma sahifa keshdagi matndan qayta yig'iladi
 QJS = hashlib.md5(open(os.path.join(ILD, 'qonun.js'), 'rb').read()).hexdigest()[:8]   # kesh belgisi: qonun.js o'zgarsa brauzer yangisini oladi
 
 
@@ -117,13 +117,17 @@ def yigish(h, til, d, olingan, izohlar, uz_tahrir='', qonun=False):
         m = dict(m, tolq=MQ[til]['tolq'], tavsif=MQ[til]['tavsif'].replace('{belgi}', belgi.replace('{', '(').replace('}', ')')) + ' ' + m['tahrir'] + ': {t}.')
         q = re.sub(r'<a class="orqa" href="qonunchilik\.html">.*?</a>', lambda _: f'<a class="orqa" href="qonun-royxat.html">← {E(MQ[til]["orqa"])}</a>', q, count=1, flags=re.S)
     bl = bolaklar(d['qismlar']); out = {}; idx = []; mund = ''
+    # Qonun (kodeks emas) katta bo'lmasa — butun matn BITTA sahifada: o'qish va sahifa ichida qidirish qulay, saytda sahifalar soni ham ko'paymaydi.
+    yaxlit = qonun and sum(len(x[2]) + sum(len(p) for p in x[4]) if x[0] == 'm' else len(str(x[1])) + len(str(x[2])) for x in d['qismlar']) < 250000
+    if yaxlit: bl = [d['qismlar']]
+    yt = ''
     asl = f'<p class="qn-asl">{E(M["en"]["asl"])}</p>' if (til == 'en' and mlang != 'en') else ''
     if til == 'en' and mlang == 'en':   # rasmiy inglizcha tarjima amaldagi o'zbekcha tahrirdan orqada bo'lishi mumkin — ochiq aytiladi
         asl = (f'<p class="qn-asl">English translation published on lex.uz. It may lag behind the current edition: the Uzbek text is the authoritative one'
                + (f' (current edition: {E(uz_tahrir)})' if uz_tahrir else '') + f'. <a href="/qonun-{k}.html">Open the current Uzbek text</a></p>')
     meta = '<p class="qn-meta">' + (f'<span lang="{mlang}" translate="no"><!--QM-->{E(belgi)}<!--/QM--></span> · ' if qonun else '') + (f'{E(m["tahrir"])}: <b>{E(d["tahrir"])}</b> · ' if d["tahrir"] else '') + f'{E(m["olingan"])}: {E(olingan)} · <a href="{E(url)}" target="_blank" rel="noopener">{E(m["rasmiy"])}</a></p>'
     for n, b in enumerate(bl, 1):
-        fayl = f'qonun-{k}-{n}.html'; t = ''; sar = [x[2] for x in b if x[0] == 's']; mods = [x for x in b if x[0] == 'm']
+        fayl = f'qonun-{k}.html' if yaxlit else f'qonun-{k}-{n}.html'; t = ''; sar = [x[2] for x in b if x[0] == 's']; mods = [x for x in b if x[0] == 'm']
         for x in b:
             if x[0] == 's': t += f'<h{min(2 + max(x[1] - 2, 0), 4)} class="qn-s qn-s{x[1]}">{E(x[2])}</h{min(2 + max(x[1] - 2, 0), 4)}>'
             elif x[0] == 't': t += f'<p>{x[1]}</p>'
@@ -136,9 +140,20 @@ def yigish(h, til, d, olingan, izohlar, uz_tahrir='', qonun=False):
         # <!--QM-->…<!--/QM--> — rasmiy matn chegarasi: sayt tekshiruvchisi (tekshir.py) bu oraliqni imlo qoidalari bilan tekshirmaydi
         tana = f'{meta}{asl}{nav}<div class="qn-matn" lang="{mlang}" translate="no"><!--QM-->{t}<!--/QM--></div>{nav}<p class="mn-manba">{E(m["eslat"])}</p>'
         rr = [x[1].replace('^', '.') for x in mods if x[1]]; orl = (m['oraliq'].format(a=rr[0], b=rr[-1]) if len(rr) > 1 else m['modda'].format(r=rr[0]).rstrip('.')) if rr else str(n)
-        out[fayl] = sahifa(q, f'{nom}: {orl} | THE HISOBCHI', m['tavsif'].format(nom=nom, t=d['tahrir'] or '—') + ' ' + orl + '.', nom, f'<span lang="{mlang}" translate="no"><!--QM-->{E(bob)}<!--/QM--></span>', tana, fayl, til)
+        if yaxlit: yt = t
+        else: out[fayl] = sahifa(q, f'{nom}: {orl} | THE HISOBCHI', m['tavsif'].format(nom=nom, t=d['tahrir'] or '—') + ' ' + orl + '.', nom, f'<span lang="{mlang}" translate="no"><!--QM-->{E(bob)}<!--/QM--></span>', tana, fayl, til)
         mund += '<section class="qn-b">' + ''.join(f'<p class="qn-bs qn-s{x[1]}">{E(x[2])}</p>' for x in b if x[0] == 's') + '<ul>' + ''.join(f'<li><a href="{fayl}#{anchor(x[1])}"><span class="qm-n">{rq(x[1])}</span> {E(x[2])}</a></li>' for x in mods if x[1]) + '</ul></section>'
     nm = sum(1 for x in d['qismlar'] if x[0] == 'm')
+    if yaxlit:
+        mund = ''; ochiq = False   # mundarija matndagi tartibda: sarlavha, uning moddalari, keyingi sarlavha…
+        for x in d['qismlar']:
+            if x[0] == 's': mund += ('</ul>' if ochiq else '') + f'<p class="qn-bs qn-s{x[1]}">{E(x[2])}</p>'; ochiq = False
+            elif x[0] == 'm' and x[1]: mund += ('' if ochiq else '<ul>') + f'<li><a href="#{anchor(x[1])}"><span class="qm-n">{rq(x[1])}</span> {E(x[2])}</a></li>'; ochiq = True
+        mund = '<section class="qn-b">' + mund + ('</ul>' if ochiq else '') + '</section>'
+        mun = (f'<details class="qn-ym"><summary>{E(m["mund"])}</summary><div class="qn-mund" lang="{mlang}" translate="no"><!--QM-->{mund}<!--/QM--></div></details>' if nm >= 8 else '')
+        tana = f'{meta}{mun}<div class="qn-matn" lang="{mlang}" translate="no"><!--QM-->{yt}<!--/QM--></div><p class="mn-manba">{E(m["eslat"])}</p>'
+        out[f'qonun-{k}.html'] = sahifa(q, m['tolq'].format(nom=nom) + ' | THE HISOBCHI', m['tavsif'].format(nom=nom, t=d['tahrir'] or '—'), nom, E(m['modsoni'].format(n=nm)) if nm else '', tana, f'qonun-{k}.html', til)
+        return out, nm, 0
     tana = (f'{meta}{asl}<label class="mn-iz-q"><span class="sr">{E(m["izla"])}</span><input id="qn-q" type="search" autocomplete="off" placeholder="{E(m["izla"])}" data-idx="qonun-{k}.json" data-k="{k}"></label>'
             f'<p class="mn-yoq" id="qn-yoq" hidden>{E(m["yoq"])}</p><ul class="qn-nat" id="qn-nat" hidden></ul>'
             f'<div class="qn-mund" id="qn-mund" lang="{mlang}" translate="no"><!--QM-->{mund}<!--/QM--></div><p class="mn-manba">{E(m["eslat"])}</p>')
@@ -152,6 +167,8 @@ def yoz(til, fayllar, k):
     for f in glob.glob(os.path.join(p, f'qonun-{k}-*.html')):   # endi yo'q boblar sahifasi qolib ketmasin
         # faqat shu hujjatning o'z sahifalari: «jinoyat» qolipi «jinoyat-ijroiya» sahifalariga tegmasligi kerak
         if re.fullmatch(rf'qonun-{re.escape(k)}-\d+\.html', os.path.basename(f)) and os.path.basename(f) not in fayllar: os.remove(f)
+    jf = os.path.join(p, f'qonun-{k}.json')
+    if f'qonun-{k}.json' not in fayllar and os.path.exists(jf): os.remove(jf)   # yaxlit sahifaga o'tgan qonunning eski qidiruv ro'yxati
     for f, s in fayllar.items(): open(os.path.join(p, f), 'w', encoding='utf-8', newline='\n').write(s)
 
 
@@ -291,8 +308,7 @@ def royxat_sahifa(qd, holat):
             if not tayyor and til != 'en' and holat.get(k, {}).get(''): tayyor = True; pref = '/'   # shu tilda matn yo'q (masalan, ruscha tarjima yo'q) — lotincha rasmiy matn
             else: pref = '/' if til == 'en' else ''
             if tayyor:   # bir sahifali (qisqa) qonun to'g'ri matnga ochiladi
-                hx = holat[k].get(tk) or holat[k]['']
-                a = f'<a href="{pref}qonun-{k}{"-1" if hx.get("sahifa") == 1 else ""}.html">{E(nom)}</a>'; bor += 1
+                a = f'<a href="{pref}qonun-{k}.html">{E(nom)}</a>'; bor += 1
             else: a = f'<a href="https://lex.uz/{"ru" if (til == "ru" and v.get("ru")) else "uz"}/docs/{v["ru"] if (til == "ru" and v.get("ru")) else ("-" if mlang == "uz-Latn" else "") + str(v["uz"])}" target="_blank" rel="noopener">{E(nom)}</a>'
             ich += f'<li data-q="{E((nom + " " + belgi + " " + v["nom"]["yn"]).lower())}">{a}<span class="ql-b">{E(belgi)}</span></li>'
         ich += '</ul></section>' if yil else ''
