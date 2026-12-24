@@ -29,6 +29,8 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # navbatda kutgan ish ham eng so'nggi holatdan boshlaydi (oldingi robot natijasi ustiga), aks holda natijalar to'qnashadi
       - name: Matnlarni olish va sahifalarni yig'ish
         id: robot
         env:
