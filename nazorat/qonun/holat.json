@@ -3,630 +3,5542 @@
   "": {
    "modda": 419,
    "olingan": "24.12.2026",
-   "qolip": "8a5fa87164ad1764",
+   "qolip": "d4fd87ad51381cb2",
    "sahifa": 62,
-   "tahrir": "14.12.2026"
+   "tahrir": "14.12.2026",
+   "tek": "24.12.2026"
   },
   "en": {
    "modda": 419,
    "olingan": "24.12.2026",
-   "qolip": "e593b10e7f991b82",
+   "qolip": "04066ce23600b558",
    "sahifa": 62,
-   "tahrir": ""
+   "tahrir": "",
+   "tek": "24.12.2026"
   },
   "oz": {
    "modda": 419,
    "olingan": "24.12.2026",
-   "qolip": "4652d6938c885bfc",
+   "qolip": "1bc4d21efb52a366",
    "sahifa": 62,
-   "tahrir": "14.12.2026"
+   "tahrir": "14.12.2026",
+   "tek": "24.12.2026"
   },
   "ru": {
    "modda": 419,
    "olingan": "24.12.2026",
-   "qolip": "4fa0396c08c9f892",
+   "qolip": "c7ca4fc2dd35d76a",
    "sahifa": 62,
-   "tahrir": "14.12.2026"
+   "tahrir": "14.12.2026",
+   "tek": "24.12.2026"
   }
  },
  "byudjet": {
   "": {
    "modda": 179,
    "olingan": "24.12.2026",
-   "qolip": "8a5fa87164ad1764",
+   "qolip": "d4fd87ad51381cb2",
    "sahifa": 26,
-   "tahrir": "12.09.2026"
+   "tahrir": "12.09.2026",
+   "tek": "24.12.2026"
   },
   "en": {
    "modda": 178,
    "olingan": "24.12.2026",
-   "qolip": "e593b10e7f991b82",
+   "qolip": "04066ce23600b558",
    "sahifa": 26,
-   "tahrir": ""
+   "tahrir": "",
+   "tek": "24.12.2026"
   },
   "oz": {
    "modda": 179,
    "olingan": "24.12.2026",
-   "qolip": "4652d6938c885bfc",
+   "qolip": "1bc4d21efb52a366",
    "sahifa": 26,
-   "tahrir": "12.09.2026"
+   "tahrir": "12.09.2026",
+   "tek": "24.12.2026"
   },
   "ru": {
    "modda": 179,
    "olingan": "24.12.2026",
-   "qolip": "4fa0396c08c9f892",
+   "qolip": "c7ca4fc2dd35d76a",
    "sahifa": 26,
-   "tahrir": "12.09.2026"
+   "tahrir": "12.09.2026",
+   "tek": "24.12.2026"
   }
  },
  "fpk": {
   "": {
    "modda": 513,
    "olingan": "24.12.2026",
-   "qolip": "8a5fa87164ad1764",
+   "qolip": "d4fd87ad51381cb2",
    "sahifa": 53,
-   "tahrir": "14.12.2026"
+   "tahrir": "14.12.2026",
+   "tek": "24.12.2026"
   },
   "en": {
    "modda": 513,
    "olingan": "24.12.2026",
-   "qolip": "e593b10e7f991b82",
+   "qolip": "04066ce23600b558",
    "sahifa": 53,
-   "tahrir": ""
+   "tahrir": "",
+   "tek": "24.12.2026"
   },
   "oz": {
    "modda": 513,
    "olingan": "24.12.2026",
-   "qolip": "4652d6938c885bfc",
+   "qolip": "1bc4d21efb52a366",
    "sahifa": 53,
-   "tahrir": "14.12.2026"
+   "tahrir": "14.12.2026",
+   "tek": "24.12.2026"
   },
   "ru": {
    "modda": 513,
    "olingan": "24.12.2026",
-   "qolip": "4fa0396c08c9f892",
+   "qolip": "c7ca4fc2dd35d76a",
    "sahifa": 53,
-   "tahrir": "14.12.2026"
+   "tahrir": "14.12.2026",
+   "tek": "24.12.2026"
   }
  },
  "fuqarolik-1": {
   "": {
    "modda": 386,
    "olingan": "24.12.2026",
-   "qolip": "8a5fa87164ad1764",
+   "qolip": "d4fd87ad51381cb2",
    "sahifa": 28,
-   "tahrir": "12.09.2026"
+   "tahrir": "12.09.2026",
+   "tek": "24.12.2026"
   },
   "en": {
    "modda": 386,
    "olingan": "24.12.2026",
-   "qolip": "e593b10e7f991b82",
+   "qolip": "04066ce23600b558",
    "sahifa": 28,
-   "tahrir": "12.09.2026"
+   "tahrir": "12.09.2026",
+   "tek": "24.12.2026"
   },
   "oz": {
    "modda": 386,
    "olingan": "24.12.2026",
-   "qolip": "4652d6938c885bfc",
+   "qolip": "1bc4d21efb52a366",
    "sahifa": 28,
-   "tahrir": "12.09.2026"
+   "tahrir": "12.09.2026",
+   "tek": "24.12.2026"
   },
   "ru": {
    "modda": 386,
    "olingan": "24.12.2026",
-   "qolip": "4fa0396c08c9f892",
+   "qolip": "c7ca4fc2dd35d76a",
    "sahifa": 28,
-   "tahrir": "12.09.2026"
+   "tahrir": "12.09.2026",
+   "tek": "24.12.2026"
   }
  },
  "fuqarolik-2": {
   "": {
    "modda": 811,
    "olingan": "24.12.2026",
-   "qolip": "8a5fa87164ad1764",
+   "qolip": "d4fd87ad51381cb2",
    "sahifa": 43,
-   "tahrir": "19.07.2026"
+   "tahrir": "19.07.2026",
+   "tek": "24.12.2026"
   },
   "en": {
    "modda": 811,
    "olingan": "24.12.2026",
-   "qolip": "e593b10e7f991b82",
+   "qolip": "04066ce23600b558",
    "sahifa": 43,
-   "tahrir": "19.07.2026"
+   "tahrir": "19.07.2026",
+   "tek": "24.12.2026"
   },
   "oz": {
    "modda": 811,
    "olingan": "24.12.2026",
-   "qolip": "4652d6938c885bfc",
+   "qolip": "1bc4d21efb52a366",
    "sahifa": 43,
-   "tahrir": "19.07.2026"
+   "tahrir": "19.07.2026",
+   "tek": "24.12.2026"
   },
   "ru": {
    "modda": 811,
    "olingan": "24.12.2026",
-   "qolip": "4fa0396c08c9f892",
+   "qolip": "c7ca4fc2dd35d76a",
    "sahifa": 43,
-   "tahrir": "08.08.2026"
+   "tahrir": "08.08.2026",
+   "tek": "24.12.2026"
   }
  },
  "havo": {
   "": {
    "modda": 136,
    "olingan": "24.12.2026",
-   "qolip": "8a5fa87164ad1764",
+   "qolip": "d4fd87ad51381cb2",
    "sahifa": 16,
-   "tahrir": "23.06.2026"
+   "tahrir": "23.06.2026",
+   "tek": "24.12.2026"
   },
   "en": {
    "modda": 136,
    "olingan": "24.12.2026",
-   "qolip": "e593b10e7f991b82",
+   "qolip": "04066ce23600b558",
    "sahifa": 16,
-   "tahrir": ""
+   "tahrir": "",
+   "tek": "24.12.2026"
   },
   "oz": {
    "modda": 136,
    "olingan": "24.12.2026",
-   "qolip": "4652d6938c885bfc",
+   "qolip": "1bc4d21efb52a366",
    "sahifa": 16,
-   "tahrir": "23.06.2026"
+   "tahrir": "23.06.2026",
+   "tek": "24.12.2026"
   },
   "ru": {
    "modda": 136,
    "olingan": "24.12.2026",
-   "qolip": "4fa0396c08c9f892",
+   "qolip": "c7ca4fc2dd35d76a",
    "sahifa": 16,
-   "tahrir": "23.06.2026"
+   "tahrir": "23.06.2026",
+   "tek": "24.12.2026"
   }
  },
  "ipk": {
   "": {
    "modda": 390,
    "olingan": "24.12.2026",
-   "qolip": "8a5fa87164ad1764",
+   "qolip": "d4fd87ad51381cb2",
    "sahifa": 42,
-   "tahrir": "14.12.2026"
+   "tahrir": "14.12.2026",
+   "tek": "24.12.2026"
   },
   "en": {
    "modda": 388,
    "olingan": "24.12.2026",
-   "qolip": "e593b10e7f991b82",
+   "qolip": "04066ce23600b558",
    "sahifa": 41,
-   "tahrir": ""
+   "tahrir": "",
+   "tek": "24.12.2026"
   },
   "oz": {
    "modda": 390,
    "olingan": "24.12.2026",
-   "qolip": "4652d6938c885bfc",
+   "qolip": "1bc4d21efb52a366",
    "sahifa": 42,
-   "tahrir": "14.12.2026"
+   "tahrir": "14.12.2026",
+   "tek": "24.12.2026"
   },
   "ru": {
    "modda": 390,
    "olingan": "24.12.2026",
-   "qolip": "4fa0396c08c9f892",
+   "qolip": "c7ca4fc2dd35d76a",
    "sahifa": 42,
-   "tahrir": "14.12.2026"
+   "tahrir": "14.12.2026",
+   "tek": "24.12.2026"
   }
  },
  "jinoyat": {
   "": {
    "modda": 408,
    "olingan": "24.12.2026",
-   "qolip": "8a5fa87164ad1764",
+   "qolip": "d4fd87ad51381cb2",
    "sahifa": 43,
-   "tahrir": "03.11.2026"
+   "tahrir": "03.11.2026",
+   "tek": "24.12.2026"
   },
   "en": {
    "modda": 408,
    "olingan": "24.12.2026",
-   "qolip": "e593b10e7f991b82",
+   "qolip": "04066ce23600b558",
    "sahifa": 43,
-   "tahrir": "03.11.2026"
+   "tahrir": "03.11.2026",
+   "tek": "24.12.2026"
   },
   "oz": {
    "modda": 408,
    "olingan": "24.12.2026",
-   "qolip": "4652d6938c885bfc",
+   "qolip": "1bc4d21efb52a366",
    "sahifa": 43,
-   "tahrir": "03.11.2026"
+   "tahrir": "03.11.2026",
+   "tek": "24.12.2026"
   },
   "ru": {
    "modda": 407,
    "olingan": "24.12.2026",
-   "qolip": "4fa0396c08c9f892",
+   "qolip": "c7ca4fc2dd35d76a",
    "sahifa": 43,
-   "tahrir": "03.11.2026"
+   "tahrir": "03.11.2026",
+   "tek": "24.12.2026"
   }
  },
  "jinoyat-ijroiya": {
   "": {
    "modda": 200,
    "olingan": "24.12.2026",
-   "qolip": "8a5fa87164ad1764",
+   "qolip": "d4fd87ad51381cb2",
    "sahifa": 35,
-   "tahrir": "15.10.2026"
+   "tahrir": "15.10.2026",
+   "tek": "24.12.2026"
   },
   "en": {
    "modda": 200,
    "olingan": "24.12.2026",
-   "qolip": "e593b10e7f991b82",
+   "qolip": "04066ce23600b558",
    "sahifa": 35,
-   "tahrir": "15.10.2026"
+   "tahrir": "15.10.2026",
+   "tek": "24.12.2026"
   },
   "oz": {
    "modda": 200,
    "olingan": "24.12.2026",
-   "qolip": "4652d6938c885bfc",
+   "qolip": "1bc4d21efb52a366",
    "sahifa": 35,
-   "tahrir": "15.10.2026"
+   "tahrir": "15.10.2026",
+   "tek": "24.12.2026"
   },
   "ru": {
    "modda": 200,
    "olingan": "24.12.2026",
-   "qolip": "4fa0396c08c9f892",
+   "qolip": "c7ca4fc2dd35d76a",
    "sahifa": 35,
-   "tahrir": "15.10.2026"
+   "tahrir": "15.10.2026",
+   "tek": "24.12.2026"
   }
  },
  "jpk": {
   "": {
    "modda": 773,
    "olingan": "24.12.2026",
-   "qolip": "8a5fa87164ad1764",
+   "qolip": "d4fd87ad51381cb2",
    "sahifa": 78,
-   "tahrir": "15.10.2026"
+   "tahrir": "15.10.2026",
+   "tek": "24.12.2026"
   },
   "en": {
    "modda": 773,
    "olingan": "24.12.2026",
-   "qolip": "e593b10e7f991b82",
+   "qolip": "04066ce23600b558",
    "sahifa": 78,
-   "tahrir": "15.10.2026"
+   "tahrir": "15.10.2026",
+   "tek": "24.12.2026"
   },
   "oz": {
    "modda": 773,
    "olingan": "24.12.2026",
-   "qolip": "4652d6938c885bfc",
+   "qolip": "1bc4d21efb52a366",
    "sahifa": 78,
-   "tahrir": "15.10.2026"
+   "tahrir": "15.10.2026",
+   "tek": "24.12.2026"
   },
   "ru": {
    "modda": 773,
    "olingan": "24.12.2026",
-   "qolip": "4fa0396c08c9f892",
+   "qolip": "c7ca4fc2dd35d76a",
    "sahifa": 78,
-   "tahrir": "15.10.2026"
+   "tahrir": "15.10.2026",
+   "tek": "24.12.2026"
   }
  },
  "konstitutsiya": {
   "": {
    "modda": 155,
    "olingan": "24.12.2026",
-   "qolip": "8a5fa87164ad1764",
+   "qolip": "d4fd87ad51381cb2",
    "sahifa": 28,
-   "tahrir": "25.07.2026"
+   "tahrir": "25.07.2026",
+   "tek": "24.12.2026"
   },
   "en": {
    "modda": 155,
    "olingan": "24.12.2026",
-   "qolip": "e593b10e7f991b82",
+   "qolip": "04066ce23600b558",
    "sahifa": 28,
-   "tahrir": "25.07.2026"
+   "tahrir": "25.07.2026",
+   "tek": "24.12.2026"
   },
   "oz": {
    "modda": 155,
    "olingan": "24.12.2026",
-   "qolip": "4652d6938c885bfc",
+   "qolip": "1bc4d21efb52a366",
    "sahifa": 28,
-   "tahrir": "25.07.2026"
+   "tahrir": "25.07.2026",
+   "tek": "24.12.2026"
   },
   "ru": {
    "modda": 155,
    "olingan": "24.12.2026",
-   "qolip": "4fa0396c08c9f892",
+   "qolip": "c7ca4fc2dd35d76a",
    "sahifa": 28,
-   "tahrir": "25.07.2026"
+   "tahrir": "25.07.2026",
+   "tek": "24.12.2026"
   }
  },
  "mehnat": {
   "": {
    "modda": 594,
    "olingan": "24.12.2026",
-   "qolip": "8a5fa87164ad1764",
+   "qolip": "d4fd87ad51381cb2",
    "sahifa": 34,
-   "tahrir": "13.11.2026"
+   "tahrir": "13.11.2026",
+   "tek": "24.12.2026"
   },
   "en": {
    "modda": 594,
    "olingan": "24.12.2026",
-   "qolip": "e593b10e7f991b82",
+   "qolip": "04066ce23600b558",
    "sahifa": 34,
-   "tahrir": "13.11.2026"
+   "tahrir": "13.11.2026",
+   "tek": "24.12.2026"
   },
   "oz": {
    "modda": 594,
    "olingan": "24.12.2026",
-   "qolip": "4652d6938c885bfc",
+   "qolip": "1bc4d21efb52a366",
    "sahifa": 34,
-   "tahrir": "13.11.2026"
+   "tahrir": "13.11.2026",
+   "tek": "24.12.2026"
   },
   "ru": {
    "modda": 594,
    "olingan": "24.12.2026",
-   "qolip": "4fa0396c08c9f892",
+   "qolip": "c7ca4fc2dd35d76a",
    "sahifa": 34,
-   "tahrir": "13.11.2026"
+   "tahrir": "13.11.2026",
+   "tek": "24.12.2026"
   }
  },
  "mjtk": {
   "": {
    "modda": 674,
    "olingan": "24.12.2026",
-   "qolip": "8a5fa87164ad1764",
+   "qolip": "d4fd87ad51381cb2",
    "sahifa": 38,
-   "tahrir": "11.12.2026"
+   "tahrir": "11.12.2026",
+   "tek": "24.12.2026"
   },
   "en": {
    "modda": 674,
    "olingan": "24.12.2026",
-   "qolip": "e593b10e7f991b82",
+   "qolip": "04066ce23600b558",
    "sahifa": 38,
-   "tahrir": "11.12.2026"
+   "tahrir": "11.12.2026",
+   "tek": "24.12.2026"
   },
   "oz": {
    "modda": 674,
    "olingan": "24.12.2026",
-   "qolip": "4652d6938c885bfc",
+   "qolip": "1bc4d21efb52a366",
    "sahifa": 38,
-   "tahrir": "11.12.2026"
+   "tahrir": "11.12.2026",
+   "tek": "24.12.2026"
   },
   "ru": {
    "modda": 674,
    "olingan": "24.12.2026",
-   "qolip": "4fa0396c08c9f892",
+   "qolip": "c7ca4fc2dd35d76a",
    "sahifa": 38,
-   "tahrir": "11.12.2026"
+   "tahrir": "11.12.2026",
+   "tek": "24.12.2026"
   }
  },
  "msiytk": {
   "": {
    "modda": 309,
    "olingan": "24.12.2026",
-   "qolip": "8a5fa87164ad1764",
+   "qolip": "d4fd87ad51381cb2",
    "sahifa": 30,
-   "tahrir": "14.08.2026"
+   "tahrir": "14.08.2026",
+   "tek": "24.12.2026"
   },
   "en": {
    "modda": 310,
    "olingan": "24.12.2026",
-   "qolip": "e593b10e7f991b82",
+   "qolip": "04066ce23600b558",
    "sahifa": 30,
-   "tahrir": ""
+   "tahrir": "",
+   "tek": "24.12.2026"
   },
   "oz": {
    "modda": 309,
    "olingan": "24.12.2026",
-   "qolip": "4652d6938c885bfc",
+   "qolip": "1bc4d21efb52a366",
    "sahifa": 30,
-   "tahrir": "14.08.2026"
+   "tahrir": "14.08.2026",
+   "tek": "24.12.2026"
   },
   "ru": {
    "modda": 309,
    "olingan": "24.12.2026",
-   "qolip": "4fa0396c08c9f892",
+   "qolip": "c7ca4fc2dd35d76a",
    "sahifa": 30,
-   "tahrir": "14.08.2026"
+   "tahrir": "14.08.2026",
+   "tek": "24.12.2026"
   }
  },
  "oila": {
   "": {
    "modda": 220,
    "olingan": "24.12.2026",
-   "qolip": "8a5fa87164ad1764",
+   "qolip": "d4fd87ad51381cb2",
    "sahifa": 31,
-   "tahrir": "12.09.2026"
+   "tahrir": "12.09.2026",
+   "tek": "24.12.2026"
   },
   "en": {
    "modda": 220,
    "olingan": "24.12.2026",
-   "qolip": "e593b10e7f991b82",
+   "qolip": "04066ce23600b558",
    "sahifa": 31,
-   "tahrir": ""
+   "tahrir": "",
+   "tek": "24.12.2026"
   },
   "oz": {
    "modda": 220,
    "olingan": "24.12.2026",
-   "qolip": "4652d6938c885bfc",
+   "qolip": "1bc4d21efb52a366",
    "sahifa": 31,
-   "tahrir": "12.09.2026"
+   "tahrir": "12.09.2026",
+   "tek": "24.12.2026"
   },
   "ru": {
    "modda": 220,
    "olingan": "24.12.2026",
-   "qolip": "4fa0396c08c9f892",
+   "qolip": "c7ca4fc2dd35d76a",
    "sahifa": 31,
-   "tahrir": "12.09.2026"
+   "tahrir": "12.09.2026",
+   "tek": "24.12.2026"
+  }
+ },
+ "q5351631": {
+  "": {
+   "modda": 33,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 6,
+   "tahrir": "30.12.2025",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 33,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 6,
+   "tahrir": "30.12.2025",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 33,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 6,
+   "tahrir": "30.12.2025",
+   "tek": "24.12.2026"
+  }
+ },
+ "q5378966": {
+  "": {
+   "modda": 61,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 8,
+   "tahrir": "14.11.2026",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 61,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 8,
+   "tahrir": "14.11.2026",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 61,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 8,
+   "tahrir": "14.11.2026",
+   "tek": "24.12.2026"
+  }
+ },
+ "q5382974": {
+  "": {
+   "modda": 99,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 14,
+   "tahrir": "25.07.2026",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 99,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 14,
+   "tahrir": "25.07.2026",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 99,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 14,
+   "tahrir": "25.07.2026",
+   "tek": "24.12.2026"
+  }
+ },
+ "q5390069": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q5398694": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q5422209": {
+  "": {
+   "modda": 49,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 4,
+   "tahrir": "12.09.2026",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 49,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 4,
+   "tahrir": "12.09.2026",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 49,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 4,
+   "tahrir": "12.09.2026",
+   "tek": "24.12.2026"
+  }
+ },
+ "q5443899": {
+  "": {
+   "modda": 43,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 6,
+   "tahrir": "15.11.2024",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 43,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 6,
+   "tahrir": "15.11.2024",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 43,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 6,
+   "tahrir": "15.11.2024",
+   "tek": "24.12.2026"
+  }
+ },
+ "q5443933": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q5446866": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q5447413": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q5491505": {
+  "": {
+   "modda": 49,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 8,
+   "tahrir": "21.09.2024",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 49,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 8,
+   "tahrir": "21.09.2024",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 49,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 8,
+   "tahrir": "21.09.2024",
+   "tek": "24.12.2026"
+  }
+ },
+ "q5491534": {
+  "": {
+   "modda": 35,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 6,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 35,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 6,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 35,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 6,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q5511879": {
+  "": {
+   "modda": 69,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 8,
+   "tahrir": "14.11.2026",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 69,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 8,
+   "tahrir": "14.11.2026",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 69,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 8,
+   "tahrir": "14.11.2026",
+   "tek": "24.12.2026"
+  }
+ },
+ "q5522838": {
+  "": {
+   "modda": 25,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 5,
+   "tahrir": "30.12.2025",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 25,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 5,
+   "tahrir": "30.12.2025",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 25,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 5,
+   "tahrir": "30.12.2025",
+   "tek": "24.12.2026"
+  }
+ },
+ "q5534923": {
+  "": {
+   "modda": 101,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 14,
+   "tahrir": "15.10.2026",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 101,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 14,
+   "tahrir": "15.10.2026",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 101,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 14,
+   "tahrir": "15.10.2026",
+   "tek": "24.12.2026"
+  }
+ },
+ "q5545126": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q5563039": {
+  "": {
+   "modda": 47,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 9,
+   "tahrir": "10.05.2026",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 47,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 9,
+   "tahrir": "10.05.2026",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 47,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 9,
+   "tahrir": "10.05.2026",
+   "tek": "24.12.2026"
+  }
+ },
+ "q5569619": {
+  "": {
+   "modda": 44,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 7,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 44,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 7,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 44,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 7,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q5595448": {
+  "": {
+   "modda": 67,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 7,
+   "tahrir": "08.05.2025",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 67,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 7,
+   "tahrir": "08.05.2025",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 67,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 7,
+   "tahrir": "08.05.2025",
+   "tek": "24.12.2026"
+  }
+ },
+ "q5630180": {
+  "": {
+   "modda": 26,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 5,
+   "tahrir": "30.12.2025",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 26,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 5,
+   "tahrir": "30.12.2025",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 26,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 5,
+   "tahrir": "30.12.2025",
+   "tek": "24.12.2026"
+  }
+ },
+ "q5633732": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q5729966": {
+  "": {
+   "modda": 44,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 6,
+   "tahrir": "17.03.2026",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 44,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 6,
+   "tahrir": "17.03.2026",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 44,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 6,
+   "tahrir": "17.03.2026",
+   "tek": "24.12.2026"
+  }
+ },
+ "q5739117": {
+  "": {
+   "modda": 74,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 10,
+   "tahrir": "25.07.2026",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 74,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 10,
+   "tahrir": "25.07.2026",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 74,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 10,
+   "tahrir": "25.07.2026",
+   "tek": "24.12.2026"
+  }
+ },
+ "q5743059": {
+  "": {
+   "modda": 35,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 7,
+   "tahrir": "03.11.2026",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 35,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 7,
+   "tahrir": "03.11.2026",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 35,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 7,
+   "tahrir": "03.11.2026",
+   "tek": "24.12.2026"
+  }
+ },
+ "q5774840": {
+  "": {
+   "modda": 38,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 7,
+   "tahrir": "29.11.2023",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 38,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 7,
+   "tahrir": "29.11.2023",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 38,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 7,
+   "tahrir": "29.11.2023",
+   "tek": "24.12.2026"
+  }
+ },
+ "q5790792": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q5801127": {
+  "": {
+   "modda": 17,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 4,
+   "tahrir": "30.12.2022",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 17,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 4,
+   "tahrir": "30.12.2022",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 17,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 4,
+   "tahrir": "30.12.2022",
+   "tek": "24.12.2026"
+  }
+ },
+ "q5819317": {
+  "": {
+   "modda": 30,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 5,
+   "tahrir": "30.12.2025",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 30,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 5,
+   "tahrir": "30.12.2025",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 30,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 5,
+   "tahrir": "30.12.2025",
+   "tek": "24.12.2026"
+  }
+ },
+ "q5849660": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q5849846": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q5889882": {
+  "": {
+   "modda": 37,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 3,
+   "tahrir": "08.08.2026",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 37,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 3,
+   "tahrir": "07.05.2026",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 37,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 3,
+   "tahrir": "07.05.2026",
+   "tek": "24.12.2026"
+  }
+ },
+ "q5957612": {
+  "": {
+   "modda": 249,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 17,
+   "tahrir": "25.07.2026",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 249,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 17,
+   "tahrir": "25.07.2026",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 249,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 17,
+   "tahrir": "25.07.2026",
+   "tek": "24.12.2026"
+  }
+ },
+ "q5960604": {
+  "": {
+   "modda": 40,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 8,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 40,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 8,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 40,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 8,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q5972411": {
+  "": {
+   "modda": 47,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 7,
+   "tahrir": "22.07.2026",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 47,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 7,
+   "tahrir": "22.07.2026",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 47,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 7,
+   "tahrir": "22.07.2026",
+   "tek": "24.12.2026"
+  }
+ },
+ "q5980334": {
+  "": {
+   "modda": 30,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 6,
+   "tahrir": "30.12.2025",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 30,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 6,
+   "tahrir": "30.12.2025",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 30,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 6,
+   "tahrir": "30.12.2025",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6001286": {
+  "": {
+   "modda": 26,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 4,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 26,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 4,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 26,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 4,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6052631": {
+  "": {
+   "modda": 53,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 7,
+   "tahrir": "10.11.2026",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 53,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 7,
+   "tahrir": "10.11.2026",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 53,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 8,
+   "tahrir": "10.11.2026",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6058066": {
+  "": {
+   "modda": 41,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 7,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 41,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 7,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 41,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 7,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6066682": {
+  "": {
+   "modda": 32,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 7,
+   "tahrir": "20.05.2026",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 32,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 7,
+   "tahrir": "20.05.2026",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 32,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 7,
+   "tahrir": "20.05.2026",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6087433": {
+  "": {
+   "modda": 42,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 7,
+   "tahrir": "12.09.2026",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 42,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 7,
+   "tahrir": "12.09.2026",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 42,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 7,
+   "tahrir": "12.09.2026",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6126864": {
+  "": {
+   "modda": 57,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 14,
+   "tahrir": "07.05.2026",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 57,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 14,
+   "tahrir": "07.05.2026",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 57,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 14,
+   "tahrir": "07.05.2026",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6141486": {
+  "": {
+   "modda": 36,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 5,
+   "tahrir": "01.01.2026",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 36,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 5,
+   "tahrir": "01.01.2026",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 36,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 5,
+   "tahrir": "01.01.2026",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6145972": {
+  "": {
+   "modda": 64,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 10,
+   "tahrir": "21.09.2024",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 64,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 10,
+   "tahrir": "21.09.2024",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 64,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 10,
+   "tahrir": "21.09.2024",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6158050": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6161244": {
+  "": {
+   "modda": 64,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 7,
+   "tahrir": "23.10.2025",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 64,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 7,
+   "tahrir": "23.10.2025",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 64,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 7,
+   "tahrir": "23.10.2025",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6213382": {
+  "": {
+   "modda": 37,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 7,
+   "tahrir": "12.12.2026",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 37,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 7,
+   "tahrir": "12.12.2026",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 37,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 7,
+   "tahrir": "12.12.2026",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6234904": {
+  "": {
+   "modda": 34,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 6,
+   "tahrir": "25.07.2026",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 34,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 6,
+   "tahrir": "25.07.2026",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 34,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 6,
+   "tahrir": "25.07.2026",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6270526": {
+  "": {
+   "modda": 31,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 2,
+   "tahrir": "25.03.2026",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 31,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 2,
+   "tahrir": "25.03.2026",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 31,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 2,
+   "tahrir": "25.03.2026",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6281300": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6297080": {
+  "": {
+   "modda": 74,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 10,
+   "tahrir": "15.06.2026",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 74,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 10,
+   "tahrir": "15.06.2026",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 74,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 10,
+   "tahrir": "15.06.2026",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6302567": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6302571": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6305874": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6306224": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6333240": {
+  "": {
+   "modda": 17,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 4,
+   "tahrir": "26.12.2023",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 17,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 4,
+   "tahrir": "26.12.2023",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 17,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 4,
+   "tahrir": "26.12.2023",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6384470": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6392305": {
+  "": {
+   "modda": 32,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 6,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 32,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 6,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 32,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 6,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6392312": {
+  "": {
+   "modda": 53,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 8,
+   "tahrir": "19.01.2026",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 53,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 8,
+   "tahrir": "19.01.2026",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 53,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 8,
+   "tahrir": "19.01.2026",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6401697": {
+  "": {
+   "modda": 56,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 10,
+   "tahrir": "17.03.2026",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 56,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 10,
+   "tahrir": "17.03.2026",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 56,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 10,
+   "tahrir": "17.03.2026",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6446281": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6446283": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6446817": {
+  "": {
+   "modda": 61,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 10,
+   "tahrir": "26.12.2025",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 61,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 10,
+   "tahrir": "26.12.2025",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 61,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 10,
+   "tahrir": "26.12.2025",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6449033": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6459042": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6459107": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6468727": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6472100": {
+  "": {
+   "modda": 45,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 6,
+   "tahrir": "01.03.2026",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 45,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 6,
+   "tahrir": "01.03.2026",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 45,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 6,
+   "tahrir": "01.03.2026",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6502543": {
+  "": {
+   "modda": 32,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 5,
+   "tahrir": "15.10.2026",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 32,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 5,
+   "tahrir": "15.10.2026",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 32,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 5,
+   "tahrir": "15.10.2026",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6518012": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6518381": {
+  "": {
+   "modda": 50,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 9,
+   "tahrir": "22.07.2026",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 50,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 9,
+   "tahrir": "22.07.2026",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 50,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 9,
+   "tahrir": "22.07.2026",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6557219": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6561894": {
+  "": {
+   "modda": 29,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 5,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 29,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 5,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 29,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 5,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6588801": {
+  "": {
+   "modda": 35,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 6,
+   "tahrir": "30.12.2025",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 35,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 6,
+   "tahrir": "30.12.2025",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 35,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 6,
+   "tahrir": "30.12.2025",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6605257": {
+  "": {
+   "modda": 73,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 9,
+   "tahrir": "30.12.2025",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 73,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 9,
+   "tahrir": "30.12.2025",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 73,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 9,
+   "tahrir": "30.12.2025",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6650553": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6658263": {
+  "": {
+   "modda": 39,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 6,
+   "tahrir": "30.12.2025",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 39,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 6,
+   "tahrir": "30.12.2025",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 39,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 6,
+   "tahrir": "30.12.2025",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6681113": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6707765": {
+  "": {
+   "modda": 17,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 4,
+   "tahrir": "25.12.2024",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 17,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 4,
+   "tahrir": "25.12.2024",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 17,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 4,
+   "tahrir": "25.12.2024",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6724814": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6724945": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6725001": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6764454": {
+  "": {
+   "modda": 58,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 7,
+   "tahrir": "30.12.2025",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 58,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 7,
+   "tahrir": "30.12.2025",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 58,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 7,
+   "tahrir": "30.12.2025",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6786401": {
+  "": {
+   "modda": 21,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "12.09.2026",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 21,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "12.09.2026",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 21,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "12.09.2026",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6787881": {
+  "": {
+   "modda": 29,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 4,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 29,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 4,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 29,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 4,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6800515": {
+  "": {
+   "modda": 45,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 9,
+   "tahrir": "18.11.2026",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 45,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 9,
+   "tahrir": "18.11.2026",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 45,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 9,
+   "tahrir": "18.11.2026",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6823379": {
+  "": {
+   "modda": 45,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 7,
+   "tahrir": "15.10.2026",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 45,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 7,
+   "tahrir": "15.10.2026",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 45,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 7,
+   "tahrir": "15.10.2026",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6836427": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6888002": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6888006": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6952742": {
+  "": {
+   "modda": 34,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 5,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 34,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 5,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 34,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 5,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6953631": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6953635": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q6974750": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7049383": {
+  "": {
+   "modda": 37,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 6,
+   "tahrir": "09.09.2026",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 37,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 6,
+   "tahrir": "09.09.2026",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 37,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 6,
+   "tahrir": "09.09.2026",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7050441": {
+  "": {
+   "modda": 74,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 9,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 74,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 9,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 74,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 9,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7051573": {
+  "": {
+   "modda": 68,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 10,
+   "tahrir": "08.06.2025",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 68,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 10,
+   "tahrir": "08.06.2025",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 68,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 10,
+   "tahrir": "08.06.2025",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7052085": {
+  "": {
+   "modda": 55,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 11,
+   "tahrir": "30.12.2025",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 55,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 11,
+   "tahrir": "30.12.2025",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 55,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 11,
+   "tahrir": "30.12.2025",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7061704": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7083317": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7089551": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7101725": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7103059": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7111526": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7111590": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7125651": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7129258": {
+  "": {
+   "modda": 36,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 7,
+   "tahrir": "08.07.2026",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 36,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 7,
+   "tahrir": "08.07.2026",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 36,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 7,
+   "tahrir": "08.07.2026",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7148342": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7172667": {
+  "": {
+   "modda": 55,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 10,
+   "tahrir": "14.08.2026",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 55,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 10,
+   "tahrir": "14.08.2026",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 55,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 10,
+   "tahrir": "14.08.2026",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7172878": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7180786": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7182161": {
+  "": {
+   "modda": 172,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 19,
+   "tahrir": "27.07.2026",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 172,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 19,
+   "tahrir": "27.07.2026",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 172,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 19,
+   "tahrir": "27.07.2026",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7196808": {
+  "": {
+   "modda": 24,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 4,
+   "tahrir": "03.11.2026",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 24,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 4,
+   "tahrir": "03.11.2026",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 24,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 4,
+   "tahrir": "03.11.2026",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7206686": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7211302": {
+  "": {
+   "modda": 60,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 10,
+   "tahrir": "31.10.2025",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 60,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 10,
+   "tahrir": "31.10.2025",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 60,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 10,
+   "tahrir": "31.10.2025",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7219502": {
+  "": {
+   "modda": 51,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 5,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 51,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 5,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 51,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 5,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7223219": {
+  "": {
+   "modda": 60,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 8,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 60,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 8,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 60,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 8,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7239390": {
+  "": {
+   "modda": 59,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 9,
+   "tahrir": "29.05.2025",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 59,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 9,
+   "tahrir": "29.05.2025",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 59,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 9,
+   "tahrir": "29.05.2025",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7239535": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7277618": {
+  "": {
+   "modda": 17,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 4,
+   "tahrir": "26.12.2025",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 17,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 4,
+   "tahrir": "26.12.2025",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 17,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 4,
+   "tahrir": "26.12.2025",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7282637": {
+  "": {
+   "modda": 45,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 9,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 45,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 9,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 45,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 9,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7283071": {
+  "": {
+   "modda": 37,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 7,
+   "tahrir": "30.12.2025",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 37,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 7,
+   "tahrir": "30.12.2025",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 37,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 7,
+   "tahrir": "30.12.2025",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7319204": {
+  "": {
+   "modda": 37,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 6,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 37,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 6,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 37,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 6,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7359113": {
+  "": {
+   "modda": 25,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 5,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 25,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 5,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 25,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 5,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7378957": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7389404": {
+  "": {
+   "modda": 53,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 8,
+   "tahrir": "29.06.2026",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 53,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 8,
+   "tahrir": "29.06.2026",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 53,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 8,
+   "tahrir": "29.06.2026",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7397280": {
+  "": {
+   "modda": 47,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 10,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 47,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 10,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 47,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 10,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7404923": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7409813": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7409912": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7424688": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7436983": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7437045": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7469628": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7477632": {
+  "": {
+   "modda": 42,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 7,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 42,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 7,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 42,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 7,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7531049": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7561968": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7592967": {
+  "": {
+   "modda": 84,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 6,
+   "tahrir": "25.07.2026",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 84,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 6,
+   "tahrir": "25.07.2026",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 84,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 6,
+   "tahrir": "25.07.2026",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7616051": {
+  "": {
+   "modda": 29,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 6,
+   "tahrir": "09.01.2026",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 29,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 6,
+   "tahrir": "09.01.2026",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 29,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 6,
+   "tahrir": "09.01.2026",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7623461": {
+  "": {
+   "modda": 31,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 6,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 31,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 6,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 31,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 6,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7670550": {
+  "": {
+   "modda": 17,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 4,
+   "tahrir": "07.08.2026",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 17,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 4,
+   "tahrir": "07.08.2026",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 17,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 4,
+   "tahrir": "07.08.2026",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7743852": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7743860": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7755253": {
+  "": {
+   "modda": 20,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 5,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 20,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 5,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 20,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 5,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7834551": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7840545": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7865316": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7886679": {
+  "": {
+   "modda": 25,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 6,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 25,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 6,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 25,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 6,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7928701": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7949060": {
+  "": {
+   "modda": 17,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 4,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 17,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 4,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 17,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 4,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7985957": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q7987564": {
+  "": {
+   "modda": 15,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 15,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 15,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q8093787": {
+  "": {
+   "modda": 65,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 8,
+   "tahrir": "25.06.2026",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 65,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 8,
+   "tahrir": "25.06.2026",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 65,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 8,
+   "tahrir": "25.06.2026",
+   "tek": "24.12.2026"
+  }
+ },
+ "q8099398": {
+  "": {
+   "modda": 37,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 5,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 37,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 5,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 37,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 5,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q8151376": {
+  "": {
+   "modda": 71,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 8,
+   "tahrir": "25.07.2026",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 71,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 8,
+   "tahrir": "25.07.2026",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 71,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 8,
+   "tahrir": "25.07.2026",
+   "tek": "24.12.2026"
+  }
+ },
+ "q8152169": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q8215707": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q8242945": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q8261557": {
+  "": {
+   "modda": 61,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 9,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 61,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 9,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 61,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 9,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q8265035": {
+  "": {
+   "modda": 58,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 9,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 58,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 9,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 58,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 9,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q8323797": {
+  "": {
+   "modda": 37,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 2,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 37,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 2,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 37,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 2,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q8346774": {
+  "": {
+   "modda": 48,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 8,
+   "tahrir": "23.07.2026",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 48,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 8,
+   "tahrir": "23.07.2026",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 48,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 8,
+   "tahrir": "23.07.2026",
+   "tek": "24.12.2026"
+  }
+ },
+ "q8354256": {
+  "": {
+   "modda": 23,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 23,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 23,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q8377546": {
+  "": {
+   "modda": 55,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 7,
+   "tahrir": "07.11.2026",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 55,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 7,
+   "tahrir": "07.11.2026",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 55,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 7,
+   "tahrir": "07.11.2026",
+   "tek": "24.12.2026"
+  }
+ },
+ "q8383786": {
+  "": {
+   "modda": 43,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 7,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 43,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 7,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 43,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 7,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q8405413": {
+  "": {
+   "modda": 35,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 4,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 35,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 4,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 35,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 4,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q8405820": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q8420999": {
+  "": {
+   "modda": 84,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 17,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 84,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 17,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 84,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 17,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q8468638": {
+  "": {
+   "modda": 23,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 5,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 23,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 5,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 23,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 5,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q8472517": {
+  "": {
+   "modda": 16,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 4,
+   "tahrir": "15.10.2026",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 16,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 4,
+   "tahrir": "15.10.2026",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 16,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 4,
+   "tahrir": "15.10.2026",
+   "tek": "24.12.2026"
+  }
+ },
+ "q8514076": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q8536927": {
+  "": {
+   "modda": 120,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 17,
+   "tahrir": "15.10.2026",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 120,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 17,
+   "tahrir": "15.10.2026",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 120,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 17,
+   "tahrir": "15.10.2026",
+   "tek": "24.12.2026"
+  }
+ },
+ "q8660217": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q8660225": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q8660247": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q8660260": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q8660296": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q8660298": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q8660300": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q8660302": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q8660305": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q8660317": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q8660322": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q8660335": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q8660341": {
+  "": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q8673278": {
+  "": {
+   "modda": 31,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 6,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "oz": {
+   "modda": 31,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 6,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 31,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 6,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  }
+ },
+ "q8673283": {
+  "oz": {
+   "modda": 42,
+   "olingan": "24.12.2026",
+   "qolip": "",
+   "sahifa": 7,
+   "tahrir": "",
+   "tek": "24.12.2026"
+  },
+  "ru": {
+   "modda": 0,
+   "olingan": "24.12.2026",
+   "qolip": "c7ca4fc2dd35d76a",
+   "sahifa": 1,
+   "tahrir": "",
+   "tek": "24.12.2026"
   }
  },
  "saylov": {
   "": {
    "modda": 116,
    "olingan": "24.12.2026",
-   "qolip": "8a5fa87164ad1764",
+   "qolip": "d4fd87ad51381cb2",
    "sahifa": 18,
-   "tahrir": "30.12.2025"
+   "tahrir": "30.12.2025",
+   "tek": "24.12.2026"
   },
   "en": {
    "modda": 116,
    "olingan": "24.12.2026",
-   "qolip": "e593b10e7f991b82",
+   "qolip": "04066ce23600b558",
    "sahifa": 18,
-   "tahrir": ""
+   "tahrir": "",
+   "tek": "24.12.2026"
   },
   "oz": {
    "modda": 116,
    "olingan": "24.12.2026",
-   "qolip": "4652d6938c885bfc",
+   "qolip": "1bc4d21efb52a366",
    "sahifa": 18,
-   "tahrir": "30.12.2025"
+   "tahrir": "30.12.2025",
+   "tek": "24.12.2026"
   },
   "ru": {
    "modda": 116,
    "olingan": "24.12.2026",
-   "qolip": "4fa0396c08c9f892",
+   "qolip": "c7ca4fc2dd35d76a",
    "sahifa": 18,
-   "tahrir": "30.12.2025"
+   "tahrir": "30.12.2025",
+   "tek": "24.12.2026"
   }
  },
  "shaharsozlik": {
   "": {
    "modda": 85,
    "olingan": "24.12.2026",
-   "qolip": "8a5fa87164ad1764",
+   "qolip": "d4fd87ad51381cb2",
    "sahifa": 12,
-   "tahrir": "27.07.2026"
+   "tahrir": "27.07.2026",
+   "tek": "24.12.2026"
   },
   "en": {
    "modda": 86,
    "olingan": "24.12.2026",
-   "qolip": "e593b10e7f991b82",
+   "qolip": "04066ce23600b558",
    "sahifa": 12,
-   "tahrir": ""
+   "tahrir": "",
+   "tek": "24.12.2026"
   },
   "oz": {
    "modda": 85,
    "olingan": "24.12.2026",
-   "qolip": "4652d6938c885bfc",
+   "qolip": "1bc4d21efb52a366",
    "sahifa": 12,
-   "tahrir": "27.07.2026"
+   "tahrir": "27.07.2026",
+   "tek": "24.12.2026"
   },
   "ru": {
    "modda": 85,
    "olingan": "24.12.2026",
-   "qolip": "4fa0396c08c9f892",
+   "qolip": "c7ca4fc2dd35d76a",
    "sahifa": 12,
-   "tahrir": "27.07.2026"
+   "tahrir": "27.07.2026",
+   "tek": "24.12.2026"
   }
  },
  "soliq": {
   "": {
    "modda": 501,
    "olingan": "24.12.2026",
-   "qolip": "8a5fa87164ad1764",
+   "qolip": "d4fd87ad51381cb2",
    "sahifa": 75,
-   "tahrir": "14.12.2026"
+   "tahrir": "14.12.2026",
+   "tek": "24.12.2026"
   },
   "en": {
    "modda": 501,
    "olingan": "24.12.2026",
-   "qolip": "e593b10e7f991b82",
+   "qolip": "04066ce23600b558",
    "sahifa": 75,
-   "tahrir": "14.12.2026"
+   "tahrir": "14.12.2026",
+   "tek": "24.12.2026"
   },
   "oz": {
    "modda": 501,
    "olingan": "24.12.2026",
-   "qolip": "4652d6938c885bfc",
+   "qolip": "1bc4d21efb52a366",
    "sahifa": 75,
-   "tahrir": "14.12.2026"
+   "tahrir": "14.12.2026",
+   "tek": "24.12.2026"
   },
   "ru": {
    "modda": 500,
    "olingan": "24.12.2026",
-   "qolip": "4fa0396c08c9f892",
+   "qolip": "c7ca4fc2dd35d76a",
    "sahifa": 75,
-   "tahrir": "14.12.2026"
+   "tahrir": "14.12.2026",
+   "tek": "24.12.2026"
   }
  },
  "suv": {
   "": {
    "modda": 165,
    "olingan": "24.12.2026",
-   "qolip": "8a5fa87164ad1764",
+   "qolip": "d4fd87ad51381cb2",
    "sahifa": 29,
-   "tahrir": ""
+   "tahrir": "",
+   "tek": "24.12.2026"
   },
   "en": {
    "modda": 165,
    "olingan": "24.12.2026",
-   "qolip": "e593b10e7f991b82",
+   "qolip": "04066ce23600b558",
    "sahifa": 29,
-   "tahrir": ""
+   "tahrir": "",
+   "tek": "24.12.2026"
   },
   "oz": {
    "modda": 165,
    "olingan": "24.12.2026",
-   "qolip": "4652d6938c885bfc",
+   "qolip": "1bc4d21efb52a366",
    "sahifa": 29,
-   "tahrir": ""
+   "tahrir": "",
+   "tek": "24.12.2026"
   },
   "ru": {
    "modda": 165,
    "olingan": "24.12.2026",
-   "qolip": "4fa0396c08c9f892",
+   "qolip": "c7ca4fc2dd35d76a",
    "sahifa": 29,
-   "tahrir": ""
+   "tahrir": "",
+   "tek": "24.12.2026"
   }
  },
  "uy-joy": {
   "": {
    "modda": 141,
    "olingan": "24.12.2026",
-   "qolip": "8a5fa87164ad1764",
+   "qolip": "d4fd87ad51381cb2",
    "sahifa": 19,
-   "tahrir": "12.09.2026"
+   "tahrir": "12.09.2026",
+   "tek": "24.12.2026"
   },
   "en": {
    "modda": 141,
    "olingan": "24.12.2026",
-   "qolip": "e593b10e7f991b82",
+   "qolip": "04066ce23600b558",
    "sahifa": 19,
-   "tahrir": "12.09.2026"
+   "tahrir": "12.09.2026",
+   "tek": "24.12.2026"
   },
   "oz": {
    "modda": 141,
    "olingan": "24.12.2026",
-   "qolip": "4652d6938c885bfc",
+   "qolip": "1bc4d21efb52a366",
    "sahifa": 19,
-   "tahrir": "12.09.2026"
+   "tahrir": "12.09.2026",
+   "tek": "24.12.2026"
   },
   "ru": {
    "modda": 141,
    "olingan": "24.12.2026",
-   "qolip": "4fa0396c08c9f892",
+   "qolip": "c7ca4fc2dd35d76a",
    "sahifa": 19,
-   "tahrir": "12.09.2026"
+   "tahrir": "12.09.2026",
+   "tek": "24.12.2026"
   }
  },
  "yer": {
   "": {
    "modda": 110,
    "olingan": "24.12.2026",
-   "qolip": "8a5fa87164ad1764",
+   "qolip": "d4fd87ad51381cb2",
    "sahifa": 15,
-   "tahrir": "12.12.2026"
+   "tahrir": "12.12.2026",
+   "tek": "24.12.2026"
   },
   "en": {
    "modda": 110,
    "olingan": "24.12.2026",
-   "qolip": "e593b10e7f991b82",
+   "qolip": "04066ce23600b558",
    "sahifa": 15,
-   "tahrir": "12.12.2026"
+   "tahrir": "12.12.2026",
+   "tek": "24.12.2026"
   },
   "oz": {
    "modda": 110,
    "olingan": "24.12.2026",
-   "qolip": "4652d6938c885bfc",
+   "qolip": "1bc4d21efb52a366",
    "sahifa": 15,
-   "tahrir": "12.12.2026"
+   "tahrir": "12.12.2026",
+   "tek": "24.12.2026"
   },
   "ru": {
    "modda": 110,
    "olingan": "24.12.2026",
-   "qolip": "4fa0396c08c9f892",
+   "qolip": "c7ca4fc2dd35d76a",
    "sahifa": 15,
-   "tahrir": "12.12.2026"
+   "tahrir": "12.12.2026",
+   "tek": "24.12.2026"
   }
  }
 }
