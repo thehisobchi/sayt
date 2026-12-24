@@ -32,13 +32,16 @@ def toza(x):
 def matn(x): return html.unescape(re.sub(r'<[^>]+>', ' ', x)).replace('\xa0', ' ').strip()
 
 
+NUSXA = '2'   # o'qish qoidasi o'zgarganda oshiriladi: robot keshdagi eski o'qilgan matnni lex.uz dan qayta oladi
+
+
 def ajrat(sahifa):
     """Qaytaradi: {'tahrir', 'kelgusi', 'qismlar': [...]}; qism: ('s', daraja, matn, lexid) yoki ('m', raqam, nom, lexid, [xatboshilar])."""
     m = re.search(r'lx_date_selected stopProp">\s*(\d\d\.\d\d\.\d{4})', sahifa)
     i = sahifa.find('id="divCont"')
     if i < 0: raise ValueError('divCont topilmadi — sahifa tuzilishi o\'zgargan')
     j = sahifa.find('id="divFooter"', i); b = sahifa[i:j if j > 0 else len(sahifa)]
-    b = re.sub(r"<sup[^>]*>\s*(\d+)\s*</sup>", r"^\1", b)   # 175¹-modda → 175^1
+    b = re.sub(r"<sup[^>]*>\s*(\d+)\s*(\.?)\s*</sup>", r"^\1\2", b)   # 175¹-modda → 175^1; ruschada nuqta ham yuqori indeks ichida: «289<sup>1.</sup>»
     joy = [(x.start(), x.end(), x.group(1)) for x in EL.finditer(b)]
     qism = []; modda = None
     for n, (bosh, oxir, tur) in enumerate(joy):

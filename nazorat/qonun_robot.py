@@ -171,7 +171,7 @@ def main():
     manba = a[a.index('--manba') + 1] if '--manba' in a else None
     royxat = json.load(open(os.path.join(QP, 'royxat.json'), encoding='utf-8'))
     hp = os.path.join(QP, 'holat.json'); holat = json.load(open(hp, encoding='utf-8')) if os.path.exists(hp) else {}
-    bugun = datetime.date.today().strftime('%d.%m.%Y'); xato = []; yangi = []
+    bugun = datetime.date.today().strftime('%d.%m.%Y'); xato = []; yangi = []; ogoh = []
     qh = {til: hashlib.sha256((qolip(til) + QJS + YIGUV).encode('utf-8')).hexdigest()[:16] for til in TILLAR}   # qolip (sayt qobig'i, CSS/JS belgisi) o'zgarsa — sahifalar keshdan qayta yig'iladi
     MP = os.path.join(QP, 'matn'); os.makedirs(MP, exist_ok=True)
     for h0 in royxat['hujjatlar']:
@@ -184,10 +184,10 @@ def main():
                     h = dict(h, en=None); url, _ = manzil(h, til)   # inglizcha tarjima avval ham ochilmagan: rasmiy o'zbekcha matn kuzatiladi
                 if manba:
                     fp = os.path.join(manba, f'{k}-{til or "yn"}.html')
-                    if os.path.exists(fp): d = lexoqi.ajrat(open(fp, encoding='utf-8', errors='ignore').read()); olindi = True
+                    if os.path.exists(fp): d = lexoqi.ajrat(open(fp, encoding='utf-8', errors='ignore').read()); olindi = True; d['oq'] = lexoqi.NUSXA
                     elif not os.path.exists(kp): continue
                 else:
-                    kerak = hammasi or not eski or not os.path.exists(kp)
+                    kerak = hammasi or not eski or not os.path.exists(kp) or kesh_oq(kp).get('oq') != lexoqi.NUSXA
                     if not kerak:   # avval faqat sahifa boshi: tahrir sanasi o'zgarmagan bo'lsa, og'ir matnni qayta olmaymiz
                         bosh = ol(url, 150000); mm = re.search(r'lx_date_selected stopProp">\s*(\d\d\.\d\d\.\d{4})', bosh); time.sleep(1.5)
                         kerak = (mm.group(1) if mm else '') != eski['tahrir']
@@ -199,13 +199,15 @@ def main():
                         time.sleep(3); d = lexoqi.ajrat(sah); olindi = True
                         if til == 'en' and h.get('en') and lexoqi.sanoq(d)['modda'] < 5:   # inglizcha sahifa bo'sh yoki boshqacha — rasmiy o'zbekcha matn
                             h = dict(h, en=None); url, _ = manzil(h, til); sah = ol(url); time.sleep(3); d = lexoqi.ajrat(sah)
-                        d['en_yoq'] = (til == 'en' and not h.get('en'))
+                        d['en_yoq'] = (til == 'en' and not h.get('en')); d['oq'] = lexoqi.NUSXA
                 if d is None:
                     if eski and eski.get('qolip') == qh[til] and os.path.exists(os.path.join(ILD, til, f'qonun-{k}.html')): continue   # hech narsa o'zgarmagan
                     d = kesh_oq(kp)
                 if til == 'en' and d.get('en_yoq'): h = dict(h, en=None)
                 sq = lexoqi.sanoq(d)
                 if sq['modda'] < 5 or sq['bosh_modda'] > sq['modda'] * 0.2: raise ValueError(f"matn shubhali: {sq}")
+                rq = [x[1] for x in d['qismlar'] if x[0] == 'm' and x[1]]; tk = sorted({r for r in rq if rq.count(r) > 1})
+                if tk: ogoh.append(f"{k}/{til or 'yn'}: modda raqami takrorlangan — {', '.join(tk[:8])}")
                 if olindi and eski and sq['modda'] < eski['modda'] * 0.97: raise ValueError(f"moddalar keskin kamaydi: {eski['modda']} → {sq['modda']}")
                 sana = bugun if olindi or not eski else eski['olingan']
                 fayllar, nm, ns = yigish(h, til, d, sana, h.get('izoh', {}), (holat.get(k, {}).get('') or {}).get('tahrir', ''))
@@ -227,6 +229,7 @@ def main():
     json.dump(holat, open(hp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1, sort_keys=True)
     sitemap(holat)
     print('YANGILANDI:', len(yangi)); [print(' ', x) for x in yangi]
+    print('OGOHLANTIRISH:', len(ogoh)); [print(' ', x) for x in ogoh]
     print('XATO:', len(xato)); [print(' ', x) for x in xato]
     if xato: sys.exit(1)
 
