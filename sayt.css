@@ -1963,6 +1963,23 @@ html[data-tema="tun"] .qn-meta a, html[data-tema="tun"] .qm-l a, html[data-tema=
 .qn-ih { margin-top: 34px; }
 .qn-hub { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 700px) { .qn-hub { grid-template-columns: 1fr; } }
+/* Qonunlar ro'yxati (qonun roboti yig'adi) */
+.ql { margin-top: 18px; }
+.ql-y { margin-top: 22px; }
+.ql-l { list-style: none; margin: 0; padding: 0; }
+.ql-l li { padding: 10px 2px; border-top: 1px solid #E2DEC9; display: grid; gap: 2px; }
+.ql-l li[hidden], .ql section[hidden] { display: none; }
+.ql-l a { color: inherit; font-weight: 500; text-decoration: none; line-height: 1.4; }
+.ql-l a:hover, .ql-l a:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
+.ql-b { font-size: .86rem; opacity: .72; }
+html[data-tema="tun"] .ql-l li { border-top-color: #3A3C2B; }
+.ql-y:first-child { margin-top: 0; }
+.qn-qr { display: grid; gap: 3px; margin-top: 22px; padding: 16px 18px; border: 1px solid #D9D5BF; border-radius: 14px; background: #FDFCF4; color: inherit; text-decoration: none; }
+.qn-qr:hover, .qn-qr:focus-visible { border-color: var(--z); }
+.qn-qr-n { font-weight: 600; font-size: 1.04rem; }
+.qn-qr-n::after { content: " →"; }
+.qn-qr-d { font-size: .9rem; opacity: .78; }
+html[data-tema="tun"] .qn-qr { background: #22241A; border-color: #3A3C2B; }
 /* TUN:BOSH — avtomatik, qo'lda o'zgartirmang (tun_yasa.py) */
 html[data-tema="tun"] header.bosh { background: #5C5E28; }
 html[data-tema="tun"] .qidir input { background: #222419; }
@@ -2283,6 +2300,8 @@ html[data-tema="tun"] .qm th { border: 1px solid #3A3C2B; }
 html[data-tema="tun"] .qn-b { border-top: 1px solid #3A3C2B; }
 html[data-tema="tun"] .qn-b li a:focus-visible { background: #2A2C1F; }
 html[data-tema="tun"] .qn-nat li a:focus-visible { background: #2A2C1F; }
+html[data-tema="tun"] .ql-l li { border-top: 1px solid #3A3C2B; }
+html[data-tema="tun"] .qn-qr { border: 1px solid #3A3C2B; }
 html[data-tema="tun"] { color-scheme: dark; --f: #17180E; --m: #ECE8D4; --ch: #3A3C2B; --z: #C3C67F; --zt: #D3D691; }
 html[data-tema="tun"] body { background: #17180E; color: #ECE8D4; }
 html[data-tema="tun"] .bs5-pt { background: #C3C67F; color: #17180E; }
