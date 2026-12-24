@@ -216,46 +216,54 @@ def satrlar(sah):
     return out
 
 
-def royxat_til(til, yillar, ogoh):
-    """Bitta tildagi qonunlar: {lex id: (nom, belgi)}. 20 tadan ko'p chiqqan yil oylarga bo'linadi."""
-    pre, lang = QTIL[til]; asos = QIZ.format(pre=pre, lang=lang); out = {}
-    for y in yillar:
-        r = satrlar(ol(f'{asos}&fyear={y}')); time.sleep(1.2)
-        if len(r) >= 20:
-            r = []
-            for oy in range(1, 13):
-                ro = satrlar(ol(f'{asos}&fyear={y}&fmonth={oy}')); time.sleep(1.2)
-                if len(ro) >= 20: ogoh.append(f"qonunlar ro'yxati: {y}-yil {oy}-oyda 20 tadan ko'p qonun — ro'yxat to'liq bo'lmasligi mumkin ({til or 'yn'})")
-                r += ro
-        for lid, nom, belgi in r: out[lid] = (nom, belgi)
-    return out
+def yil_ol(til, y, ogoh):
+    """Bitta til, bitta yil: [(lex id, nom, belgi)]. 20 ta (bir sahifa to'la) chiqsa — oylarga bo'lib olinadi."""
+    pre, lang = QTIL[til]; asos = QIZ.format(pre=pre, lang=lang)
+    r = satrlar(ol(f'{asos}&fyear={y}')); time.sleep(1)
+    if len(r) >= 20:
+        r = []
+        for oy in range(1, 13):
+            ro = satrlar(ol(f'{asos}&fyear={y}&fmonth={oy}')); time.sleep(1)
+            if len(ro) >= 20: ogoh.append(f"qonunlar ro'yxati: {y}-yil {oy}-oyda 20 tadan ko'p qonun — ro'yxat to'liq bo'lmasligi mumkin ({til or 'yn'})")
+            r += ro
+    return r
 
 
-def qonunlar_royxati(toliq, ogoh):
-    """nazorat/qonun/qonunlar.json ni yangilaydi. toliq — hamma yillar (oyda bir marta va birinchi safar); aks holda faqat joriy (yanvarda — o'tgan ham) yil."""
-    p = os.path.join(QP, 'qonunlar.json'); eski = json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {'q': {}}
-    bugun = datetime.date.today()
-    yillar = list(range(bugun.year, 1988, -1)) if toliq else ([bugun.year] + ([bugun.year - 1] if bugun.month == 1 else []))
-    yn = royxat_til('', yillar, ogoh); oz = royxat_til('oz', yillar, ogoh); ru = royxat_til('ru', yillar, ogoh)
-    ruk = {}
-    for lid, (nom, belgi) in ru.items():
-        kk = qonun_kalit(belgi)
-        if kk: ruk[kk] = (lid, nom, belgi)
-    yangi = {}
-    for lid, (nom, belgi) in yn.items():
-        rk = ruk.get(qonun_kalit(belgi) or '-'); sm = re.search(r'(\d\d)\.(\d\d)\.(\d{4})', belgi)
-        yangi[str(lid)] = {'uz': lid, 'ru': rk[0] if rk else None, 'sana': sm.group(0) if sm else '',
-                           'nom': {'yn': nom, 'oz': oz.get(lid, (nom,))[0], 'ru': rk[1] if rk else None},
-                           'belgi': {'yn': belgi, 'oz': oz.get(lid, (None, belgi))[1], 'ru': rk[2] if rk else None}}
-    q = dict(eski.get('q', {}))
-    if toliq:
-        if len(yangi) < max(50, len(q) * 0.9):   # ro'yxat keskin qisqargan — lex.uz nosozligi bo'lishi mumkin: eski ro'yxat saqlanadi
-            ogoh.append(f"qonunlar ro'yxati shubhali: {len(yangi)} ta (avval {len(q)}) — yangilanmadi"); return eski
-        q = yangi   # to'liq ro'yxatda yo'q qonun — kuchini yo'qotgan yoki amalda emas: ro'yxatdan chiqadi
-    else:
-        ysuf = tuple('.%d' % y for y in yillar)
-        q = {k: v for k, v in q.items() if not v['sana'].endswith(ysuf)}; q.update(yangi)
-    d = {'q': q, 'toliq': bugun.strftime('%d.%m.%Y') if toliq else eski.get('toliq', ''), 'yangilangan': bugun.strftime('%d.%m.%Y')}
+def qonunlar_royxati(ogoh, muddat, majbur=False):
+    """nazorat/qonun/qonunlar.json ni YILMA-YIL yangilaydi va har yildan keyin saqlaydi (uzilib qolsa — keyingi safar davom etadi).
+    Joriy yil — kuniga bir marta; qolgan yillar — 30 kunda bir marta (yangilari oldin). muddat — shu vaqtdan (time.time) keyin yangi yil boshlanmaydi.
+    Yil ro'yxatida endi yo'q qonun (kuchini yo'qotgan yoki amalda emas) ro'yxatdan chiqadi."""
+    p = os.path.join(QP, 'qonunlar.json'); d = json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
+    d.setdefault('q', {}); d.setdefault('yil', {}); bugun = datetime.date.today(); bs = bugun.strftime('%d.%m.%Y')
+    try:
+        ys = sorted({int(x) for x in re.findall(r'fyear=(\d{4})', ol(QIZ.format(pre='uz', lang=4)))}, reverse=True); time.sleep(1)
+    except Exception: ys = []
+    if len(ys) < 10 or bugun.year not in ys: ys = sorted(set(ys) | set(range(1989, bugun.year + 1)), reverse=True)
+    def eskirgan(y):
+        t = d['yil'].get(str(y))
+        if majbur or not t: return True
+        kun = (bugun - datetime.datetime.strptime(t, '%d.%m.%Y').date()).days
+        return kun >= (1 if y == bugun.year else 30)
+    n = 0
+    for y in [y for y in ys if eskirgan(y)]:
+        if time.time() > muddat: print("qonunlar ro'yxati: vaqt chegarasi — qolgan yillar keyingi safar", flush=True); break
+        yn = yil_ol('', y, ogoh); eski_y = {k: v for k, v in d['q'].items() if v.get('fy') == y}
+        if not yn and len(eski_y) > 3: ogoh.append(f"qonunlar ro'yxati: {y}-yil bo'sh keldi (avval {len(eski_y)} ta) — o'zgartirilmadi"); continue
+        oz = {lid: (nom, belgi) for lid, nom, belgi in yil_ol('oz', y, ogoh)} if yn else {}
+        ruk = {}
+        for lid, nom, belgi in (yil_ol('ru', y, ogoh) if yn else []):
+            kk = qonun_kalit(belgi)
+            if kk: ruk[kk] = (lid, nom, belgi)
+        for k in eski_y: del d['q'][k]
+        for lid, nom, belgi in yn:
+            rk = ruk.get(qonun_kalit(belgi) or '-'); sm = re.search(r'\d\d\.\d\d\.\d{4}', belgi)
+            d['q'][str(lid)] = {'uz': lid, 'ru': rk[0] if rk else None, 'fy': y, 'sana': sm.group(0) if sm else f'01.01.{y}',
+                                'nom': {'yn': nom, 'oz': oz.get(lid, (nom,))[0], 'ru': rk[1] if rk else None},
+                                'belgi': {'yn': belgi, 'oz': oz.get(lid, (None, belgi))[1], 'ru': rk[2] if rk else None}}
+        d['yil'][str(y)] = bs; n += 1
+        json.dump(d, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=0, sort_keys=True)
+        print(f"qonunlar ro'yxati: {y}-yil — {len(yn)} ta", flush=True)
+    d['toliq'] = all(str(y) in d['yil'] for y in ys)
     json.dump(d, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=0, sort_keys=True)
     return d
 
@@ -373,11 +381,9 @@ def main():
     if not faqat and '--qonunsiz' not in a:
         try:
             if manba: qd = json.load(open(qp, encoding='utf-8')) if os.path.exists(qp) else None
-            else:
-                bor = json.load(open(qp, encoding='utf-8')) if os.path.exists(qp) else None
-                toliq = '--royxat' in a or not bor or not bor.get('toliq') or bor['toliq'][3:] != bugun[3:]   # shu oyda hali to'liq ko'rilmagan
-                if toliq or bor.get('yangilangan') != bugun: qd = qonunlar_royxati(toliq, ogoh); print(f"qonunlar ro'yxati: {len(qd['q'])} ta ({'toʻliq' if toliq else 'joriy yil'})", flush=True)
-                else: qd = bor
+            else:   # ro'yxatga ko'pi bilan 20 daqiqa (yoki umumiy vaqtning qolgani): qolgan vaqt matnlarga
+                qd = qonunlar_royxati(ogoh, min(time.time() + 20 * 60, boshi + daqiqa * 60), majbur='--royxat' in a)
+                print(f"qonunlar ro'yxati: jami {len(qd['q'])} ta ({'hamma yillar' if qd.get('toliq') else 'hali hamma yillar emas'})", flush=True)
         except Exception as e:
             xato.append(f"qonunlar ro'yxati: {str(e)[:140]}"); qd = json.load(open(qp, encoding='utf-8')) if os.path.exists(qp) else None
     if qd:

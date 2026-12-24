@@ -1,5 +1,5 @@
 name: Qonun roboti
-# Har 3 soatda: Konstitutsiya, kodekslar va amaldagi barcha qonunlarning lex.uz dagi tahrir sanasini tekshiradi; o'zgargan hujjatning to'liq matnini qayta oladi,
+# Har 2 soatda: Konstitutsiya, kodekslar va amaldagi barcha qonunlarning lex.uz dagi tahrir sanasini tekshiradi; o'zgargan hujjatning to'liq matnini qayta oladi,
 # sahifalarni yig'adi, sayt tekshiruvchisidan o'tkazadi va saytga o'zi qo'yadi. Kompyuter ham, odam ham kerak emas.
 # Xato bo'lsa hech narsa saytga chiqmaydi (eski sahifalar qoladi) va serverdagi qorovul egaga Telegram orqali xabar beradi.
 on:
@@ -14,7 +14,7 @@ on:
         type: string
         default: ""
   schedule:
-    - cron: '41 */3 * * *'   # har 3 soatda: kodekslar — har safar; qonunlar — navbat bilan (bir ishga tushishda ~50 daqiqa)
+    - cron: '41 */2 * * *'   # har 2 soatda: kodekslar — har safar; qonunlar — navbat bilan (bir ishga tushishda ~70 daqiqa)
   push:               # sayt qobig'i (qolip, CSS, JS) yangilanganda sahifalar keshdagi matndan darhol qayta yig'iladi
     paths: ['qonun-qolip.html', 'oz/qonun-qolip.html', 'ru/qonun-qolip.html', 'en/qonun-qolip.html', 'nazorat/qonun_robot.py', 'nazorat/qonun/lexoqi.py', 'nazorat/qonun/royxat.json', 'qonun.js']
 permissions:
@@ -26,7 +26,7 @@ concurrency:
 jobs:
   qonun:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
         with:
@@ -34,6 +34,7 @@ jobs:
       - name: Matnlarni olish va sahifalarni yig'ish
         id: robot
         env:
+          QONUN_DAQIQA: '70'
           HAMMASI: ${{ inputs.hammasi }}
           FAQAT: ${{ inputs.faqat }}
         run: |
