@@ -24,13 +24,19 @@ M = {   # sahifa yozuvlari (lotin yozuvi — saytning yangi alifbosida)
 }
 E = lambda s: html.escape(str(s), quote=True)
 import hashlib
+YIGUV = '2026-12-24b'   # sahifa yig'ish tartibi o'zgarganda shu belgi yangilanadi — hamma sahifa keshdagi matndan qayta yig'iladi
 QJS = hashlib.md5(open(os.path.join(ILD, 'qonun.js'), 'rb').read()).hexdigest()[:8]   # kesh belgisi: qonun.js o'zgarsa brauzer yangisini oladi
 
 
 def ol(url, n=None, t=90):
     if not url.startswith('https://lex.uz/'): raise ValueError('faqat lex.uz')
-    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=t, context=CTX) as r:
-        return (r.read(n) if n else r.read()).decode('utf-8', 'ignore')
+    for urinish in range(3):   # tarmoq uzilishi bitta hujjatni tashlab ketmasin: 3 marta, oraliq bilan
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=t, context=CTX) as r:
+                return (r.read(n) if n else r.read()).decode('utf-8', 'ignore')
+        except Exception:
+            if urinish == 2: raise
+            time.sleep(20 * (urinish + 1))
 
 
 def manzil(h, til):
@@ -89,12 +95,15 @@ def kesh_yoz(p, d):
         with gzip.GzipFile(fileobj=f, mode='wb', mtime=0) as g: g.write(json.dumps(d, ensure_ascii=False, separators=(',', ':')).encode('utf-8'))
 
 
-def yigish(h, til, d, olingan, izohlar):
+def yigish(h, til, d, olingan, izohlar, uz_tahrir=''):
     """Bitta hujjatning bitta tildagi barcha sahifalari: {fayl nomi: matn}."""
     m = M[til]; k = h['k']; nom = h['nom'][til or 'yn']; url, mlang = manzil(h, til); q = qolip(til)
     bl = bolaklar(d['qismlar']); out = {}; idx = []; mund = ''
     asl = f'<p class="qn-asl">{E(M["en"]["asl"])}</p>' if (til == 'en' and mlang != 'en') else ''
-    meta = f'<p class="qn-meta">{E(m["tahrir"])}: <b>{E(d["tahrir"] or "—")}</b> · {E(m["olingan"])}: {E(olingan)} · <a href="{E(url)}" target="_blank" rel="noopener">{E(m["rasmiy"])}</a></p>'
+    if til == 'en' and mlang == 'en':   # rasmiy inglizcha tarjima amaldagi o'zbekcha tahrirdan orqada bo'lishi mumkin — ochiq aytiladi
+        asl = (f'<p class="qn-asl">English translation published on lex.uz. It may lag behind the current edition: the Uzbek text is the authoritative one'
+               + (f' (current edition: {E(uz_tahrir)})' if uz_tahrir else '') + f'. <a href="/qonun-{k}.html">Open the current Uzbek text</a></p>')
+    meta = '<p class="qn-meta">' + (f'{E(m["tahrir"])}: <b>{E(d["tahrir"])}</b> · ' if d["tahrir"] else '') + f'{E(m["olingan"])}: {E(olingan)} · <a href="{E(url)}" target="_blank" rel="noopener">{E(m["rasmiy"])}</a></p>'
     for n, b in enumerate(bl, 1):
         fayl = f'qonun-{k}-{n}.html'; t = ''; sar = [x[2] for x in b if x[0] == 's']; mods = [x for x in b if x[0] == 'm']
         for x in b:
@@ -163,7 +172,7 @@ def main():
     royxat = json.load(open(os.path.join(QP, 'royxat.json'), encoding='utf-8'))
     hp = os.path.join(QP, 'holat.json'); holat = json.load(open(hp, encoding='utf-8')) if os.path.exists(hp) else {}
     bugun = datetime.date.today().strftime('%d.%m.%Y'); xato = []; yangi = []
-    qh = {til: hashlib.sha256((qolip(til) + QJS).encode('utf-8')).hexdigest()[:16] for til in TILLAR}   # qolip (sayt qobig'i, CSS/JS belgisi) o'zgarsa — sahifalar keshdan qayta yig'iladi
+    qh = {til: hashlib.sha256((qolip(til) + QJS + YIGUV).encode('utf-8')).hexdigest()[:16] for til in TILLAR}   # qolip (sayt qobig'i, CSS/JS belgisi) o'zgarsa — sahifalar keshdan qayta yig'iladi
     MP = os.path.join(QP, 'matn'); os.makedirs(MP, exist_ok=True)
     for h0 in royxat['hujjatlar']:
         k = h0['k']
@@ -199,7 +208,7 @@ def main():
                 if sq['modda'] < 5 or sq['bosh_modda'] > sq['modda'] * 0.2: raise ValueError(f"matn shubhali: {sq}")
                 if olindi and eski and sq['modda'] < eski['modda'] * 0.97: raise ValueError(f"moddalar keskin kamaydi: {eski['modda']} → {sq['modda']}")
                 sana = bugun if olindi or not eski else eski['olingan']
-                fayllar, nm, ns = yigish(h, til, d, sana, h.get('izoh', {}))
+                fayllar, nm, ns = yigish(h, til, d, sana, h.get('izoh', {}), (holat.get(k, {}).get('') or {}).get('tahrir', ''))
                 yoz(til, fayllar, k)
                 if olindi: kesh_yoz(kp, d)
                 holat.setdefault(k, {})[til] = {'tahrir': d['tahrir'], 'olingan': sana, 'modda': nm, 'sahifa': ns, 'qolip': qh[til]}
