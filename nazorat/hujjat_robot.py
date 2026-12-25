@@ -58,7 +58,8 @@ def satrlar(sah):
     for m in SATR.finditer(sah):
         a = re.search(r'<a class="lx_link\s*" href="/(?:uz|ru)/docs/(-?\d+)"[^>]*>(.*?)</a>', m.group(1), re.S)
         b = re.search(r'<span class="badge[^"]*">(.*?)</span>', m.group(1), re.S)
-        if a and b and _toza(a.group(2)): out.append((abs(int(a.group(1))), _toza(a.group(2))[:500], _toza(b.group(1))[:200]))
+        # belgi (tur, sana, raqam) ba'zi hujjatlarda bo'lmaydi — masalan Konstitutsiyada; u ham ro'yxatga kiradi
+        if a and _toza(a.group(2)): out.append((abs(int(a.group(1))), _toza(a.group(2))[:500], _toza(b.group(1))[:200] if b else ''))
     return out
 
 
@@ -162,16 +163,19 @@ def royxat(O, tur, ogoh, muddat, majbur=False):
             if not yn and len(eski) > 3: ogoh.append(f"ro'yxat: {tur} {y} bo'sh keldi (avval {len(eski)} ta) — o'zgartirilmadi"); continue
             if eski and len(yn) < len(eski) * 0.6 and len(eski) > 10: ogoh.append(f"ro'yxat: {tur} {y} keskin qisqardi ({len(eski)} → {len(yn)}) — o'zgartirilmadi"); continue
             oz = {lid: (nom, belgi) for lid, nom, belgi in yil_ol(tur, 'oz', y, ogoh)} if yn else {}
-            ruk = {}
+            ruk = {}; ru_b = []   # ru_b — belgisiz (sana-raqamsiz) ruscha yozuvlar: belgisiz lotincha yozuvlarga tartib bo'yicha mos keladi
             for lid, nom, belgi in (yil_ol(tur, 'ru', y, ogoh) if yn else []):
                 kk = kalit(belgi)
                 if kk: ruk[kk] = (lid, nom, belgi)
+                else: ru_b.append((lid, nom, belgi))
         except Exception as e:
             ogoh.append(f"ro'yxat: {tur} {y} olinmadi — {str(e)[:100]}"); continue
         yangi = []
+        yn_b = [x for x in yn if not kalit(x[2])]
         for lid, nom, belgi in yn:
-            rk = ruk.get(kalit(belgi) or '-'); sm = re.search(r'\d\d\.\d\d\.\d{4}', belgi)
-            yangi.append({'id': lid, 'ru': rk[0] if rk else None, 'sana': sm.group(0) if sm else f'01.01.{y}',
+            kk = kalit(belgi); sm = re.search(r'\d\d\.\d\d\.\d{4}', belgi)
+            rk = ruk.get(kk) if kk else (ru_b[[x[0] for x in yn_b].index(lid)] if len(ru_b) == len(yn_b) else None)
+            yangi.append({'id': lid, 'ru': rk[0] if rk else None, 'sana': sm.group(0) if sm else f'00.00.{y}',   # sana noma'lum: faqat yil
                           'nom': {'yn': nom, 'oz': oz.get(lid, (nom,))[0], 'ru': rk[1] if rk else None},
                           'belgi': {'yn': belgi, 'oz': oz.get(lid, (None, belgi))[1], 'ru': rk[2] if rk else None}})
         yangi.sort(key=lambda v: (v['sana'][6:], v['sana'][3:5], v['sana'][:2], v['id']), reverse=True)
