@@ -412,6 +412,9 @@ try:
     # rejadagi birlik (2026-12-25): rasmiy kodi bo'lmaydi va sahifada «rejalashtirilmoqda» belgisi bilan chiqadi
     for _b in _hb:
         if _b.get('reja') and _b.get('kod'): x('hududlar.json: rejadagi birlikda rasmiy kod bor — ' + _b['uz'])
+    # sahifa supurgichi (2026-12-26): hamma sahifani brauzerda ochib, ekranga chiqqan «undefined/NaN/null» va skript xatolarini qidiradi
+    _sy = os.path.join(ild, '.github', 'workflows', 'supurgi.yml')
+    if not os.path.exists(_sy) or 'nazorat/supurgi.py' not in open(_sy, encoding='utf-8').read() or not os.path.exists(os.path.join(ild, 'nazorat', 'supurgi.py')): x('Sahifa supurgichi o\'chirilgan (supurgi.yml yoki nazorat/supurgi.py yo\'q)')
     _hjs = open(os.path.join(ild, 'hududlar.js'), encoding='utf-8').read()
     if 'hd-yoq' not in _hjs or 'xUrin' not in _hjs: x('hududlar.js: xarita fayli yuklanmasa bo\'sh quti qoladi (qayta urinish va yashirish yo\'q)')
     if 'b.reja' not in _hjs or 'hd-rj' not in _hjs: x('hududlar.js: rejadagi birliklar belgisi yo\'q')
