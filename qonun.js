@@ -182,3 +182,93 @@
   if (s && s.length < 120) { q.value = s; q.dispatchEvent(new Event('input')); }
   var v = 0; q.addEventListener('input', function () { clearTimeout(v); v = setTimeout(function () { var u = new URLSearchParams(location.search); if (q.value.trim()) u.set('q', q.value.trim()); else u.delete('q'); u.delete('m'); var z = u.toString(); history.replaceState(null, '', location.pathname + (z ? '?' + z : '') + location.hash); }, 400); });
 })();
+/* ---------------------------------------------------------------- SHAXSIY JAVON (2026-12-25) ----------------------------------------------------------------
+   1) «Davom ettirish»: har hujjatda qayerda to'xtalgani eslab qolinadi — qayta ochilganda o'sha moddaga bir bosishda o'tiladi.
+   2) Xatcho'plar: paneldagi ☆ tugmasi o'qilayotgan moddani saqlaydi.
+   3) Bosh sahifada «Yaqinda o'qilganlar» va «Xatcho'plar» ro'yxati.
+   Hammasi faqat shu brauzerda (localStorage) saqlanadi — serverga hech narsa yuborilmaydi; kabinetga kirish shart emas. Yozuvlar DOM ga faqat textContent orqali qo'yiladi. */
+(function () {
+  var K = 'thq-javon';
+  function oq() { try { var j = JSON.parse(localStorage.getItem(K) || '{}'); return { o: Array.isArray(j.o) ? j.o : [], x: Array.isArray(j.x) ? j.x : [] }; } catch (e) { return { o: [], x: [] }; } }
+  function yoz(j) { try { localStorage.setItem(K, JSON.stringify(j)); } catch (e) {} }
+  var til = (location.pathname.match(/^\/(oz|ru|en)\//) || [0, ''])[1];
+  var T = {
+    '': { dav: 'Davom ettiriş', yaq: 'Yaqinda öqilganlar', xat: 'Xatçöplar', xq: 'Xatçöpga qöşiş', xo: 'Xatçöpdan oliş', xqd: 'Xatçöpga qöşildi', xod: 'Xatçöpdan olindi', ol: 'Olib taşlaş', yop: 'Yopiş', tox: 'Şu yerda töxtagansiz' },
+    oz: { dav: 'Давом эттириш', yaq: 'Яқинда ўқилганлар', xat: 'Хатчўплар', xq: 'Хатчўпга қўшиш', xo: 'Хатчўпдан олиш', xqd: 'Хатчўпга қўшилди', xod: 'Хатчўпдан олинди', ol: 'Олиб ташлаш', yop: 'Ёпиш', tox: 'Шу ерда тўхтагансиз' },
+    ru: { dav: 'Продолжить', yaq: 'Недавно читали', xat: 'Закладки', xq: 'Добавить в закладки', xo: 'Убрать из закладок', xqd: 'Добавлено в закладки', xod: 'Убрано из закладок', ol: 'Убрать', yop: 'Закрыть', tox: 'Вы остановились здесь' },
+    en: { dav: 'Continue', yaq: 'Recently read', xat: 'Bookmarks', xq: 'Add bookmark', xo: 'Remove bookmark', xqd: 'Bookmarked', xod: 'Bookmark removed', ol: 'Remove', yop: 'Close', tox: 'You stopped here' }
+  }[til];
+  function el(teg, sinf, yozuv) { var e = document.createElement(teg); if (sinf) e.className = sinf; if (yozuv != null) e.textContent = yozuv; return e; }
+  function xabar(m) { var x = el('div', 'oq-xabar', m); x.setAttribute('role', 'status'); document.body.appendChild(x); setTimeout(function () { x.remove(); }, 1800); }
+  function xavfsiz(u) { return typeof u === 'string' && /^\/(?:(?:oz|ru|en)\/)?\d{3,12}(?:\/\d{1,4})?(?:#[a-z0-9-]{1,40})?$/.test(u); }   // faqat shu saytdagi hujjat manzili
+  function tiliU(u) { return (String(u).match(/^\/(oz|ru|en)\//) || [0, ''])[1]; }
+
+  var yol = location.pathname, hm = yol.match(/^\/(?:(?:oz|ru|en)\/)?(\d{3,12})(?:\/\d{1,4})?$/), matn = document.querySelector('.qn-matn');
+  if (hm) {
+    var dk = (til ? '/' + til : '') + '/' + hm[1], h1 = document.querySelector('h1'), nom = h1 ? h1.textContent.replace(/\s+/g, ' ').trim().slice(0, 200) : '';
+    var avval = oq().o.filter(function (x) { return x && x.k === dk; })[0];
+    var arts = matn ? matn.querySelectorAll('article.qm[id]') : [];
+    function joriy() { var j = null; for (var i = 0; i < arts.length; i++) { if (arts[i].getBoundingClientRect().top <= 150) j = arts[i]; else break; } return j; }
+    function yorliq(a) { var n = a && a.querySelector('.qm-h .qm-n'); return n ? n.textContent.replace(/\.\s*$/, '').replace(/\s+/g, ' ').trim().slice(0, 40) : ''; }
+    function manzil(a) { return yol + (a ? '#' + a.id : ''); }
+
+    // ---- davom ettirish
+    if (avval && xavfsiz(avval.u) && avval.u !== yol && avval.m && !location.hash && !/[?&]m=/.test(location.search)) {
+      var qp = avval.u.split('#'), shuSahifa = qp[0] === yol, nishon = shuSahifa && qp[1] ? document.getElementById(qp[1]) : null;
+      if (!shuSahifa || nishon) {
+        var d = el('div', 'oq-dav'), a = el('a', '', T.dav + ': ' + avval.m), y = el('button', '', '✕');
+        a.href = avval.u; y.type = 'button'; y.setAttribute('aria-label', T.yop); d.appendChild(el('span', 'oq-dav-s', T.tox + ' —')); d.appendChild(a); d.appendChild(y);
+        var joy = document.querySelector('.oq-bar') || document.getElementById('hm-mund') || matn;
+        if (joy) joy.parentNode.insertBefore(d, joy);
+        y.addEventListener('click', function () { d.remove(); });
+        a.addEventListener('click', function (e) { if (!nishon) return; e.preventDefault(); nishon.scrollIntoView({ block: 'start', behavior: 'instant' }); window.scrollBy(0, -70); history.replaceState(null, '', '#' + nishon.id); d.remove(); });
+      }
+    }
+
+    // ---- xatcho'p tugmasi va o'qish joyini eslab qolish
+    var bar = document.querySelector('.oq-bar'), bx = null;
+    function bormi(u) { return oq().x.some(function (x) { return x && x.u === u; }); }
+    function holat() { if (!bx) return; var bor = bormi(manzil(joriy())); bx.textContent = bor ? '★' : '☆'; bx.setAttribute('aria-pressed', bor ? 'true' : 'false'); bx.setAttribute('aria-label', bor ? T.xo : T.xq); bx.title = bor ? T.xo : T.xq; }
+    if (bar && matn) {
+      bx = el('button', 'oq-t oq-xat', '☆'); bx.type = 'button'; bar.appendChild(bx); holat();
+      bx.addEventListener('click', function () {
+        var a = joriy(), u = manzil(a), j = oq(), bor = j.x.some(function (x) { return x && x.u === u; });
+        j.x = j.x.filter(function (x) { return x && x.u !== u; });
+        if (!bor) { j.x.unshift({ u: u, n: nom, m: yorliq(a), t: Date.now() }); j.x = j.x.slice(0, 100); }
+        yoz(j); holat(); xabar(bor ? T.xod : T.xqd);
+      });
+    }
+    if (matn && arts.length) {
+      var v = 0;
+      window.addEventListener('scroll', function () {
+        clearTimeout(v); v = setTimeout(function () {
+          var a = joriy(), j = oq(); j.o = j.o.filter(function (x) { return x && x.k !== dk; });
+          j.o.unshift({ k: dk, u: manzil(a), n: nom, m: yorliq(a), t: Date.now() }); j.o = j.o.slice(0, 8); yoz(j); holat();
+        }, 700);
+      }, { passive: true });
+    }
+  }
+
+  // ---- bosh sahifa: yaqinda o'qilganlar va xatcho'plar
+  var hq = document.getElementById('hj-q'), asos = document.getElementById('hj-asos');
+  if (hq && asos && (hq.getAttribute('data-tur') || '').indexOf(',') > 0) {
+    var quti = el('div', 'oq-jv-q');
+    function chiz() {
+      quti.textContent = ''; var j = oq();
+      [[T.yaq, j.o.slice(0, 5), 'o'], [T.xat, j.x, 'x']].forEach(function (q) {
+        var qat = q[1].filter(function (x) { return x && xavfsiz(x.u) && tiliU(x.u) === til && x.n; }); if (!qat.length) return;
+        var sec = el('section', 'oq-jv-b'), ul = el('ul', 'ql-l oq-jv'); sec.appendChild(el('h2', 'mn-gh', q[0]));
+        qat.forEach(function (x) {
+          var li = el('li'), a = el('a', '', String(x.n).slice(0, 200)), o = el('button', 'oq-jv-x', '✕'); a.href = x.u; a.setAttribute('translate', 'no');
+          li.appendChild(a); if (x.m) li.appendChild(el('span', 'ql-b', String(x.m).slice(0, 40)));
+          o.type = 'button'; o.setAttribute('aria-label', T.ol); o.title = T.ol; li.appendChild(o);
+          o.addEventListener('click', function () { var k = oq(); k[q[2]] = k[q[2]].filter(function (z) { return z && z.u !== x.u; }); yoz(k); chiz(); });
+          ul.appendChild(li);
+        });
+        sec.appendChild(ul); quti.appendChild(sec);
+      });
+    }
+    chiz(); asos.insertBefore(quti, asos.firstChild);
+    window.addEventListener('pageshow', chiz);   // «orqaga» bilan qaytilganda ro'yxat yangilanadi
+  }
+})();

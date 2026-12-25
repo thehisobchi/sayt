@@ -48,6 +48,7 @@ var thKirUmumiy = (function () {
   }
   var QOSH = new RegExp("\\b(Google (?:Disk|Drive|Play|Chrome|Docs|Sheets|Maps|Business)|Disk)(?=[a-z‘])", 'g');   // brend nomiga yopishgan qo'shimcha: «Google Disk’ка» — kirill.py dan avtomatik
   function thKir(s) { return parcha(thLat(s).replace(QOSH, '$1’'), function (t) { return kir1(lug(t)); }); }
+  thKir.himoya = HIMOYA; thKir.qosh = QOSH;   // THTax o'z o'girgichi oldidan shu himoyani qo'llaydi
   return thKir;
 })();
 /*TH-YOZUV-OXIRI*/
