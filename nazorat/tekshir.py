@@ -404,6 +404,10 @@ try:
         for _q in _s:
             if _q['k'] not in _kodlar: x('hudud-tuman.json: ro\'yxatda yo\'q birlikka bog\'langan shakl — ' + str(_q['k']))
             if len(_q['d']) < 20: x('hudud-tuman.json: buzuq shakl — ' + str(_q['k']))
+    # bo'sh qiymat yozuvga aylantirilganda «undefined/ундефинед» chiqmasin (2026-12-25, Rishton kartasida «Қабул куни: ундефинед» ko'rindi)
+    if "if (s == null) return ''" not in open(os.path.join(ild, 'sayt.js'), encoding='utf-8').read().split('function thKir(s)')[1][:60]: x("sayt.js: thKir bo'sh qiymatni himoyalamaydi («ундефинед» chiqadi)")
+    for _f in sorted(os.listdir(ild)):
+        if _f.endswith('.js') and 'ундефинед' in open(os.path.join(ild, _f), encoding='utf-8', errors='ignore').read(): x(_f + ': «ундефинед» yozuvi bor')
     _hjs = open(os.path.join(ild, 'hududlar.js'), encoding='utf-8').read()
     for _q, _n in (("sv('path', { d: h.d })", 'hududlar xaritada shakl bilan chizilmayapti'), ('function tumanXarita', 'viloyat ichidagi tumanlar xaritasi yo\'q'), ("p.addEventListener('keydown'", 'xaritadagi hududni klaviatura bilan tanlab bo\'lmaydi'), ('innerHTML', None)):
         if _n is None:

@@ -49,7 +49,7 @@
     return t.replace(ICH_RE, function (m) { var x = ICHKI.filter(function (q) { return q[0] === m.toLowerCase(); })[0]; return katta(m, x[1]); });
   }
   var QOSH = new RegExp("\\b(Google (?:Disk|Drive|Play|Chrome|Docs|Sheets|Maps|Business)|Disk)(?=[a-z‘])", 'g');   // brend nomiga yopishgan qo'shimcha: «Google Disk’ка» — kirill.py dan avtomatik
-  function thKir(s) { return parcha(thLat(s).replace(QOSH, '$1’'), function (t) { return kir1(lug(t)); }); }
+  function thKir(s) { if (s == null) return ''; s = String(s); return parcha(thLat(s).replace(QOSH, '$1’'), function (t) { return kir1(lug(t)); }); }   // bo'sh qiymat yozuvga aylanib chiqmasin (2026-12-25)
   window.thLat = thLat; window.thKir = thKir;
   window.thIsm = function (x) { x = String(x == null ? '' : x); return x ? '\u2068' + x.replace(/[\u2068\u2069]/g, '') + '\u2069' : x; };
   function uzMatn(s) { return yozuv === 'oz' ? thKir(s) : s; }

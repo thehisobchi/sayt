@@ -19,7 +19,7 @@
   // yozuv: rasmiy lotin → yangi alifbo (ö, ğ, ş, ç) yoki kirill (saytning umumiy o'girgichi); ism va manzillar rasmiy manbadagidek
   function yn(s) { return String(s).replace(/O[‘ʻ']/g, 'Ö').replace(/o[‘ʻ']/g, 'ö').replace(/G[‘ʻ']/g, 'Ğ').replace(/g[‘ʻ']/g, 'ğ').replace(/Sh/g, 'Ş').replace(/sh/g, 'ş').replace(/Ch/g, 'Ç').replace(/ch/g, 'ç'); }
   function L(s) { if (ST === 'oz') return window.thKir ? window.thKir(s) : s; return ST === 'yn' ? yn(s) : s; }
-  function yz(s) { return ST === 'oz' && window.thKir ? window.thKir(s) : s; }                      // interfeys yozuvi (allaqachon yangi alifboda)
+  function yz(s) { if (s == null) return ''; return ST === 'oz' && window.thKir ? window.thKir(s) : s; }                      // interfeys yozuvi (allaqachon yangi alifboda)
   function nom(x) { return ST === 'ru' ? (x.ru || x.uz) : ST === 'en' ? (x.en || x.uz) : L(x.uz); }
   function qisqa(x) { if (x.kod === '1727') return nom(x).replace(/viloyati/, 'vil.').replace(/вилояти/, 'вил.').replace(/область/, 'обл.');   /* «Toshkent» ikki marta chiqmasin: shahar va viloyat ajralib tursin */
     return nom(x).replace(/\s+(viloyati|вилояти|область|region|Respublikasi|Республикаси)$/i, '').replace(/^(Республика|Republic of)\s+/i, '').replace(/^(Город|город)\s+(.)/, function (m, a, b) { return b.toUpperCase(); }); }
@@ -49,7 +49,7 @@
       if (b.email && /^[\w.+-]+@[\w-]+\.[\w.]+$/.test(b.email)) { var m = el('a', '', b.email); m.href = 'mailto:' + b.email; m.setAttribute('translate', 'no'); qator(dl, T.email, m); }
       var mz = ru ? (b.manzil_ru || b.manzil) : b.manzil, qb = ru ? (b.qabul_ru || b.qabul) : b.qabul, hk = ru ? (b.hokim_ru || b.hokim) : b.hokim;
       if (mz) { var sp = el('span', '', ru ? mz : yz(mz)); sp.setAttribute('translate', 'no'); qator(dl, T.manzil, sp); }   // manzil va qabul kuni — sahifa yozuvida (kirillda — kirillcha); ism o'zgarmaydi
-      qator(dl, T.qabul, ru ? qb : yz(qb));
+      if (qb) qator(dl, T.qabul, ru ? qb : yz(qb));
       if (hk) { var h = el('span', '', hk); h.setAttribute('translate', 'no'); qator(dl, T.hokim, h); }   // ism manbadagidek — hech qaysi yozuvga o'girilmaydi
     } else { var rs = havola('https://gov.uz/oz/' + v.slug + '/departments/regional', yz(T.rasmiy) + ' ↗'); if (rs) qator(dl, T.sayt, rs); else dl.appendChild(el('p', 'hd-kut', yz(T.kutish))); }   // hokimlik ma'lumoti hali olinmagan bo'lsa — viloyat hokimligining rasmiy «Shahar va tumanlar» sahifasi
     if (b.kod) { var k = el('span', '', b.kod); k.setAttribute('translate', 'no'); qator(dl, T.kod, k); }
