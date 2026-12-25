@@ -55,7 +55,7 @@ def stat_qator():
         return q, 'stat.uz'
     except Exception as e:
         print('stat.uz olinmadi (%s) — zaxira ro\'yxat ishlatiladi' % str(e)[:80], flush=True)
-        q = [tuple(l.strip().split('|')[:4]) for l in open(XOM, encoding='utf-8') if l.strip()]
+        q = [(k, nomT(lot(u)), rus(r), nomT(lot(e))) for k, u, r, e in (l.strip().split('|')[:4] for l in open(XOM, encoding='utf-8') if l.strip())]
         return q, 'zaxira'
 
 

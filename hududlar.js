@@ -48,8 +48,8 @@
       qator(dl, T.tel, telefon(b.tel));
       if (b.email && /^[\w.+-]+@[\w-]+\.[\w.]+$/.test(b.email)) { var m = el('a', '', b.email); m.href = 'mailto:' + b.email; m.setAttribute('translate', 'no'); qator(dl, T.email, m); }
       var mz = ru ? (b.manzil_ru || b.manzil) : b.manzil, qb = ru ? (b.qabul_ru || b.qabul) : b.qabul, hk = ru ? (b.hokim_ru || b.hokim) : b.hokim;
-      if (mz) { var sp = el('span', '', mz); sp.setAttribute('translate', 'no'); qator(dl, T.manzil, sp); }
-      qator(dl, T.qabul, qb);
+      if (mz) { var sp = el('span', '', ru ? mz : yz(mz)); sp.setAttribute('translate', 'no'); qator(dl, T.manzil, sp); }   // manzil va qabul kuni — sahifa yozuvida (kirillda — kirillcha); ism o'zgarmaydi
+      qator(dl, T.qabul, ru ? qb : yz(qb));
       if (hk) { var h = el('span', '', hk); h.setAttribute('translate', 'no'); qator(dl, T.hokim, h); }   // ism manbadagidek — hech qaysi yozuvga o'girilmaydi
     } else { var rs = havola('https://gov.uz/oz/' + v.slug + '/departments/regional', yz(T.rasmiy) + ' ↗'); if (rs) qator(dl, T.sayt, rs); else dl.appendChild(el('p', 'hd-kut', yz(T.kutish))); }   // hokimlik ma'lumoti hali olinmagan bo'lsa — viloyat hokimligining rasmiy «Shahar va tumanlar» sahifasi
     if (b.kod) { var k = el('span', '', b.kod); k.setAttribute('translate', 'no'); qator(dl, T.kod, k); }
