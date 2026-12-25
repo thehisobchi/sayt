@@ -356,7 +356,7 @@ try:
         if 'kirSoz' in _t or 'ISTISNO' in _t: x(_f + ': eski, alohida kirill o\'girgichi qolgan')
     for _f in _g.glob(os.path.join(ild, '**', '*.js'), recursive=True):
         if os.path.getsize(_f) < 400000 and 'function kirSoz' in open(_f, encoding='utf-8', errors='ignore').read(): x(os.path.relpath(_f, ild) + ': alohida kirill o\'girgichi — umumiy thKirUmumiy ishlatilsin')
-    _SIN = [("Google Diskka saqlaş", "Google Disk’ка сақлаш"), ("Google Diskdan tiklaş", "Google Disk’дан тиклаш"), ("THE HISOBCHI hisobingizda saqlanadi", "THE HISOBCHI ҳисобингизда сақланади"),
+    _SIN = [("viloyatlar — @svg-maps (CC BY 4.0); © OpenStreetMap hissadorlari (ODbL); geoBoundaries, OCHA (CC BY 3.0 IGO)", "вилоятлар — @svg-maps (CC BY 4.0); © OpenStreetMap ҳиссадорлари (ODbL); geoBoundaries, OCHA (CC BY 3.0 IGO)"), ("Google Diskka saqlaş", "Google Disk’ка сақлаш"), ("Google Diskdan tiklaş", "Google Disk’дан тиклаш"), ("THE HISOBCHI hisobingizda saqlanadi", "THE HISOBCHI ҳисобингизда сақланади"),
             ("THIjara, THTax, kabinetda", "THIjara, THTax, кабинетда"), ("«THIjara zaxira 6.json» faylini köradi", "«THIjara zaxira 6.json» файлини кўради"),
             ("Chrome brauzerida oçing", "Chrome браузерида очинг"), ("Telegram'ingizga yuborildi", "Telegram’ингизга юборилди"), ("hisobot.xlsx fayli", "hisobot.xlsx файли"),
             ("IMEI va VIN raqami", "IMEI ва VIN рақами"), ("Word, Excel va PDF fayllar", "Word, Excel ва PDF файллар"), ("OneID orqali kiring", "OneID орқали киринг")]
