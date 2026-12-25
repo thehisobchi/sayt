@@ -249,7 +249,13 @@ def main():
     ketma = 0; urinish = 0; saqlangan = time.time()
     def saqla():
         for tur in turlar: j_yoz(os.path.join(O, 'holat', f'{tur}.json'), H[tur])
-    for lid, til in yoq + bor:
+    # o'qish qoidasi yangilangan (NUSXA) bo'lsa, eski qoida bilan olingan matnlar navbatsiz yangilanadi: avval kodeks va qonunlar
+    asos = lambda x: hammasi[x[0]][0] in ('kodeks', 'qonun')
+    eskiq = [x for x in juft if (H[hammasi[x[0]][0]].get(str(x[0]), {}).get(x[1]) or {}).get('oq') not in (None, '', lexoqi.NUSXA)]
+    eskiq.sort(key=lambda x: (list(TUR).index(hammasi[x[0]][0]), x[0]))
+    es = set(eskiq); bor = [x for x in bor if x not in es]
+    navbat = [x for x in yoq if asos(x)] + [x for x in eskiq if asos(x)] + [x for x in yoq if not asos(x)] + [x for x in eskiq if not asos(x)] + bor
+    for lid, til in navbat:
         if time.time() - boshi > daqiqa * 60: print('vaqt chegarasi — qolgani keyingi ishga tushishda', flush=True); break
         tur, v = hammasi[lid]; hs = H[tur].setdefault(str(lid), {}); eski = hs.get(til); urinish += 1
         url = f"https://lex.uz/ru/docs/{v['ru']}" if til == 'ru' else f"https://lex.uz/uz/docs/{'-' if til == 'yn' else ''}{lid}"

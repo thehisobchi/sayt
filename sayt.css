@@ -1953,6 +1953,29 @@ html[data-tema="tun"] .qn-k .mn-q dd a + a { border-left-color: #3A3C2B; }
 .qn-b li a, .qn-nat li a { display: block; padding: 7px 10px; border-radius: 9px; color: inherit; text-decoration: none; line-height: 1.4; }
 .qn-b li a:hover, .qn-nat li a:hover, .qn-b li a:focus-visible, .qn-nat li a:focus-visible { background: #F1F0DF; }
 .qn-nat { margin-top: 14px; }
+/* Huquqiy matn joylashuvi (2026-12-25): sarlavhalar (qism, bo'lim, bob) — markazda; asosiy matn — chetdan, xatboshi (birinchi qator ichkariga) bilan,
+   keng ekranda ikki chetga tekislangan; imzo — o'ngda; hujjat turi — markazda; rekvizit va izoh — xatboshisiz. Modda sarlavhasi — chapda, qalin. */
+.qn-matn .qn-s { text-align: center; text-wrap: balance; }
+.qn-matn .qn-s1, .qn-matn .qn-s2 { text-transform: none; margin-top: 34px; }
+.qn-matn > p, .qm > p { text-indent: 1.7em; margin: 0 0 7px; line-height: 1.62; text-wrap: pretty; }
+@media (min-width: 700px) { .qn-matn > p, .qm > p { text-align: justify; } }
+.qn-matn > p.qt-i { text-indent: 0; text-align: right; font-weight: 600; margin: 16px 0 4px; }
+.qn-matn > p.qt-r { text-indent: 0; text-align: left; opacity: .85; margin-top: 10px; }
+.qn-matn > p.qt-f { text-indent: 0; text-align: center; font-weight: 600; margin: 14px 0 8px; }
+.qn-matn > p.qt-z, .qm > p.qt-z { text-indent: 0; font-size: .9em; opacity: .85; }
+.qm td p, .qm th p { text-indent: 0; text-align: left; }
+/* Mundarija: bob — yig'ilgan guruh; bosilganda moddalari ochiladi */
+.qn-bd { border-radius: 10px; margin: 2px 0; }
+.qn-bd > summary { cursor: pointer; list-style: none; display: flex; gap: 10px; align-items: baseline; padding: 9px 10px; border-radius: 10px; font-weight: 600; line-height: 1.35; }
+.qn-bd > summary::-webkit-details-marker { display: none; }
+.qn-bd > summary::before { content: ""; flex: none; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(-45deg); opacity: .75; transition: transform .15s ease; }
+.qn-bd[open] > summary::before { transform: translateY(-3px) rotate(45deg); }
+.qn-bd > summary:hover, .qn-bd > summary:focus-visible, .qn-bd[open] > summary { background: #F1F0DF; }
+.qn-bd-n { flex: 1; min-width: 0; }
+.qn-bd-s { flex: none; font-weight: 500; font-size: .84em; opacity: .75; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.qn-bd > ul { padding: 2px 0 8px 12px; }
+html[data-tema="tun"] .qn-bd > summary:hover, html[data-tema="tun"] .qn-bd > summary:focus-visible, html[data-tema="tun"] .qn-bd[open] > summary { background: #2C2E1E; }
+@media (prefers-reduced-motion: reduce) { .qn-bd > summary::before { transition: none; } }
 /* Nomsiz moddalar (masalan Konstitutsiya): «1-modda» yozuvi va matn boshi. Keng ekranda bir qatorda, tor ekranda va yon oynada yozuv ostida ikki qatorgacha. */
 .qn-b li.qm-ns a { display: grid; grid-template-columns: 7.2em minmax(0, 1fr); column-gap: 10px; align-items: baseline; }
 .qn-b li.qm-ns .qm-n { white-space: nowrap; }

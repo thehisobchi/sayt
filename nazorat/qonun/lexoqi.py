@@ -32,7 +32,9 @@ def toza(x):
 def matn(x): return html.unescape(re.sub(r'<[^>]+>', ' ', x)).replace('\xa0', ' ').strip()
 
 
-NUSXA = '2'   # o'qish qoidasi o'zgarganda oshiriladi: robot keshdagi eski o'qilgan matnni lex.uz dan qayta oladi
+# Erkin matn turi: 'i' — imzo (o'ngda), 'r' — rekvizit (joy, sana, raqam), 'f' — hujjat shakli/turi (markazda), 'z' — izoh (kichik)
+TUR_T = {'SIGNATURE': 'i', 'ACT_ESSENTIAL_ELEMENTS': 'r', 'ACT_NECESSARY_ELEMENT': 'r', 'ACT_FORM': 'f', 'FOOTNOTE': 'z'}
+NUSXA = '3'   # o'qish qoidasi o'zgarganda oshiriladi: robot keshdagi eski o'qilgan matnni lex.uz dan qayta oladi
 
 
 def ajrat(sahifa):
@@ -67,7 +69,7 @@ def ajrat(sahifa):
         z = toza(ich)
         if not z: continue
         if modda is not None: modda[4].append(z)
-        else: qism.append(['t', z, lid])
+        else: qism.append(['t', z, lid] + ([TUR_T[tur]] if tur in TUR_T else []))   # 4-element — matn turi: sayt shunga qarab joylaydi (imzo — o'ngda, hujjat turi — markazda)
     return {'tahrir': m.group(1) if m else '', 'qismlar': qism}
 
 

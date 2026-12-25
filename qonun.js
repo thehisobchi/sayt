@@ -120,7 +120,7 @@
     var arts = matn.querySelectorAll('article.qm[id]'), joriy = null, chegara = tepa() + 30;
     for (var i = 0; i < arts.length; i++) { if (arts[i].getBoundingClientRect().top <= chegara) joriy = arts[i]; else break; }
     Array.prototype.forEach.call(pi.querySelectorAll('a.oq-j'), function (x) { x.classList.remove('oq-j'); });
-    if (joriy) { var l = pi.querySelector('a[href="#' + joriy.id + '"]'); if (l) { l.classList.add('oq-j'); if (pan.classList.contains('och')) { var r = l.getBoundingClientRect(), k = pi.getBoundingClientRect(); if (r.top < k.top || r.bottom > k.bottom) pi.scrollTop += r.top - k.top - k.height / 3; } } }
+    if (joriy) { var l = pi.querySelector('a[href="#' + joriy.id + '"]'); if (l) { l.classList.add('oq-j'); var gb = l.closest ? l.closest('details.qn-bd') : null; if (gb && !gb.open && gb !== belgi.g) { gb.open = true; } belgi.g = gb;   /* o'qilayotgan bob mundarijada o'zi ochiladi (foydalanuvchi yopgan bo'lsa — qayta ochilmaydi) */ if (pan.classList.contains('och')) { var r = l.getBoundingClientRect(), k = pi.getBoundingClientRect(); if (r.top < k.top || r.bottom > k.bottom) pi.scrollTop += r.top - k.top - k.height / 3; } } }
   }
   var bv = 0; window.addEventListener('scroll', function () { if (!pan.classList.contains('och')) return; clearTimeout(bv); bv = setTimeout(belgi, 120); }, { passive: true });
 
