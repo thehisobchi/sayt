@@ -8,13 +8,13 @@
   var T = {
     uz: { izla: 'Viloyat, şahar yoki tuman nomi', shahar: 'Şaharlar', tuman: 'Tumanlar', vh: 'Hokimlik sahifasi', gov: 'Rasmiy sayti', tanla: 'Hududni tanlang — şahar va tumanlari oçiladi.',
           sayt: 'Hokimlik sayti', tel: 'Telefon', email: 'Elektron poçta', manzil: 'Manzil', qabul: 'Qabul kuni', hokim: 'Hokim', kod: 'MHOBT kodi', yoq: 'Heç narsa topilmadi.',
-          kutish: 'Hokimlik ma’lumoti rasmiy manbadan olinmoqda.', sh: 'şahar', tm: 'tuman', manba: 'Manba: Milliy statistika qömitasi (MHOBT tasniflagiçi) va gov.uz. Yangilangan:', xato: 'Röyxat yuklanmadi. Sahifani yangilab köring.', tarkib: 'tarkibida' },
+          kutish: 'Hokimlik ma’lumoti rasmiy manbadan olinmoqda.', rasmiy: 'gov.uz — şahar va tuman hokimliklari', sh: 'şahar', tm: 'tuman', manba: 'Manba: Milliy statistika qömitasi (MHOBT tasniflagiçi) va gov.uz. Yangilangan:', xato: 'Röyxat yuklanmadi. Sahifani yangilab köring.', tarkib: 'tarkibida' },
     ru: { izla: 'Название области, города или района', shahar: 'Города', tuman: 'Районы', vh: 'Страница хокимията', gov: 'Официальный сайт', tanla: 'Выберите регион — откроются его города и районы.',
           sayt: 'Сайт хокимията', tel: 'Телефон', email: 'Электронная почта', manzil: 'Адрес', qabul: 'День приёма', hokim: 'Хоким', kod: 'Код СОАТО', yoq: 'Ничего не найдено.',
-          kutish: 'Данные хокимията загружаются из официального источника.', sh: 'гор.', tm: 'р-н', manba: 'Источник: Национальный комитет по статистике (классификатор СОАТО) и gov.uz. Обновлено:', xato: 'Список не загрузился. Обновите страницу.', tarkib: 'в составе' },
+          kutish: 'Данные хокимията загружаются из официального источника.', rasmiy: 'gov.uz — хокимияты городов и районов', sh: 'гор.', tm: 'р-н', manba: 'Источник: Национальный комитет по статистике (классификатор СОАТО) и gov.uz. Обновлено:', xato: 'Список не загрузился. Обновите страницу.', tarkib: 'в составе' },
     en: { izla: 'Region, city or district name', shahar: 'Cities', tuman: 'Districts', vh: 'Khokimiyat page', gov: 'Official website', tanla: 'Choose a region to see its cities and districts.',
           sayt: 'Khokimiyat website', tel: 'Phone', email: 'Email', manzil: 'Address', qabul: 'Reception day', hokim: 'Khokim', kod: 'SOATO code', yoq: 'Nothing found.',
-          kutish: 'Khokimiyat details are being loaded from the official source.', sh: 'cities', tm: 'districts', manba: 'Source: National Statistics Committee (SOATO classifier) and gov.uz. Updated:', xato: 'The list did not load. Please refresh the page.', tarkib: 'part of' }
+          kutish: 'Khokimiyat details are being loaded from the official source.', rasmiy: 'gov.uz — city and district khokimiyats', sh: 'cities', tm: 'districts', manba: 'Source: National Statistics Committee (SOATO classifier) and gov.uz. Updated:', xato: 'The list did not load. Please refresh the page.', tarkib: 'part of' }
   }[ST === 'ru' ? 'ru' : ST === 'en' ? 'en' : 'uz'];
   // yozuv: rasmiy lotin → yangi alifbo (ö, ğ, ş, ç) yoki kirill (saytning umumiy o'girgichi); ism va manzillar rasmiy manbadagidek
   function yn(s) { return String(s).replace(/O[‘ʻ']/g, 'Ö').replace(/o[‘ʻ']/g, 'ö').replace(/G[‘ʻ']/g, 'Ğ').replace(/g[‘ʻ']/g, 'ğ').replace(/Sh/g, 'Ş').replace(/sh/g, 'ş').replace(/Ch/g, 'Ç').replace(/ch/g, 'ç'); }
@@ -49,7 +49,7 @@
       if (mz) { var sp = el('span', '', mz); sp.setAttribute('translate', 'no'); qator(dl, T.manzil, sp); }
       qator(dl, T.qabul, qb);
       if (hk) { var h = el('span', '', hk); h.setAttribute('translate', 'no'); qator(dl, T.hokim, h); }   // ism manbadagidek — hech qaysi yozuvga o'girilmaydi
-    } else dl.appendChild(el('p', 'hd-kut', yz(T.kutish)));
+    } else { var rs = havola('https://gov.uz/oz/' + v.slug + '/departments/regional', yz(T.rasmiy) + ' ↗'); if (rs) qator(dl, T.sayt, rs); else dl.appendChild(el('p', 'hd-kut', yz(T.kutish))); }   // hokimlik ma'lumoti hali olinmagan bo'lsa — viloyat hokimligining rasmiy «Shahar va tumanlar» sahifasi
     if (b.kod) { var k = el('span', '', b.kod); k.setAttribute('translate', 'no'); qator(dl, T.kod, k); }
     d.appendChild(dl);
     return d;
