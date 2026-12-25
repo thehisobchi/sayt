@@ -7,14 +7,14 @@
   var HT = document.documentElement, ST = HT.getAttribute('data-til') || 'yn'; if (ST === 'uz') ST = 'yn';
   var T = {
     uz: { izla: 'Viloyat, şahar yoki tuman nomi', shahar: 'Şaharlar', tuman: 'Tumanlar', vh: 'Hokimlik sahifasi', gov: 'Rasmiy sayti', tanla: 'Hududni tanlang — şahar va tumanlari oçiladi.',
-          sayt: 'Hokimlik sayti', tel: 'Telefon', email: 'Elektron poçta', manzil: 'Manzil', qabul: 'Qabul kuni', hokim: 'Hokim', kod: 'MHOBT kodi', yoq: 'Heç narsa topilmadi.',
-          kutish: 'Hokimlik ma’lumoti rasmiy manbadan olinmoqda.', rasmiy: 'gov.uz — şahar va tuman hokimliklari', sh: 'şahar', tm: 'tuman', manba: 'Manba: Milliy statistika qömitasi (MHOBT tasniflagiçi) va gov.uz. Yangilangan:', xato: 'Röyxat yuklanmadi. Sahifani yangilab köring.', tarkib: 'tarkibida' },
+          sayt: 'Hokimlik sayti', tel: 'Telefon', email: 'Elektron poçta', manzil: 'Manzil', qabul: 'Qabul kuni', hokim: 'Hokim', kod: 'MHOBT kodi', yoq: 'Heç narsa topilmadi.', xarita: 'Özbekiston hududlari xaritasi',
+          kutish: 'Hokimlik ma’lumoti rasmiy manbadan olinmoqda.', rasmiy: 'gov.uz — şahar va tuman hokimliklari', sh: 'şahar', tm: 'tuman', manba: 'Manba: Milliy statistika qömitasi (MHOBT tasniflagiçi) va gov.uz. Yangilangan:', xato: 'Röyxat yuklanmadi. Sahifani yangilab köring.', hsana: 'Hokimliklar ma’lumoti:', xm: 'Xarita çegaralari: @svg-maps (CC BY 4.0), taxminiy.', tarkib: 'tarkibida' },
     ru: { izla: 'Название области, города или района', shahar: 'Города', tuman: 'Районы', vh: 'Страница хокимията', gov: 'Официальный сайт', tanla: 'Выберите регион — откроются его города и районы.',
-          sayt: 'Сайт хокимията', tel: 'Телефон', email: 'Электронная почта', manzil: 'Адрес', qabul: 'День приёма', hokim: 'Хоким', kod: 'Код СОАТО', yoq: 'Ничего не найдено.',
-          kutish: 'Данные хокимията загружаются из официального источника.', rasmiy: 'gov.uz — хокимияты городов и районов', sh: 'гор.', tm: 'р-н', manba: 'Источник: Национальный комитет по статистике (классификатор СОАТО) и gov.uz. Обновлено:', xato: 'Список не загрузился. Обновите страницу.', tarkib: 'в составе' },
+          sayt: 'Сайт хокимията', tel: 'Телефон', email: 'Электронная почта', manzil: 'Адрес', qabul: 'День приёма', hokim: 'Хоким', kod: 'Код СОАТО', yoq: 'Ничего не найдено.', xarita: 'Карта регионов Узбекистана',
+          kutish: 'Данные хокимията загружаются из официального источника.', rasmiy: 'gov.uz — хокимияты городов и районов', sh: 'гор.', tm: 'р-н', manba: 'Источник: Национальный комитет по статистике (классификатор СОАТО) и gov.uz. Обновлено:', xato: 'Список не загрузился. Обновите страницу.', hsana: 'Данные хокимиятов:', xm: 'Границы на карте: @svg-maps (CC BY 4.0), приблизительные.', tarkib: 'в составе' },
     en: { izla: 'Region, city or district name', shahar: 'Cities', tuman: 'Districts', vh: 'Khokimiyat page', gov: 'Official website', tanla: 'Choose a region to see its cities and districts.',
-          sayt: 'Khokimiyat website', tel: 'Phone', email: 'Email', manzil: 'Address', qabul: 'Reception day', hokim: 'Khokim', kod: 'SOATO code', yoq: 'Nothing found.',
-          kutish: 'Khokimiyat details are being loaded from the official source.', rasmiy: 'gov.uz — city and district khokimiyats', sh: 'cities', tm: 'districts', manba: 'Source: National Statistics Committee (SOATO classifier) and gov.uz. Updated:', xato: 'The list did not load. Please refresh the page.', tarkib: 'part of' }
+          sayt: 'Khokimiyat website', tel: 'Phone', email: 'Email', manzil: 'Address', qabul: 'Reception day', hokim: 'Khokim', kod: 'SOATO code', yoq: 'Nothing found.', xarita: 'Map of the regions of Uzbekistan',
+          kutish: 'Khokimiyat details are being loaded from the official source.', rasmiy: 'gov.uz — city and district khokimiyats', sh: 'cities', tm: 'districts', manba: 'Source: National Statistics Committee (SOATO classifier) and gov.uz. Updated:', xato: 'The list did not load. Please refresh the page.', hsana: 'Khokimiyat details:', xm: 'Map outlines: @svg-maps (CC BY 4.0), approximate.', tarkib: 'part of' }
   }[ST === 'ru' ? 'ru' : ST === 'en' ? 'en' : 'uz'];
   // yozuv: rasmiy lotin → yangi alifbo (ö, ğ, ş, ç) yoki kirill (saytning umumiy o'girgichi); ism va manzillar rasmiy manbadagidek
   function yn(s) { return String(s).replace(/O[‘ʻ']/g, 'Ö').replace(/o[‘ʻ']/g, 'ö').replace(/G[‘ʻ']/g, 'Ğ').replace(/g[‘ʻ']/g, 'ğ').replace(/Sh/g, 'Ş').replace(/sh/g, 'ş').replace(/Ch/g, 'Ç').replace(/ch/g, 'ç'); }
@@ -25,13 +25,15 @@
     return nom(x).replace(/\s+(viloyati|вилояти|область|region|Respublikasi|Республикаси)$/i, '').replace(/^(Республика|Republic of)\s+/i, '').replace(/^(Город|город)\s+(.)/, function (m, a, b) { return b.toUpperCase(); }); }
   function el(teg, sinf, yozuv) { var e = document.createElement(teg); if (sinf) e.className = sinf; if (yozuv != null) e.textContent = yozuv; return e; }
   function sodda(s) { return String(s).toLowerCase().replace(/[‘’ʻʼ'`]/g, '').replace(/ё/g, 'е').replace(/ş/g, 'sh').replace(/ç/g, 'ch').replace(/ö/g, 'o').replace(/ğ/g, 'g').replace(/\s+/g, ' ').trim(); }
-  // xarita tartibi: [ustun, qator, kenglik]
-  var JOY = { '1735': [1, 1, 2], '1712': [3, 1, 2], '1726': [5, 1, 1], '1727': [6, 1, 1], '1714': [7, 1, 1], '1703': [8, 1, 1], '1733': [1, 2, 1], '1706': [2, 2, 1], '1718': [3, 2, 1], '1708': [4, 2, 1], '1724': [5, 2, 1], '1730': [7, 2, 1], '1710': [3, 3, 1], '1722': [4, 3, 1] };
+  var X = window.TH_XARITA || null, SVG = 'http://www.w3.org/2000/svg';
+  function sv(teg, atr) { var e = document.createElementNS(SVG, teg); for (var k in atr) e.setAttribute(k, atr[k]); return e; }
+  // xaritada nomi ichiga sig'adigan hududlar (qolganlarining nomi xarita ostidagi ro'yxatda va ustiga borilganda chiqadi)
+  var YOZ = { '1735': [150, 150], '1712': [372, 235], '1706': [352, 340], '1733': [246, 284], '1710': [462, 428], '1718': [476, 352], '1708': [544, 322], '1727': [668, 236], '1722': [528, 458] };
   var idora = {}; try { idora = JSON.parse(quti.getAttribute('data-idora') || '{}'); } catch (e) {}
-  var D = null, tanlangan = null, xarita = el('div', 'hd-x'), panel = el('div', 'hd-p'), nat = el('ul', 'hd-n'), yoq = el('p', 'mn-yoq', yz(T.yoq)), manba = el('p', 'mn-manba');
+  var D = null, tanlangan = null, xarita = el('div', 'hd-x'), chiplar = el('div', 'hd-cl'), maslahat = el('p', 'hd-ms'), panel = el('div', 'hd-p'), nat = el('ul', 'hd-n'), yoq = el('p', 'mn-yoq', yz(T.yoq)), manba = el('p', 'mn-manba');
   var izq = el('label', 'mn-iz-q'), inp = el('input'); inp.type = 'search'; inp.autocomplete = 'off'; inp.placeholder = yz(T.izla); inp.setAttribute('aria-label', yz(T.izla)); izq.appendChild(inp);
   xarita.setAttribute('role', 'group'); panel.setAttribute('aria-live', 'polite'); nat.hidden = true; yoq.hidden = true;
-  quti.textContent = ''; [izq, yoq, nat, xarita, panel, manba].forEach(function (x) { quti.appendChild(x); });
+  quti.textContent = ''; [izq, yoq, nat, xarita, chiplar, panel, manba].forEach(function (x) { quti.appendChild(x); });
 
   function sonlar(v) { var s = 0, t = 0; v.birliklar.forEach(function (b) { if (b.tur === 'shahar') s++; else t++; }); return (s ? s + ' ' + yz(T.sh) + ' · ' : '') + t + ' ' + yz(T.tm); }
   function qator(dl, k, qiymat) { if (!qiymat) return; var d = el('div', 'hd-q'); d.appendChild(el('dt', '', yz(k))); var dd = el('dd'); if (qiymat.nodeType) dd.appendChild(qiymat); else dd.textContent = qiymat; d.appendChild(dd); dl.appendChild(d); }
@@ -55,9 +57,13 @@
     return d;
   }
   function och(v, birlikId) {
-    tanlangan = v; Array.prototype.forEach.call(xarita.children, function (b) { var on = b.getAttribute('data-kod') === v.kod; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    tanlangan = v; Array.prototype.forEach.call(quti.querySelectorAll('[data-kod]'), function (b) { var on = b.getAttribute('data-kod') === v.kod; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
     panel.textContent = '';
     var bosh = el('div', 'hd-pb'), h = el('h2', 'hd-ph', nom(v)), hav = el('div', 'hd-pl');
+    if (X && X.h[v.kod] && v.kod !== '1726') {   // tanlangan hududning o'z shakli — kattalashtirilgan
+      var q = X.h[v.kod].q, w = q[2] - q[0], bal = q[3] - q[1], ch = Math.max(w, bal) * 0.06, s1 = sv('svg', { viewBox: [q[0] - ch, q[1] - ch, w + 2 * ch, bal + 2 * ch].join(' '), 'class': 'hd-sk', 'aria-hidden': 'true', focusable: 'false' });
+      s1.appendChild(sv('path', { d: X.h[v.kod].d })); bosh.appendChild(s1); bosh.classList.add('hd-pbs');
+    }
     if (idora[v.idora]) { var a = el('a', 'hd-l', yz(T.vh) + ' →'); a.href = idora[v.idora]; hav.appendChild(a); }
     var g = havola('https://gov.uz/oz/' + v.slug, yz(T.gov) + ' ↗'); if (g) { g.className = 'hd-l'; hav.appendChild(g); }
     bosh.appendChild(h); bosh.appendChild(el('p', 'hd-ps', sonlar(v))); bosh.appendChild(hav); panel.appendChild(bosh);
@@ -77,23 +83,44 @@
     try { history.replaceState(null, '', '#' + (birlikId ? birlikId.slice(3) : v.kod)); } catch (x) {}
   }
   function chiz() {
-    xarita.textContent = '';
-    D.viloyatlar.forEach(function (v) {
-      var b = el('button', 'hd-v'), j = JOY[v.kod] || [1, 1, 1]; b.type = 'button'; b.setAttribute('data-kod', v.kod); b.setAttribute('aria-pressed', 'false');
-      b.style.setProperty('--u', j[0]); b.style.setProperty('--q', j[1]); b.style.setProperty('--k', j[2]);
-      b.appendChild(el('span', 'hd-vn', qisqa(v))); b.appendChild(el('span', 'hd-vs', sonlar(v)));
-      b.addEventListener('click', function () { och(v); if (window.innerWidth < 760) panel.scrollIntoView({ block: 'start', behavior: 'instant' }); });
-      xarita.appendChild(b);
+    xarita.textContent = ''; chiplar.textContent = '';
+    var tanla = function (v, e) { och(v); if (window.innerWidth < 900) panel.scrollIntoView({ block: 'start', behavior: 'instant' }); };
+    if (X) {
+      var s0 = sv('svg', { viewBox: X.viewBox, 'class': 'hd-svg', role: 'group', 'aria-label': yz(T.xarita) });
+      if (X.orol) s0.appendChild(sv('path', { d: X.orol, 'class': 'hd-orol', 'aria-hidden': 'true' }));
+      var ust = sv('g', {}), yoz = sv('g', { 'class': 'hd-yz', 'aria-hidden': 'true' });
+      D.viloyatlar.forEach(function (v) {
+        var h = X.h[v.kod]; if (!h) return;
+        var p = v.kod === '1726' ? sv('circle', { cx: (h.q[0] + h.q[2]) / 2, cy: (h.q[1] + h.q[3]) / 2, r: 9 }) : sv('path', { d: h.d });
+        p.setAttribute('class', 'hd-h' + (v.kod === '1726' ? ' hd-hp' : '')); p.setAttribute('data-kod', v.kod); p.setAttribute('tabindex', '0'); p.setAttribute('role', 'button'); p.setAttribute('aria-pressed', 'false'); p.setAttribute('aria-label', nom(v) + ' — ' + sonlar(v));
+        var tt = sv('title', {}); tt.textContent = nom(v) + ' — ' + sonlar(v); p.appendChild(tt);
+        p.addEventListener('click', function () { tanla(v); });
+        p.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tanla(v); } });
+        p.addEventListener('mouseenter', function () { maslahat.textContent = nom(v) + ' — ' + sonlar(v); });
+        p.addEventListener('focus', function () { maslahat.textContent = nom(v) + ' — ' + sonlar(v); });
+        ust.appendChild(p);
+        if (YOZ[v.kod]) { var t1 = sv('text', { x: YOZ[v.kod][0], y: YOZ[v.kod][1], 'text-anchor': 'middle' }); t1.textContent = qisqa(v); yoz.appendChild(t1); }
+      });
+      var tsh = ust.querySelector('.hd-hp'); if (tsh) ust.appendChild(tsh);   // Toshkent shahri belgisi viloyat ustida tursin
+      s0.appendChild(ust); s0.appendChild(yoz); xarita.appendChild(s0);
+      s0.addEventListener('mouseleave', function () { maslahat.textContent = tanlangan ? nom(tanlangan) + ' — ' + sonlar(tanlangan) : yz(T.tanla); });
+      maslahat.textContent = yz(T.tanla); xarita.appendChild(maslahat);
+    }
+    D.viloyatlar.forEach(function (v) {   // xarita ostida — hamma hududlar ro'yxati (kichik hududlar va telefon uchun qulay)
+      var b = el('button', 'hd-ch', qisqa(v)); b.type = 'button'; b.setAttribute('data-kod', v.kod); b.setAttribute('aria-pressed', 'false'); b.title = nom(v) + ' — ' + sonlar(v);
+      b.addEventListener('click', function () { tanla(v); });
+      b.addEventListener('mouseenter', function () { var p = xarita.querySelector('.hd-h[data-kod="' + v.kod + '"]'); if (p) p.classList.add('ust'); });
+      b.addEventListener('mouseleave', function () { var p = xarita.querySelector('.hd-h.ust'); if (p) p.classList.remove('ust'); });
+      chiplar.appendChild(b);
     });
-    panel.appendChild(el('p', 'hd-tan', yz(T.tanla)));
-    manba.textContent = yz(T.manba) + ' ' + (D.yangilangan || '');
+    manba.textContent = yz(T.manba) + ' ' + (D.yangilangan || '') + (D.hokimlik_sana ? ' · ' + yz(T.hsana) + ' ' + D.hokimlik_sana : '') + (X ? ' · ' + yz(T.xm) : '');
     var h = decodeURIComponent(location.hash.slice(1));
     if (h) D.viloyatlar.some(function (v) { if (v.kod === h) { och(v); return true; } return v.birliklar.some(function (b) { var id = 'hd-' + (b.kod || sodda(b.uz).replace(/\s/g, '-')); if (id === 'hd-' + h) { och(v, id); return true; } return false; }); });
   }
   var idx = null, vaqt = 0;
   function qidir() {
     var s = sodda(inp.value).split(' ').filter(Boolean); nat.textContent = '';
-    if (!s.length) { nat.hidden = true; yoq.hidden = true; xarita.hidden = false; panel.hidden = false; return; }
+    if (!s.length) { nat.hidden = true; yoq.hidden = true; xarita.hidden = false; chiplar.hidden = false; panel.hidden = false; return; }
     if (!idx) { idx = []; D.viloyatlar.forEach(function (v) { idx.push([sodda(v.uz + ' ' + v.ru + ' ' + v.en + ' ' + (window.thKir ? window.thKir(v.uz) : '')), v, null]); v.birliklar.forEach(function (b) { idx.push([sodda(b.uz + ' ' + b.ru + ' ' + b.en + ' ' + (window.thKir ? window.thKir(b.uz) : '') + ' ' + (b.kod || '')), v, b]); }); }); }
     var n = 0;
     idx.forEach(function (x) {
@@ -103,7 +130,7 @@
       b.addEventListener('click', function () { inp.value = ''; qidir(); och(x[1], x[2] ? 'hd-' + (x[2].kod || sodda(x[2].uz).replace(/\s/g, '-')) : null); if (!x[2]) panel.scrollIntoView({ block: 'start', behavior: 'instant' }); });
       li.appendChild(b); nat.appendChild(li);
     });
-    nat.hidden = !n; yoq.hidden = n > 0; xarita.hidden = true; panel.hidden = true;
+    nat.hidden = !n; yoq.hidden = n > 0; xarita.hidden = true; chiplar.hidden = true; panel.hidden = true;
   }
   inp.addEventListener('input', function () { clearTimeout(vaqt); vaqt = setTimeout(qidir, 120); });
   fetch((quti.getAttribute('data-manba') || '/hududlar.json'), { credentials: 'omit' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {

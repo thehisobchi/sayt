@@ -391,6 +391,18 @@ try:
     for _p in ('', 'oz/', 'ru/', 'en/'):
         _hs = open(os.path.join(ild, _p + 'malumotnoma-hududlar.html'), encoding='utf-8').read()
         if 'id="hd"' not in _hs or 'hududlar.js' not in _hs: x(_p + 'malumotnoma-hududlar.html: sxema joyi yoki skripti yo\'q')
+        if 'hudud-xarita.js' not in _hs: x(_p + 'malumotnoma-hududlar.html: xarita skripti ulanmagan')
+    # xarita (2026-12-25, Bratan: «xarita ko'rinishida bo'lsin»): 14 hududning hammasi xaritada bor, har biri bosiladigan shakl
+    _xr = open(os.path.join(ild, 'hudud-xarita.js'), encoding='utf-8').read(); _xj = json.loads(_xr[_xr.index('window.TH_XARITA=') + 17:_xr.rindex(';')])
+    for _v in _hd['viloyatlar']:
+        if _v['kod'] not in _xj['h'] or len(_xj['h'][_v['kod']]['d']) < 50: x('hudud-xarita.js: xaritada hudud yo\'q — ' + _v['uz'])
+    _hjs = open(os.path.join(ild, 'hududlar.js'), encoding='utf-8').read()
+    for _q, _n in (("sv('path', { d: h.d })", 'hududlar xaritada shakl bilan chizilmayapti'), ("p.addEventListener('keydown'", 'xaritadagi hududni klaviatura bilan tanlab bo\'lmaydi'), ('innerHTML', None)):
+        if _n is None:
+            if _q in _hjs: x('hududlar.js: innerHTML ishlatilgan — tashqi manbadan kelgan matn faqat textContent bilan qo\'yiladi')
+        elif _q not in _hjs: x('hududlar.js: ' + _n)
+    # hokimlik ma'lumotlari: telefon va sayt shakli to'g'ri, kamida yarmi to'ldirilgan (robot nusxani yo'qotib qo'ymasin)
+    if sum(1 for _b in _hb if _b.get('tel') or _b.get('sayt')) and sum(1 for _b in _hb if _b.get('tel') or _b.get('sayt')) < len(_hb) * 0.5: x('hududlar.json: hokimlik ma\'lumotlari keskin kamaygan')
 except Exception as _e: x('hududlar nazorati: %s' % str(_e)[:100])
 for s in OGOH: print('OGOHLANTIRISH:', s)
 # Qidiruv maydoni bor sahifada qidiruv skripti taniydigan kamida bitta ro'yxat elementi bo'lishi shart

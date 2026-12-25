@@ -23,6 +23,7 @@ jobs:
             hududlar.json
             nazorat/hudud_robot.py
             nazorat/hudud_xom.txt
+            nazorat/hudud_govuz.json
           sparse-checkout-cone-mode: false
       - name: Royxat va hokimliklar malumoti
         id: robot

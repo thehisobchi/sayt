@@ -31,6 +31,14 @@ def ol(url, sarlavha=None, t=40):
 
 
 def toza(s): return re.sub(r'\s+', ' ', str(s or '').replace('`', '‘').replace("'", '‘')).strip()
+_LK = str.maketrans('aceopxyABCEHKMOPTXy', 'асеорхуАВСЕНКМОРТХу')
+def rus(s):
+    """stat.uz ruscha nomlarida ba'zan kirill so'z ichida lotin harfi uchraydi («Чиpчик» — lotincha p): ko'rinishi bir xil kirill harfiga almashtiriladi."""
+    return re.sub(r'[A-Za-zА-Яа-яЁё-]+', lambda m: m.group(0).translate(_LK) if re.search('[А-Яа-яЁё]', m.group(0)) and re.search('[A-Za-z]', m.group(0)) else m.group(0), toza(s))
+_KL = str.maketrans('асеорхуАВСЕНКМОРТХ', 'aceopxyABCEHKMOPTX')
+def lot(s):
+    """Aksincha: lotincha nom ichida kirill harfi («Jalаquduk» — kirillcha а) — lotin harfiga."""
+    return re.sub(r'[A-Za-zА-Яа-яЁё‘’-]+', lambda m: m.group(0).translate(_KL) if re.search('[А-Яа-яЁё]', m.group(0)) and re.search('[A-Za-z]', m.group(0)) else m.group(0), str(s or ''))
 def nomT(s):
     s = toza(s); s = re.sub(r'([A-Za-z‘])(shahri|shahar|city|district)$', r'\1 \2', s); s = re.sub(r'\bshahar$', 'shahri', s)
     return s
@@ -41,7 +49,7 @@ def stat_qator():
     """[(kod, uz, ru, en)] — avval stat.uz, bo'lmasa zaxira fayl."""
     try:
         d = json.loads(ol(STAT))[0]['data']
-        q = [(str(x['Code']), nomT(x['Klassifikator']), toza(x.get('Klassifikator_ru')), nomT(x.get('Klassifikator_en'))) for x in d]
+        q = [(str(x['Code']), nomT(lot(x['Klassifikator'])), rus(x.get('Klassifikator_ru')), nomT(lot(x.get('Klassifikator_en')))) for x in d]
         q = [x for x in q if x[0] != '1700' and x[1]]
         if len(q) < 200: raise ValueError('stat.uz ro\'yxati qisqa: %d' % len(q))
         return q, 'stat.uz'
@@ -73,9 +81,43 @@ def govuz(slug, ogoh):
                         rek.update({'hokim_ru': str(g.get('title') or '').strip()[:120], 'lavozim_ru': toza(g.get('position_title'))[:80], 'manzil_ru': str(g.get('address') or '').strip()[:240], 'qabul_ru': str(g.get('reception_day') or '').strip()[:120]})
                 except Exception as e: ogoh.append(f'{slug}: {nom} ({til}) olinmadi — {str(e)[:60]}')
                 time.sleep(0.6)
-            if rek: out[kalit(nom)] = rek
+            if rek: rek['_n'] = nom; out[nom] = rek
     except Exception as e: ogoh.append(f'{slug}: bo\'lim olinmadi — {str(e)[:80]}')
     return out
+
+
+def ozak(s):
+    """Nomning o'zagi: tur so'zlari va «hokimligi» olib tashlanadi — «Bektemir tumani hokimligi» → bektemir."""
+    k = kalit(re.sub(r"\b(hokimligi|hokimiyati|hokimi|hakimligi|ha‘kimligi|ha‘kimiyati|rayoni|rayonı|tumani|tuman|shahri|shahar|şahri|şahar|qalasi|qalası)\b", ' ', toza(s).lower().replace('ş', 'sh').replace('ç', 'ch').replace('ö', 'o‘').replace('ğ', 'g‘')))
+    return {'sergeli': 'sirgali'}.get(k, k)   # gov.uz da ruscha talaffuzda yozilgan nom
+def turi(s): return 'shahar' if re.search(r'\b(shahri|shahar|şahri|şahar|qalasi|qalası)\b', str(s).lower()) and not re.search(r'\b(tumani|tuman|rayoni|rayonı)\b', str(s).lower()) else 'tuman'
+def mos(b, g, band):
+    """Rasmiy ro'yxatdagi birlikka gov.uz yozuvini topadi: avval aniq nom, so'ng o'zak va tur, oxirida — o'xshashlik (imlo farqi: Qo‘ng‘irot / Qon'irat)."""
+    import difflib
+    o = ozak(b['uz']); nomz = [(k, v) for k, v in g.items() if k not in band]
+    for k, v in nomz:
+        if ozak(v.get('_n', k)) == o and turi(v.get('_n', k)) == b['tur']: band.add(k); return v
+    yaqin = [(difflib.SequenceMatcher(None, o, ozak(v.get('_n', k))).ratio(), k, v) for k, v in nomz if turi(v.get('_n', k)) == b['tur']]
+    yaqin.sort(key=lambda x: -x[0])
+    if yaqin and yaqin[0][0] >= 0.8 and (len(yaqin) < 2 or yaqin[0][0] - yaqin[1][0] >= 0.08): band.add(yaqin[0][1]); return yaqin[0][2]
+    return None
+
+
+def nusxa():
+    """gov.uz robotga javob bermasa (GitHub serverlariga 403 beradi): brauzer orqali bir marta yig'ilgan nusxa — nazorat/hudud_govuz.json.
+    Tuzilishi: {"sana": "dd.mm.yyyy", "v": {slug: [{n: nom, h: hokim, l: lavozim, t: telefon, e: pochta, s: sayt, m: manzil, q: qabul kuni}]}}"""
+    try: j = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hudud_govuz.json'), encoding='utf-8'))
+    except Exception: return {}, ''
+    out = {}
+    for slug, qat in (j.get('v') or {}).items():
+        d = {}
+        for g in qat or []:
+            s = toza(g.get('s')); e = toza(g.get('e'))
+            r = {'hokim': str(g.get('h') or '').strip()[:120], 'lavozim': toza(g.get('l'))[:80], 'tel': toza(g.get('t'))[:60], 'email': e[:80] if re.match(r'^[\w.+-]+@[\w-]+\.[\w.]+$', e) else '',
+                 'sayt': s[:160] if re.match(r'^https://[a-z0-9.-]+\.uz(/[\w./-]*)?$', s) else '', 'manzil': str(g.get('m') or '').strip()[:240], 'qabul': str(g.get('q') or '').strip()[:120]}
+            if g.get('n'): r['_n'] = str(g['n']); d[str(g['n'])] = {k: v for k, v in r.items() if v}
+        out[slug] = d
+    return out, str(j.get('sana') or '')
 
 
 def main():
@@ -83,7 +125,7 @@ def main():
     try: eski = json.load(open(CHIQ, encoding='utf-8'))
     except Exception: pass
     eski_r = {b['kod'] or b['uz']: b for v in eski.get('viloyatlar', []) for b in v.get('birliklar', [])}
-    ogoh = []; q, manba = stat_qator(); vil = []
+    ogoh = []; q, manba = stat_qator(); vil = []; NUS, nus_sana = nusxa(); nusxadan = []
     for kod, uz, ru, en in q:
         if len(kod) != 4 or kod not in VIL: continue
         slug, idora = VIL[kod]
@@ -92,10 +134,11 @@ def main():
             if ota[:4] == kod and not any(b['uz'] == qosh[0][1] for b in bir):
                 bir += [{'kod': '', 'tur': 'tuman', 'uz': u, 'ru': r, 'en': e, 'ota': ota} for _, u, r, e in qosh]
         g = govuz(slug, ogoh) if '--tuzilish' not in sys.argv else {}
-        topildi = 0
+        if not g and NUS.get(slug): g = NUS[slug]; nusxadan.append(slug)   # gov.uz javob bermadi — brauzer orqali yig'ilgan nusxa
+        topildi = 0; band = set()
         for b in bir:
-            r = g.get(kalit(b['uz'])) or g.get(kalit(b['uz'].replace(' tumani', '').replace(' shahri', '')))
-            if r and (r.get('sayt') or r.get('tel') or r.get('manzil')): b.update({k: v for k, v in r.items() if v}); topildi += 1
+            r = mos(b, g, band)
+            if r and (r.get('sayt') or r.get('tel') or r.get('manzil')): b.update({k: v for k, v in r.items() if v and k != '_n'}); topildi += 1
             else:   # yangi ma'lumot kelmadi — avvalgisi saqlanadi (manba vaqtincha ishlamasa, karta bo'shab qolmasin)
                 e0 = eski_r.get(b['kod'] or b['uz']) or {}
                 b.update({k: v for k, v in e0.items() if k not in b and v})
@@ -106,6 +149,8 @@ def main():
     if len(vil) != 14 or jami < 190 or (ejami and jami < ejami * 0.9):
         print(f'XATO: ro\'yxat to\'liq emas (viloyat: {len(vil)}, birlik: {jami}, avval: {ejami}) — fayl o\'zgartirilmadi', flush=True); sys.exit(1)
     yangi = {'yangilangan': datetime.date.today().strftime('%d.%m.%Y'), 'manba': manba, 'viloyatlar': vil}
+    if nusxadan and nus_sana: yangi['hokimlik_sana'] = nus_sana   # hokimlik ma'lumotlari qaysi sanadagi nusxadan olingani sahifada ko'rsatiladi
+    if nusxadan: ogoh = [o for o in ogoh if 'bo\'lim olinmadi' not in o] + [f'gov.uz javob bermadi — {len(nusxadan)} hududda {nus_sana} dagi nusxa ishlatildi']
     if json.dumps({k: v for k, v in yangi.items() if k != 'yangilangan'}, sort_keys=True, ensure_ascii=False) != json.dumps({k: v for k, v in eski.items() if k != 'yangilangan'}, sort_keys=True, ensure_ascii=False) or not eski:
         json.dump(yangi, open(CHIQ, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
         print(f'hududlar.json yangilandi: {len(vil)} hudud, {jami} shahar va tuman', flush=True)

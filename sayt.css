@@ -2075,14 +2075,28 @@ html[data-tema="tun"] .oq-pan-i a.oq-j { background: #2C2E1E; }
 .hd { margin-top: 6px; }
 .hd-kir { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 14px; padding: 10px 16px; border-radius: 12px; background: #EAF3EC; color: #1F4D33; font-weight: 600; text-decoration: none; border: 1px solid #C9DFCF; }
 .hd-kir:hover, .hd-kir:focus-visible { border-color: #3E7A55; }
-.hd-x { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-auto-rows: minmax(74px, auto); gap: 8px; margin: 18px 0 8px; }
-.hd-x[hidden], .hd-p[hidden] { display: none; }
-.hd-v { grid-column: var(--u) / span var(--k); grid-row: var(--q); display: flex; flex-direction: column; justify-content: center; gap: 3px; padding: 10px 9px; border-radius: 14px; border: 1px solid #DCD6BF; background: #FFFEF8; color: var(--m); font: inherit; text-align: left; cursor: pointer; transition: background .15s, border-color .15s, transform .15s; min-width: 0; }
-.hd-v:hover { border-color: #3E7A55; transform: translateY(-1px); }
-.hd-v:focus-visible { outline: 2px solid #3E7A55; outline-offset: 2px; }
-.hd-v.on { background: #2F6444; border-color: #2F6444; color: #F4FBF5; }
-.hd-vn { font-weight: 600; font-size: .84rem; line-height: 1.2; }
-.hd-vs { font-size: .72rem; line-height: 1.25; opacity: .8; }
+.hd-x { margin: 16px 0 6px; padding: 14px 14px 8px; border: 1px solid #E6E1CF; border-radius: 18px; background: #FBFAF2; }
+.hd-x[hidden], .hd-p[hidden], .hd-cl[hidden] { display: none; }
+.hd-svg { display: block; width: 100%; height: auto; max-height: 430px; }
+.hd-h { fill: #DDE9DF; stroke: #FBFAF2; stroke-width: 1.6; stroke-linejoin: round; cursor: pointer; transition: fill .15s; outline: none; }
+.hd-h:hover, .hd-h.ust { fill: #9CC8AA; }
+.hd-h:focus-visible { fill: #9CC8AA; stroke: #1F4D33; stroke-width: 2.4; }
+.hd-h.on { fill: #2F6444; }
+.hd-hp { fill: #C8862A; stroke: #FBFAF2; stroke-width: 2.4; }
+.hd-hp:hover, .hd-hp.ust, .hd-hp:focus-visible { fill: #E0A040; }
+.hd-hp.on { fill: #8A5A12; stroke: #FBFAF2; }
+.hd-orol { fill: #CFE3EE; }
+.hd-yz text { font-size: 12.5px; font-weight: 600; fill: #24402F; pointer-events: none; paint-order: stroke; stroke: rgba(251,250,242,.75); stroke-width: 3px; stroke-linejoin: round; }
+.hd-ms { margin: 6px 2px 4px; min-height: 1.4em; font-size: .9rem; opacity: .85; text-align: center; }
+.hd-cl { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0 4px; }
+.hd-ch { font: inherit; font-size: .88rem; padding: 7px 13px; border-radius: 999px; border: 1px solid #DCD6BF; background: #FFFEF8; color: var(--m); cursor: pointer; }
+.hd-ch:hover, .hd-ch:focus-visible { border-color: #3E7A55; }
+.hd-ch.on { background: #2F6444; border-color: #2F6444; color: #F4FBF5; }
+.hd-sk { grid-row: 1 / span 2; width: 84px; height: 84px; }
+.hd-sk path { fill: #2F6444; }
+.hd-pb.hd-pbs { grid-template-columns: 84px minmax(0, 1fr) auto; }
+.hd-pbs .hd-ph, .hd-pbs .hd-ps { grid-column: 2; }
+.hd-pbs .hd-pl { grid-column: 3; }
 .hd-p { margin-top: 14px; }
 .hd-tan { margin: 8px 0; opacity: .8; }
 .hd-pb { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; align-items: end; padding: 16px 18px; border-radius: 16px; background: #EAF3EC; color: #1F3D2B; }
@@ -2114,10 +2128,13 @@ html[data-tema="tun"] .oq-pan-i a.oq-j { background: #2C2E1E; }
 .hd-nb:hover, .hd-nb:focus-visible { background: #F1F0DF; }
 .hd-nn { font-weight: 600; } .hd-nv { font-size: .86rem; opacity: .75; text-align: right; }
 .hd-ns { padding-left: 18px; line-height: 1.6; }
-@media (max-width: 900px) { .hd-x { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; } .hd-v { grid-column: auto; grid-row: auto; padding: 12px 14px; } .hd-vn { font-size: .95rem; } .hd-vs { font-size: .78rem; } .hd-pb { grid-template-columns: 1fr; } .hd-pl { grid-column: 1; grid-row: auto; justify-content: flex-start; margin-top: 8px; } .hd-q { grid-template-columns: 1fr; gap: 0; } }
-@media (prefers-reduced-motion: reduce) { .hd-v, .hd-b > summary::before { transition: none; } }
-html[data-tema="tun"] .hd-v { background: #23251B; border-color: #3A3C2B; }
-html[data-tema="tun"] .hd-v.on { background: #3E7A55; border-color: #3E7A55; color: #F4FBF5; }
+@media (max-width: 900px) { .hd-x { padding: 8px 6px 4px; } .hd-yz { display: none; } .hd-pb, .hd-pb.hd-pbs { grid-template-columns: 56px minmax(0, 1fr); } .hd-pb:not(.hd-pbs) { grid-template-columns: 1fr; } .hd-sk { width: 56px; height: 56px; } .hd-pl, .hd-pbs .hd-pl { grid-column: 1 / -1; grid-row: auto; justify-content: flex-start; margin-top: 8px; } .hd-q { grid-template-columns: 1fr; gap: 0; } }
+@media (prefers-reduced-motion: reduce) { .hd-h, .hd-b > summary::before { transition: none; } }
+html[data-tema="tun"] .hd-x { background: #1F2017; border-color: #3A3C2B; }
+html[data-tema="tun"] .hd-h { fill: #33483A; stroke: #1F2017; } html[data-tema="tun"] .hd-h:hover, html[data-tema="tun"] .hd-h.ust, html[data-tema="tun"] .hd-h:focus-visible { fill: #4E7A5E; } html[data-tema="tun"] .hd-h.on { fill: #7DCB98; }
+html[data-tema="tun"] .hd-hp { fill: #D9A24A; stroke: #1F2017; } html[data-tema="tun"] .hd-hp.on { fill: #F2C777; }
+html[data-tema="tun"] .hd-orol { fill: #23404E; } html[data-tema="tun"] .hd-yz text { fill: #DDEBDD; stroke: rgba(31,32,23,.8); } html[data-tema="tun"] .hd-sk path { fill: #7DCB98; }
+html[data-tema="tun"] .hd-ch { background: #23251B; border-color: #3A3C2B; } html[data-tema="tun"] .hd-ch.on { background: #3E7A55; border-color: #3E7A55; color: #F4FBF5; }
 html[data-tema="tun"] .hd-pb, html[data-tema="tun"] .hd-kir { background: #1E2C23; color: #CFE9D6; border-color: #2E4A39; }
 html[data-tema="tun"] .hd-l { background: #23251B; color: #CFE9D6; border-color: #2E4A39; }
 html[data-tema="tun"] .hd-b { border-top-color: #3A3C2B; }
@@ -2456,7 +2473,9 @@ html[data-tema="tun"] .oq-pan-b { border-bottom: 1px solid #3A3C2B; }
 html[data-tema="tun"] ::highlight(oq) { color: #ECE8D4; }
 html[data-tema="tun"] ::highlight(oq-j) { color: #ECE8D4; }
 html[data-tema="tun"] .hd-kir { border: 1px solid #3A3C2B; }
-html[data-tema="tun"] .hd-v { border: 1px solid #3A3C2B; }
+html[data-tema="tun"] .hd-x { border: 1px solid #3A3C2B; }
+html[data-tema="tun"] .hd-h:focus-visible { stroke: #B3B09A; }
+html[data-tema="tun"] .hd-ch { border: 1px solid #3A3C2B; }
 html[data-tema="tun"] .hd-l { border: 1px solid #3A3C2B; }
 html[data-tema="tun"] .hd-b { border-top: 1px solid #3A3C2B; }
 html[data-tema="tun"] .hd-ich { border-left: 2px solid #3A3C2B; }
