@@ -408,6 +408,7 @@ try:
     if "if (s == null) return ''" not in open(os.path.join(ild, 'sayt.js'), encoding='utf-8').read().split('function thKir(s)')[1][:60]: x("sayt.js: thKir bo'sh qiymatni himoyalamaydi («ундефинед» chiqadi)")
     for _f in sorted(os.listdir(ild)):
         if _f.endswith('.js') and 'ундефинед' in open(os.path.join(ild, _f), encoding='utf-8', errors='ignore').read(): x(_f + ': «ундефинед» yozuvi bor')
+    if 'nazorat/hudud_chegara.py' not in open(os.path.join(ild, '.github', 'workflows', 'hudud.yml'), encoding='utf-8').read(): x('hudud.yml: robot tumanlar xaritasini qayta bog\'lamayapti (hudud_chegara.py chaqirilmagan)')
     _hjs = open(os.path.join(ild, 'hududlar.js'), encoding='utf-8').read()
     for _q, _n in (("sv('path', { d: h.d })", 'hududlar xaritada shakl bilan chizilmayapti'), ('function tumanXarita', 'viloyat ichidagi tumanlar xaritasi yo\'q'), ("p.addEventListener('keydown'", 'xaritadagi hududni klaviatura bilan tanlab bo\'lmaydi'), ('innerHTML', None)):
         if _n is None:

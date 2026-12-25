@@ -24,19 +24,26 @@ jobs:
             nazorat/hudud_robot.py
             nazorat/hudud_xom.txt
             nazorat/hudud_govuz.json
+            hudud-tuman.json
+            nazorat/hudud_chegara.py
+            nazorat/hudud_chegara_osm.json
+            nazorat/hudud_chegara_xom.json
           sparse-checkout-cone-mode: false
       - name: Royxat va hokimliklar malumoti
         id: robot
         run: |
           set +e
           python3 nazorat/hudud_robot.py
-          echo "kod=$?" >> "$GITHUB_OUTPUT"
+          K=$?
+          # tumanlar xaritasi royxatga qayta boglanadi; toliq chiqmasa eski xarita qoladi
+          python3 nazorat/hudud_chegara.py || K=1
+          echo "kod=$K" >> "$GITHUB_OUTPUT"
       - name: Saytga yozish
         run: |
           python3 -c "import json;d=json.load(open('hududlar.json',encoding='utf-8'));assert len(d['viloyatlar'])==14 and sum(len(v['birliklar']) for v in d['viloyatlar'])>=190"
           git config user.name "hududlar-roboti"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- hududlar.json
+          git add -- hududlar.json hudud-tuman.json
           if git diff --cached --quiet; then echo "Ozgarish yoq"; exit 0; fi
           git commit -q -m "Hududlar roboti: yangilandi $(date -u +%d.%m.%Y)"
           for i in 1 2 3; do git pull -q --rebase origin main && git push && exit 0; sleep 15; done
