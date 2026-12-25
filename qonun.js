@@ -92,7 +92,13 @@
   else {
     var sec = el('section', 'qn-b'), ul = el('ul');
     Array.prototype.forEach.call(matn.querySelectorAll('article.qm'), function (a) {
-      var h = a.querySelector('.qm-h'); if (!h || !a.id) return; var li = el('li'), l = el('a', '', h.textContent); l.href = '#' + a.id; li.appendChild(l); ul.appendChild(li);
+      var h = a.querySelector('.qm-h'); if (!h || !a.id) return; var li = el('li'), l = el('a'), rn = h.querySelector('.qm-n'), nomi = (h.textContent || '').replace(rn ? rn.textContent : '', '').trim();
+      if (rn && !nomi) {   // nomsiz modda: yolg'iz raqam emas — «1-modda» va matn boshi
+        var px1 = a.querySelector('p'), tx = px1 ? px1.textContent.replace(/\s+/g, ' ').trim() : '', n1 = el('span', 'qm-n', rn.textContent.replace(/\.\s*$/, ''));
+        if (tx.length > 110) { tx = tx.slice(0, 110); var bi = tx.lastIndexOf(' '); tx = (bi > 60 ? tx.slice(0, bi) : tx).replace(/[\s,;:—–-]+$/, '') + '…'; }
+        li.className = 'qm-ns'; l.appendChild(n1); if (tx) { l.appendChild(document.createTextNode(' ')); l.appendChild(el('span', 'qm-p', tx)); }
+      } else l.textContent = h.textContent;
+      l.href = '#' + a.id; li.appendChild(l); ul.appendChild(li);
     });
     var hm = document.querySelector('.qn-nav a.qn-nm');   // to'liq mundarija — navigatsiyadagi eng qisqa manzilli havola (qonun-<kalit>.html)
     if (!hm) Array.prototype.forEach.call(document.querySelectorAll('.qn-nav a[href^="qonun-"]'), function (a) { if (!hm || a.getAttribute('href').length < hm.getAttribute('href').length) hm = a; });

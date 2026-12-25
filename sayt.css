@@ -1953,6 +1953,13 @@ html[data-tema="tun"] .qn-k .mn-q dd a + a { border-left-color: #3A3C2B; }
 .qn-b li a, .qn-nat li a { display: block; padding: 7px 10px; border-radius: 9px; color: inherit; text-decoration: none; line-height: 1.4; }
 .qn-b li a:hover, .qn-nat li a:hover, .qn-b li a:focus-visible, .qn-nat li a:focus-visible { background: #F1F0DF; }
 .qn-nat { margin-top: 14px; }
+/* Nomsiz moddalar (masalan Konstitutsiya): «1-modda» yozuvi va matn boshi. Keng ekranda bir qatorda, tor ekranda va yon oynada yozuv ostida ikki qatorgacha. */
+.qn-b li.qm-ns a { display: grid; grid-template-columns: 7.2em minmax(0, 1fr); column-gap: 10px; align-items: baseline; }
+.qn-b li.qm-ns .qm-n { white-space: nowrap; }
+.qm-p { opacity: .78; font-size: .93em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 700px) { .qn-b li.qm-ns a { grid-template-columns: 1fr; } .qm-p { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } }
+.oq-pan-i li.qm-ns a { grid-template-columns: 1fr; }
+.oq-pan-i .qm-p { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 html[data-tema="tun"] .qm, html[data-tema="tun"] .qn-b { border-top-color: #3A3C2B; }
 html[data-tema="tun"] .qm:target { background: #2C2E1E; box-shadow: -14px 0 0 #2C2E1E, 14px 0 0 #2C2E1E; }
 html[data-tema="tun"] .qm-n { color: #E2B48C; }

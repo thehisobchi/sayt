@@ -118,7 +118,10 @@ def matn_saqla(O, lid, til, d, hajm):
         bob.append({'n': n, 'nom': (sar[-1][2] if sar else '')[:300], 'a': mods[0][1] if mods else '', 'b': mods[-1][1] if mods else ''})
         for x in b:
             if x[0] == 's': mund.append(['s', x[1], x[2], n])
-            elif x[0] == 'm' and x[1]: mund.append(['m', x[1], x[2], n])
+            elif x[0] == 'm' and x[1]:
+                # nomsiz modda: mundarijada yolg'iz raqam qolmasligi uchun matnining birinchi xatboshisi ham beriladi (sayt uni qisqartirib ko'rsatadi)
+                bx = next((p for p in (x[4] if len(x) > 4 else []) if p and not str(p).startswith('<table')), '')
+                mund.append(['m', x[1], x[2], n] + ([str(bx)[:400]] if not str(x[2] or '').strip() and bx else []))
         matn_yoz(matn_yol(O, lid, til)[:-8] + f'-{n}.json.gz', {'id': lid, 'til': til, 'n': n, 'qismlar': b})
     matn_yoz(matn_yol(O, lid, til), dict(d, qismlar=[], bob=bob, mund=mund))
     return len(bl)
