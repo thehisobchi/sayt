@@ -7,14 +7,14 @@
   var HT = document.documentElement, ST = HT.getAttribute('data-til') || 'yn'; if (ST === 'uz') ST = 'yn';
   var T = {
     uz: { izla: 'Viloyat, şahar yoki tuman nomi', shahar: 'Şaharlar', tuman: 'Tumanlar', vh: 'Hokimlik sahifasi', gov: 'Rasmiy sayti', tanla: 'Hududni tanlang — şahar va tumanlari oçiladi.',
-          sayt: 'Hokimlik sayti', tel: 'Telefon', email: 'Elektron poçta', manzil: 'Manzil', qabul: 'Qabul kuni', hokim: 'Hokim', kod: 'MHOBT kodi', yoq: 'Heç narsa topilmadi.', xarita: 'Özbekiston hududlari xaritasi',
-          kutish: 'Hokimlik ma’lumoti rasmiy manbadan olinmoqda.', rasmiy: 'gov.uz — şahar va tuman hokimliklari', sh: 'şahar', tm: 'tuman', manba: 'Manba: Milliy statistika qömitasi (MHOBT tasniflagiçi) va gov.uz. Yangilangan:', xato: 'Röyxat yuklanmadi. Sahifani yangilab köring.', hsana: 'Hokimliklar ma’lumoti:', xm: 'Xarita çegaralari: @svg-maps (CC BY 4.0), taxminiy.', tarkib: 'tarkibida' },
+          sayt: 'Hokimlik sayti', tel: 'Telefon', email: 'Elektron poçta', manzil: 'Manzil', qabul: 'Qabul kuni', hokim: 'Hokim', kod: 'MHOBT kodi', yoq: 'Heç narsa topilmadi.', xarita: 'Özbekiston hududlari xaritasi', ttan: 'Şahar yoki tumanni tanlang — hokimligi oçiladi.', tyoq: 'Xaritada çegarasi yöq (2020-yildan keyin tuzilgan yoki manbada yöq), röyxatda bor:',
+          kutish: 'Hokimlik ma’lumoti rasmiy manbadan olinmoqda.', rasmiy: 'gov.uz — şahar va tuman hokimliklari', sh: 'şahar', tm: 'tuman', manba: 'Manba: Milliy statistika qömitasi (MHOBT tasniflagiçi) va gov.uz. Yangilangan:', xato: 'Röyxat yuklanmadi. Sahifani yangilab köring.', hsana: 'Hokimliklar ma’lumoti:', xm: 'Xarita çegaralari taxminiy: viloyatlar — @svg-maps (CC BY 4.0); şahar va tumanlar — geoBoundaries, OCHA (CC BY 3.0 IGO), 2020-yil holati.', tarkib: 'tarkibida' },
     ru: { izla: 'Название области, города или района', shahar: 'Города', tuman: 'Районы', vh: 'Страница хокимията', gov: 'Официальный сайт', tanla: 'Выберите регион — откроются его города и районы.',
-          sayt: 'Сайт хокимията', tel: 'Телефон', email: 'Электронная почта', manzil: 'Адрес', qabul: 'День приёма', hokim: 'Хоким', kod: 'Код СОАТО', yoq: 'Ничего не найдено.', xarita: 'Карта регионов Узбекистана',
-          kutish: 'Данные хокимията загружаются из официального источника.', rasmiy: 'gov.uz — хокимияты городов и районов', sh: 'гор.', tm: 'р-н', manba: 'Источник: Национальный комитет по статистике (классификатор СОАТО) и gov.uz. Обновлено:', xato: 'Список не загрузился. Обновите страницу.', hsana: 'Данные хокимиятов:', xm: 'Границы на карте: @svg-maps (CC BY 4.0), приблизительные.', tarkib: 'в составе' },
+          sayt: 'Сайт хокимията', tel: 'Телефон', email: 'Электронная почта', manzil: 'Адрес', qabul: 'День приёма', hokim: 'Хоким', kod: 'Код СОАТО', yoq: 'Ничего не найдено.', xarita: 'Карта регионов Узбекистана', ttan: 'Выберите город или район — откроется его хокимият.', tyoq: 'Нет границ на карте (образованы после 2020 года или отсутствуют в источнике), есть в списке:',
+          kutish: 'Данные хокимията загружаются из официального источника.', rasmiy: 'gov.uz — хокимияты городов и районов', sh: 'гор.', tm: 'р-н', manba: 'Источник: Национальный комитет по статистике (классификатор СОАТО) и gov.uz. Обновлено:', xato: 'Список не загрузился. Обновите страницу.', hsana: 'Данные хокимиятов:', xm: 'Границы на карте приблизительные: области — @svg-maps (CC BY 4.0); города и районы — geoBoundaries, OCHA (CC BY 3.0 IGO), по состоянию на 2020 год.', tarkib: 'в составе' },
     en: { izla: 'Region, city or district name', shahar: 'Cities', tuman: 'Districts', vh: 'Khokimiyat page', gov: 'Official website', tanla: 'Choose a region to see its cities and districts.',
-          sayt: 'Khokimiyat website', tel: 'Phone', email: 'Email', manzil: 'Address', qabul: 'Reception day', hokim: 'Khokim', kod: 'SOATO code', yoq: 'Nothing found.', xarita: 'Map of the regions of Uzbekistan',
-          kutish: 'Khokimiyat details are being loaded from the official source.', rasmiy: 'gov.uz — city and district khokimiyats', sh: 'cities', tm: 'districts', manba: 'Source: National Statistics Committee (SOATO classifier) and gov.uz. Updated:', xato: 'The list did not load. Please refresh the page.', hsana: 'Khokimiyat details:', xm: 'Map outlines: @svg-maps (CC BY 4.0), approximate.', tarkib: 'part of' }
+          sayt: 'Khokimiyat website', tel: 'Phone', email: 'Email', manzil: 'Address', qabul: 'Reception day', hokim: 'Khokim', kod: 'SOATO code', yoq: 'Nothing found.', xarita: 'Map of the regions of Uzbekistan', ttan: 'Choose a city or district to see its khokimiyat.', tyoq: 'No outline on the map (formed after 2020 or missing from the source), listed below:',
+          kutish: 'Khokimiyat details are being loaded from the official source.', rasmiy: 'gov.uz — city and district khokimiyats', sh: 'cities', tm: 'districts', manba: 'Source: National Statistics Committee (SOATO classifier) and gov.uz. Updated:', xato: 'The list did not load. Please refresh the page.', hsana: 'Khokimiyat details:', xm: 'Map outlines are approximate: regions — @svg-maps (CC BY 4.0); cities and districts — geoBoundaries, OCHA (CC BY 3.0 IGO), as of 2020.', tarkib: 'part of' }
   }[ST === 'ru' ? 'ru' : ST === 'en' ? 'en' : 'uz'];
   // yozuv: rasmiy lotin → yangi alifbo (ö, ğ, ş, ç) yoki kirill (saytning umumiy o'girgichi); ism va manzillar rasmiy manbadagidek
   function yn(s) { return String(s).replace(/O[‘ʻ']/g, 'Ö').replace(/o[‘ʻ']/g, 'ö').replace(/G[‘ʻ']/g, 'Ğ').replace(/g[‘ʻ']/g, 'ğ').replace(/Sh/g, 'Ş').replace(/sh/g, 'ş').replace(/Ch/g, 'Ç').replace(/ch/g, 'ç'); }
@@ -56,6 +56,34 @@
     d.appendChild(dl);
     return d;
   }
+  // ---- viloyat ichidagi shahar va tumanlar xaritasi (chegaralar: /hudud-tuman.json — bir marta, kerak bo'lganda yuklanadi)
+  var TX = null, txKut = null;
+  function txOl() { if (TX) return Promise.resolve(TX); if (!txKut) txKut = fetch('/hudud-tuman.json', { credentials: 'omit' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { TX = j; return j; }).catch(function () { txKut = null; return null; }); return txKut; }
+  function bid(b) { return 'hd-' + (b.kod || sodda(b.uz).replace(/\s/g, '-')); }
+  function birlikOch(b) { var e = document.getElementById(bid(b)); if (!e) return; Array.prototype.forEach.call(panel.querySelectorAll('.hd-b.hd-yon'), function (x) { x.classList.remove('hd-yon'); }); e.open = true; e.classList.add('hd-yon'); e.scrollIntoView({ block: 'center', behavior: 'instant' }); try { history.replaceState(null, '', '#' + bid(b).slice(3)); } catch (x) {} }
+  function tumanXarita(v, joy) {
+    txOl().then(function (j) {
+      if (!j || !j.v || !j.v[v.kod] || tanlangan !== v) return;
+      var d = j.v[v.kod], ch = Math.round(Math.max(d.w, d.h) * 0.03), s0 = sv('svg', { viewBox: [-ch, -ch, d.w + 2 * ch, d.h + 2 * ch].join(' '), 'class': 'hd-svg hd-tsvg', role: 'group', 'aria-label': nom(v) }), g = sv('g', {}), yoz = sv('g', { 'class': 'hd-yz hd-tyz', 'aria-hidden': 'true' });
+      var ms = el('p', 'hd-ms', yz(T.ttan)), bor = {}, fs = Math.max(d.w, d.h) / 46;
+      d.b.slice().sort(function (a, b2) { return (b2.q[2] - b2.q[0]) * (b2.q[3] - b2.q[1]) - (a.q[2] - a.q[0]) * (a.q[3] - a.q[1]); }).forEach(function (x) {   // kattalari avval — kichik shaharlar ustida qoladi
+        var b = v.birliklar.filter(function (q) { return q.kod === x.k; })[0]; if (!b) return; bor[x.k] = 1;
+        var p = sv('path', { d: x.d, 'class': 'hd-h hd-t' + (b.tur === 'shahar' ? ' hd-tsh' : ''), tabindex: '0', role: 'button', 'aria-label': nom(b), 'data-b': x.k });
+        var tt = sv('title', {}); tt.textContent = nom(b); p.appendChild(tt);
+        var tanla = function () { Array.prototype.forEach.call(g.querySelectorAll('.on'), function (e) { e.classList.remove('on'); }); p.classList.add('on'); birlikOch(b); };
+        p.addEventListener('click', tanla); p.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tanla(); } });
+        p.addEventListener('mouseenter', function () { ms.textContent = nom(b); }); p.addEventListener('focus', function () { ms.textContent = nom(b); });
+        g.appendChild(p);
+        var qn = nom(b).replace(/\s+(tumani|шаҳри|тумани|şahri|shahri|district|city)$/i, '').replace(/\s+район$/i, '').replace(/^Город\s+/i, ''), w = x.q[2] - x.q[0], hh = x.q[3] - x.q[1];
+        if (w > qn.length * fs * 0.6 && hh > fs * 1.6) { var t1 = sv('text', { x: (x.q[0] + x.q[2]) / 2, y: (x.q[1] + x.q[3]) / 2 + fs * 0.35, 'text-anchor': 'middle' }); t1.style.fontSize = fs.toFixed(1) + 'px'; t1.textContent = qn; yoz.appendChild(t1); }
+      });
+      s0.appendChild(g); s0.appendChild(yoz); s0.addEventListener('mouseleave', function () { ms.textContent = yz(T.ttan); });
+      joy.appendChild(s0); joy.appendChild(ms);
+      var yoq = v.birliklar.filter(function (b) { return b.kod && !bor[b.kod] && !b.ota; });
+      if (yoq.length) joy.appendChild(el('p', 'hd-tn', yz(T.tyoq) + ' ' + yoq.map(nom).join(', ') + '.'));
+      joy.classList.add('bor');
+    });
+  }
   function och(v, birlikId) {
     tanlangan = v; Array.prototype.forEach.call(quti.querySelectorAll('[data-kod]'), function (b) { var on = b.getAttribute('data-kod') === v.kod; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
     panel.textContent = '';
@@ -67,6 +95,7 @@
     if (idora[v.idora]) { var a = el('a', 'hd-l', yz(T.vh) + ' →'); a.href = idora[v.idora]; hav.appendChild(a); }
     var g = havola('https://gov.uz/oz/' + v.slug, yz(T.gov) + ' ↗'); if (g) { g.className = 'hd-l'; hav.appendChild(g); }
     bosh.appendChild(h); bosh.appendChild(el('p', 'hd-ps', sonlar(v))); bosh.appendChild(hav); panel.appendChild(bosh);
+    var tx = el('div', 'hd-tx'); panel.appendChild(tx); tumanXarita(v, tx);
     var ust = el('div', 'hd-us');
     [['shahar', T.shahar], ['tuman', T.tuman]].forEach(function (q) {
       var r = v.birliklar.filter(function (b) { return b.tur === q[0] && !b.ota; }); if (!r.length) return;

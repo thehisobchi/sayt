@@ -396,8 +396,16 @@ try:
     _xr = open(os.path.join(ild, 'hudud-xarita.js'), encoding='utf-8').read(); _xj = json.loads(_xr[_xr.index('window.TH_XARITA=') + 17:_xr.rindex(';')])
     for _v in _hd['viloyatlar']:
         if _v['kod'] not in _xj['h'] or len(_xj['h'][_v['kod']]['d']) < 50: x('hudud-xarita.js: xaritada hudud yo\'q — ' + _v['uz'])
+    # tumanlar xaritasi (2026-12-25, Bratan: «viloyat ichi ham xaritadek bo'lsin»): 14 hududning hammasida shakllar bor, har shakl ro'yxatdagi birlikka bog'langan
+    _tx = json.load(open(os.path.join(ild, 'hudud-tuman.json'), encoding='utf-8')); _kodlar = {b.get('kod') for b in _hb}
+    for _v in _hd['viloyatlar']:
+        _s = (_tx['v'].get(_v['kod']) or {}).get('b') or []
+        if len(_s) < len([b for b in _v['birliklar'] if not b.get('ota')]) * 0.6: x('hudud-tuman.json: %s — shakllar kam (%d ta)' % (_v['uz'], len(_s)))
+        for _q in _s:
+            if _q['k'] not in _kodlar: x('hudud-tuman.json: ro\'yxatda yo\'q birlikka bog\'langan shakl — ' + str(_q['k']))
+            if len(_q['d']) < 20: x('hudud-tuman.json: buzuq shakl — ' + str(_q['k']))
     _hjs = open(os.path.join(ild, 'hududlar.js'), encoding='utf-8').read()
-    for _q, _n in (("sv('path', { d: h.d })", 'hududlar xaritada shakl bilan chizilmayapti'), ("p.addEventListener('keydown'", 'xaritadagi hududni klaviatura bilan tanlab bo\'lmaydi'), ('innerHTML', None)):
+    for _q, _n in (("sv('path', { d: h.d })", 'hududlar xaritada shakl bilan chizilmayapti'), ('function tumanXarita', 'viloyat ichidagi tumanlar xaritasi yo\'q'), ("p.addEventListener('keydown'", 'xaritadagi hududni klaviatura bilan tanlab bo\'lmaydi'), ('innerHTML', None)):
         if _n is None:
             if _q in _hjs: x('hududlar.js: innerHTML ishlatilgan — tashqi manbadan kelgan matn faqat textContent bilan qo\'yiladi')
         elif _q not in _hjs: x('hududlar.js: ' + _n)
