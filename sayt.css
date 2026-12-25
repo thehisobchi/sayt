@@ -1957,7 +1957,8 @@ html[data-tema="tun"] .qn-k .mn-q dd a + a { border-left-color: #3A3C2B; }
    chapdan tekis; imzo — o'ngda; hujjat turi — markazda; rekvizit va izoh — xatboshisiz. Modda sarlavhasi — chapda, qalin. */
 .qn-matn .qn-s { text-align: center; text-wrap: balance; }
 .qn-matn .qn-s1, .qn-matn .qn-s2 { text-transform: none; margin-top: 34px; }
-.qn-matn > p, .qm > p { text-indent: 1.7em; margin: 0 0 7px; line-height: 1.62; text-wrap: pretty; }
+/* 2026-12-26 (Bratan): hujjat matni ikki chetga tekislanadi (rasmiy hujjat ko'rinishi); oxirgi qator chapdan. */
+.qn-matn > p, .qm > p { text-indent: 1.7em; margin: 0 0 7px; line-height: 1.62; text-wrap: pretty; text-align: justify; text-justify: inter-word; hyphens: auto; }
 /* ikki chetga tekislash ishlatilmaydi: o'zbekcha so'zlar uzun, brauzer bo'g'in ko'chirmaydi — so'zlar orasi ochilib ketadi (2026-12-25, ekranda ko'rildi) */
 .qn-matn > p.qt-i { text-indent: 0; text-align: right; font-weight: 600; margin: 16px 0 4px; }
 .qn-matn > p.qt-r { text-indent: 0; text-align: left; opacity: .85; margin-top: 10px; }
@@ -1986,7 +1987,8 @@ main:has(.qn-matn) h1, main:has(#hm-mund) h1 { margin-left: auto; margin-right: 
 .kb.matn > h1, .kb.matn > .izoh, .kb.matn > h2 { text-align: center; text-wrap: balance; }
 .kb.matn > h1 { margin-left: auto; margin-right: auto; }
 .kb.matn > h2 { margin-top: 36px; }
-.kb.matn > p:not(.izoh) { text-indent: 1.7em; text-wrap: pretty; }
+.kb.matn > p:not(.izoh) { text-indent: 1.7em; text-wrap: pretty; text-align: justify; text-justify: inter-word; hyphens: auto; }
+.kb.matn > ul > li, .kb.matn > ol > li { text-align: justify; }
 /* Shaxsiy javon: davom ettirish, xatcho'plar, yaqinda o'qilganlar */
 .oq-dav { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin: 14px 0 0; padding: 9px 8px 9px 14px; border: 1px solid #D9D5BF; border-radius: 12px; background: #FDFCF4; font-size: .95rem; line-height: 1.4; }
 .oq-dav a { font-weight: 600; color: inherit; text-underline-offset: 4px; }

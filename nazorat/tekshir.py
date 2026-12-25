@@ -375,7 +375,9 @@ try:
     for _q, _n in (('.kb.matn > h1, .kb.matn > .izoh, .kb.matn > h2 { text-align: center', 'oferta va siyosat sarlavhalari markazda emas'), ('.qn-matn .qn-s { text-align: center', 'qonun matnida bo\'lim/bob sarlavhalari markazda emas'),
                    ('.qn-matn > p, .qm > p { text-indent:', 'qonun matnida xatboshi (birinchi qator ichkariga) yo\'q'), ('main:has(.qn-matn) h1', 'hujjat nomi markazda emas')):
         if _q not in _cj: x('sayt.css: matn joylashuvi qoidasi buzilgan — ' + _n)
-    if re.search(r'\.qn-matn[^{]*\{[^}]*text-align:\s*justify', _cj) or re.search(r'\.qm[^{]*\{[^}]*text-align:\s*justify', _cj): x('sayt.css: qonun matni ikki chetga tekislangan — so\'zlar orasi ochilib ketadi, chapdan tekis bo\'lishi kerak')
+    # 2026-12-26 (Bratan): hujjat matni IKKI CHETGA tekislanadi (25.12 dagi «chapdan» qoidasi bekor qilindi)
+    if not re.search(r'\.qn-matn > p, \.qm > p \{[^}]*text-align:\s*justify', _cj): x('sayt.css: qonun matni ikki chetga tekislanmagan (justify yo\'q)')
+    if not re.search(r'\.kb\.matn > p:not\(\.izoh\) \{[^}]*text-align:\s*justify', _cj): x('sayt.css: oferta va siyosat matni ikki chetga tekislanmagan (justify yo\'q)')
     for _f in ('oferta.html', 'hamkor-oferta.html', 'maxfiylik.html'):
         if 'class="ich kb matn"' not in open(os.path.join(ild, _f), encoding='utf-8').read(): x(_f + ': hujjat sahifasi «matn» qolipida emas — sarlavhalari markazga tushmaydi')
 except Exception as _e: OGOH.append('matn joylashuvi nazorati ishlamadi: %s' % str(_e)[:80])
