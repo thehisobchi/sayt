@@ -1680,8 +1680,8 @@ html[data-tema="tun"] .mn-fl2 { background: #222419; box-shadow: 0 0 0 1px #3A3C
 .mn-bh { margin-top: 14px; }
 /* Bosh sahifa: 5 ta bo'lim — ixchamroq plitalar (Bratan, 2026-12-22) */
 @media (min-width: 1101px) {
-  .es-r { grid-template-columns: repeat(5, 1fr); gap: 14px; }
-  .es-k { min-height: 212px; padding: 20px 20px 18px; border-radius: 18px; }
+  .es-r { grid-template-columns: repeat(3, 1fr); gap: 14px; }   /* 6 ta bo'lim: 3 × 2 (Qonunchilik qo'shildi, 2026-12-25) */
+  .es-k { min-height: 190px; padding: 20px 20px 18px; border-radius: 18px; }
   .es-ik:has(svg.ik), .es-ik svg.ik { width: 52px; height: 52px; border-radius: 14px; }
   .es-ik { margin-bottom: 18px; }
   .es-n { font-size: 19.5px; margin-bottom: 8px; }
@@ -1984,6 +1984,37 @@ html[data-tema="tun"] .qn-qr { background: #22241A; border-color: #3A3C2B; }
 .qn-ym > summary { cursor: pointer; padding: 12px 16px; font-weight: 600; }
 .qn-ym > .qn-mund { margin: 0; padding: 0 12px 10px; }
 html[data-tema="tun"] .qn-ym { background: #22241A; border-color: #3A3C2B; }
+/* O'qish paneli (qonun.js): hujjat sahifalarida doim ko'rinib turadigan boshqaruv — mundarija, hujjat ichida qidirish, avvalgi joyga qaytish (2026-12-25) */
+.oq-bar { position: sticky; top: var(--oq-top, 0px); z-index: 4; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px -10px 6px; padding: 8px 10px; background: rgba(247,246,240,.96); backdrop-filter: blur(8px); border: 1px solid #D9D5BF; border-radius: 14px; }
+.oq-t { font: inherit; font-size: .92rem; font-weight: 500; color: inherit; background: #FDFCF4; border: 1px solid #D9D5BF; border-radius: 10px; padding: 8px 12px; cursor: pointer; white-space: nowrap; }
+.oq-t:hover, .oq-t:focus-visible { border-color: var(--z); }
+.oq-t[disabled] { opacity: .45; cursor: default; }
+.oq-t.oq-asos { background: var(--z); color: var(--s); border-color: var(--z); }
+.oq-iz { flex: 1 1 220px; display: flex; gap: 6px; align-items: center; min-width: 0; }
+.oq-iz input { flex: 1 1 auto; min-width: 0; font: inherit; font-size: .95rem; padding: 8px 12px; border: 1px solid #D9D5BF; border-radius: 10px; background: #FFFEF8; color: inherit; }
+.oq-son { font-size: .86rem; opacity: .75; white-space: nowrap; font-variant-numeric: tabular-nums; min-width: 4.2em; text-align: center; }
+.oq-pan { position: fixed; top: 0; bottom: 0; left: 0; width: min(380px, 88vw); z-index: 30; background: #FBFAF2; border-right: 1px solid #D9D5BF; box-shadow: 8px 0 30px rgba(40,40,20,.14); display: flex; flex-direction: column; transform: translateX(-102%); transition: transform .18s ease; }
+.oq-pan.och { transform: none; }
+.oq-pan-b { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; border-bottom: 1px solid #E2DEC9; font-weight: 600; }
+.oq-pan-i { overflow: auto; padding: 8px 10px 24px; overscroll-behavior: contain; }
+.oq-pan-i .qn-b { border-top: 0; padding: 6px 0; }
+.oq-pan-i a.oq-j { background: #F1F0DF; font-weight: 600; }
+.oq-suz { position: fixed; right: 18px; bottom: 18px; z-index: 6; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
+.oq-suz .oq-t { box-shadow: 0 6px 20px rgba(40,40,20,.18); }
+.oq-xabar { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 40; background: #2B2C1B; color: #F3EFD9; padding: 9px 16px; border-radius: 10px; font-size: .9rem; }
+.qm-h .qm-n { cursor: pointer; }
+.qn-matn { font-size: calc(1rem * var(--oq-shrift, 1)); }
+::highlight(oq) { background: #FFE58A; color: #1E1E12; }
+::highlight(oq-j) { background: #F2A33A; color: #1E1E12; }
+@media (max-width: 700px) { .oq-bar { margin-left: -6px; margin-right: -6px; } .oq-yoz { display: none; } }
+@media (prefers-reduced-motion: reduce) { .oq-pan { transition: none; } }
+html[data-tema="tun"] .oq-bar { background: rgba(30,31,22,.96); border-color: #3A3C2B; }
+html[data-tema="tun"] .oq-t, html[data-tema="tun"] .oq-iz input { background: #26281C; border-color: #3A3C2B; }
+html[data-tema="tun"] .oq-t.oq-asos { background: #C3C67F; color: #1E1E12; border-color: #C3C67F; }
+html[data-tema="tun"] .oq-pan { background: #1F2017; border-right-color: #3A3C2B; }
+html[data-tema="tun"] .oq-pan-b { border-bottom-color: #3A3C2B; }
+html[data-tema="tun"] .oq-pan-i a.oq-j { background: #2C2E1E; }
+@media (min-width: 1100px) { html.oq-dock body { padding-left: min(380px, 30vw); } .oq-pan { width: min(380px, 30vw); box-shadow: none; } }
 /* TUN:BOSH — avtomatik, qo'lda o'zgartirmang (tun_yasa.py) */
 html[data-tema="tun"] header.bosh { background: #5C5E28; }
 html[data-tema="tun"] .qidir input { background: #222419; }
@@ -2307,6 +2338,13 @@ html[data-tema="tun"] .qn-nat li a:focus-visible { background: #2A2C1F; }
 html[data-tema="tun"] .ql-l li { border-top: 1px solid #3A3C2B; }
 html[data-tema="tun"] .qn-qr { border: 1px solid #3A3C2B; }
 html[data-tema="tun"] .qn-ym { border: 1px solid #3A3C2B; }
+html[data-tema="tun"] .oq-bar { border: 1px solid #3A3C2B; }
+html[data-tema="tun"] .oq-t { border: 1px solid #3A3C2B; }
+html[data-tema="tun"] .oq-iz input { border: 1px solid #3A3C2B; }
+html[data-tema="tun"] .oq-pan { border-right: 1px solid #3A3C2B; }
+html[data-tema="tun"] .oq-pan-b { border-bottom: 1px solid #3A3C2B; }
+html[data-tema="tun"] ::highlight(oq) { color: #ECE8D4; }
+html[data-tema="tun"] ::highlight(oq-j) { color: #ECE8D4; }
 html[data-tema="tun"] { color-scheme: dark; --f: #17180E; --m: #ECE8D4; --ch: #3A3C2B; --z: #C3C67F; --zt: #D3D691; }
 html[data-tema="tun"] body { background: #17180E; color: #ECE8D4; }
 html[data-tema="tun"] .bs5-pt { background: #C3C67F; color: #17180E; }

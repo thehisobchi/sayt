@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # THE HISOBCHI — HUJJAT ROBOTI (2026-12-24). Prezident farmonlari va qarorlari, Vazirlar Mahkamasi qarorlarining amaldagi TO'LIQ rasmiy matnini
 # lex.uz dan oladi va alohida ma'lumot omboriga (github.com/thehisobchi/hujjat-matn) siqilgan holda yozadi. Sahifalarni server yig'adi
-# (kabinet/hujjat.js → hujjat.thehisobchi.uz), shuning uchun hajm chegarasi yo'q. Hech kimning ishtirokisiz ishlaydi (o'sha ombordagi GitHub Actions).
+# (kabinet/hujjat.js → qonun.thehisobchi.uz), shuning uchun hajm chegarasi yo'q. Hech kimning ishtirokisiz ishlaydi (o'sha ombordagi GitHub Actions).
 # Xavfsizlik va sifat qoidalari:
 #   - faqat https://lex.uz dan o'qiladi; matn ichidagi teglar tozalanadi (nazorat/qonun/lexoqi.py: skript va atributlar o'tmaydi);
 #   - matn O'ZGARTIRILMAYDI; bo'sh yoki keskin qisqargan matn yozilmaydi — eski nusxa qoladi;
@@ -17,11 +17,15 @@ UA = {'User-Agent': 'Mozilla/5.0 (compatible; THE HISOBCHI qonunchilik; +https:/
 CTX = ssl.create_default_context()
 OCH = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()), urllib.request.HTTPSHandler(context=CTX))
 # tur: lex.uz izlash sharti (amaldagi, yaxlit hujjatlar) va nomi
+# 2026-12-25: Konstitutsiya, kodekslar va qonunlar ham shu yerda — lex.uz dan olinadigan hamma hujjat bitta joyda (qonun.thehisobchi.uz).
 TUR = {
- 'farmon': ('&form_id=3973', 'Prezident farmonlari'),
- 'pq':     ('&form_id=3972&fbody_id=19123', 'Prezident qarorlari'),
- 'vmq':    ('&form_id=3972&fbody_id=819', 'Vazirlar Mahkamasi qarorlari'),
+ 'kodeks': (['&form_id=4131', '&form_id=3964'], 'Konstitutsiya va kodekslar'),
+ 'qonun':  (['&form_id=3968'], 'Qonunlar'),
+ 'farmon': (['&form_id=3973'], 'Prezident farmonlari'),
+ 'pq':     (['&form_id=3972&fbody_id=19123'], 'Prezident qarorlari'),
+ 'vmq':    (['&form_id=3972&fbody_id=819'], 'Vazirlar Mahkamasi qarorlari'),
 }
+KATTA = 300000   # shundan katta hujjat (kodekslar) boblarga bo'lib saqlanadi: sahifa server tomonda tez yig'ilishi uchun
 QTIL = {'yn': ('uz', 4), 'oz': ('uz', 3), 'ru': ('ru', 1)}
 TILLAR = ['yn', 'oz', 'ru']
 SATR = re.compile(r'<tr class="dd-table__main-item">(.*?)</tr>', re.S)
@@ -64,18 +68,59 @@ def yashirin(sah):
 
 def yil_ol(tur, til, y, ogoh):
     """Bitta tur, til va yil: [(lex id, nom, belgi)] — hamma sahifalari bilan (lex.uz har sahifada 20 ta beradi, keyingisi — «Keyingisi» tugmasi)."""
-    pre, lang = QTIL[til]; url = f'https://lex.uz/{pre}/search/all?lang={lang}&status=Y&minor=N{TUR[tur][0]}&fyear={y}'
-    sah = ol(url); time.sleep(1); r = satrlar(sah); hammasi = list(r); korilgan = {x[0] for x in r}
-    for _ in range(60):   # 1200 tagacha
-        if len(r) < 20: break
-        f = yashirin(sah)
-        if '__VIEWSTATE' not in f: ogoh.append(f"ro'yxat: {tur} {y} ({til}) — keyingi sahifa ochilmadi, to'liq bo'lmasligi mumkin"); break
-        f['__EVENTTARGET'] = 'ucFoundActsControl$LinkButton1'; f['__EVENTARGUMENT'] = ''
-        sah = ol(url, tana=urllib.parse.urlencode(f).encode()); time.sleep(1); r = satrlar(sah)
-        yangi = [x for x in r if x[0] not in korilgan]
-        if not yangi: break
-        hammasi += yangi; korilgan |= {x[0] for x in yangi}
+    pre, lang = QTIL[til]; hammasi = []; korilgan = set()
+    for shart in TUR[tur][0]:
+        url = f'https://lex.uz/{pre}/search/all?lang={lang}&status=Y&minor=N{shart}&fyear={y}'
+        sah = ol(url); time.sleep(1); r = satrlar(sah)
+        hammasi += [x for x in r if x[0] not in korilgan]; korilgan |= {x[0] for x in r}
+        for _ in range(60):   # 1200 tagacha
+            if len(r) < 20: break
+            f = yashirin(sah)
+            if '__VIEWSTATE' not in f: ogoh.append(f"ro'yxat: {tur} {y} ({til}) — keyingi sahifa ochilmadi, to'liq bo'lmasligi mumkin"); break
+            f['__EVENTTARGET'] = 'ucFoundActsControl$LinkButton1'; f['__EVENTARGUMENT'] = ''
+            sah = ol(url, tana=urllib.parse.urlencode(f).encode()); time.sleep(1); r = satrlar(sah)
+            yangi = [x for x in r if x[0] not in korilgan]
+            if not yangi: break
+            hammasi += yangi; korilgan |= {x[0] for x in yangi}
     return hammasi
+
+
+def bolaklar(q):
+    """Katta hujjat qismlarini boblarga bo'ladi: har bir bob (3-daraja) — alohida; bob bo'lmasa bo'lim, u ham bo'lmasa 30 moddadan."""
+    dar = {x[1] for x in q if x[0] == 's'}; chegara = 3 if 3 in dar else (2 if 2 in dar else None)
+    b = []; joriy = []; modbor = False; n = 0
+    for x in q:
+        yangi = (x[0] == 's' and chegara and x[1] <= chegara and modbor) or (not chegara and x[0] == 'm' and n and n % 30 == 0 and modbor)
+        if yangi: b.append(joriy); joriy = []; modbor = False
+        joriy.append(x)
+        if x[0] == 'm': modbor = True; n += 1
+    if joriy:
+        if modbor or not b: b.append(joriy)
+        else: b[-1].extend(joriy)
+    return b
+
+
+def matn_ochir(O, lid, til=None):
+    import glob
+    for t in ([til] if til else TILLAR):
+        for p in glob.glob(os.path.join(O, 'matn', '%02d' % (int(lid) % 100), f'{lid}-{t}*.json.gz')):
+            if re.fullmatch(rf'{lid}-{t}(-\d+)?\.json\.gz', os.path.basename(p)): os.remove(p)
+
+
+def matn_saqla(O, lid, til, d, hajm):
+    """Kichik hujjat — bitta fayl. Katta hujjat — asosiy fayl (mundarija: 'mund', boblar: 'bob') va har bob alohida fayl (<id>-<til>-<n>.json.gz)."""
+    matn_ochir(O, lid, til)
+    if hajm <= KATTA: matn_yoz(matn_yol(O, lid, til), d); return 0
+    bl = bolaklar(d['qismlar']); mund = []; bob = []
+    for n, b in enumerate(bl, 1):
+        sar = [x for x in b if x[0] == 's']; mods = [x for x in b if x[0] == 'm' and x[1]]
+        bob.append({'n': n, 'nom': (sar[-1][2] if sar else '')[:300], 'a': mods[0][1] if mods else '', 'b': mods[-1][1] if mods else ''})
+        for x in b:
+            if x[0] == 's': mund.append(['s', x[1], x[2], n])
+            elif x[0] == 'm' and x[1]: mund.append(['m', x[1], x[2], n])
+        matn_yoz(matn_yol(O, lid, til)[:-8] + f'-{n}.json.gz', {'id': lid, 'til': til, 'n': n, 'qismlar': b})
+    matn_yoz(matn_yol(O, lid, til), dict(d, qismlar=[], bob=bob, mund=mund))
+    return len(bl)
 
 
 def j_oq(p, d=None):
@@ -100,7 +145,7 @@ def royxat(O, tur, ogoh, muddat, majbur=False):
     """royxat/<tur>/<yil>.json va royxat/<tur>/index.json. Joriy yil — kuniga bir marta, qolganlari — 30 kunda bir marta (yangilari oldin)."""
     ip = os.path.join(O, 'royxat', tur, 'index.json'); ix = j_oq(ip, {'yil': {}}); bugun = datetime.date.today(); bs = bugun.strftime('%d.%m.%Y')
     try:
-        ys = sorted({int(x) for x in re.findall(r'fyear=(\d{4})', ol(f'https://lex.uz/uz/search/all?lang=4&status=Y&minor=N{TUR[tur][0]}'))}, reverse=True); time.sleep(1)
+        ys = sorted({int(x) for x in re.findall(r'fyear=(\d{4})', ' '.join(ol(f'https://lex.uz/uz/search/all?lang=4&status=Y&minor=N{sh}') for sh in TUR[tur][0]))}, reverse=True); time.sleep(1)
     except Exception: ys = []
     if len(ys) < 5 or bugun.year not in ys: ys = sorted(set(ys) | set(range(1991, bugun.year + 1)), reverse=True)
     def eskirgan(y):
@@ -150,9 +195,7 @@ def main():
             xato.append(f"ro'yxat ({tur}): {str(e)[:140]}"); ix = j_oq(os.path.join(O, 'royxat', tur, 'index.json'), {'yil': {}}); chiqqan = []
         hp = os.path.join(O, 'holat', f'{tur}.json'); holat = j_oq(hp)
         for lid in chiqqan:   # kuchini yo'qotgan: matn va holat olib tashlanadi
-            for til in TILLAR:
-                p = matn_yol(O, lid, til)
-                if os.path.exists(p): os.remove(p)
+            matn_ochir(O, lid)
             holat.pop(str(lid), None); print(f'- kuchini yoʻqotgan, olib tashlandi: {tur} {lid}', flush=True)
         j_yoz(hp, holat)
         for y in ix['yil']:
@@ -162,7 +205,7 @@ def main():
     H = {tur: j_oq(os.path.join(O, 'holat', f'{tur}.json')) for tur in turlar}
     def sk(v): s = v['sana']; return (s[6:], s[3:5], s[:2])
     juft = [(lid, til) for lid, (tur, v) in hammasi.items() for til in TILLAR if til != 'ru' or v.get('ru')]
-    yoq = sorted([x for x in juft if x[1] not in H[hammasi[x[0]][0]].get(str(x[0]), {})], key=lambda x: (sk(hammasi[x[0]][1]), x[0], -TILLAR.index(x[1])), reverse=True)
+    yoq = sorted([x for x in juft if x[1] not in H[hammasi[x[0]][0]].get(str(x[0]), {})], key=lambda x: (-list(TUR).index(hammasi[x[0]][0]) if hammasi[x[0]][0] in ('kodeks', 'qonun') else -9, sk(hammasi[x[0]][1]), x[0], -TILLAR.index(x[1])), reverse=True)   # avval kodekslar, so'ng qonunlar, keyin qolganlari — yangilari oldin
     def tk(x): t = H[hammasi[x[0]][0]][str(x[0])][x[1]].get('tek', '01.01.2000'); return (t[6:], t[3:5], t[:2])
     bor = sorted([x for x in juft if x[1] in H[hammasi[x[0]][0]].get(str(x[0]), {}) and H[hammasi[x[0]][0]][str(x[0])][x[1]].get('tek') != bs], key=tk)
     ketma = 0; urinish = 0; saqlangan = time.time()
@@ -184,13 +227,13 @@ def main():
             if not d['qismlar']:
                 if 'lex.uz' not in sah.lower() or len(sah) < 3000: raise ValueError('sahifa ochilmadi')
                 if eski and not eski.get('matnsiz'): raise ValueError('matn bo\'sh keldi — eski nusxa saqlandi')
-                matn_yoz(matn_yol(O, lid, til), {'id': lid, 'tur': tur, 'til': til, 'nom': v['nom'].get(til) or v['nom']['yn'], 'belgi': v['belgi'].get(til) or v['belgi']['yn'], 'sana': v['sana'], 'olingan': bs, 'manba': url, 'ru': v.get('ru'), 'tahrir': '', 'qismlar': [], 'matnsiz': 1})
+                matn_ochir(O, lid, til); matn_yoz(matn_yol(O, lid, til), {'id': lid, 'tur': tur, 'til': til, 'nom': v['nom'].get(til) or v['nom']['yn'], 'belgi': v['belgi'].get(til) or v['belgi']['yn'], 'sana': v['sana'], 'olingan': bs, 'manba': url, 'ru': v.get('ru'), 'tahrir': '', 'qismlar': [], 'matnsiz': 1})
                 hs[til] = {'tahrir': '', 'tek': bs, 'matnsiz': 1, 'oq': ''}; ketma = 0; matnsiz += 1; continue
             hajm = sum(len(json.dumps(x, ensure_ascii=False)) for x in d['qismlar'])
             if eski and not eski.get('matnsiz') and hajm < eski.get('hajm', 0) * 0.5: raise ValueError(f"matn keskin qisqardi: {eski.get('hajm')} → {hajm}")
             d.update({'id': lid, 'tur': tur, 'til': til, 'nom': v['nom'].get(til) or v['nom']['yn'], 'belgi': v['belgi'].get(til) or v['belgi']['yn'], 'sana': v['sana'], 'olingan': bs, 'manba': url, 'ru': v.get('ru'), 'oq': lexoqi.NUSXA})
-            matn_yoz(matn_yol(O, lid, til), d)
-            hs[til] = {'tahrir': d['tahrir'], 'tek': bs, 'olingan': bs, 'hajm': hajm, 'modda': sum(1 for x in d['qismlar'] if x[0] == 'm'), 'oq': lexoqi.NUSXA}
+            nb = matn_saqla(O, lid, til, d, hajm)
+            hs[til] = {'tahrir': d['tahrir'], 'tek': bs, 'olingan': bs, 'hajm': hajm, 'bob': nb, 'modda': sum(1 for x in d['qismlar'] if x[0] == 'm'), 'oq': lexoqi.NUSXA}
             yangi += 1; ketma = 0
             if yangi % 25 == 0: print(f'+ {yangi} ta matn olindi (oxirgisi: {tur} {lid}/{til})', flush=True)
         except Exception as e:
@@ -209,7 +252,9 @@ def main():
                 iz.append([v['id'], v['sana'], v['nom']['yn'], v['nom'].get('oz') or '', v['nom'].get('ru') or '', re.sub(r'-son$', '', rq.group(1)) if rq else '', t])
                 jami += 1; jami_bor += 1 if 'l' in t else 0
                 for c, px in (('l', ''), ('k', 'oz/'), ('r', 'ru/')):
-                    if c in t: sm.append(f'<url><loc>https://hujjat.thehisobchi.uz/{px}{v["id"]}</loc></url>')
+                    if c in t: sm.append(f'<url><loc>https://qonun.thehisobchi.uz/{px}{v["id"]}</loc></url>')
+                    if c in t:   # boblarga bo'lingan katta hujjat: har bob — alohida sahifa
+                        for nb in range(1, (hs.get({'l': 'yn', 'k': 'oz', 'r': 'ru'}[c]) or {}).get('bob', 0) + 1): sm.append(f'<url><loc>https://qonun.thehisobchi.uz/{px}{v["id"]}/{nb}</loc></url>')
         j_yoz(os.path.join(O, 'izla', f'{tur}.json'), iz)
         os.makedirs(os.path.join(O, 'sitemap'), exist_ok=True)
         open(os.path.join(O, 'sitemap', f'{tur}.xml'), 'w', encoding='utf-8', newline='\n').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + '\n'.join(sm) + '\n</urlset>\n')

@@ -47,3 +47,132 @@
   }
   q.addEventListener('input', function () { clearTimeout(vaqt); vaqt = setTimeout(chiz, 120); });
 })();
+/* ---------------------------------------------------------------- O'QISH PANELI (2026-12-25) ----------------------------------------------------------------
+   Hujjat matni bor har sahifada (kodeks bobi, qonun, farmon, qaror): doim ko'rinib turadigan panel —
+   «Mundarija» (yon oyna), hujjat ichida qidirish (topilganlar bo'yalib turadi, oldingi/keyingi), «Avvalgi joyga» (moddaga o'tgach bir bosishda qaytish),
+   «Yuqoriga», harf o'lchami, modda raqamini bosib havolasini nusxalash. Sahifa mazmuni o'zgartirilmaydi; yozuvlar DOM ga faqat textContent orqali qo'yiladi. */
+(function () {
+  var matn = document.querySelector('.qn-matn'); if (!matn) return;
+  var til = (location.pathname.match(/^\/(oz|ru|en)\//) || [0, ''])[1];
+  var T = {
+    '': { mund: 'Mundarija', izla: 'Hujjat içida qidiriş', oldin: 'Oldingi', keyin: 'Keyingi', qayt: '← Avvalgi joyga', yuq: '↑ Yuqoriga', yop: 'Yopiş', hav: 'Havola nusxalandi', yoq: 'topilmadi', tol: 'Töliq mundarija', kich: 'Harfni kiçraytiriş', kat: 'Harfni kattalaştiriş' },
+    oz: { mund: 'Мундарижа', izla: 'Ҳужжат ичида қидириш', oldin: 'Олдинги', keyin: 'Кейинги', qayt: '← Аввалги жойга', yuq: '↑ Юқорига', yop: 'Ёпиш', hav: 'Ҳавола нусхаланди', yoq: 'топилмади', tol: 'Тўлиқ мундарижа', kich: 'Ҳарфни кичрайтириш', kat: 'Ҳарфни катталаштириш' },
+    ru: { mund: 'Оглавление', izla: 'Поиск в документе', oldin: 'Назад', keyin: 'Далее', qayt: '← Вернуться', yuq: '↑ Наверх', yop: 'Закрыть', hav: 'Ссылка скопирована', yoq: 'не найдено', tol: 'Полное оглавление', kich: 'Уменьшить шрифт', kat: 'Увеличить шрифт' },
+    en: { mund: 'Contents', izla: 'Search in document', oldin: 'Previous', keyin: 'Next', qayt: '← Back to where I was', yuq: '↑ Top', yop: 'Close', hav: 'Link copied', yoq: 'not found', tol: 'Full contents', kich: 'Smaller text', kat: 'Larger text' }
+  }[til];
+  function el(teg, sinf, yozuv) { var e = document.createElement(teg); if (sinf) e.className = sinf; if (yozuv != null) e.textContent = yozuv; return e; }
+  function tugma(sinf, yozuv, nom) { var b = el('button', 'oq-t' + (sinf ? ' ' + sinf : ''), yozuv); b.type = 'button'; if (nom) b.setAttribute('aria-label', nom); return b; }
+  function sodda(s) { return String(s).toLowerCase().replace(/[ʻʼ‘’'`]/g, "'").replace(/ё/g, 'е'); }
+
+  // ---- panel
+  var bar = el('div', 'oq-bar'); bar.setAttribute('role', 'toolbar');
+  var bMund = tugma('oq-asos', '☰ ' + T.mund), iz = el('label', 'oq-iz'), inp = el('input'), son = el('span', 'oq-son'), bOld = tugma('', '↑', T.oldin), bKey = tugma('', '↓', T.keyin);
+  var bKich = tugma('oq-yoz', 'A−', T.kich), bKat = tugma('oq-yoz', 'A+', T.kat);
+  inp.type = 'search'; inp.placeholder = T.izla; inp.setAttribute('aria-label', T.izla); inp.autocomplete = 'off'; son.setAttribute('aria-live', 'polite');
+  iz.appendChild(inp); iz.appendChild(son); iz.appendChild(bOld); iz.appendChild(bKey);
+  bar.appendChild(bMund); bar.appendChild(iz); bar.appendChild(bKich); bar.appendChild(bKat);
+  var ym = document.querySelector('details.qn-ym'); (ym || matn).parentNode.insertBefore(bar, ym || matn);
+  function tepa() { var n = document.querySelector('nav.yol'), h = 0; if (n && getComputedStyle(n).position === 'sticky') h = n.getBoundingClientRect().height; document.documentElement.style.setProperty('--oq-top', Math.round(h) + 'px'); return h + bar.getBoundingClientRect().height + 10; }
+  tepa(); window.addEventListener('resize', tepa);
+
+  // ---- avvalgi joyga qaytish va yuqoriga
+  var suz = el('div', 'oq-suz'), bQayt = tugma('oq-asos', T.qayt), bYuq = tugma('', T.yuq), joylar = [];
+  bQayt.hidden = true; bYuq.hidden = true; suz.appendChild(bQayt); suz.appendChild(bYuq); document.body.appendChild(suz);
+  function eslab() { joylar.push(window.scrollY); if (joylar.length > 30) joylar.shift(); bQayt.hidden = false; }
+  function bor(e) { if (!e) return; var y = e.getBoundingClientRect().top + window.scrollY - tepa(); window.scrollTo({ top: Math.max(0, y), behavior: 'instant' }); }
+  bQayt.addEventListener('click', function () { var y = joylar.pop(); if (y != null) window.scrollTo({ top: y, behavior: 'instant' }); bQayt.hidden = !joylar.length; });
+  bYuq.addEventListener('click', function () { eslab(); window.scrollTo({ top: 0, behavior: 'instant' }); });
+  window.addEventListener('scroll', function () { bYuq.hidden = window.scrollY < 900; }, { passive: true });
+
+  // ---- mundarija (yon oyna): yaxlit hujjatda — tayyor mundarija; bob sahifasida — shu bobning moddalari va to'liq mundarijaga havola
+  var pan = el('aside', 'oq-pan'), pb = el('div', 'oq-pan-b'), pi = el('div', 'oq-pan-i'), bYop = tugma('', '✕', T.yop);
+  pan.setAttribute('aria-label', T.mund); pb.appendChild(el('span', '', T.mund)); pb.appendChild(bYop); pan.appendChild(pb); pan.appendChild(pi); document.body.appendChild(pan);
+  var tayyor = ym && ym.querySelector('.qn-mund');
+  if (tayyor) { pi.appendChild(tayyor.cloneNode(true)); ym.hidden = true; }
+  else {
+    var sec = el('section', 'qn-b'), ul = el('ul');
+    Array.prototype.forEach.call(matn.querySelectorAll('article.qm'), function (a) {
+      var h = a.querySelector('.qm-h'); if (!h || !a.id) return; var li = el('li'), l = el('a', '', h.textContent); l.href = '#' + a.id; li.appendChild(l); ul.appendChild(li);
+    });
+    var hm = document.querySelector('.qn-nav a.qn-nm');   // to'liq mundarija — navigatsiyadagi eng qisqa manzilli havola (qonun-<kalit>.html)
+    if (!hm) Array.prototype.forEach.call(document.querySelectorAll('.qn-nav a[href^="qonun-"]'), function (a) { if (!hm || a.getAttribute('href').length < hm.getAttribute('href').length) hm = a; });
+    if (hm) { var p = el('p', 'qn-bs'), l2 = el('a', '', '← ' + T.tol); l2.href = hm.getAttribute('href'); p.appendChild(l2); sec.appendChild(p); }
+    sec.appendChild(ul); pi.appendChild(sec);
+  }
+  // keng ekranda mundarija yon tomonda turadi va matnni yopmaydi (sahifa o'ngga suriladi); tor ekranda — ustidan ochiladigan oyna
+  function panel(och, jim) { pan.classList.toggle('och', och); document.documentElement.classList.toggle('oq-dock', och); bMund.setAttribute('aria-expanded', och ? 'true' : 'false'); if (och) { belgi(); if (!jim) bYop.focus(); } tepa(); }
+  if (window.innerWidth >= 1300) panel(true, true);
+  bMund.addEventListener('click', function () { panel(!pan.classList.contains('och')); });
+  bYop.addEventListener('click', function () { panel(false); bMund.focus(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && pan.classList.contains('och')) panel(false); });
+  pi.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a) return;
+    var m = document.getElementById(a.getAttribute('href').slice(1)); if (!m) return;
+    e.preventDefault(); eslab(); bor(m); history.replaceState(null, '', a.getAttribute('href')); if (window.innerWidth < 1100) panel(false); belgi();
+  });
+  function belgi() {   // mundarijada hozir o'qilayotgan modda belgilanadi; ro'yxat faqat yon oyna ichida suriladi (sahifa joyidan qimirlamaydi)
+    var arts = matn.querySelectorAll('article.qm[id]'), joriy = null, chegara = tepa() + 30;
+    for (var i = 0; i < arts.length; i++) { if (arts[i].getBoundingClientRect().top <= chegara) joriy = arts[i]; else break; }
+    Array.prototype.forEach.call(pi.querySelectorAll('a.oq-j'), function (x) { x.classList.remove('oq-j'); });
+    if (joriy) { var l = pi.querySelector('a[href="#' + joriy.id + '"]'); if (l) { l.classList.add('oq-j'); if (pan.classList.contains('och')) { var r = l.getBoundingClientRect(), k = pi.getBoundingClientRect(); if (r.top < k.top || r.bottom > k.bottom) pi.scrollTop += r.top - k.top - k.height / 3; } } }
+  }
+  var bv = 0; window.addEventListener('scroll', function () { if (!pan.classList.contains('och')) return; clearTimeout(bv); bv = setTimeout(belgi, 120); }, { passive: true });
+
+  // ---- hujjat ichida qidirish: topilganlar bo'yaladi (CSS Highlight), ↑ ↓ bilan yuriladi
+  var topilgan = [], jr = -1, HL = typeof CSS !== 'undefined' && CSS.highlights && typeof Highlight !== 'undefined';
+  function tozala() { if (HL) { CSS.highlights.delete('oq'); CSS.highlights.delete('oq-j'); } topilgan = []; jr = -1; }
+  function korsat(i, eslash) {
+    if (!topilgan.length) return; jr = (i + topilgan.length) % topilgan.length; var r = topilgan[jr];
+    if (HL) CSS.highlights.set('oq-j', new Highlight(r));
+    if (eslash) eslab();
+    var y = r.getBoundingClientRect().top + window.scrollY - tepa() - window.innerHeight * 0.2; window.scrollTo({ top: Math.max(0, y), behavior: 'instant' });
+    son.textContent = (jr + 1) + ' / ' + topilgan.length;
+  }
+  function qidir() {
+    tozala(); var s = sodda(inp.value.trim()); if (s.length < 2) { son.textContent = ''; bOld.disabled = bKey.disabled = true; return; }
+    var w = document.createTreeWalker(matn, NodeFilter.SHOW_TEXT), n;
+    while ((n = w.nextNode()) && topilgan.length < 2000) {
+      var t = sodda(n.nodeValue), k = t.indexOf(s);
+      while (k >= 0 && topilgan.length < 2000) { var r = document.createRange(); r.setStart(n, k); r.setEnd(n, k + s.length); topilgan.push(r); k = t.indexOf(s, k + s.length); }
+    }
+    bOld.disabled = bKey.disabled = !topilgan.length;
+    if (!topilgan.length) { son.textContent = T.yoq; return; }
+    if (HL) { var h = new Highlight(); topilgan.forEach(function (r) { h.add(r); }); CSS.highlights.set('oq', h); }
+    korsat(0, true);
+  }
+  var qv = 0; inp.addEventListener('input', function () { clearTimeout(qv); qv = setTimeout(qidir, 220); });
+  inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); if (topilgan.length) korsat(jr + (e.shiftKey ? -1 : 1)); else qidir(); } });
+  bKey.addEventListener('click', function () { korsat(jr + 1); }); bOld.addEventListener('click', function () { korsat(jr - 1); }); bOld.disabled = bKey.disabled = true;
+
+  // ---- harf o'lchami (shu brauzerda eslab qolinadi)
+  var sh = 1; try { sh = parseFloat(localStorage.getItem('oq-shrift')) || 1; } catch (e) {}
+  function shrift(v) { sh = Math.min(1.5, Math.max(0.85, Math.round(v * 20) / 20)); document.documentElement.style.setProperty('--oq-shrift', sh); try { localStorage.setItem('oq-shrift', sh); } catch (e) {} bKich.disabled = sh <= 0.85; bKat.disabled = sh >= 1.5; }
+  shrift(sh); bKich.addEventListener('click', function () { shrift(sh - 0.1); }); bKat.addEventListener('click', function () { shrift(sh + 0.1); });
+
+  // ---- modda raqamini bosish — shu moddaning havolasi nusxalanadi
+  function xabar(m) { var x = el('div', 'oq-xabar', m); x.setAttribute('role', 'status'); document.body.appendChild(x); setTimeout(function () { x.remove(); }, 1800); }
+  matn.addEventListener('click', function (e) {
+    var n = e.target.closest && e.target.closest('.qm-h .qm-n'); if (!n) return; var a = n.closest('article.qm'); if (!a || !a.id) return;
+    var u = location.origin + location.pathname + '#' + a.id; history.replaceState(null, '', '#' + a.id);
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(function () { xabar(T.hav); }, function () {});
+  });
+  // sahifa moddaga havola bilan ochilganda (…#m237) modda panel ostida qolib ketmasin
+  if (location.hash && document.getElementById(location.hash.slice(1))) setTimeout(function () { bor(document.getElementById(location.hash.slice(1))); }, 60);
+})();
+/* Qidiruv so'rovi manzilda saqlanadi (?q=…): natijadan hujjatga o'tib, «orqaga» qaytilganda ro'yxat va so'rov joyida turadi.
+   Mundarija sahifasi «?m=237» bilan ochilsa — o'sha modda turgan sahifaga o'zi o'tadi (izoh sahifalaridagi «Moddaning to'liq matni» havolalari). */
+(function () {
+  var q = document.getElementById('qn-q') || document.getElementById('ql-q') || document.getElementById('hj-q') || document.getElementById('hm-q');
+  var p = new URLSearchParams(location.search), m = p.get('m');
+  if (m && /^\d{1,4}(-\d{1,2})?$/.test(m)) {
+    var x = document.getElementById('qn-q');
+    if (x) fetch(x.getAttribute('data-idx'), { credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : []; }).then(function (j) {
+      var k = m.replace('-', '^'); for (var i = 0; i < j.length; i++) if (String(j[i][0]) === k) { location.replace('qonun-' + x.getAttribute('data-k') + '-' + Number(j[i][2]) + '.html#m' + m); return; }
+    }).catch(function () {});
+    else if (document.getElementById('m' + m)) location.replace(location.pathname + '#m' + m);
+  }
+  if (!q) return;
+  var s = p.get('q');
+  if (s && s.length < 120) { q.value = s; q.dispatchEvent(new Event('input')); }
+  var v = 0; q.addEventListener('input', function () { clearTimeout(v); v = setTimeout(function () { var u = new URLSearchParams(location.search); if (q.value.trim()) u.set('q', q.value.trim()); else u.delete('q'); u.delete('m'); var z = u.toString(); history.replaceState(null, '', location.pathname + (z ? '?' + z : '') + location.hash); }, 400); });
+})();
