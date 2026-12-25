@@ -147,7 +147,8 @@ def royxat(O, tur, ogoh, muddat, majbur=False):
     try:
         ys = sorted({int(x) for x in re.findall(r'fyear=(\d{4})', ' '.join(ol(f'https://lex.uz/uz/search/all?lang=4&status=Y&minor=N{sh}') for sh in TUR[tur][0]))}, reverse=True); time.sleep(1)
     except Exception: ys = []
-    if len(ys) < 5 or bugun.year not in ys: ys = sorted(set(ys) | set(range(1991, bugun.year + 1)), reverse=True)
+    # lex.uz shu turdagi hujjat bor yillarni o'zi beradi; faqat u o'qilmasa — hamma yillar (kodekslar kam yilda qabul qilingan, bo'sh yillarga so'rov ketmasin)
+    ys = sorted(set(ys) | {bugun.year}, reverse=True) if ys else list(range(bugun.year, 1990, -1))
     def eskirgan(y):
         t = (ix['yil'].get(str(y)) or {}).get('sana')
         if majbur or not t: return True
@@ -188,9 +189,12 @@ def main():
     ogoh = []; xato = []; qxato = []; yangi = 0; tekshirildi = 0; matnsiz = 0
     # 1) ro'yxatlar: umumiy vaqtning ko'pi bilan 40 foizi
     hammasi = {}   # id → (tur, yozuv)
-    for n, tur in enumerate(turlar):
+    # ro'yxati hali to'lmagan turlar oldin; ro'yxatlarga umumiy vaqtning 45 foizigacha (to'lmagani bo'lsa — 70 foizigacha)
+    def toliqmi(t): return bool(j_oq(os.path.join(O, 'royxat', t, 'index.json'), {}).get('toliq'))
+    rmuddat = boshi + daqiqa * 60 * (0.45 if all(toliqmi(t) for t in turlar) else 0.7)
+    for n, tur in enumerate(sorted(turlar, key=toliqmi)):
         try:
-            ix, chiqqan = royxat(O, tur, ogoh, boshi + daqiqa * 60 * 0.4 * (n + 1) / len(turlar), '--royxat' in a)
+            ix, chiqqan = royxat(O, tur, ogoh, rmuddat, '--royxat' in a)
         except Exception as e:
             xato.append(f"ro'yxat ({tur}): {str(e)[:140]}"); ix = j_oq(os.path.join(O, 'royxat', tur, 'index.json'), {'yil': {}}); chiqqan = []
         hp = os.path.join(O, 'holat', f'{tur}.json'); holat = j_oq(hp)
