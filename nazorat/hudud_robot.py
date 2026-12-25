@@ -19,6 +19,11 @@ VIL = {'1735': ('karakalpakstan', 'hk-qr'), '1703': ('andijan', 'hk-andijon'), '
 # stat.uz to'plamida nomma-nom yo'q, lekin lex.uz dagi qarorlar bilan tashkil etilgan (Senat SQ-136-IV, 11.09.2020; Qonunchilik palatasi 873-IV, 19.04.2021)
 QOSHIMCHA = {'1714401': [('', 'Davlatobod tumani', 'Давлатабадский район', 'Davlatobod district'), ('', 'Yangi Namangan tumani', 'Район Янги Наманган', 'Yangi Namangan district')]}
 
+# Rejadagi birliklar (2026-12-25, Bratan: «reja bo'lsa — rejalashtirilmoqda deb qo'shgan ma'qul, kuchga kirganda avtomatik qo'shiladi»):
+# rasmiy ro'yxatda (stat.uz) hali yo'q, lekin tashkil etilishi e'lon qilingan. «reja» belgisi bilan chiqadi; stat.uz ro'yxatiga kirgan kuni
+# shu yerdagi yozuv o'zi tushib qoladi va birlik oddiy (rasmiy kodli) bo'lib chiqadi.
+REJA = {'1726': [('tuman', 'Yangi Toshkent tumani', 'Район Янги Тошкент', 'Yangi Toshkent district')]}
+
 
 def ol(url, sarlavha=None, t=40):
     if not url.startswith(RUXSAT): raise ValueError('ruxsat etilmagan manzil')
@@ -133,6 +138,8 @@ def main():
         for ota, qosh in QOSHIMCHA.items():
             if ota[:4] == kod and not any(b['uz'] == qosh[0][1] for b in bir):
                 bir += [{'kod': '', 'tur': 'tuman', 'uz': u, 'ru': r, 'en': e, 'ota': ota} for _, u, r, e in qosh]
+        for tr, u, r, e in REJA.get(kod, []):
+            if not any(ozak(x['uz']) == ozak(u) for x in bir): bir.append({'kod': '', 'tur': tr, 'uz': u, 'ru': r, 'en': e, 'reja': True})
         g = govuz(slug, ogoh) if '--tuzilish' not in sys.argv else {}
         if not g and NUS.get(slug): g = NUS[slug]; nusxadan.append(slug)   # gov.uz javob bermadi — brauzer orqali yig'ilgan nusxa
         topildi = 0; band = set()
@@ -141,7 +148,7 @@ def main():
             if r and (r.get('sayt') or r.get('tel') or r.get('manzil')): b.update({k: v for k, v in r.items() if v and k != '_n'}); topildi += 1
             else:   # yangi ma'lumot kelmadi — avvalgisi saqlanadi (manba vaqtincha ishlamasa, karta bo'shab qolmasin)
                 e0 = eski_r.get(b['kod'] or b['uz']) or {}
-                b.update({k: v for k, v in e0.items() if k not in b and v})
+                b.update({k: v for k, v in e0.items() if k not in b and v and k != 'reja'})
         if g and topildi < len(bir) * 0.5: ogoh.append(f'{uz}: gov.uz dan {topildi}/{len(bir)} ta hokimlik ma\'lumoti mos keldi')
         vil.append({'kod': kod, 'uz': uz, 'ru': ru, 'en': en, 'slug': slug, 'idora': idora, 'birliklar': bir})
         print(f'{uz}: {sum(1 for b in bir if b["tur"] == "shahar")} shahar, {sum(1 for b in bir if b["tur"] == "tuman")} tuman; hokimlik ma\'lumoti: {topildi}', flush=True)

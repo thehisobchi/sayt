@@ -2095,6 +2095,9 @@ html[data-tema="tun"] .oq-pan-i a.oq-j { background: #2C2E1E; }
 .hd-tsh:hover, .hd-tsh:focus-visible { fill: #E0A040; }
 .hd-t.on, .hd-tsh.on { fill: #2F6444; }
 .hd-tyz text { font-weight: 600; fill: #24402F; pointer-events: none; paint-order: stroke; stroke: rgba(251,250,242,.8); stroke-width: 3px; }
+.hd-rj { display: inline-block; margin-left: 8px; padding: 1px 9px; border: 1px dashed #B58A2E; border-radius: 999px; font-size: .74rem; font-weight: 600; color: #7A5A12; background: #FBF3DC; vertical-align: middle; white-space: nowrap; }
+.hd-trj { fill: #F3EBD2; stroke: #B58A2E; stroke-dasharray: 5 4; }
+html[data-tema="tun"] .hd-rj { color: #EBCB7A; background: #3A3118; border-color: #8C7333; } html[data-tema="tun"] .hd-trj { fill: #3A3118; stroke: #C9A64B; }
 .hd-tn { margin: 2px 2px 6px; font-size: .84rem; opacity: .8; }
 html[data-tema="tun"] .hd-tx { background: #1F2017; border-color: #3A3C2B; } html[data-tema="tun"] .hd-tsh { fill: #6B5A2E; } html[data-tema="tun"] .hd-t.on, html[data-tema="tun"] .hd-tsh.on { fill: #7DCB98; }
 .hd-ms { margin: 6px 2px 4px; min-height: 1.4em; font-size: .9rem; opacity: .85; text-align: center; }

@@ -409,7 +409,11 @@ try:
     for _f in sorted(os.listdir(ild)):
         if _f.endswith('.js') and 'ундефинед' in open(os.path.join(ild, _f), encoding='utf-8', errors='ignore').read(): x(_f + ': «ундефинед» yozuvi bor')
     if 'nazorat/hudud_chegara.py' not in open(os.path.join(ild, '.github', 'workflows', 'hudud.yml'), encoding='utf-8').read(): x('hudud.yml: robot tumanlar xaritasini qayta bog\'lamayapti (hudud_chegara.py chaqirilmagan)')
+    # rejadagi birlik (2026-12-25): rasmiy kodi bo'lmaydi va sahifada «rejalashtirilmoqda» belgisi bilan chiqadi
+    for _b in _hb:
+        if _b.get('reja') and _b.get('kod'): x('hududlar.json: rejadagi birlikda rasmiy kod bor — ' + _b['uz'])
     _hjs = open(os.path.join(ild, 'hududlar.js'), encoding='utf-8').read()
+    if 'b.reja' not in _hjs or 'hd-rj' not in _hjs: x('hududlar.js: rejadagi birliklar belgisi yo\'q')
     for _q, _n in (("sv('path', { d: h.d })", 'hududlar xaritada shakl bilan chizilmayapti'), ('function tumanXarita', 'viloyat ichidagi tumanlar xaritasi yo\'q'), ("p.addEventListener('keydown'", 'xaritadagi hududni klaviatura bilan tanlab bo\'lmaydi'), ('innerHTML', None)):
         if _n is None:
             if _q in _hjs: x('hududlar.js: innerHTML ishlatilgan — tashqi manbadan kelgan matn faqat textContent bilan qo\'yiladi')
