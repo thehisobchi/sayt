@@ -145,14 +145,41 @@ def matn_yoz(p, d):
 def royxat(O, tur, ogoh, muddat, majbur=False):
     """royxat/<tur>/<yil>.json va royxat/<tur>/index.json. Joriy yil — kuniga bir marta, qolganlari — 30 kunda bir marta (yangilari oldin)."""
     ip = os.path.join(O, 'royxat', tur, 'index.json'); ix = j_oq(ip, {'yil': {}}); bugun = datetime.date.today(); bs = bugun.strftime('%d.%m.%Y')
+    yilsiz = []   # yil tanlovi chiqmaydigan shartlar (hujjati juda kam: Konstitutsiya — bitta hujjat): yili alohida topiladi
     try:
-        ys = sorted({int(x) for x in re.findall(r'fyear=(\d{4})', ' '.join(ol(f'https://lex.uz/uz/search/all?lang=4&status=Y&minor=N{sh}') for sh in TUR[tur][0]))}, reverse=True); time.sleep(1)
+        ys = set()
+        for sh in TUR[tur][0]:
+            sah = ol(f'https://lex.uz/uz/search/all?lang=4&status=Y&minor=N{sh}'); time.sleep(1)
+            yy = {int(x) for x in re.findall(r'fyear=(\d{4})', sah)}; ys |= yy
+            if not yy:
+                ids = sorted(x[0] for x in satrlar(sah))
+                if ids: yilsiz.append((sh, ids))
+        ys = sorted(ys, reverse=True)
     except Exception: ys = []
+    qy = set()
+    for sh, ids in yilsiz:
+        k = ix.setdefault('yilsiz', {}).get(sh) or {}
+        try: yangi_k = k.get('ids') == ids and (bugun - datetime.datetime.strptime(k.get('sana', ''), '%d.%m.%Y').date()).days < 30
+        except Exception: yangi_k = False
+        if not yangi_k:
+            topildi = set(); yillar = []
+            try:
+                for y in range(bugun.year, 1990, -1):
+                    if time.time() > muddat: break
+                    r = {x[0] for x in satrlar(ol(f'https://lex.uz/uz/search/all?lang=4&status=Y&minor=N{sh}&fyear={y}'))} & set(ids); time.sleep(1)
+                    if r: yillar.append(y); topildi |= r
+                    if topildi == set(ids): break
+            except Exception as e: ogoh.append(f"ro'yxat: {tur} — yilsiz hujjat yili aniqlanmadi ({str(e)[:80]})")
+            if topildi == set(ids): k = {'ids': ids, 'yil': yillar, 'sana': bs}; ix['yilsiz'][sh] = k; j_yoz(ip, ix)
+            elif not k: ogoh.append(f"ro'yxat: {tur} — {len(ids)} ta hujjatning yili topilmadi, ro'yxatga kirmadi")
+        qy |= set(k.get('yil') or [])
+    ys = sorted(set(ys) | qy, reverse=True) if ys else ys
     # lex.uz shu turdagi hujjat bor yillarni o'zi beradi; faqat u o'qilmasa — hamma yillar (kodekslar kam yilda qabul qilingan, bo'sh yillarga so'rov ketmasin)
     ys = sorted(set(ys) | {bugun.year}, reverse=True) if ys else list(range(bugun.year, 1990, -1))
     def eskirgan(y):
         t = (ix['yil'].get(str(y)) or {}).get('sana')
         if majbur or not t: return True
+        if y in qy and not all(i in {v['id'] for v in j_oq(os.path.join(O, 'royxat', tur, f'{y}.json'), [])} for sh, ids in yilsiz for i in ids if y in ((ix.get('yilsiz') or {}).get(sh) or {}).get('yil', [])): return True
         return (bugun - datetime.datetime.strptime(t, '%d.%m.%Y').date()).days >= (1 if y == bugun.year else 30)
     chiqqan = []
     for y in [y for y in ys if eskirgan(y)]:
