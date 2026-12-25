@@ -92,7 +92,7 @@ if 'href="hamkorlar.html?y=' not in _xz or 'class="xz-q"' not in _xz: x('xizmatl
 # ariza tizimi yopildi (2026-12-13): saytda ariza formasiga yo'l qolmasin
 for _g in [g for g in os.listdir(ild) if g.endswith('.html') and g != 'ariza.html'] + [g for g in os.listdir(ild) if g.endswith('.js') and g != 'ariza-forma.js']:   # eski forma fayli ishlatilmaydi
     if 'href="ariza.html' in o(_g) or "'ariza.html" in o(_g) or 'ariza-forma.js' in o(_g): x(_g + ': ariza formasiga havola qolgan')
-if sum(('href="%s"' % u) in h for u in ('xizmatlar.html', 'vositalar.html', 'kalendar.html', 'bepul-dasturlar.html', 'malumotnoma.html', 'qonunchilik.html')) < 6 or h.count('class="es-k') != 6: x('bosh sahifada 6 ta yo\'nalish tugmasi yo\'q')   # 6-chi — Qonunchilik (2026-12-25)   # yangi bosh sahifa (2026-12-11)
+if sum(('href="%s"' % u) in h for u in ('xizmatlar.html', 'vositalar.html', 'kalendar.html', 'bepul-dasturlar.html', 'malumotnoma.html', 'https://qonun.thehisobchi.uz/')) < 6 or h.count('class="es-k') != 6: x('bosh sahifada 6 ta yo\'nalish tugmasi yo\'q')   # 6-chi — Qonunchilik (2026-12-25)   # yangi bosh sahifa (2026-12-11)
 if 'id="es-kal"' not in h or 'bosh-eshik.js' not in h or 'kabinet-sozlama.js' not in h: x('bosh sahifada «Soliq kalendari» tugmasi (yoki eng yaqin muddat skripti) yo\'q')   # «eshik» (2026-12-12)   # muddatlar varag'i (2026-12-11)
 _nm = open('hujjat-namunalari.html', encoding='utf-8').read() if os.path.exists('hujjat-namunalari.html') else ''
 if _nm and ('id="hn2-izla"' not in _nm or 'namuna-izla.js' not in _nm): x('hujjat namunalari: qidiruv maydoni yoki skripti yo\'q')   # ixcham ro'yxat (2026-12-11)

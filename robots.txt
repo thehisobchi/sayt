@@ -6,4 +6,3 @@ Disallow: /operator.html
 Disallow: /kontent/
 
 Sitemap: https://thehisobchi.uz/sitemap.xml
-Sitemap: https://thehisobchi.uz/sitemap-qonun.xml
