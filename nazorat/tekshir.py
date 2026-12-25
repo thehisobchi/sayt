@@ -379,6 +379,19 @@ try:
     for _f in ('oferta.html', 'hamkor-oferta.html', 'maxfiylik.html'):
         if 'class="ich kb matn"' not in open(os.path.join(ild, _f), encoding='utf-8').read(): x(_f + ': hujjat sahifasi «matn» qolipida emas — sarlavhalari markazga tushmaydi')
 except Exception as _e: OGOH.append('matn joylashuvi nazorati ishlamadi: %s' % str(_e)[:80])
+# Hududlar (2026-12-25): ro'yxat to'liq (14 hudud, 190+ shahar va tuman), har birida nom uch tilda; sahifa va skript joyida.
+try:
+    _hd = json.load(open(os.path.join(ild, 'hududlar.json'), encoding='utf-8')); _hb = [b for v in _hd['viloyatlar'] for b in v['birliklar']]
+    if len(_hd['viloyatlar']) != 14 or len(_hb) < 190: x('hududlar.json: ro\'yxat to\'liq emas (%d hudud, %d birlik)' % (len(_hd['viloyatlar']), len(_hb)))
+    for _b in _hb:
+        if not (_b.get('uz') and _b.get('ru') and _b.get('en')): x('hududlar.json: nomi to\'liq emas — ' + str(_b.get('kod') or _b.get('uz')))
+        if _b.get('sayt') and not re.match(r'^https://[a-z0-9.-]+\.uz(/[\w./-]*)?$', _b['sayt']): x('hududlar.json: shubhali sayt manzili — ' + _b['sayt'][:60])
+    for _v in _hd['viloyatlar']:
+        if not os.path.exists(os.path.join(ild, 'idora-' + _v['idora'] + '.html')): x('hududlar.json: hokimlik sahifasi yo\'q — ' + _v['idora'])
+    for _p in ('', 'oz/', 'ru/', 'en/'):
+        _hs = open(os.path.join(ild, _p + 'malumotnoma-hududlar.html'), encoding='utf-8').read()
+        if 'id="hd"' not in _hs or 'hududlar.js' not in _hs: x(_p + 'malumotnoma-hududlar.html: sxema joyi yoki skripti yo\'q')
+except Exception as _e: x('hududlar nazorati: %s' % str(_e)[:100])
 for s in OGOH: print('OGOHLANTIRISH:', s)
 # Qidiruv maydoni bor sahifada qidiruv skripti taniydigan kamida bitta ro'yxat elementi bo'lishi shart
 # (2026-12-24: «Soliq kodeksi» sahifasida maydon bor edi, ammo skript moddalarni ko'rmagani uchun hech narsa topmasdi)

@@ -1,0 +1,112 @@
+/* Hududlar (2026-12-25): viloyat → shahar va tumanlar sxemasi. Ma'lumot — /hududlar.json (robot yangilaydi: stat.uz MHOBT + gov.uz).
+   Sxema — O'zbekiston xaritasi tartibidagi katakchalar; viloyat bosilsa — shahar va tumanlari, ular bosilsa — hokimlik kartasi (sayt, telefon, manzil, qabul).
+   Xavfsizlik: yozuvlar DOM ga faqat textContent orqali qo'yiladi; havola faqat https://…​.uz, telefon — faqat raqamlar. */
+(function () {
+  'use strict';
+  var quti = document.getElementById('hd'); if (!quti) return;
+  var HT = document.documentElement, ST = HT.getAttribute('data-til') || 'yn'; if (ST === 'uz') ST = 'yn';
+  var T = {
+    uz: { izla: 'Viloyat, şahar yoki tuman nomi', shahar: 'Şaharlar', tuman: 'Tumanlar', vh: 'Hokimlik sahifasi', gov: 'Rasmiy sayti', tanla: 'Hududni tanlang — şahar va tumanlari oçiladi.',
+          sayt: 'Hokimlik sayti', tel: 'Telefon', email: 'Elektron poçta', manzil: 'Manzil', qabul: 'Qabul kuni', hokim: 'Hokim', kod: 'MHOBT kodi', yoq: 'Heç narsa topilmadi.',
+          kutish: 'Hokimlik ma’lumoti rasmiy manbadan olinmoqda.', sh: 'şahar', tm: 'tuman', manba: 'Manba: Milliy statistika qömitasi (MHOBT tasniflagiçi) va gov.uz. Yangilangan:', xato: 'Röyxat yuklanmadi. Sahifani yangilab köring.', tarkib: 'tarkibida' },
+    ru: { izla: 'Название области, города или района', shahar: 'Города', tuman: 'Районы', vh: 'Страница хокимията', gov: 'Официальный сайт', tanla: 'Выберите регион — откроются его города и районы.',
+          sayt: 'Сайт хокимията', tel: 'Телефон', email: 'Электронная почта', manzil: 'Адрес', qabul: 'День приёма', hokim: 'Хоким', kod: 'Код СОАТО', yoq: 'Ничего не найдено.',
+          kutish: 'Данные хокимията загружаются из официального источника.', sh: 'гор.', tm: 'р-н', manba: 'Источник: Национальный комитет по статистике (классификатор СОАТО) и gov.uz. Обновлено:', xato: 'Список не загрузился. Обновите страницу.', tarkib: 'в составе' },
+    en: { izla: 'Region, city or district name', shahar: 'Cities', tuman: 'Districts', vh: 'Khokimiyat page', gov: 'Official website', tanla: 'Choose a region to see its cities and districts.',
+          sayt: 'Khokimiyat website', tel: 'Phone', email: 'Email', manzil: 'Address', qabul: 'Reception day', hokim: 'Khokim', kod: 'SOATO code', yoq: 'Nothing found.',
+          kutish: 'Khokimiyat details are being loaded from the official source.', sh: 'cities', tm: 'districts', manba: 'Source: National Statistics Committee (SOATO classifier) and gov.uz. Updated:', xato: 'The list did not load. Please refresh the page.', tarkib: 'part of' }
+  }[ST === 'ru' ? 'ru' : ST === 'en' ? 'en' : 'uz'];
+  // yozuv: rasmiy lotin → yangi alifbo (ö, ğ, ş, ç) yoki kirill (saytning umumiy o'girgichi); ism va manzillar rasmiy manbadagidek
+  function yn(s) { return String(s).replace(/O[‘ʻ']/g, 'Ö').replace(/o[‘ʻ']/g, 'ö').replace(/G[‘ʻ']/g, 'Ğ').replace(/g[‘ʻ']/g, 'ğ').replace(/Sh/g, 'Ş').replace(/sh/g, 'ş').replace(/Ch/g, 'Ç').replace(/ch/g, 'ç'); }
+  function L(s) { if (ST === 'oz') return window.thKir ? window.thKir(s) : s; return ST === 'yn' ? yn(s) : s; }
+  function yz(s) { return ST === 'oz' && window.thKir ? window.thKir(s) : s; }                      // interfeys yozuvi (allaqachon yangi alifboda)
+  function nom(x) { return ST === 'ru' ? (x.ru || x.uz) : ST === 'en' ? (x.en || x.uz) : L(x.uz); }
+  function qisqa(x) { if (x.kod === '1727') return nom(x).replace(/viloyati/, 'vil.').replace(/вилояти/, 'вил.').replace(/область/, 'обл.');   /* «Toshkent» ikki marta chiqmasin: shahar va viloyat ajralib tursin */
+    return nom(x).replace(/\s+(viloyati|вилояти|область|region|Respublikasi|Республикаси)$/i, '').replace(/^(Республика|Republic of)\s+/i, '').replace(/^(Город|город)\s+(.)/, function (m, a, b) { return b.toUpperCase(); }); }
+  function el(teg, sinf, yozuv) { var e = document.createElement(teg); if (sinf) e.className = sinf; if (yozuv != null) e.textContent = yozuv; return e; }
+  function sodda(s) { return String(s).toLowerCase().replace(/[‘’ʻʼ'`]/g, '').replace(/ё/g, 'е').replace(/ş/g, 'sh').replace(/ç/g, 'ch').replace(/ö/g, 'o').replace(/ğ/g, 'g').replace(/\s+/g, ' ').trim(); }
+  // xarita tartibi: [ustun, qator, kenglik]
+  var JOY = { '1735': [1, 1, 2], '1712': [3, 1, 2], '1726': [5, 1, 1], '1727': [6, 1, 1], '1714': [7, 1, 1], '1703': [8, 1, 1], '1733': [1, 2, 1], '1706': [2, 2, 1], '1718': [3, 2, 1], '1708': [4, 2, 1], '1724': [5, 2, 1], '1730': [7, 2, 1], '1710': [3, 3, 1], '1722': [4, 3, 1] };
+  var idora = {}; try { idora = JSON.parse(quti.getAttribute('data-idora') || '{}'); } catch (e) {}
+  var D = null, tanlangan = null, xarita = el('div', 'hd-x'), panel = el('div', 'hd-p'), nat = el('ul', 'hd-n'), yoq = el('p', 'mn-yoq', yz(T.yoq)), manba = el('p', 'mn-manba');
+  var izq = el('label', 'mn-iz-q'), inp = el('input'); inp.type = 'search'; inp.autocomplete = 'off'; inp.placeholder = yz(T.izla); inp.setAttribute('aria-label', yz(T.izla)); izq.appendChild(inp);
+  xarita.setAttribute('role', 'group'); panel.setAttribute('aria-live', 'polite'); nat.hidden = true; yoq.hidden = true;
+  quti.textContent = ''; [izq, yoq, nat, xarita, panel, manba].forEach(function (x) { quti.appendChild(x); });
+
+  function sonlar(v) { var s = 0, t = 0; v.birliklar.forEach(function (b) { if (b.tur === 'shahar') s++; else t++; }); return (s ? s + ' ' + yz(T.sh) + ' · ' : '') + t + ' ' + yz(T.tm); }
+  function qator(dl, k, qiymat) { if (!qiymat) return; var d = el('div', 'hd-q'); d.appendChild(el('dt', '', yz(k))); var dd = el('dd'); if (qiymat.nodeType) dd.appendChild(qiymat); else dd.textContent = qiymat; d.appendChild(dd); dl.appendChild(d); }
+  function havola(u, yozuv) { if (!/^https:\/\/[a-z0-9.-]+\.uz(\/[\w.\/-]*)?$/.test(u || '')) return null; var a = el('a', '', yozuv || u.replace(/^https:\/\//, '')); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('translate', 'no'); return a; }
+  function telefon(t) { var r = String(t || '').replace(/[^\d+]/g, ''); if (r.length < 7) return null; var a = el('a', '', t); a.href = 'tel:' + r; a.setAttribute('translate', 'no'); return a; }
+  function birlik(b, v) {
+    var d = el('details', 'hd-b'), s = el('summary'); d.id = 'hd-' + (b.kod || sodda(b.uz).replace(/\s/g, '-'));
+    s.appendChild(el('span', 'hd-bn', nom(b))); d.appendChild(s);
+    var dl = el('dl', 'hd-dl'), ru = ST === 'ru' || ST === 'en', bor = b.sayt || b.tel || b.manzil;
+    if (bor) {
+      qator(dl, T.sayt, havola(b.sayt));
+      qator(dl, T.tel, telefon(b.tel));
+      if (b.email && /^[\w.+-]+@[\w-]+\.[\w.]+$/.test(b.email)) { var m = el('a', '', b.email); m.href = 'mailto:' + b.email; m.setAttribute('translate', 'no'); qator(dl, T.email, m); }
+      var mz = ru ? (b.manzil_ru || b.manzil) : b.manzil, qb = ru ? (b.qabul_ru || b.qabul) : b.qabul, hk = ru ? (b.hokim_ru || b.hokim) : b.hokim;
+      if (mz) { var sp = el('span', '', mz); sp.setAttribute('translate', 'no'); qator(dl, T.manzil, sp); }
+      qator(dl, T.qabul, qb);
+      if (hk) { var h = el('span', '', hk); h.setAttribute('translate', 'no'); qator(dl, T.hokim, h); }   // ism manbadagidek — hech qaysi yozuvga o'girilmaydi
+    } else dl.appendChild(el('p', 'hd-kut', yz(T.kutish)));
+    if (b.kod) { var k = el('span', '', b.kod); k.setAttribute('translate', 'no'); qator(dl, T.kod, k); }
+    d.appendChild(dl);
+    return d;
+  }
+  function och(v, birlikId) {
+    tanlangan = v; Array.prototype.forEach.call(xarita.children, function (b) { var on = b.getAttribute('data-kod') === v.kod; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    panel.textContent = '';
+    var bosh = el('div', 'hd-pb'), h = el('h2', 'hd-ph', nom(v)), hav = el('div', 'hd-pl');
+    if (idora[v.idora]) { var a = el('a', 'hd-l', yz(T.vh) + ' →'); a.href = idora[v.idora]; hav.appendChild(a); }
+    var g = havola('https://gov.uz/oz/' + v.slug, yz(T.gov) + ' ↗'); if (g) { g.className = 'hd-l'; hav.appendChild(g); }
+    bosh.appendChild(h); bosh.appendChild(el('p', 'hd-ps', sonlar(v))); bosh.appendChild(hav); panel.appendChild(bosh);
+    var ust = el('div', 'hd-us');
+    [['shahar', T.shahar], ['tuman', T.tuman]].forEach(function (q) {
+      var r = v.birliklar.filter(function (b) { return b.tur === q[0] && !b.ota; }); if (!r.length) return;
+      var sec = el('section', 'hd-s'); sec.appendChild(el('h3', 'hd-sh', yz(q[1]) + ' · ' + r.length));
+      r.forEach(function (b) {
+        sec.appendChild(birlik(b, v));
+        var ich = v.birliklar.filter(function (x) { return x.ota && x.ota === b.kod; });   // shahar tarkibidagi tumanlar
+        if (ich.length) { var w = el('div', 'hd-ich'); w.appendChild(el('p', 'hd-it', nom(b) + ' ' + yz(T.tarkib) + ':')); ich.forEach(function (x) { w.appendChild(birlik(x, v)); }); sec.appendChild(w); }
+      });
+      ust.appendChild(sec);
+    });
+    panel.appendChild(ust);
+    if (birlikId) { var e = document.getElementById(birlikId); if (e) { e.open = true; setTimeout(function () { e.scrollIntoView({ block: 'center', behavior: 'instant' }); e.classList.add('hd-yon'); }, 40); } }
+    try { history.replaceState(null, '', '#' + (birlikId ? birlikId.slice(3) : v.kod)); } catch (x) {}
+  }
+  function chiz() {
+    xarita.textContent = '';
+    D.viloyatlar.forEach(function (v) {
+      var b = el('button', 'hd-v'), j = JOY[v.kod] || [1, 1, 1]; b.type = 'button'; b.setAttribute('data-kod', v.kod); b.setAttribute('aria-pressed', 'false');
+      b.style.setProperty('--u', j[0]); b.style.setProperty('--q', j[1]); b.style.setProperty('--k', j[2]);
+      b.appendChild(el('span', 'hd-vn', qisqa(v))); b.appendChild(el('span', 'hd-vs', sonlar(v)));
+      b.addEventListener('click', function () { och(v); if (window.innerWidth < 760) panel.scrollIntoView({ block: 'start', behavior: 'instant' }); });
+      xarita.appendChild(b);
+    });
+    panel.appendChild(el('p', 'hd-tan', yz(T.tanla)));
+    manba.textContent = yz(T.manba) + ' ' + (D.yangilangan || '');
+    var h = decodeURIComponent(location.hash.slice(1));
+    if (h) D.viloyatlar.some(function (v) { if (v.kod === h) { och(v); return true; } return v.birliklar.some(function (b) { var id = 'hd-' + (b.kod || sodda(b.uz).replace(/\s/g, '-')); if (id === 'hd-' + h) { och(v, id); return true; } return false; }); });
+  }
+  var idx = null, vaqt = 0;
+  function qidir() {
+    var s = sodda(inp.value).split(' ').filter(Boolean); nat.textContent = '';
+    if (!s.length) { nat.hidden = true; yoq.hidden = true; xarita.hidden = false; panel.hidden = false; return; }
+    if (!idx) { idx = []; D.viloyatlar.forEach(function (v) { idx.push([sodda(v.uz + ' ' + v.ru + ' ' + v.en + ' ' + (window.thKir ? window.thKir(v.uz) : '')), v, null]); v.birliklar.forEach(function (b) { idx.push([sodda(b.uz + ' ' + b.ru + ' ' + b.en + ' ' + (window.thKir ? window.thKir(b.uz) : '') + ' ' + (b.kod || '')), v, b]); }); }); }
+    var n = 0;
+    idx.forEach(function (x) {
+      if (n >= 30 || !s.every(function (w) { return x[0].indexOf(w) >= 0; })) return; n++;
+      var li = el('li'), b = el('button', 'hd-nb'); b.type = 'button';
+      b.appendChild(el('span', 'hd-nn', nom(x[2] || x[1]))); if (x[2]) b.appendChild(el('span', 'hd-nv', nom(x[1])));
+      b.addEventListener('click', function () { inp.value = ''; qidir(); och(x[1], x[2] ? 'hd-' + (x[2].kod || sodda(x[2].uz).replace(/\s/g, '-')) : null); if (!x[2]) panel.scrollIntoView({ block: 'start', behavior: 'instant' }); });
+      li.appendChild(b); nat.appendChild(li);
+    });
+    nat.hidden = !n; yoq.hidden = n > 0; xarita.hidden = true; panel.hidden = true;
+  }
+  inp.addEventListener('input', function () { clearTimeout(vaqt); vaqt = setTimeout(qidir, 120); });
+  fetch((quti.getAttribute('data-manba') || '/hududlar.json'), { credentials: 'omit' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
+    if (!j || !Array.isArray(j.viloyatlar) || j.viloyatlar.length < 10) throw 0; D = j; chiz();
+  }).catch(function () { panel.textContent = ''; panel.appendChild(el('p', 'mn-yoq', yz(T.xato))); });
+})();

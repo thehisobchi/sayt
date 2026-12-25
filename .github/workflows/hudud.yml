@@ -1,0 +1,59 @@
+name: Hududlar roboti
+# Har dushanba: viloyat, shahar va tumanlar royxati (stat.uz, MHOBT) va hokimliklar malumoti (gov.uz) yangilanadi -> hududlar.json.
+# Sahifa (malumotnoma-hududlar.html) shu faylni ozi oqiydi. Royxat toliq kelmasa fayl ozgartirilmaydi va robot xato beradi.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '41 3 * * 1'   # har dushanba 08:41 (Toshkent)
+permissions:
+  contents: write
+  id-token: write
+concurrency:
+  group: hududlar-roboti
+  cancel-in-progress: false
+jobs:
+  robot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: |
+            hududlar.json
+            nazorat/hudud_robot.py
+            nazorat/hudud_xom.txt
+          sparse-checkout-cone-mode: false
+      - name: Royxat va hokimliklar malumoti
+        id: robot
+        run: |
+          set +e
+          python3 nazorat/hudud_robot.py
+          echo "kod=$?" >> "$GITHUB_OUTPUT"
+      - name: Saytga yozish
+        run: |
+          python3 -c "import json;d=json.load(open('hududlar.json',encoding='utf-8'));assert len(d['viloyatlar'])==14 and sum(len(v['birliklar']) for v in d['viloyatlar'])>=190"
+          git config user.name "hududlar-roboti"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- hududlar.json
+          if git diff --cached --quiet; then echo "Ozgarish yoq"; exit 0; fi
+          git commit -q -m "Hududlar roboti: yangilandi $(date -u +%d.%m.%Y)"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push && exit 0; sleep 15; done
+          exit 1
+      - name: Robot natijasi
+        if: steps.robot.outputs.kod != '0'
+        run: |
+          echo "Robot xato bilan tugadi - yuqoridagi XATO qatoriga qarang"; exit 1
+      - name: Qorovulga natijani aytish
+        if: always()
+        env:
+          HOLAT: ${{ job.status }}
+        run: |
+          T=$(curl -sS -m 30 -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=thehisobchi-nazorat" | python3 -c "import sys,json;print(json.load(sys.stdin)['value'])")
+          for i in 1 2 3; do
+            K=$(curl -sS -m 30 -o /tmp/yurak.txt -w '%{http_code}' -X POST https://api.thehisobchi.uz/nazorat/yurak -H 'content-type: application/json' -d "{\"token\":\"$T\",\"holat\":\"$HOLAT\"}" || echo 000)
+            echo "qorovul javobi: $K $(head -c 200 /tmp/yurak.txt 2>/dev/null)"
+            [ "$K" = "200" ] && exit 0
+            sleep 20
+          done
+          exit 1

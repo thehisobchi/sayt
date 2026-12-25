@@ -2071,6 +2071,59 @@ html[data-tema="tun"] .oq-pan { background: #1F2017; border-right-color: #3A3C2B
 html[data-tema="tun"] .oq-pan-b { border-bottom-color: #3A3C2B; }
 html[data-tema="tun"] .oq-pan-i a.oq-j { background: #2C2E1E; }
 @media (min-width: 1100px) { html.oq-dock body { padding-left: min(380px, 30vw); } .oq-pan { width: min(380px, 30vw); box-shadow: none; } }
+/* ---- Hududlar sxemasi (2026-12-25): O'zbekiston xaritasi tartibidagi katakchalar; tor ekranda — ikki ustunli ro'yxat ---- */
+.hd { margin-top: 6px; }
+.hd-kir { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 14px; padding: 10px 16px; border-radius: 12px; background: #EAF3EC; color: #1F4D33; font-weight: 600; text-decoration: none; border: 1px solid #C9DFCF; }
+.hd-kir:hover, .hd-kir:focus-visible { border-color: #3E7A55; }
+.hd-x { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-auto-rows: minmax(74px, auto); gap: 8px; margin: 18px 0 8px; }
+.hd-x[hidden], .hd-p[hidden] { display: none; }
+.hd-v { grid-column: var(--u) / span var(--k); grid-row: var(--q); display: flex; flex-direction: column; justify-content: center; gap: 3px; padding: 10px 9px; border-radius: 14px; border: 1px solid #DCD6BF; background: #FFFEF8; color: var(--m); font: inherit; text-align: left; cursor: pointer; transition: background .15s, border-color .15s, transform .15s; min-width: 0; }
+.hd-v:hover { border-color: #3E7A55; transform: translateY(-1px); }
+.hd-v:focus-visible { outline: 2px solid #3E7A55; outline-offset: 2px; }
+.hd-v.on { background: #2F6444; border-color: #2F6444; color: #F4FBF5; }
+.hd-vn { font-weight: 600; font-size: .84rem; line-height: 1.2; }
+.hd-vs { font-size: .72rem; line-height: 1.25; opacity: .8; }
+.hd-p { margin-top: 14px; }
+.hd-tan { margin: 8px 0; opacity: .8; }
+.hd-pb { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; align-items: end; padding: 16px 18px; border-radius: 16px; background: #EAF3EC; color: #1F3D2B; }
+.hd-ph { margin: 0; font-size: 1.3rem; line-height: 1.2; }
+.hd-ps { margin: 0; grid-column: 1; font-size: .9rem; opacity: .85; }
+.hd-pl { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.hd-l { padding: 8px 14px; border-radius: 10px; background: #FFFEF8; color: #1F4D33; font-weight: 600; font-size: .9rem; text-decoration: none; border: 1px solid #C9DFCF; white-space: nowrap; }
+.hd-l:hover, .hd-l:focus-visible { border-color: #3E7A55; }
+.hd-us { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 6px 22px; margin-top: 12px; align-items: start; }
+.hd-sh { margin: 12px 0 6px; font-size: .86rem; font-weight: 600; letter-spacing: .02em; opacity: .8; }
+.hd-b { border-top: 1px solid #E6E2D0; }
+.hd-b > summary { list-style: none; display: flex; align-items: center; gap: 10px; padding: 11px 8px; cursor: pointer; border-radius: 8px; }
+.hd-b > summary::-webkit-details-marker { display: none; }
+.hd-b > summary::before { content: ""; flex: none; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-1px) rotate(-45deg); opacity: .75; transition: transform .15s ease; }
+.hd-b[open] > summary::before { transform: translateY(-3px) rotate(45deg); }
+.hd-b > summary:hover, .hd-b > summary:focus-visible, .hd-b[open] > summary { background: #F1F0DF; }
+.hd-bn { font-weight: 600; }
+.hd-b.hd-yon > summary { box-shadow: inset 3px 0 0 #3E7A55; }
+.hd-dl { margin: 0; padding: 4px 8px 14px 27px; display: grid; gap: 7px; }
+.hd-q { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 10px; font-size: .93rem; line-height: 1.45; }
+.hd-q dt { opacity: .75; } .hd-q dd { margin: 0; overflow-wrap: anywhere; } .hd-q a { color: inherit; text-underline-offset: 3px; }
+.hd-kut { margin: 2px 0; font-size: .9rem; opacity: .8; }
+.hd-ich { margin: 0 0 6px 20px; padding-left: 10px; border-left: 2px solid #C9DFCF; }
+.hd-it { margin: 6px 0 2px; font-size: .82rem; opacity: .78; }
+.hd-n { list-style: none; margin: 12px 0 0; padding: 0; border: 1px solid #E6E1CF; border-radius: 14px; overflow: hidden; background: #FFFEF8; }
+.hd-n[hidden] { display: none; }
+.hd-nb { display: flex; width: 100%; justify-content: space-between; gap: 12px; align-items: baseline; padding: 12px 16px; border: 0; border-top: 1px solid #EEEAD8; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.hd-n li:first-child .hd-nb { border-top: 0; }
+.hd-nb:hover, .hd-nb:focus-visible { background: #F1F0DF; }
+.hd-nn { font-weight: 600; } .hd-nv { font-size: .86rem; opacity: .75; text-align: right; }
+.hd-ns { padding-left: 18px; line-height: 1.6; }
+@media (max-width: 900px) { .hd-x { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; } .hd-v { grid-column: auto; grid-row: auto; padding: 12px 14px; } .hd-vn { font-size: .95rem; } .hd-vs { font-size: .78rem; } .hd-pb { grid-template-columns: 1fr; } .hd-pl { grid-column: 1; grid-row: auto; justify-content: flex-start; margin-top: 8px; } .hd-q { grid-template-columns: 1fr; gap: 0; } }
+@media (prefers-reduced-motion: reduce) { .hd-v, .hd-b > summary::before { transition: none; } }
+html[data-tema="tun"] .hd-v { background: #23251B; border-color: #3A3C2B; }
+html[data-tema="tun"] .hd-v.on { background: #3E7A55; border-color: #3E7A55; color: #F4FBF5; }
+html[data-tema="tun"] .hd-pb, html[data-tema="tun"] .hd-kir { background: #1E2C23; color: #CFE9D6; border-color: #2E4A39; }
+html[data-tema="tun"] .hd-l { background: #23251B; color: #CFE9D6; border-color: #2E4A39; }
+html[data-tema="tun"] .hd-b { border-top-color: #3A3C2B; }
+html[data-tema="tun"] .hd-b > summary:hover, html[data-tema="tun"] .hd-b > summary:focus-visible, html[data-tema="tun"] .hd-b[open] > summary, html[data-tema="tun"] .hd-nb:hover, html[data-tema="tun"] .hd-nb:focus-visible { background: #2C2E1E; }
+html[data-tema="tun"] .hd-n { background: #23251B; border-color: #3A3C2B; } html[data-tema="tun"] .hd-nb { border-top-color: #33352A; }
+html[data-tema="tun"] .hd-ich { border-left-color: #2E4A39; }
 /* TUN:BOSH — avtomatik, qo'lda o'zgartirmang (tun_yasa.py) */
 html[data-tema="tun"] header.bosh { background: #5C5E28; }
 html[data-tema="tun"] .qidir input { background: #222419; }
@@ -2402,6 +2455,13 @@ html[data-tema="tun"] .oq-pan { border-right: 1px solid #3A3C2B; }
 html[data-tema="tun"] .oq-pan-b { border-bottom: 1px solid #3A3C2B; }
 html[data-tema="tun"] ::highlight(oq) { color: #ECE8D4; }
 html[data-tema="tun"] ::highlight(oq-j) { color: #ECE8D4; }
+html[data-tema="tun"] .hd-kir { border: 1px solid #3A3C2B; }
+html[data-tema="tun"] .hd-v { border: 1px solid #3A3C2B; }
+html[data-tema="tun"] .hd-l { border: 1px solid #3A3C2B; }
+html[data-tema="tun"] .hd-b { border-top: 1px solid #3A3C2B; }
+html[data-tema="tun"] .hd-ich { border-left: 2px solid #3A3C2B; }
+html[data-tema="tun"] .hd-n { border: 1px solid #3A3C2B; }
+html[data-tema="tun"] .hd-nb { border-top: 1px solid #3A3C2B; }
 html[data-tema="tun"] { color-scheme: dark; --f: #17180E; --m: #ECE8D4; --ch: #3A3C2B; --z: #C3C67F; --zt: #D3D691; }
 html[data-tema="tun"] body { background: #17180E; color: #ECE8D4; }
 html[data-tema="tun"] .bs5-pt { background: #C3C67F; color: #17180E; }
