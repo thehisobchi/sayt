@@ -2077,6 +2077,7 @@ html[data-tema="tun"] .oq-pan-i a.oq-j { background: #2C2E1E; }
 .hd-kir:hover, .hd-kir:focus-visible { border-color: #3E7A55; }
 .hd-x { margin: 16px 0 6px; padding: 14px 14px 8px; border: 1px solid #E6E1CF; border-radius: 18px; background: #FBFAF2; }
 .hd-x[hidden], .hd-p[hidden], .hd-cl[hidden] { display: none; }
+.hd-x.hd-yoq { display: none; }
 .hd-svg { display: block; width: 100%; height: auto; max-height: 430px; }
 .hd-h { fill: #DDE9DF; stroke: #FBFAF2; stroke-width: 1.6; stroke-linejoin: round; cursor: pointer; transition: fill .15s; outline: none; }
 .hd-h:hover, .hd-h.ust { fill: #9CC8AA; }

@@ -413,6 +413,7 @@ try:
     for _b in _hb:
         if _b.get('reja') and _b.get('kod'): x('hududlar.json: rejadagi birlikda rasmiy kod bor — ' + _b['uz'])
     _hjs = open(os.path.join(ild, 'hududlar.js'), encoding='utf-8').read()
+    if 'hd-yoq' not in _hjs or 'xUrin' not in _hjs: x('hududlar.js: xarita fayli yuklanmasa bo\'sh quti qoladi (qayta urinish va yashirish yo\'q)')
     if 'b.reja' not in _hjs or 'hd-rj' not in _hjs: x('hududlar.js: rejadagi birliklar belgisi yo\'q')
     for _q, _n in (("sv('path', { d: h.d })", 'hududlar xaritada shakl bilan chizilmayapti'), ('function tumanXarita', 'viloyat ichidagi tumanlar xaritasi yo\'q'), ("p.addEventListener('keydown'", 'xaritadagi hududni klaviatura bilan tanlab bo\'lmaydi'), ('innerHTML', None)):
         if _n is None:

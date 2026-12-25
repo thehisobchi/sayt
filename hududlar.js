@@ -100,7 +100,7 @@
     var ust = el('div', 'hd-us');
     [['shahar', T.shahar], ['tuman', T.tuman]].forEach(function (q) {
       var r = v.birliklar.filter(function (b) { return b.tur === q[0] && !b.ota; }); if (!r.length) return;
-      var sec = el('section', 'hd-s'); sec.appendChild(el('h3', 'hd-sh', yz(q[1]) + ' · ' + r.length));
+      var sec = el('section', 'hd-s'); sec.appendChild(el('h3', 'hd-sh', yz(q[1]) + ' · ' + r.filter(function (b) { return !b.reja; }).length));
       r.forEach(function (b) {
         sec.appendChild(birlik(b, v));
         var ich = v.birliklar.filter(function (x) { return x.ota && x.ota === b.kod; });   // shahar tarkibidagi tumanlar
@@ -112,8 +112,15 @@
     if (birlikId) { var e = document.getElementById(birlikId); if (e) { e.open = true; setTimeout(function () { e.scrollIntoView({ block: 'center', behavior: 'instant' }); e.classList.add('hd-yon'); }, 40); } }
     try { history.replaceState(null, '', '#' + (birlikId ? birlikId.slice(3) : v.kod)); } catch (x) {}
   }
+  var xUrin = 0;
   function chiz() {
     xarita.textContent = ''; chiplar.textContent = '';
+    xarita.classList.toggle('hd-yoq', !X);   // xarita fayli yuklanmagan bo'lsa bo'sh quti ko'rinmasin
+    if (!X && !xUrin) {   // bir marta qayta urinamiz: tarmoq uzilishida ham xarita chiqsin
+      xUrin = 1; var sx = document.createElement('script'); sx.src = '/hudud-xarita.js?q=' + Date.now();
+      sx.onload = function () { if (!window.TH_XARITA) return; X = window.TH_XARITA; var t0 = tanlangan; chiz(); if (t0 && tanlangan !== t0) och(t0); };
+      document.head.appendChild(sx);
+    }
     var tanla = function (v, e) { och(v); if (window.innerWidth < 900) panel.scrollIntoView({ block: 'start', behavior: 'instant' }); };
     if (X) {
       var s0 = sv('svg', { viewBox: X.viewBox, 'class': 'hd-svg', role: 'group', 'aria-label': yz(T.xarita) });
