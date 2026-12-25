@@ -344,6 +344,31 @@ if _sh.which('node'):
         if _l.startswith('XATO'): x('skript işlamaydi — ' + _l[5:])
     if _r.returncode and 'XATO' not in _r.stdout: x('js_sinov.js işlamadi: ' + (_r.stderr or '')[:200])
 else: OGOH.append('node topilmadi — skriptlar sinovi ötkazilmadi')
+# Kirill o'girgichi hamma joyda bitta (2026-12-25, THIjara'da «Гоогле Диск», «ТҲЕ ҲИСОБЧИ», «6.жсон» xatosidan keyin):
+# 1) dasturlardagi nusxa sayt.js dagi blok bilan aynan bir xil bo'lsin (himoya_sinx.py ko'chiradi); 2) hech bir dasturda eski, alohida o'girgich qolmasin;
+# 3) brend, xorijiy nom va fayl nomlari kirillda asl yozuvida qolsin — kirill.py ning o'zida ham sinaladi.
+try:
+    _sj2 = open(os.path.join(ild, 'sayt.js'), encoding='utf-8').read()
+    _bl = re.search(r'^  var HIMOYA = .*?^  function thKir\(s\) \{.*?$', _sj2, re.S | re.M).group(0)
+    for _f in ('thijara/tarjima.js', 'thoffice/til.js'):
+        _t = open(os.path.join(ild, _f), encoding='utf-8').read()
+        if _bl not in _t: x(_f + ': kirill o\'girgichi sayt.js dagidan farq qiladi — himoya_sinx.py ni ishga tushiring')
+        if 'kirSoz' in _t or 'ISTISNO' in _t: x(_f + ': eski, alohida kirill o\'girgichi qolgan')
+    for _f in _g.glob(os.path.join(ild, '**', '*.js'), recursive=True):
+        if os.path.getsize(_f) < 400000 and 'function kirSoz' in open(_f, encoding='utf-8', errors='ignore').read(): x(os.path.relpath(_f, ild) + ': alohida kirill o\'girgichi — umumiy thKirUmumiy ishlatilsin')
+    _SIN = [("Google Diskka saqlaş", "Google Disk’ка сақлаш"), ("Google Diskdan tiklaş", "Google Disk’дан тиклаш"), ("THE HISOBCHI hisobingizda saqlanadi", "THE HISOBCHI ҳисобингизда сақланади"),
+            ("THIjara, THTax, kabinetda", "THIjara, THTax, кабинетда"), ("«THIjara zaxira 6.json» faylini köradi", "«THIjara zaxira 6.json» файлини кўради"),
+            ("Chrome brauzerida oçing", "Chrome браузерида очинг"), ("Telegram'ingizga yuborildi", "Telegram’ингизга юборилди"), ("hisobot.xlsx fayli", "hisobot.xlsx файли"),
+            ("IMEI va VIN raqami", "IMEI ва VIN рақами"), ("Word, Excel va PDF fayllar", "Word, Excel ва PDF файллар"), ("OneID orqali kiring", "OneID орқали киринг")]
+    for _a, _b in _SIN:
+        if _kr.KIR(_a) != _b: x(f'kirill o\'girgichi: «{_a}» → «{_kr.KIR(_a)}» (kutilgan: «{_b}»)')
+    import subprocess as _sp2, tempfile as _tf2
+    _js = "const fs=require('fs');const s=fs.readFileSync(process.argv[1],'utf8');const b=s.slice(s.indexOf('/*TH-YOZUV-BOSHI'),s.indexOf('/*TH-YOZUV-OXIRI*/'));const k=new Function(b+';return thKirUmumiy;')();const S=JSON.parse(process.argv[2]);const x=S.filter(([a,q])=>k(a)!==q).map(([a,q])=>a+' → '+k(a));if(x.length){console.log(x.join(' | '));process.exit(1)}"
+    for _f in ('thijara/tarjima.js', 'thoffice/til.js'):
+        _r = _sp2.run(['node', '-e', _js, os.path.join(ild, _f), json.dumps(_SIN, ensure_ascii=False)], capture_output=True, text=True, timeout=60)
+        if _r.returncode: x(_f + ': kirillda brend nomi buzilyapti: ' + (_r.stdout or _r.stderr)[:200])
+except Exception as _e: OGOH.append('kirill o\'girgichi nazorati ishlamadi: %s' % str(_e)[:80])
+
 for s in OGOH: print('OGOHLANTIRISH:', s)
 # Qidiruv maydoni bor sahifada qidiruv skripti taniydigan kamida bitta ro'yxat elementi bo'lishi shart
 # (2026-12-24: «Soliq kodeksi» sahifasida maydon bor edi, ammo skript moddalarni ko'rmagani uchun hech narsa topmasdi)

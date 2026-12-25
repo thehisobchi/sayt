@@ -1,7 +1,7 @@
 # O'zbek matnini yozuvlar orasida o'girish: yangi alifbo / rasmiy lotin -> rasmiy lotin (LAT) va kirill (KIR).
 # Brend nomlari, havolalar, pochta va @nomlar o'zgarmaydi. Xuddi shu qoidalar sayt.js da ham bor (thLat/thKir).
 import re
-HIMOYA = re.compile(r"⁨[^⁩]*⁩|https?://\S+|\b(?:[a-z0-9-]+\.)+(?:uz|com|ru|org|net)\b|[\w.+-]+@[\w-]+\.[\w.]+|@\w+|\bTHE HISOBCHI\b|\bthehisobchi(?:\.uz)?\b|\bITECHNOLOGY\b|\bTH[A-Z][A-Za-z]*\b|\bTH(?=[-\s])|\bVIP\b|\bE-IMZO\b|\b(?:ASIA ALLIANCE(?: BANK)?|ANOR BANK|UZUM BANK|APEX BANK|HAYOT BANK|POYTAXT BANK|SODEROT Bank|ABB Davr Bank|TBC Bank|Tenge Bank|AVO bank|Open bank|Octobank|Ziraat Bank Uzbekistan|Universal bank|Orient Finans|Madad Invest Bank|Hi-Tech bank|ABB|TBC|ANOR|UZUM|APEX|SODEROT|AVO|E-ijara|E-notarius|E-auksion|e-Stat|ISA|Moody’s)(?![\w‘’'])|\b(?:OneID|MyID|Mobile-ID|NAPP|UZINFOCOM|LexUZ|SWIFT|Visa|Mastercard|Humo|Uzcard|HUMO|UZCARD|Paynet|AmCham|UzEx|FinTech|InFinBank|Triodos|DEG|OTP|KDB)\b|\bUzQR\b|\bIFRS\b|\b(?:Office|Word|Excel|PowerPoint|PDF|Windows|Telegram|Google|Instagram|YouTube|Android|iOS|OLX|QR|API|Jost|Payme|Click|Uzum|Didox|GitHub|Facebook|Gmail|Viber|WhatsApp|Linux|macOS|ChatGPT|Microsoft|Cloudflare|username|email|e-mail|HTTPS|HTML|ID|IP|IT|SMS|TH)\b|(?<![.\w])(?:I{1,3}|IV|VI{0,3}|IX|X)(?![.\w])|\b[A-Za-z]*(?:w|c(?!h))[A-Za-z]*\b|<[^>]+>|&\w+;|\{[^}]*\}")
+HIMOYA = re.compile(r"⁨[^⁩]*⁩|https?://\S+|\b(?:[a-z0-9-]+\.)+(?:uz|com|ru|org|net)\b|[\w.+-]+@[\w-]+\.[\w.]+|@\w+|\bTHE HISOBCHI\b|\bthehisobchi(?:\.uz)?\b|\bITECHNOLOGY\b|\bTH[A-Z][A-Za-z]*\b|\bTH(?=[-\s])|\bVIP\b|\bE-IMZO\b|\bGoogle (?:Disk|Drive|Play|Chrome|Docs|Sheets|Maps|Business)\b|\bDisk\b|\b(?:Play Market|App Store)\b|«[^«»\n]{1,80}\.(?:json|xlsx|xls|docx|doc|pdf|csv|zip|exe|png|jpg|txt)»|[\w-]+\.(?:json|xlsx|xls|docx|doc|pdf|csv|zip|exe|png|jpg|txt)\b|\b(?:ASIA ALLIANCE(?: BANK)?|ANOR BANK|UZUM BANK|APEX BANK|HAYOT BANK|POYTAXT BANK|SODEROT Bank|ABB Davr Bank|TBC Bank|Tenge Bank|AVO bank|Open bank|Octobank|Ziraat Bank Uzbekistan|Universal bank|Orient Finans|Madad Invest Bank|Hi-Tech bank|ABB|TBC|ANOR|UZUM|APEX|SODEROT|AVO|E-ijara|E-notarius|E-auksion|e-Stat|ISA|Moody’s)(?![\w‘’'])|\b(?:OneID|MyID|Mobile-ID|NAPP|UZINFOCOM|LexUZ|SWIFT|Visa|Mastercard|Humo|Uzcard|HUMO|UZCARD|Paynet|AmCham|UzEx|FinTech|InFinBank|Triodos|DEG|OTP|KDB)\b|\bUzQR\b|\bIFRS\b|\b(?:Office|Word|Excel|PowerPoint|PDF|Windows|Telegram|Google|Instagram|YouTube|Android|iOS|OLX|QR|API|Jost|Payme|Click|Uzum|Didox|GitHub|Facebook|Gmail|Viber|WhatsApp|Linux|macOS|ChatGPT|Microsoft|Cloudflare|Chrome|Edge|Firefox|Safari|Opera|Apple|iPhone|iPad|MacBook|TikTok|LinkedIn|Zoom|Skype|MetaTrader|JSON|CSV|ZIP|XML|USB|URL|PIN|VIN|IMEI|GPS|NFC|PWA|Wi-Fi|username|email|e-mail|HTTPS|HTML|ID|IP|IT|SMS|TH)\b|(?<![.\w])(?:I{1,3}|IV|VI{0,3}|IX|X)(?![.\w])|\b[A-Za-z]*(?:w|c(?!h))[A-Za-z]*\b|<[^>]+>|&\w+;|\{[^}]*\}")
 YANGI = [('Ş','Sh'),('ş','sh'),('Ç','Ch'),('ç','ch'),('Ö','O‘'),('ö','o‘'),('Ğ','G‘'),('ğ','g‘')]
 def _parcha(s, f):
     out = []; i = 0
@@ -60,7 +60,10 @@ def _lug(t):
         return _katta(m.group(1), b) + ('ь' if y and not dum else '') + dum
     t = _LUG_RE.sub(f, t)
     return _ICH_RE.sub(lambda m: _katta(m.group(0), dict(ICHKI)[m.group(0).lower()]), t)
-def KIR(s): return _parcha(LAT(s), lambda t: _kir(_lug(t)))
+# Brend nomiga yopishgan qo'shimcha («Google Diskka») — nom asl yozuvida qoladi, qo'shimcha tutuq belgisi bilan ajraladi: «Google Disk’ка» (THE HISOBCHI’га kabi)
+QOSH = r"\b(Google (?:Disk|Drive|Play|Chrome|Docs|Sheets|Maps|Business)|Disk)(?=[a-z‘])"   # sayt.js ga ham shu ko'chadi (himoya_sinx.py)
+_QOSH_RE = re.compile(QOSH)
+def KIR(s): return _parcha(_QOSH_RE.sub(lambda m: m.group(1) + '’', LAT(s)), lambda t: _kir(_lug(t)))
 
 if __name__ == '__main__':
     for s in ["Biznesingiz uchun hammasi bir joyda", "Soliq hisobotlari va yo‘l", "Ma'lumot olish, ta'lim", "THE HISOBCHI — buxgalteriya, soliq va huquqiy xizmatlar",

@@ -12,28 +12,50 @@
   document.documentElement.lang = til === 'ru' ? 'ru' : til === 'en' ? 'en' : til === 'kiril' ? 'uz-Cyrl' : 'uz';
   // Yangi lotin -> rasmiy lotin (oʻ, gʻ, sh, ch)
   function rasmiy(s) { return s.replace(/Ş(?=[A-ZÖĞŞÇ])/g, 'SH').replace(/Ç(?=[A-ZÖĞŞÇ])/g, 'CH').replace(/ö/g, 'oʻ').replace(/Ö/g, 'Oʻ').replace(/ğ/g, 'gʻ').replace(/Ğ/g, 'Gʻ').replace(/ş/g, 'sh').replace(/Ş/g, 'Sh').replace(/ç/g, 'ch').replace(/Ç/g, 'Ch').replace(/([oOgG])['‘’`]/g, '$1ʻ'); }
-  // Rasmiy lotin -> kirill
-  var ISTISNO = { THIjara: 1, THIJARA: 1, Word: 1, Excel: 1, Telegram: 1, SMS: 1, IMEI: 1, VIN: 1, QR: 1, THOffice: 1, PDF: 1, Internet: 0 };
-  function kirSoz(w) {
-    if (ISTISNO[w]) return w;
-    var ap = w.match(/^([A-Za-z]+)['’](.+)$/); if (ap && ISTISNO[ap[1]]) return ap[1] + '\'' + kirSoz(ap[2]);
-    var katta = w.length > 1 && w === w.toUpperCase(), r = '', unli = 'aeiouAEIOUўЎ', L = w;
-    var M2 = { 'oʻ': 'ў', 'Oʻ': 'Ў', 'gʻ': 'ғ', 'Gʻ': 'Ғ', sh: 'ш', Sh: 'Ш', SH: 'Ш', ch: 'ч', Ch: 'Ч', CH: 'Ч', yo: 'ё', Yo: 'Ё', YO: 'Ё', yu: 'ю', Yu: 'Ю', YU: 'Ю', ya: 'я', Ya: 'Я', YA: 'Я', ye: 'е', Ye: 'Е', YE: 'Е' };
-    var M1 = { a: 'а', b: 'б', d: 'д', f: 'ф', g: 'г', h: 'ҳ', i: 'и', j: 'ж', k: 'к', l: 'л', m: 'м', n: 'н', o: 'о', p: 'п', q: 'қ', r: 'р', s: 'с', t: 'т', u: 'у', v: 'в', x: 'х', y: 'й', z: 'з', c: 'с', w: 'в' };
-    for (var i = 0; i < L.length; i++) {
-      var d = L.substr(i, 2);
-      if (d.toLowerCase() === 'ye' && i > 0 && /[bcdfghjklmnpqrstvxzBCDFGHJKLMNPQRSTVXZ]/.test(L[i - 1])) { r += d[0] === 'Y' ? 'ЪЕ' : 'ъе'; i++; continue; }   // obyekt -> объект
-      if ((d.toLowerCase() === 'yu' || d.toLowerCase() === 'ya') && i > 0 && /[bcdfgjklmnprstvzBCDFGJKLMNPRSTVZ]/.test(L[i - 1])) { r += (d[0] === 'Y' ? 'Ь' : 'ь') + M2[d.toLowerCase()]; i++; continue; }   // kompyuter -> компьютер
-      if (M2[d] && !(d.toLowerCase() === 'yo' && L[i + 2] === 'ʻ')) { r += M2[d]; i++; continue; }
-      var c = L[i], lc = c.toLowerCase();
-      if (lc === 'e') { var bosh = i === 0 || unli.indexOf(L[i - 1]) >= 0; var e = bosh ? 'э' : 'е'; r += c === lc ? e : e.toUpperCase(); continue; }
-      if (c === 'ʻ' || c === '\'' || c === '’') { r += 'ъ'; continue; }
-      if (M1[lc]) { r += c === lc ? M1[lc] : M1[lc].toUpperCase(); continue; }
-      r += c;
-    }
-    return katta ? r.toUpperCase() : r;
+  // Lotin -> kirill: hamma joyda bitta o'girgich (brend va xorijiy nomlar, fayl nomlari, havolalar asl yozuvida qoladi)
+/*TH-YOZUV-BOSHI: sayt.js dan avtomatik (sayt/himoya_sinx.py) — qo'lda tahrirlanmaydi*/
+var thKirUmumiy = (function () {
+  var HIMOYA = new RegExp("⁨[^⁩]*⁩|https?://\\S+|\\b(?:[a-z0-9-]+\\.)+(?:uz|com|ru|org|net)\\b|[\\w.+-]+@[\\w-]+\\.[\\w.]+|@\\w+|\\bTHE HISOBCHI\\b|\\bthehisobchi(?:\\.uz)?\\b|\\bITECHNOLOGY\\b|\\bTH[A-Z][A-Za-z]*\\b|\\bTH(?=[-\\s])|\\bVIP\\b|\\bE-IMZO\\b|\\bGoogle (?:Disk|Drive|Play|Chrome|Docs|Sheets|Maps|Business)\\b|\\bDisk\\b|\\b(?:Play Market|App Store)\\b|«[^«»\\n]{1,80}\\.(?:json|xlsx|xls|docx|doc|pdf|csv|zip|exe|png|jpg|txt)»|[\\w-]+\\.(?:json|xlsx|xls|docx|doc|pdf|csv|zip|exe|png|jpg|txt)\\b|\\b(?:ASIA ALLIANCE(?: BANK)?|ANOR BANK|UZUM BANK|APEX BANK|HAYOT BANK|POYTAXT BANK|SODEROT Bank|ABB Davr Bank|TBC Bank|Tenge Bank|AVO bank|Open bank|Octobank|Ziraat Bank Uzbekistan|Universal bank|Orient Finans|Madad Invest Bank|Hi-Tech bank|ABB|TBC|ANOR|UZUM|APEX|SODEROT|AVO|E-ijara|E-notarius|E-auksion|e-Stat|ISA|Moody’s)(?![\\w‘’'])|\\b(?:OneID|MyID|Mobile-ID|NAPP|UZINFOCOM|LexUZ|SWIFT|Visa|Mastercard|Humo|Uzcard|HUMO|UZCARD|Paynet|AmCham|UzEx|FinTech|InFinBank|Triodos|DEG|OTP|KDB)\\b|\\bUzQR\\b|\\bIFRS\\b|\\b(?:Office|Word|Excel|PowerPoint|PDF|Windows|Telegram|Google|Instagram|YouTube|Android|iOS|OLX|QR|API|Jost|Payme|Click|Uzum|Didox|GitHub|Facebook|Gmail|Viber|WhatsApp|Linux|macOS|ChatGPT|Microsoft|Cloudflare|Chrome|Edge|Firefox|Safari|Opera|Apple|iPhone|iPad|MacBook|TikTok|LinkedIn|Zoom|Skype|MetaTrader|JSON|CSV|ZIP|XML|USB|URL|PIN|VIN|IMEI|GPS|NFC|PWA|Wi-Fi|username|email|e-mail|HTTPS|HTML|ID|IP|IT|SMS|TH)\\b|(?<![.\\w])(?:I{1,3}|IV|VI{0,3}|IX|X)(?![.\\w])|\\b[A-Za-z]*(?:w|c(?!h))[A-Za-z]*\\b|<[^>]+>|&\\w+;|\\{[^}]*\\}", 'g');   // kirill.py dan avtomatik (himoya_sinx.py)
+  function parcha(s, f) { var o = '', i = 0, m; HIMOYA.lastIndex = 0; while ((m = HIMOYA.exec(s))) { o += f(s.slice(i, m.index)) + m[0]; i = m.index + m[0].length; } return o + f(s.slice(i)); }
+  var QOLSIN = { MChJ: 1, JShDS: 1, JShShIR: 1, YaTT: 1, JShSh: 1 };
+  function lat1(t) {
+    t = t.replace(/Ş/g, 'Sh').replace(/ş/g, 'sh').replace(/Ç/g, 'Ch').replace(/ç/g, 'ch').replace(/Ö/g, 'O‘').replace(/ö/g, 'o‘').replace(/Ğ/g, 'G‘').replace(/ğ/g, 'g‘');
+    t = t.replace(/([OoGg])['ʻ`’]/g, '$1‘').replace(/'/g, '’');
+    return t.replace(/[A-Za-z‘]+/g, function (w) { if (QOLSIN[w] || w.length < 3) return w; return /[a-gi-z‘]/.test(w.replace(/Sh|Ch/g, '')) ? w : w.replace(/Sh|Ch/g, function (x) { return x.toUpperCase(); }); });
   }
-  function kiril(s) { return rasmiy(s).replace(/[A-Za-zʻ]+(?:['’][A-Za-zʻ]+)*/g, kirSoz); }
+  var H1 = { a: 'а', b: 'б', d: 'д', f: 'ф', g: 'г', h: 'ҳ', i: 'и', j: 'ж', k: 'к', l: 'л', m: 'м', n: 'н', o: 'о', p: 'п', q: 'қ', r: 'р', s: 'с', t: 'т', u: 'у', v: 'в', x: 'х', y: 'й', z: 'з', c: 'с' };
+  var UNLI = 'aeiouAEIOUоаэиуўОАЭИУЎ', Y2 = { o: 'ё', u: 'ю', a: 'я', e: 'е' };
+  function kir1(t) {
+    var r = '', i = 0, n = t.length;
+    while (i < n) {
+      var c = t[i], lo = c.toLowerCase(), up = c !== lo, nx = t[i + 1] || '', nx2 = t[i + 2] || '', nl = nx.toLowerCase();
+      var U = function (x) { return up ? x.toUpperCase() : x; };
+      if ((lo === 'o' || lo === 'g') && (nx === '‘' || nx === 'ʻ')) { r += U(lo === 'o' ? 'ў' : 'ғ'); i += 2; continue; }
+      if ((lo === 's' || lo === 'c') && nl === 'h') { r += U(lo === 's' ? 'ш' : 'ч'); i += 2; continue; }
+      if (lo === 'y' && nl && 'oaue'.indexOf(nl) !== -1 && !(nl === 'o' && (nx2 === '‘' || nx2 === 'ʻ'))) { r += U(Y2[nl]); i += 2; continue; }
+      if (lo === 'e') { var bosh = i === 0 || !/[A-Za-zЀ-ӿ‘]/.test(t[i - 1]); r += U(bosh || UNLI.indexOf(t[i - 1]) !== -1 ? 'э' : 'е'); i++; continue; }
+      if (c === '’' || c === 'ʼ') { r += i === 0 ? '’' : 'ъ'; i++; continue; }
+      if (H1[lo]) { r += U(H1[lo]); i++; continue; }
+      r += c; i++;
+    }
+    return r;
+  }
+  function thLat(s) { return parcha(String(s), lat1); }
+  // Ruschadan o'zlashgan so'zlar kirillda asl imlosida (kirill.py dagi LUG bilan bir xil, 2026-12-13)
+  var LUG = [["yanvar", "январ", 1], ["fevral", "феврал", 1], ["aprel", "апрел", 1], ["iyun", "июн", 1], ["iyul", "июл", 1], ["sentabr", "сентябр", 1], ["oktabr", "октябр", 1], ["noyabr", "ноябр", 1], ["dekabr", "декабр", 1], ["kalendar", "календар", 1], ["parol", "парол", 1], ["profil", "профил", 1], ["portfel", "портфел", 1], ["model", "модел", 1], ["kalkulyator", "калькулятор", 0], ["kompyuter", "компьютер", 0], ["litsenz", "лиценз", 0], ["koeffitsiyent", "коэффициент", 0], ["aksiz", "акциз", 0], ["obyekt", "объект", 0], ["subyekt", "субъект", 0], ["protsent", "процент", 0], ["protsess", "процесс", 0], ["konsult", "консульт", 0], ["kontrol", "контрол", 1], ["fayl", "файл", 0], ["avtomobil", "автомобил", 1], ["konsept", "концепт", 0], ["tsentr", "центр", 0], ["spetsial", "специал", 0], ["sotsial", "социал", 0], ["assots", "ассоц", 0], ["retsept", "рецепт", 0], ["shveytsar", "швейцар", 0], ["federats", "федерац", 0], ["organizats", "организац", 0], ["kvitants", "квитанц", 0]], ICHKI = [["tsiya", "ция"], ["tsion", "цион"], ["ksiya", "кция"]];   // kirill.py dan avtomatik (himoya_sinx.py); ICHKI shu qatorda — 2026-12-23 da tushib qolib, sayt.js ishdan chiqqan edi
+  var LUG_RE = new RegExp('(^|[^A-Za-z‘’])(' + LUG.map(function (x) { return x[0]; }).join('|') + ")([A-Za-z‘’]*)", 'gi');
+  var ICH_RE = new RegExp(ICHKI.map(function (x) { return x[0]; }).join('|'), 'gi');
+  function katta(asl, k) { return asl.length > 1 && asl === asl.toUpperCase() ? k.toUpperCase() : (asl[0] !== asl[0].toLowerCase() ? k[0].toUpperCase() + k.slice(1) : k); }
+  function lug(t) {
+    t = t.replace(LUG_RE, function (m, old, ozak, dum) { var x = LUG.filter(function (q) { return q[0] === ozak.toLowerCase(); })[0]; return old + katta(ozak, x[1]) + (x[2] && !dum ? 'ь' : '') + dum; });
+    return t.replace(ICH_RE, function (m) { var x = ICHKI.filter(function (q) { return q[0] === m.toLowerCase(); })[0]; return katta(m, x[1]); });
+  }
+  var QOSH = new RegExp("\\b(Google (?:Disk|Drive|Play|Chrome|Docs|Sheets|Maps|Business)|Disk)(?=[a-z‘])", 'g');   // brend nomiga yopishgan qo'shimcha: «Google Disk’ка» — kirill.py dan avtomatik
+  function thKir(s) { return parcha(thLat(s).replace(QOSH, '$1’'), function (t) { return kir1(lug(t)); }); }
+  return thKir;
+})();
+/*TH-YOZUV-OXIRI*/
+  function kiril(s) { return thKirUmumiy(String(s == null ? '' : s)); }
   // Word hujjatlar ham tanlangan yozuvda (2026-12-20): lotin — yangi alifboda (alifbo.js dagi THyangi), kirill — kirillda
   window.THyozuv = til === 'kiril' ? kiril : til === 'uz' ? function (q) { return window.THyangi ? window.THyangi(q) : q; } : null;
   if (til === 'uz') { try { localStorage.removeItem('thAlifbo'); } catch (e) {} return; }
