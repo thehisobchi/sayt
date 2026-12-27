@@ -448,6 +448,16 @@ try:
             _bor = set(re.findall(r'class="([^"]+)"', _t)); _bor = set(c for b_ in _bor for c in b_.split())
             if not (_bor & _qc): x((_d + '/' if _d else '') + os.path.basename(_f) + ": qidiruv maydoni bor, ammo qidiruv skripti taniydigan ro'yxat yo'q")
 except Exception as _e: x('qidiruv tekshiruvi işlamadi: ' + str(_e)[:120])
+# Qonun hujjatlarining inglizcha tarjimasi (hujjat roboti, 2026-12-28): tarjima tekshiruvining o'zi to'g'ri ishlashi shart —
+# u buzilsa robot noto'g'ri tarjimani o'tkazib yuborishi yoki to'g'risini rad etishi mumkin.
+try:
+    import importlib.util as _iu
+    _hr = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hujjat_robot.py')
+    if os.path.exists(_hr):
+        _sp = _iu.spec_from_file_location('hujjat_robot_tek', _hr); _rm = _iu.module_from_spec(_sp); _sp.loader.exec_module(_rm)
+        for _e in _rm.tarjima_ozsinov(): x('hujjat roboti, tarjima tekshiruvi: ' + _e)
+        if 'en' not in _rm.TILLAR: x("hujjat roboti: inglizcha matn (en) tillar ro'yxatidan tushib qolgan")
+except Exception as _e: x('hujjat roboti tarjima nazorati ishlamadi: ' + str(_e)[:120])
 for s in XATO: print('XATO:', s)
 print('Kartalar: %d, ochiq: %d, tarjima juftlari: %d' % (len(nom), len(hol), len(uz)))
 sys.exit(1 if XATO else 0)
