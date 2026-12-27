@@ -382,21 +382,36 @@
     ru: ['Поиск по сайту', 'Что ищете? Например: НДС, банк, приказ', 'Ничего не найдено. Попробуйте другое слово.', 'Закрыть', 'Загрузка…', 'Не удалось загрузить список. Проверьте интернет и попробуйте ещё раз.'],
     en: ['Search the site', 'What are you looking for? E.g. VAT, bank, order', 'Nothing found. Try another word.', 'Close', 'Loading…', 'Could not load the list. Check your connection and try again.'] }[PX];
   var oyna = null, kir, nat, R = null, yuk = false;
-  function sodda(s) { return String(s).toLowerCase().replace(/ö/g, 'o').replace(/ğ/g, 'g').replace(/ş/g, 'sh').replace(/ç/g, 'ch').replace(/ё/g, 'е').replace(/[‘’ʻ'`ʼ"«»]/g, '').replace(/\s+/g, ' ').trim(); }
+  // Yozuvdan qat'i nazar topish (Bratan, 2026-12-27): kirill (o'zbek va rus) ham lotinga o'giriladi — «prezident» kirill sahifada ham, «президент» lotin sahifada ham topiladi
+  var KL = { 'а': 'a', 'б': 'b', 'в': 'v', 'г': 'g', 'д': 'd', 'е': 'e', 'ё': 'yo', 'ж': 'j', 'з': 'z', 'и': 'i', 'й': 'y', 'к': 'k', 'л': 'l', 'м': 'm', 'н': 'n', 'о': 'o', 'п': 'p', 'р': 'r', 'с': 's', 'т': 't', 'у': 'u', 'ф': 'f', 'х': 'x', 'ц': 's', 'ч': 'ch', 'ш': 'sh', 'щ': 'sh', 'ъ': '', 'ы': 'i', 'ь': '', 'э': 'e', 'ю': 'yu', 'я': 'ya', 'ў': 'o', 'қ': 'q', 'ғ': 'g', 'ҳ': 'h' };
+  function sodda(s) { return String(s).toLowerCase().replace(/[а-яёўқғҳ]/g, function (h) { return KL[h]; }).replace(/ö/g, 'o').replace(/ğ/g, 'g').replace(/ş/g, 'sh').replace(/ç/g, 'ch').replace(/[‘’ʻ'`ʼ"«»]/g, '').replace(/\s+/g, ' ').trim(); }
+  // so'zlar bo'yicha moslik: uzun so'zning boshi (qo'shimchasiz) qidiriladi; so'zlarning kamida yarmi topilsa natija chiqadi, ko'p topilgani yuqorida
+  var SAVOL = {}; ('qanday qancha qanaqa nima nimaga nega kim qayerda qayer qachon qaysi necha nechta qilish qilinadi qilsa kerak kerakmi bormi mumkin mumkinmi uchun haqida bilan va yoki ham '
+    + 'kak kakoy kakaya kakie skolko chto gde kogda kto pochemu zachem nujno mojno li dlya ob o po v na i ili '
+    + 'how what when where who why which much many do does is are can the a an of for to in on and or').split(' ').forEach(function (w) { SAVOL[w] = 1; });
+  function mosla(q) {
+    var hamma = sodda(q).split(' ').filter(function (w) { return w.length > 1 || /\d/.test(w); }), t = [];
+    var soz = hamma.filter(function (w) { return !SAVOL[w]; }); if (!soz.length) soz = hamma;   // savol so'zlari («qanday», «как», «how»…) qidirilmaydi
+    if (!soz.length) return t;
+    var kerak = Math.max(1, Math.ceil(soz.length * 0.5));
+    for (var i = 0; i < R.length; i++) {
+      var r = R[i], b = 0, n = 0;
+      for (var j = 0; j < soz.length; j++) {
+        var w = soz[j], u = w.length > 6 ? w.slice(0, 6) : w, a = r._n.indexOf(u);
+        if (a === 0) { b += 6; n++; } else if (a > 0) { b += (r._n.charAt(a - 1) === ' ' ? 5 : 3); n++; } else if (r._d.indexOf(u) >= 0) { b += 1; n++; }
+      }
+      if (n >= kerak) t.push([b + n * 4 - r._n.length / 400, r]);
+    }
+    return t.sort(function (x, y) { return y[0] - x[0]; }).map(function (x) { return x[1]; });
+  }
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
   function chiz() {
     var q = sodda(kir.value); nat.textContent = '';
     if (!R) { nat.appendChild(el('p', 'izla-xb', yuk ? S[4] : S[5])); return; }
     if (q.length < 2) return;
-    var soz = q.split(' '), t = [];
-    for (var i = 0; i < R.length; i++) {
-      var r = R[i], b = 0, ok = true;
-      for (var j = 0; j < soz.length; j++) { var w = soz[j], a = r._n.indexOf(w); if (a === 0) b += 6; else if (a > 0) b += 4; else if (r._d.indexOf(w) >= 0) b += 1; else { ok = false; break; } }
-      if (ok) t.push([b - r._n.length / 400, r]);
-    }
-    t.sort(function (x, y) { return y[0] - x[0]; });
+    var t = mosla(q);
     if (!t.length) { nat.appendChild(el('p', 'izla-xb', S[2])); return; }
-    t.slice(0, 30).forEach(function (x) { var a = el('a', 'izla-n'); a.href = PFX + '/' + x[1].s; a.appendChild(el('b', null, x[1].n)); if (x[1].d) a.appendChild(el('span', null, x[1].d)); nat.appendChild(a); });
+    t.slice(0, 30).forEach(function (x) { var a = el('a', 'izla-n'); a.href = PFX + '/' + x.s; a.appendChild(el('b', null, x.n)); if (x.d) a.appendChild(el('span', null, x.d)); nat.appendChild(a); });
   }
   function yop() { if (oyna) { oyna.hidden = true; document.documentElement.classList.remove('izla-ochiq'); } }
   function och() {
@@ -435,15 +450,7 @@
   var F = document.querySelector('.es-izla'); if (!F) return;
   var hk = F.querySelector('.es-izla-k'), hr = F.querySelector('.es-izla-r'), hT = [], hj = -1;
   var Y = { '': ['Yana %s ta natija', 'Natijalar yuklanmoqda…'], oz: ['Яна %s та натижа', 'Натижалар юкланмоқда…'], ru: ['Ещё результатов: %s', 'Загружаем результаты…'], en: ['%s more results', 'Loading results…'] }[PX];
-  function topish(q) {
-    var soz = sodda(q).split(' '), t = [];
-    for (var i = 0; i < R.length; i++) {
-      var r = R[i], b = 0, ok = true;
-      for (var j = 0; j < soz.length; j++) { var w = soz[j], a = r._n.indexOf(w); if (a === 0) b += 6; else if (a > 0) b += 4; else if (r._d.indexOf(w) >= 0) b += 1; else { ok = false; break; } }
-      if (ok) t.push([b - r._n.length / 400, r]);
-    }
-    return t.sort(function (x, y) { return y[0] - x[0]; }).map(function (x) { return x[1]; });
-  }
+  function topish(q) { return mosla(q); }
   function hYukla(cb) {
     if (R) { cb(); return; }
     if (!yuk) { yuk = true; fetch(PFX + '/izla.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { d.forEach(function (r) { r._n = sodda(r.n); r._d = sodda(r.d || ''); }); R = d; yuk = false; hChiz(); }).catch(function () { yuk = false; hChiz(); }); }
