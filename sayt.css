@@ -2157,6 +2157,15 @@ html[data-tema="tun"] .hd-b { border-top-color: #3A3C2B; }
 html[data-tema="tun"] .hd-b > summary:hover, html[data-tema="tun"] .hd-b > summary:focus-visible, html[data-tema="tun"] .hd-b[open] > summary, html[data-tema="tun"] .hd-nb:hover, html[data-tema="tun"] .hd-nb:focus-visible { background: #2C2E1E; }
 html[data-tema="tun"] .hd-n { background: #23251B; border-color: #3A3C2B; } html[data-tema="tun"] .hd-nb { border-top-color: #33352A; }
 html[data-tema="tun"] .hd-ich { border-left-color: #2E4A39; }
+
+/* Rahbar pochtasi — «Biz haqimizda» (2026-12-27) */
+.bs-ish a.bs-pochta { font-size: 15px; color: var(--z); text-decoration: none; width: fit-content; }
+.bs-ish a.bs-pochta:hover { text-decoration: underline; }
+/* Matn joylashuvi (Bratan, 2026-12-27, namuna — «Biz haqimizda» hujjati): sarlavha markazda, uzun matn ikki chetga tekislanadi.
+   Hujjat sahifalari (oferta, siyosat, qonun) uchun qoida yuqorida — .kb.matn va .qn-matn. Bu yerda — qolgan sahifalardagi uzun matn. */
+.bs-biz > h1 { max-width: 760px; text-align: center; text-wrap: balance; }
+.bs-biz > p, .mn-manba, .kl-izoh, .bs-s p, .mq-kir, .mq-xul, .mq-3 li > div, .mn-bs > p, .or-m p, .or-nega p, .sk-i li, .n-imt, .tx-narx p { text-align: justify; text-justify: inter-word; hyphens: auto; text-wrap: pretty; }
+
 /* TUN:BOSH — avtomatik, qo'lda o'zgartirmang (tun_yasa.py) */
 html[data-tema="tun"] header.bosh { background: #5C5E28; }
 html[data-tema="tun"] .qidir input { background: #222419; }
@@ -2528,6 +2537,3 @@ html[data-tema="tun"] .tugma.asosiy span, html[data-tema="tun"] .bs2-t1 span, ht
 html[data-tema="tun"] input, html[data-tema="tun"] select, html[data-tema="tun"] textarea { background-color: #222419; color: #ECE8D4; border-color: #3A3C2B; }
 html[data-tema="tun"] input::placeholder, html[data-tema="tun"] textarea::placeholder { color: #8C8A76; }
 /* TUN:OXIR */
-/* Rahbar pochtasi — «Biz haqimizda» (2026-12-27) */
-.bs-ish a.bs-pochta { font-size: 15px; color: var(--z); text-decoration: none; width: fit-content; }
-.bs-ish a.bs-pochta:hover { text-decoration: underline; }

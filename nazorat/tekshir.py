@@ -378,6 +378,9 @@ try:
     # 2026-12-26 (Bratan): hujjat matni IKKI CHETGA tekislanadi (25.12 dagi «chapdan» qoidasi bekor qilindi)
     if not re.search(r'\.qn-matn > p, \.qm > p \{[^}]*text-align:\s*justify', _cj): x('sayt.css: qonun matni ikki chetga tekislanmagan (justify yo\'q)')
     if not re.search(r'\.kb\.matn > p:not\(\.izoh\) \{[^}]*text-align:\s*justify', _cj): x('sayt.css: oferta va siyosat matni ikki chetga tekislanmagan (justify yo\'q)')
+    # 2026-12-27 (Bratan): boshqa sahifalardagi uzun matn ham ikki chetga, «Biz haqimizda» sarlavhasi markazda
+    if not re.search(r'\.bs-biz > p, \.mn-manba[^{]*\{[^}]*text-align:\s*justify', _cj): x('sayt.css: sahifalardagi uzun matn (Biz haqimizda, izohlar, savol-javob, jarimalar, bank haqida) ikki chetga tekislanmagan')
+    if not re.search(r'\.bs-biz > h1 \{[^}]*text-align:\s*center', _cj): x('sayt.css: «Biz haqimizda» sarlavhasi markazda emas')
     for _f in ('oferta.html', 'hamkor-oferta.html', 'maxfiylik.html'):
         if 'class="ich kb matn"' not in open(os.path.join(ild, _f), encoding='utf-8').read(): x(_f + ': hujjat sahifasi «matn» qolipida emas — sarlavhalari markazga tushmaydi')
 except Exception as _e: OGOH.append('matn joylashuvi nazorati ishlamadi: %s' % str(_e)[:80])
