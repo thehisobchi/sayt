@@ -991,7 +991,7 @@ html[data-tema="tun"] .bs4-q li:not(.bs4-z) { background: #222419; border-color:
 .bs2:has(.es) { padding-bottom: 72px; border-bottom: 0; min-height: calc(100vh - 0px); display: flex; flex-direction: column; }
 .es { padding-top: clamp(28px, 6vh, 72px); flex: 1; display: flex; flex-direction: column; }
 .es h1 { max-width: 14ch; margin: 0 0 18px; }
-.es-tav { font-size: 19px; line-height: 1.5; max-width: 42ch; margin: 0 0 clamp(32px, 6vh, 56px); opacity: .78; }
+.es-tav { font-size: 19px; line-height: 1.5; max-width: 52ch; margin: 0 0 clamp(32px, 6vh, 56px); opacity: .78; }
 .es-r { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
 .es-k { position: relative; display: flex; flex-direction: column; min-height: 248px; padding: 24px 24px 20px; border-radius: 20px; background: var(--varaq); color: #2B2C14; text-decoration: none; box-shadow: 0 0 0 1px var(--chz); transition: transform .2s, box-shadow .2s; }
 .es-k:hover { transform: translateY(-4px); box-shadow: 0 0 0 1px #D3CEB4, 0 22px 44px -22px rgba(47,48,22,.45); }
@@ -2176,6 +2176,30 @@ html[data-tema="tun"] .hd-ich { border-left-color: #2E4A39; }
 .bs-biz > p, .mn-manba, .kl-izoh, .bs-s p, .mq-kir, .mq-xul, .mq-3 li > div, .mn-bs > p, .or-m p, .or-nega p, .sk-i li, .n-imt, .tx-narx p { text-align: justify; text-justify: inter-word; -webkit-hyphens: auto; hyphens: auto; text-wrap: pretty; }
 .bs-biz > p, .mn-manba, .kl-izoh, .bs-s p, .mq-kir, .mq-xul, .mq-3 li > div, .mn-bs > p, .or-m p, .or-nega p, .sk-i li, .n-imt, .tx-narx p, .qn-matn > p, .qm > p, .kb.matn > p, .kb.matn > ul > li, .kb.matn > ol > li { -webkit-hyphens: auto; hyphens: auto; hyphenate-limit-chars: 6 2 2; }
 
+/* Bosh sahifa: «Siz kimsiz?» (Bratan, 2026-12-27) — sayt hujjat bilan ishlaydigan har bir kishi uchun */
+.es .kim { margin: 0; padding: 0; border: 0; background: none; }
+.kim-ust { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 20px; flex-wrap: wrap; margin-bottom: 18px; }
+.kim-sar, .es-sar { margin: 0; font-size: 28px; font-weight: 500; letter-spacing: -.015em; line-height: 1.2; }
+.kim-iz { margin: 0; font-size: 15.5px; opacity: .72; }
+.kim-r { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.kim-k { display: flex; flex-direction: column; gap: 12px; padding: 22px 22px 20px; border-radius: 20px; background: var(--varaq); box-shadow: 0 0 0 1px var(--chz); }
+.kim-b { display: flex; align-items: center; gap: 14px; }
+.kim-ik { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 14px; background: #F1EEDF; color: var(--z); }
+.kim-ik svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.kim-n { margin: 0; font-size: 21px; font-weight: 500; letter-spacing: -.012em; line-height: 1.2; }
+.kim-d { margin: 0; font-size: 15px; line-height: 1.5; opacity: .78; }
+.kim-h { display: flex; flex-wrap: wrap; gap: 8px; margin: auto 0 0; padding: 4px 0 0; list-style: none; }
+.kim-h a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 13px; border-radius: 999px; background: #F1EEDF; color: #4E4F22; font-size: 14px; font-weight: 500; text-decoration: none; transition: background .2s, color .2s; }
+.kim-h a:hover { background: var(--z); color: #FFFEF9; }
+.kim-h a:focus-visible { outline: 3px solid var(--fokus); outline-offset: 2px; }
+.es .es-past { margin: 18px 0 0; }
+.es-sar { margin: 56px 0 18px; }
+@media (max-width: 1100px) { .kim-r { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 700px) { .kim-r { grid-template-columns: 1fr; gap: 10px; } .kim-k { padding: 16px; border-radius: 16px; gap: 10px; } .kim-sar, .es-sar { font-size: 23px; } .kim-n { font-size: 18.5px; } .kim-d { font-size: 14.5px; } .es-sar { margin-top: 40px; } }
+html[data-tema="tun"] .kim-k { background: #1B1C13; color: #ECE8D4; box-shadow: 0 0 0 1px #2F3124; }
+html[data-tema="tun"] .kim-ik { background: #26281B; color: #C3C67F; }
+html[data-tema="tun"] .kim-h a { background: #26281B; color: #D6D8A0; }
+html[data-tema="tun"] .kim-h a:hover { background: #C3C67F; color: #17180E; }
 /* TUN:BOSH — avtomatik, qo'lda o'zgartirmang (tun_yasa.py) */
 html[data-tema="tun"] header.bosh { background: #5C5E28; }
 html[data-tema="tun"] .qidir input { background: #222419; }
