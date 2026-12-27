@@ -2208,7 +2208,9 @@ html[data-tema="tun"] .hd-ich { border-left-color: #2E4A39; }
 @media (max-width: 700px) {
   .bs2 .es h1 { white-space: normal; font-size: 34px; text-wrap: balance; }
   .es .es-tav { white-space: normal; font-size: 16.5px; text-wrap: balance; }
-  .es-izla-k { height: 54px; padding-right: 18px; font-size: 16px; }
+  .es-izla-k { height: 54px; padding-right: 16px; padding-left: 50px; font-size: 16px; }
+  .es-izla-k::placeholder { font-size: 14px; }
+  .es-izla-i { left: 18px; }
   .es-izla-b { display: none; }
   .es .es-r { margin-top: 32px; } .es .es-k { padding: 16px; column-gap: 14px; grid-template-columns: 48px 1fr; } .es .es-n { font-size: 18.5px; }
 }
