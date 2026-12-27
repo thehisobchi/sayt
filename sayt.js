@@ -417,6 +417,21 @@
   }
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.izla-b'); if (b) { e.preventDefault(); och(); } });
   // Bosh sahifadagi katta qidiruv (Bratan, 2026-12-27): natijalar shu yerning o'zida, ostida ochiladi; Enter — birinchi natijaga, «Yana N ta» — to'liq oynada
+  // Shior va izoh bitta qatorga aniq sig'sin (Bratan, 2026-12-27): har til va har ekranda harf o'lchami konteyner kengligiga qarab tanlanadi (kirill lotindan kengroq)
+  (function () {
+    var L = [[document.querySelector('.bs2 .es h1'), 70], [document.querySelector('.es .es-tav'), 21]];
+    function sigdir() {
+      L.forEach(function (x) {
+        var e = x[0]; if (!e) return; e.style.fontSize = '';
+        if (getComputedStyle(e).whiteSpace !== 'nowrap') return;   // telefonda ko'p qatorli — CSS o'zi
+        var fs = x[1]; e.style.fontSize = fs + 'px';
+        for (var i = 0; i < 4 && e.scrollWidth > e.clientWidth + 1; i++) { fs = Math.floor(fs * e.clientWidth / e.scrollWidth * 10) / 10; e.style.fontSize = fs + 'px'; }
+      });
+    }
+    sigdir(); var rv = 0; window.addEventListener('resize', function () { clearTimeout(rv); rv = setTimeout(sigdir, 80); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(sigdir);
+    if (window.MutationObserver) L.forEach(function (x) { if (x[0]) new MutationObserver(function () { clearTimeout(rv); rv = setTimeout(sigdir, 30); }).observe(x[0], { childList: true, characterData: true, subtree: true }); });
+  })();
   var F = document.querySelector('.es-izla'); if (!F) return;
   var hk = F.querySelector('.es-izla-k'), hr = F.querySelector('.es-izla-r'), hT = [], hj = -1;
   var Y = { '': ['Yana %s ta natija', 'Natijalar yuklanmoqda…'], oz: ['Яна %s та натижа', 'Натижалар юкланмоқда…'], ru: ['Ещё результатов: %s', 'Загружаем результаты…'], en: ['%s more results', 'Loading results…'] }[PX];
