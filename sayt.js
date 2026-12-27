@@ -494,6 +494,22 @@
     });
     return f;
   }
+  // Ortga qaytish (Bratan, 2026-12-27): natijalar sahifasidagi «← Ortga» — saytdan kelingan bo'lsa oldingi sahifaga, aks holda bosh sahifaga;
+  // natijalardan biri ochilganda o'sha sahifa tepasida «← Qidiruv natijalariga qaytish» chiqadi
+  (function () {
+    // «← Ortga» bosilishi — umumiy «a.orqa» qoidasi (yuqorida): saytdan kelingan bo'lsa history.back(), aks holda havoladagi sahifa
+    var QQ = { '': '← Qidiruv natijalariga qaytiş', oz: '← Қидирув натижаларига қайтиш', ru: '← Назад к результатам поиска', en: '← Back to search results' }[PX];
+    var oldin = ''; try { oldin = sessionStorage.getItem('th-qd') || ''; } catch (e) {}
+    if (document.querySelector('.qd-r')) {
+      document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('.qd-r a.izla-n, .es-izla-r a.izla-n'); if (a) { try { sessionStorage.setItem('th-qd', location.href); } catch (x) {} } });
+    } else if (oldin && document.referrer === oldin) {
+      var joy = document.querySelector('main .ich') || document.querySelector('main');
+      if (joy) {
+        var b = el('a', 'orqa qd-qayt', QQ); b.href = oldin;
+        var bor = joy.querySelector(':scope > .orqa'); if (bor) bor.parentNode.replaceChild(b, bor); else joy.insertBefore(b, joy.firstChild);
+      }
+    }
+  })();
   function natijaYol(v) { return PFX + '/qidiruv.html?q=' + encodeURIComponent(v); }
   var F = document.querySelector('.es-izla'); if (!F) return;
   var hk = F.querySelector('.es-izla-k'), hr = F.querySelector('.es-izla-r'), hT = [], hj = -1;

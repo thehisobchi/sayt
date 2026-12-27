@@ -2294,6 +2294,9 @@ html[data-tema="tun"] .thai-o2 svg { stroke: #C3C67F; }
 section:has(> .qd) { padding: 24px 0 56px; }
 .qd-h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .qd .es-izla { max-width: none; margin: 0 0 18px; }
+.qd-orqa { margin-bottom: 14px; }
+.orqa.qd-qayt { display: inline-flex; align-items: center; margin-bottom: 18px; padding: 7px 14px; border-radius: 18px; background: #F1EEDF; color: #3F3E18; font-size: 14px; font-weight: 500; }
+html[data-tema="tun"] .orqa.qd-qayt { background: #26281B; color: #D8DB94; }
 .qd-thai:empty { display: none; }
 .qd-thai { margin-bottom: 14px; }
 .qd-thai .thai { margin: 0; }
