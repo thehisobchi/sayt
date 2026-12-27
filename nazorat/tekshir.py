@@ -21,7 +21,7 @@ ild = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def o(n):
     with open(os.path.join(ild, n), encoding='utf-8') as f: return f.read()
 SAH = ['index.html', 'xizmatlar.html', 'office.html', 'narxlar.html', 'biz-haqimizda.html']   # faqat ko'rinadigan sahifalar (2026-12-11); bo'sh bo'limlar yashirin va noindex
-YASHIRIN = ['dasturlar.html', 'moliya.html', 'shaxsiy-moliya.html', 'market.html', 'talim.html', 'platforma.html']
+YASHIRIN = ['dasturlar.html', 'moliya.html', 'shaxsiy-moliya.html', 'market.html', 'talim.html', 'platforma.html', 'qidiruv.html']   # qidiruv.html — natijalar sahifasi, indekslanmaydi
 for f in SAH + ['holat.js', 'qidiruv.js', 'sayt.js', 'sayt.css', 'Jost.ttf', 'favicon.svg', 'CNAME']:
     if not os.path.exists(os.path.join(ild, f)): x('fayl yo\'q: ' + f)
 if XATO: print('\n'.join(XATO)); sys.exit(1)

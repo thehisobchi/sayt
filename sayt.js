@@ -427,6 +427,7 @@
       nat = el('div', 'izla-r'); ust.appendChild(kir); ust.appendChild(x); q.appendChild(ust); q.appendChild(nat); oyna.appendChild(q); document.body.appendChild(oyna);
       oyna.addEventListener('click', function (e) { if (e.target === oyna) yop(); });
       kir.addEventListener('input', chiz);
+      kir.addEventListener('keydown', function (e) { if (e.key === 'Enter' && sodda(kir.value).length >= 2) { e.preventDefault(); location.href = natijaYol(kir.value.trim()); } });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && oyna && !oyna.hidden) yop(); });
     }
     oyna.hidden = false; document.documentElement.classList.add('izla-ochiq'); kir.focus(); kir.select();
@@ -493,13 +494,14 @@
     });
     return f;
   }
+  function natijaYol(v) { return PFX + '/qidiruv.html?q=' + encodeURIComponent(v); }
   var F = document.querySelector('.es-izla'); if (!F) return;
   var hk = F.querySelector('.es-izla-k'), hr = F.querySelector('.es-izla-r'), hT = [], hj = -1;
   var Y = { '': ['Yana %s ta natija', 'Natijalar yuklanmoqda…'], oz: ['Яна %s та натижа', 'Натижалар юкланмоқда…'], ru: ['Ещё результатов: %s', 'Загружаем результаты…'], en: ['%s more results', 'Loading results…'] }[PX];
   function topish(q) { return mosla(q); }
   function hYukla(cb) {
     if (R) { cb(); return; }
-    if (!yuk) { yuk = true; fetch(PFX + '/izla.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { d.forEach(function (r) { r._n = sodda(r.n); r._d = sodda(r.d || ''); }); R = d; yuk = false; hChiz(); }).catch(function () { yuk = false; hChiz(); }); }
+    if (!yuk) { yuk = true; fetch(PFX + '/izla.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { d.forEach(function (r) { r._n = sodda(r.n); r._d = sodda(r.d || ''); }); R = d; yuk = false; if (document.activeElement === hk) hChiz(); }).catch(function () { yuk = false; if (document.activeElement === hk) hChiz(); }); }
   }
   function hYop() { hr.hidden = true; hr.textContent = ''; hT = []; hj = -1; hk.setAttribute('aria-expanded', 'false'); }
   function hBelgi() { var l = hr.querySelectorAll('.izla-n'); for (var i = 0; i < l.length; i++) l[i].classList.toggle('tanlangan', i === hj); if (l[hj]) l[hj].scrollIntoView({ block: 'nearest' }); }
@@ -581,10 +583,10 @@
     });
     return p;
   }
-  function thaiSor(q) {
-    var son = ++tSon; hr.textContent = ''; hr.hidden = false; hj = -1;
-    var d = thaiBlok(), y = el('p', 'thai-y', TT[2]); d.appendChild(y); d.setAttribute('aria-busy', 'true'); hr.appendChild(d); thaiOgoh(d);
-    hr.scrollTop = 0;
+  function thaiSor(q, joy) {   // joy — natijalar sahifasidagi blok; berilmasa ochiladigan ro'yxat ichida
+    var son = ++tSon, H = joy || hr; H.textContent = ''; if (!joy) { hr.hidden = false; hj = -1; }
+    var d = thaiBlok(), y = el('p', 'thai-y', TT[2]); d.appendChild(y); d.setAttribute('aria-busy', 'true'); H.appendChild(d); thaiOgoh(d);
+    if (!joy) hr.scrollTop = 0;
     var tugadi = false, vaqt = setTimeout(function () { if (!tugadi) { tugadi = true; chiz2(null, 0); } }, 30000);
     function chiz2(j, st) {
       if (son !== tSon) return;   // eski so'rov — yangi savol berilgan
@@ -596,12 +598,50 @@
       else { d.appendChild(thaiMatn(j.javob, j.manbalar)); thaiManbalar(d, j.manbalar); }
       if (j && j.yashirildi) d.appendChild(el('p', 'thai-o', TT[11]));
       thaiOgoh(d);
-      if (R && hT.length) { hr.appendChild(el('p', 'thai-ns', TT[12])); hF = ''; hKor = 8; hRoyxat(); }
+      if (!joy && R && hT.length) { hr.appendChild(el('p', 'thai-ns', TT[12])); hF = ''; hKor = 8; hRoyxat(); }
     }
     fetch('https://api.thehisobchi.uz/thai', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ savol: q, til: TIL }) })
       .then(function (r) { var st = r.status; return r.json().catch(function () { return null; }).then(function (j) { if (!tugadi) { tugadi = true; clearTimeout(vaqt); chiz2(j, st); } }); })
       .catch(function () { if (!tugadi) { tugadi = true; clearTimeout(vaqt); chiz2(null, 0); } });
   }
+  // ---- Natijalar sahifasi (qidiruv.html?q=…): barcha natijalar, bo'lim filtrlari (manzilda ham saqlanadi — ortga qaytganda o'sha holat),
+  // savol ko'rinishidagi so'rovga THAI javobi o'zi chiqadi, qisqa so'rovga — «THAI'dan so'rash» tugmasi
+  var QD = document.querySelector('.qd-r');
+  if (QD) (function () {
+    var pr = new URLSearchParams(location.search), q = (pr.get('q') || '').slice(0, 300), f0 = pr.get('t') || '', QT = document.querySelector('.qd-thai');
+    var QS = { '': ['%s ta natija', 'Hech narsa topilmadi. Boşqa söz bilan qidirib köring yoki THAI’dan sörang.', 'Qidiruv natijalari'], oz: ['%s та натижа', 'Ҳеч нарса топилмади. Бошқа сўз билан қидириб кўринг ёки THAI’дан сўранг.', 'Қидирув натижалари'], ru: ['Результатов: %s', 'Ничего не найдено. Попробуйте другое слово или спросите THAI.', 'Результаты поиска'], en: ['%s results', 'Nothing found. Try another word or ask THAI.', 'Search results'] }[PX];
+    var tl = document.querySelectorAll('.til-m a'); for (var i = 0; i < tl.length; i++) tl[i].setAttribute('href', tl[i].getAttribute('href').split('?')[0] + location.search);   // til almashtirilganda so'rov saqlanadi
+    if (!q) { hk.focus(); return; }
+    hk.value = q; document.title = q + ' — THE HISOBCHI';
+    var savolmi = /\?$/.test(q) || sodda(q).split(' ').some(function (w) { return SAVOL[w] && w.length > 2; }) || sodda(q).split(' ').filter(function (w) { return w.length > 1; }).length >= 4;
+    if (savolmi) thaiSor(q, QT); else QT.appendChild(thaiTugma(q));
+    QT.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.thai-b')) { e.preventDefault(); e.stopPropagation(); thaiSor(q, QT); } }, true);
+    function chizQD() {
+      var T = mosla(q), son = {}, tartib = []; QD.textContent = '';
+      T.forEach(function (r) { var t = r._t || (r._t = turi(r)); if (!son[t]) { son[t] = 0; tartib.push(t); } son[t]++; });
+      if (f0 && !son[f0]) f0 = '';
+      if (tartib.length > 1) {
+        var ch = el('div', 'izl-f qd-f'); ch.setAttribute('role', 'group');
+        var tg = function (t, nom, n) {
+          var b = el('button', 'izl-c' + (f0 === t ? ' faol' : ''), nom + ' '); b.type = 'button'; b.setAttribute('aria-pressed', f0 === t ? 'true' : 'false'); b.appendChild(el('span', null, String(n)));
+          b.addEventListener('click', function () { f0 = t; var u = new URL(location.href); if (t) u.searchParams.set('t', t); else u.searchParams.delete('t'); history.replaceState(null, '', u); chizQD(); });
+          ch.appendChild(b);
+        };
+        tg('', TN.h, T.length); tartib.sort(function (x, y) { return son[y] - son[x]; }).forEach(function (t) { tg(t, TN[t][1], son[t]); });
+        QD.appendChild(ch);
+      }
+      var L = f0 ? T.filter(function (r) { return r._t === f0; }) : T;
+      QD.appendChild(el('p', 'qd-son', L.length ? QS[0].replace('%s', L.length) : QS[1]));
+      L.forEach(function (r) {
+        var a = el('a', 'izla-n izl-n qd-n'); a.href = PFX + '/' + r.s; a.appendChild(belgi(r._t));
+        var m = el('span', 'izl-mt'), b = el('b'); b.appendChild(ajrat(qisqaNom(r.n), q)); m.appendChild(b);
+        if (r.d) { var d = el('span', 'izl-d qd-d'); d.appendChild(ajrat(r.d, q)); m.appendChild(d); }
+        a.appendChild(m); if (!f0) a.appendChild(el('span', 'izl-t', TN[r._t][0])); QD.appendChild(a);
+      });
+    }
+    QD.appendChild(el('p', 'qd-son', Y[1]));
+    hYukla(function () {}); var kut = setInterval(function () { if (R) { clearInterval(kut); chizQD(); } else if (!yuk) { clearInterval(kut); QD.textContent = ''; QD.appendChild(el('p', 'qd-son', S[5])); } }, 60);
+  })();
   var hv = 0;
   hk.setAttribute('aria-expanded', 'false');
   hk.addEventListener('input', function () { clearTimeout(hv); if (!R) hYukla(function () {}); hv = setTimeout(hChiz, 120); });
@@ -612,11 +652,12 @@
     else if (e.key === 'ArrowUp' && l.length) { e.preventDefault(); hj = (hj - 1 + l.length) % l.length; hBelgi(); }
     else if (e.key === 'Escape') { hYop(); }
   });
+  // Enter yoki «Topish» — Google kabi alohida natijalar sahifasi (qidiruv.html?q=…); ortga tugmasi bilan qaytiladi (Bratan, 2026-12-27)
   F.addEventListener('submit', function (e) {
-    e.preventDefault(); var l = hr.querySelectorAll('.izla-n');
-    if (!R) { hChiz(); return; }
-    if (hr.hidden) hChiz(); l = hr.querySelectorAll('.izla-n');
-    if (l.length) { location.href = l[hj >= 0 ? hj : 0].href; } else if (hk.value.trim().length >= 3) thaiSor(hk.value.trim()); else hk.focus();
+    e.preventDefault(); var v = hk.value.trim(), l = hr.querySelectorAll('.izla-n');
+    if (hj >= 0 && l[hj]) { location.href = l[hj].href; return; }
+    if (sodda(v).length < 2) { hk.focus(); return; }
+    location.href = natijaYol(v);
   });
   document.addEventListener('click', function (e) { if (e.target.isConnected && !F.contains(e.target)) hYop(); });   // bosilgan tugma o'rnini THAI javobi egallagan bo'lsa — yopilmasin
 })();
