@@ -2181,7 +2181,7 @@ html[data-tema="tun"] .hd-ich { border-left-color: #2E4A39; }
 .bs2 .es h1, .es .es-tav { box-sizing: border-box; width: 100%; min-width: 0; }
 .bs2 .es h1 { max-width: 100%; margin: 0 auto 14px; white-space: nowrap; font-size: min(70px, calc((100vw - 56px) / 26)); line-height: 1.08; overflow: hidden; }
 .es .es-tav { max-width: 100%; margin: 0 auto 28px; white-space: nowrap; font-size: min(21px, calc((100vw - 56px) / 50)); overflow: hidden; }
-.es-izla { position: relative; max-width: 760px; margin: 0 auto; text-align: left; }
+.es-izla { position: relative; box-sizing: border-box; width: 100%; max-width: 760px; margin: 0 auto; text-align: left; }
 .es-izla-l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .es-izla-q { position: relative; }
 .es-izla-i { position: absolute; left: 22px; top: 50%; width: 22px; height: 22px; transform: translateY(-50%); fill: none; stroke: var(--z); stroke-width: 2; stroke-linecap: round; pointer-events: none; }
