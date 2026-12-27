@@ -389,6 +389,21 @@
   var SAVOL = {}; ('qanday qancha qanaqa nima nimaga nega kim qayerda qayer qachon qaysi necha nechta qilish qilinadi qilsa kerak kerakmi bormi mumkin mumkinmi uchun haqida bilan va yoki ham '
     + 'kak kakoy kakaya kakie skolko chto gde kogda kto pochemu zachem nujno mojno li dlya ob o po v na i ili '
     + 'how what when where who why which much many do does is are can the a an of for to in on and or').split(' ').forEach(function (w) { SAVOL[w] = 1; });
+  // Har qanday tilda qidirish (Bratan, 2026-12-27): joriy tildagi ro'yxat bilan birga boshqa tillardagisi ham yuklanadi (o'zbekcha, ruscha, inglizcha),
+  // sahifa qaysi tilda yozib qidirilsa ham topiladi; natija esa doim joriy til nomi bilan ko'rsatiladi. Kirill o'zbekcha lotin bilan bir xil o'qiladi (sodda).
+  function izlaOl(ok, xato) {
+    var boshqa = ['', '/ru', '/en'].filter(function (p) { return p !== PFX; });
+    var ol = function (p) { return fetch(p + '/izla.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }); };
+    ol(PFX).then(function (d) {
+      var X = {}; d.forEach(function (r) { r._n = sodda(r.n); r._d = sodda(r.d || ''); r._x = ''; r._y = ''; X[r.s] = r; });
+      return Promise.all(boshqa.map(function (p) { return ol(p).catch(function () { return []; }); })).then(function (L) {
+        L.forEach(function (l) { l.forEach(function (o) { var r = X[o.s]; if (r) { r._x += ' ' + sodda(o.n); r._y += ' ' + sodda(o.d || ''); } }); });
+        ok(d);
+      });
+    }).catch(xato);
+  }
+  // keng tarqalgan sinonimlar (inglizcha va ruscha so'rovlar sayt matnidagi so'zga yetsin)
+  var SIN = { vacation: 'leave', holiday: 'leave', salary: 'wage', income: 'tax', otpusk: 'otpusknie', zarplata: 'zarabotnaya', nds: 'nds', vat: 'vat' };
   function mosla(q) {
     var hamma = sodda(q).split(' ').filter(function (w) { return w.length > 1 || /\d/.test(w); }), t = [];
     var soz = hamma.filter(function (w) { return !SAVOL[w]; }); if (!soz.length) soz = hamma;   // savol so'zlari («qanday», «как», «how»…) qidirilmaydi
@@ -397,8 +412,10 @@
     for (var i = 0; i < R.length; i++) {
       var r = R[i], b = 0, n = 0;
       for (var j = 0; j < soz.length; j++) {
-        var w = soz[j], u = w.length > 6 ? w.slice(0, 6) : w, a = r._n.indexOf(u);
-        if (a === 0) { b += 6; n++; } else if (a > 0) { b += (r._n.charAt(a - 1) === ' ' ? 5 : 3); n++; } else if (r._d.indexOf(u) >= 0) { b += 1; n++; }
+        var w = SIN[soz[j]] || soz[j], u = w.length > 6 ? w.slice(0, 6) : w, a = r._n.indexOf(u);
+        if (a === 0) { b += 6; n++; } else if (a > 0) { b += (r._n.charAt(a - 1) === ' ' ? 5 : 3); n++; }
+        else if (r._x && r._x.indexOf(' ' + u) >= 0) { b += 4; n++; }   // boshqa tildagi nomida
+        else if (r._d.indexOf(u) >= 0 || (r._y && r._y.indexOf(u) >= 0)) { b += 1; n++; }
       }
       if (n >= kerak) t.push([b + n * 4 - r._n.length / 400, r]);
     }
@@ -432,7 +449,7 @@
     }
     oyna.hidden = false; document.documentElement.classList.add('izla-ochiq'); kir.focus(); kir.select();
     if (!R && !yuk) { yuk = true; chiz();
-      fetch(PFX + '/izla.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { d.forEach(function (r) { r._n = sodda(r.n); r._d = sodda(r.d || ''); }); R = d; yuk = false; chiz(); }).catch(function () { yuk = false; chiz(); });
+      izlaOl(function (d) { R = d; yuk = false; chiz(); }, function () { yuk = false; chiz(); });
     } else chiz();
   }
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.izla-b'); if (b) { e.preventDefault(); och(); } });
@@ -517,7 +534,7 @@
   function topish(q) { return mosla(q); }
   function hYukla(cb) {
     if (R) { cb(); return; }
-    if (!yuk) { yuk = true; fetch(PFX + '/izla.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { d.forEach(function (r) { r._n = sodda(r.n); r._d = sodda(r.d || ''); }); R = d; yuk = false; if (document.activeElement === hk) hChiz(); }).catch(function () { yuk = false; if (document.activeElement === hk) hChiz(); }); }
+    if (!yuk) { yuk = true; izlaOl(function (d) { R = d; yuk = false; if (document.activeElement === hk) hChiz(); }, function () { yuk = false; if (document.activeElement === hk) hChiz(); }); }
   }
   function hYop() { hr.hidden = true; hr.textContent = ''; hT = []; hj = -1; hk.setAttribute('aria-expanded', 'false'); }
   function hBelgi() { var l = hr.querySelectorAll('.izla-n'); for (var i = 0; i < l.length; i++) l[i].classList.toggle('tanlangan', i === hj); if (l[hj]) l[hj].scrollIntoView({ block: 'nearest' }); }
