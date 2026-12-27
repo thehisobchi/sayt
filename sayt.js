@@ -456,7 +456,7 @@
   // Bosh sahifadagi katta qidiruv (Bratan, 2026-12-27): natijalar shu yerning o'zida, ostida ochiladi; Enter — birinchi natijaga, «Yana N ta» — to'liq oynada
   // Shior va izoh bitta qatorga aniq sig'sin (Bratan, 2026-12-27): har til va har ekranda harf o'lchami konteyner kengligiga qarab tanlanadi (kirill lotindan kengroq)
   (function () {
-    var L = [[document.querySelector('.bs2 .es h1'), 70], [document.querySelector('.es .es-tav'), 21]];
+    var L = [[document.querySelector('.bs2 .es h1'), 46], [document.querySelector('.es .es-tav'), 21]];   // 46 — shior kichikroq (Bratan, 2026-12-28)
     function sigdir() {
       L.forEach(function (x) {
         var e = x[0]; if (!e) return; e.style.fontSize = '';
