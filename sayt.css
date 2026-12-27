@@ -2221,6 +2221,41 @@ html[data-tema="tun"] .es-izla-r { background: #1B1C13; box-shadow: 0 0 0 1px #2
 html[data-tema="tun"] .es-izla-r .izla-n { color: #ECE8D4; }
 html[data-tema="tun"] .es-izla-r .izla-n:hover, html[data-tema="tun"] .es-izla-r .izla-n.tanlangan, html[data-tema="tun"] .es-izla-m:hover { background: #26281B; }
 html[data-tema="tun"] .es-izla-m { color: #C3C67F; }
+/* THAI — qidiruvdagi sun'iy intellekt javobi (2026-12-27) */
+.es-izla-r:has(.thai) { max-height: min(78vh, 680px); }
+.thai-b { display: flex; align-items: center; gap: 12px; width: 100%; margin: 0 0 4px; padding: 12px 14px; border: 0; border-radius: 14px; background: #F1EEDF; color: #2B2C14; font: inherit; text-align: left; cursor: pointer; }
+.thai-b:hover { background: #E8E4CF; }
+.thai-b:focus-visible { outline: 3px solid var(--fokus); outline-offset: 2px; }
+.thai-b svg, .thai-u svg { flex: none; width: 22px; height: 22px; color: var(--z); }
+.thai-bm { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.thai-bm b { font-size: 16px; font-weight: 600; color: var(--z); }
+.thai-bm span { font-size: 13.5px; line-height: 1.35; opacity: .72; }
+.thai { margin: 0 0 4px; padding: 14px 16px 12px; border-radius: 16px; background: #F6F4E9; box-shadow: inset 0 0 0 1px #E6E2CC; color: #2B2C14; }
+.thai-u { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.thai-u b { font-size: 15px; font-weight: 600; color: var(--z); }
+.thai-beta { padding: 1px 7px; border-radius: 8px; background: #E6E2CC; font-size: 11.5px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; opacity: .8; }
+.thai-y { margin: 4px 0 8px; font-size: 15px; opacity: .75; }
+.thai-y::after { content: ""; display: inline-block; width: 14px; height: 14px; margin-left: 10px; vertical-align: -2px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: thai-a .8s linear infinite; }
+@keyframes thai-a { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .thai-y::after { animation: none; } }
+.thai-j { font-size: 16px; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }
+.thai-r { display: inline-block; min-width: 17px; margin: 0 1px; padding: 0 4px; border-radius: 6px; background: #E6E2CC; color: var(--z); font-size: 12px; font-weight: 600; line-height: 17px; text-align: center; text-decoration: none; vertical-align: 2px; }
+.thai-r:hover { background: var(--z); color: #FFFEF9; }
+.thai-x { margin: 2px 0 8px; font-size: 15px; line-height: 1.5; }
+.thai-mt { display: inline-block; margin-bottom: 8px; color: var(--z); font-weight: 600; }
+.thai-ms { margin: 12px 0 4px; font-size: 13.5px; font-weight: 600; opacity: .75; }
+.thai-ml { margin: 0 0 4px; padding-left: 22px; font-size: 14.5px; line-height: 1.45; }
+.thai-ml li { margin: 2px 0; }
+.thai-ml a { color: var(--z); text-decoration: none; }
+.thai-ml a:hover { text-decoration: underline; }
+.thai-o { margin: 10px 0 0; font-size: 12.5px; line-height: 1.45; opacity: .74; }
+.thai-ns { margin: 10px 14px 2px; font-size: 13px; font-weight: 600; opacity: .72; }
+html[data-tema="tun"] .thai-b { background: #26281B; color: #ECE8D4; }
+html[data-tema="tun"] .thai-b:hover { background: #2F3124; }
+html[data-tema="tun"] .thai-b svg, html[data-tema="tun"] .thai-u svg, html[data-tema="tun"] .thai-bm b, html[data-tema="tun"] .thai-u b, html[data-tema="tun"] .thai-ml a, html[data-tema="tun"] .thai-mt { color: #C3C67F; }
+html[data-tema="tun"] .thai { background: #222419; box-shadow: inset 0 0 0 1px #2F3124; color: #ECE8D4; }
+html[data-tema="tun"] .thai-beta, html[data-tema="tun"] .thai-r { background: #2F3124; color: #C3C67F; }
+html[data-tema="tun"] .thai-r:hover { background: #C3C67F; color: #17180E; }
 /* TUN:BOSH — avtomatik, qo'lda o'zgartirmang (tun_yasa.py) */
 html[data-tema="tun"] header.bosh { background: #5C5E28; }
 html[data-tema="tun"] .qidir input { background: #222419; }

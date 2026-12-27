@@ -13,7 +13,7 @@
   var EN = SAHIFA_TIL === 'en';   // inglizça (2026-12-21): ruscha matn asosida, data-en yoki en.js lug'ati bilan
   var til = (SAHIFA_TIL === 'ru' || EN) ? 'ru' : 'uz', yozuv = (SAHIFA_TIL === 'ru' || EN) ? 'yn' : SAHIFA_TIL;
   // \u2068…\u2069 (ko'rinmas «ajratiş» belgilari) ichidagi matn — foydalanuvçi kiritgan ism/nom: hech qaysi yozuvga ögirilmaydi (Bratan, 2026-12-22)
-  var HIMOYA = new RegExp("⁨[^⁩]*⁩|https?://\\S+|\\b(?:[a-z0-9-]+\\.)+(?:uz|com|ru|org|net)\\b|[\\w.+-]+@[\\w-]+\\.[\\w.]+|@\\w+(?:-\\w+)*|\\bCC BY(?:-[A-Z]{2})*(?: \\d\\.\\d)?(?: IGO)?|\\bTHE HISOBCHI\\b|\\bthehisobchi(?:\\.uz)?\\b|\\bITECHNOLOGY\\b|\\b(?:Nest One|Tashkent City)\\b|\\bTH[A-Z][A-Za-z]*\\b|\\bTH(?=[-\\s])|\\bVIP\\b|\\bE-IMZO\\b|\\bGoogle (?:Disk|Drive|Play|Chrome|Docs|Sheets|Maps|Business)\\b|\\bDisk\\b|\\b(?:Play Market|App Store)\\b|«[^«»\\n]{1,80}\\.(?:json|xlsx|xls|docx|doc|pdf|csv|zip|exe|png|jpg|txt)»|[\\w-]+\\.(?:json|xlsx|xls|docx|doc|pdf|csv|zip|exe|png|jpg|txt)\\b|\\b(?:ASIA ALLIANCE(?: BANK)?|ANOR BANK|UZUM BANK|APEX BANK|HAYOT BANK|POYTAXT BANK|SODEROT Bank|ABB Davr Bank|TBC Bank|Tenge Bank|AVO bank|Open bank|Octobank|Ziraat Bank Uzbekistan|Universal bank|Orient Finans|Madad Invest Bank|Hi-Tech bank|ABB|TBC|ANOR|UZUM|APEX|SODEROT|AVO|E-ijara|E-notarius|E-auksion|e-Stat|ISA|Moody’s)(?![\\w‘’'])|\\b(?:OneID|MyID|Mobile-ID|NAPP|UZINFOCOM|LexUZ|SWIFT|Visa|Mastercard|Humo|Uzcard|HUMO|UZCARD|Paynet|AmCham|UzEx|FinTech|InFinBank|Triodos|DEG|OTP|KDB)\\b|\\bUzQR\\b|\\bIFRS\\b|\\b(?:Office|Word|Excel|PowerPoint|PDF|Windows|Telegram|Google|Instagram|YouTube|Android|iOS|OLX|QR|API|Jost|Payme|Click|Uzum|Didox|GitHub|Facebook|Gmail|Viber|WhatsApp|Linux|macOS|ChatGPT|Microsoft|Cloudflare|Chrome|Edge|Firefox|Safari|Opera|Apple|iPhone|iPad|MacBook|TikTok|LinkedIn|Zoom|Skype|MetaTrader|AI|OpenStreetMap|geoBoundaries|OCHA|ODbL|GeoJSON|JSON|CSV|ZIP|XML|USB|URL|PIN|VIN|IMEI|GPS|NFC|PWA|Wi-Fi|username|email|e-mail|HTTPS|HTML|ID|IP|IT|SMS|TH)\\b|(?<![.\\w])(?:I{1,3}|IV|VI{0,3}|IX|X)(?![.\\w])|\\b[A-Za-z]*(?:w|c(?!h))[A-Za-z]*\\b|<[^>]+>|&\\w+;|\\{[^}]*\\}", 'g');   // kirill.py dan avtomatik (himoya_sinx.py)
+  var HIMOYA = new RegExp("⁨[^⁩]*⁩|https?://\\S+|\\b(?:[a-z0-9-]+\\.)+(?:uz|com|ru|org|net)\\b|[\\w.+-]+@[\\w-]+\\.[\\w.]+|@\\w+(?:-\\w+)*|\\bCC BY(?:-[A-Z]{2})*(?: \\d\\.\\d)?(?: IGO)?|\\bTHE HISOBCHI\\b|\\bthehisobchi(?:\\.uz)?\\b|\\bITECHNOLOGY\\b|\\b(?:Nest One|Tashkent City)\\b|\\bTH[A-Z][A-Za-z]*\\b|\\bTH(?=[-\\s])|\\bVIP\\b|\\bE-IMZO\\b|\\bGoogle (?:Disk|Drive|Play|Chrome|Docs|Sheets|Maps|Business)\\b|\\bDisk\\b|\\b(?:Play Market|App Store)\\b|«[^«»\\n]{1,80}\\.(?:json|xlsx|xls|docx|doc|pdf|csv|zip|exe|png|jpg|txt)»|[\\w-]+\\.(?:json|xlsx|xls|docx|doc|pdf|csv|zip|exe|png|jpg|txt)\\b|\\b(?:ASIA ALLIANCE(?: BANK)?|ANOR BANK|UZUM BANK|APEX BANK|HAYOT BANK|POYTAXT BANK|SODEROT Bank|ABB Davr Bank|TBC Bank|Tenge Bank|AVO bank|Open bank|Octobank|Ziraat Bank Uzbekistan|Universal bank|Orient Finans|Madad Invest Bank|Hi-Tech bank|ABB|TBC|ANOR|UZUM|APEX|SODEROT|AVO|E-ijara|E-notarius|E-auksion|e-Stat|ISA|Moody’s)(?![\\w‘’'])|\\b(?:OneID|MyID|Mobile-ID|NAPP|UZINFOCOM|LexUZ|SWIFT|Visa|Mastercard|Humo|Uzcard|HUMO|UZCARD|Paynet|AmCham|UzEx|FinTech|InFinBank|Triodos|DEG|OTP|KDB)\\b|\\bUzQR\\b|\\bIFRS\\b|\\b(?:Office|Word|Excel|PowerPoint|PDF|Windows|Telegram|Google|Instagram|YouTube|Android|iOS|OLX|QR|API|Jost|Payme|Click|Uzum|Didox|GitHub|Facebook|Gmail|Viber|WhatsApp|Linux|macOS|ChatGPT|Gemini|Workers|Microsoft|Cloudflare|Chrome|Edge|Firefox|Safari|Opera|Apple|iPhone|iPad|MacBook|TikTok|LinkedIn|Zoom|Skype|MetaTrader|AI|OpenStreetMap|geoBoundaries|OCHA|ODbL|GeoJSON|JSON|CSV|ZIP|XML|USB|URL|PIN|VIN|IMEI|GPS|NFC|PWA|Wi-Fi|username|email|e-mail|HTTPS|HTML|ID|IP|IT|SMS|TH)\\b|(?<![.\\w])(?:I{1,3}|IV|VI{0,3}|IX|X)(?![.\\w])|\\b[A-Za-z]*(?:w|c(?!h))[A-Za-z]*\\b|<[^>]+>|&\\w+;|\\{[^}]*\\}", 'g');   // kirill.py dan avtomatik (himoya_sinx.py)
   function parcha(s, f) { var o = '', i = 0, m; HIMOYA.lastIndex = 0; while ((m = HIMOYA.exec(s))) { o += f(s.slice(i, m.index)) + m[0]; i = m.index + m[0].length; } return o + f(s.slice(i)); }
   var QOLSIN = { MChJ: 1, JShDS: 1, JShShIR: 1, YaTT: 1, JShSh: 1 };
   function lat1(t) {
@@ -455,9 +455,63 @@
     if (sodda(q).length < 2) { hYop(); return; }
     if (!R) { hr.hidden = false; hr.appendChild(el('p', 'izla-xb', yuk ? Y[1] : S[5])); hYukla(function () {}); return; }
     hT = topish(q); hr.hidden = false; hk.setAttribute('aria-expanded', 'true');
+    if (q.length >= 3) hr.appendChild(thaiTugma(q));
+    hRoyxat();
+  }
+  function hRoyxat() {
     if (!hT.length) { hr.appendChild(el('p', 'izla-xb', S[2])); return; }
     hT.slice(0, 8).forEach(function (r) { var a = el('a', 'izla-n'); a.href = PFX + '/' + r.s; a.appendChild(el('b', null, r.n)); if (r.d) a.appendChild(el('span', null, r.d)); hr.appendChild(a); });
     if (hT.length > 8) { var m = el('button', 'es-izla-m', Y[0].replace('%s', hT.length - 8)); m.type = 'button'; m.addEventListener('click', function () { var v = hk.value; hYop(); och(); kir.value = v; chiz(); }); hr.appendChild(m); }
+  }
+  // ---- THAI (2026-12-27, Bratan): saytdagi qidiruvning sun'iy intellekt yordamçisi. Javob faqat sayt ma'lumotlaridan, manbaga havola bilan (api.thehisobchi.uz/thai)
+  var TT = { '': ['THAI’dan söraş', 'Sun’iy intellekt sayt ma’lumotlari asosida javob beradi', 'THAI javob tayyorlamoqda…', 'THAI javobi', 'Manbalar:', 'THAI — sun’iy intellekt va xato qilişi mumkin: muhim qarordan oldin manbani tekşiring. Bu yuridik maslahat emas. Savolga şaxsiy ma’lumot (pasport, karta, telefon raqami) yozmang.', 'Saytda bu savolga javob topilmadi. Savolni boşqaça yozib köring yoki mutaxassisga murojaat qiling.', 'THAI hozir band. Savolingizga mos sahifalar:', 'Bugungi savollar soni tugadi. Ertaga yana urinib köring.', 'THAI bilan boğlanib bölmadi. Internetni tekşirib, qayta urinib köring.', 'Mutaxassis topiş', 'Savolingizdagi şaxsiy raqamlar sun’iy intellektga yuborilmadi.', 'Qidiruv natijalari'],
+    oz: ['THAI’дан сўраш', 'Сунъий интеллект сайт маълумотлари асосида жавоб беради', 'THAI жавоб тайёрламоқда…', 'THAI жавоби', 'Манбалар:', 'THAI — сунъий интеллект ва хато қилиши мумкин: муҳим қарордан олдин манбани текширинг. Бу юридик маслаҳат эмас. Саволга шахсий маълумот (паспорт, карта, телефон рақами) ёзманг.', 'Сайтда бу саволга жавоб топилмади. Саволни бошқача ёзиб кўринг ёки мутахассисга мурожаат қилинг.', 'THAI ҳозир банд. Саволингизга мос саҳифалар:', 'Бугунги саволлар сони тугади. Эртага яна уриниб кўринг.', 'THAI билан боғланиб бўлмади. Интернетни текшириб, қайта уриниб кўринг.', 'Мутахассис топиш', 'Саволингиздаги шахсий рақамлар сунъий интеллектга юборилмади.', 'Қидирув натижалари'],
+    ru: ['Спросить THAI', 'Искусственный интеллект ответит по материалам сайта', 'THAI готовит ответ…', 'Ответ THAI', 'Источники:', 'THAI — искусственный интеллект и может ошибаться: перед важным решением проверьте источник. Это не юридическая консультация. Не пишите в вопросе личные данные (паспорт, карту, телефон).', 'На сайте нет ответа на этот вопрос. Переформулируйте его или обратитесь к специалисту.', 'THAI сейчас занят. Подходящие страницы:', 'Лимит вопросов на сегодня исчерпан. Попробуйте завтра.', 'Не удалось связаться с THAI. Проверьте интернет и попробуйте ещё раз.', 'Найти специалиста', 'Личные номера из вашего вопроса не были переданы искусственному интеллекту.', 'Результаты поиска'],
+    en: ['Ask THAI', 'AI answers using the site’s own materials', 'THAI is preparing an answer…', 'THAI answer', 'Sources:', 'THAI is an AI and can make mistakes: check the source before any important decision. This is not legal advice. Do not include personal data (passport, card, phone number) in your question.', 'The site has no answer to this question. Try rephrasing it or contact a specialist.', 'THAI is busy right now. Matching pages:', 'Today’s question limit has been reached. Please try again tomorrow.', 'Could not reach THAI. Check your connection and try again.', 'Find a specialist', 'Personal numbers in your question were not sent to the AI.', 'Search results'] }[PX];
+  var TIL = /^\/lotin\//.test(location.pathname) ? 'uz' : (PX || 'yn'), tSon = 0;
+  var IKON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z" fill="currentColor"/><path d="M19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" fill="currentColor"/></svg>';
+  function thaiTugma(q) {
+    var b = el('button', 'thai-b'); b.type = 'button'; b.innerHTML = IKON;
+    var m = el('span', 'thai-bm'); m.appendChild(el('b', null, TT[0])); m.appendChild(el('span', null, TT[1])); b.appendChild(m);
+    b.addEventListener('click', function () { thaiSor(q); });
+    return b;
+  }
+  function thaiBlok() { var d = el('div', 'thai'); d.setAttribute('role', 'region'); d.setAttribute('aria-live', 'polite'); var u = el('div', 'thai-u'); u.innerHTML = IKON; u.appendChild(el('b', null, TT[3])); u.appendChild(el('span', 'thai-beta', 'beta')); d.appendChild(u); d.setAttribute('aria-label', TT[3]); return d; }
+  function thaiOgoh(d) { d.appendChild(el('p', 'thai-o', TT[5])); }
+  function thaiManbalar(d, m) {
+    if (!m || !m.length) return;
+    d.appendChild(el('p', 'thai-ms', TT[4])); var ol = el('ol', 'thai-ml');
+    m.forEach(function (x) { var li = el('li'); li.id = 'thai-m' + x.n; var a = el('a', null, x.sahifa + (x.bolim ? ' — ' + x.bolim : '')); a.href = x.url; li.appendChild(a); ol.appendChild(li); });
+    d.appendChild(ol);
+  }
+  function thaiMatn(t, m) {   // «[1]» ishoralari manba havolasiga aylanadi; matn faqat textContent orqali qo'yiladi (HTML sifatida emas)
+    var p = el('div', 'thai-j'), qism = String(t).split(/(\[\d+\])/);
+    qism.forEach(function (q) {
+      var k = /^\[(\d+)\]$/.exec(q), x = k && m.filter(function (y) { return y.n === Number(k[1]); })[0];
+      if (x) { var a = el('a', 'thai-r', k[1]); a.href = x.url; a.title = x.sahifa; p.appendChild(a); } else p.appendChild(document.createTextNode(q));
+    });
+    return p;
+  }
+  function thaiSor(q) {
+    var son = ++tSon; hr.textContent = ''; hr.hidden = false; hj = -1;
+    var d = thaiBlok(), y = el('p', 'thai-y', TT[2]); d.appendChild(y); d.setAttribute('aria-busy', 'true'); hr.appendChild(d); thaiOgoh(d);
+    hr.scrollTop = 0;
+    var tugadi = false, vaqt = setTimeout(function () { if (!tugadi) { tugadi = true; chiz2(null, 0); } }, 30000);
+    function chiz2(j, st) {
+      if (son !== tSon) return;   // eski so'rov — yangi savol berilgan
+      d.removeAttribute('aria-busy'); d.textContent = ''; var u = thaiBlok(); while (u.firstChild) d.appendChild(u.firstChild);
+      if (st === 429) d.appendChild(el('p', 'thai-x', TT[8]));
+      else if (!j || !j.ok) d.appendChild(el('p', 'thai-x', TT[9]));
+      else if (j.topilmadi) { d.appendChild(el('p', 'thai-x', TT[6])); var a = el('a', 'thai-mt', TT[10]); a.href = PFX + (TIL === 'uz' ? '/lotin' : '') + '/xizmatlar.html'; d.appendChild(a); }
+      else if (!j.javob) { d.appendChild(el('p', 'thai-x', TT[7])); thaiManbalar(d, j.manbalar); }
+      else { d.appendChild(thaiMatn(j.javob, j.manbalar)); thaiManbalar(d, j.manbalar); }
+      if (j && j.yashirildi) d.appendChild(el('p', 'thai-o', TT[11]));
+      thaiOgoh(d);
+      if (R && hT.length) { hr.appendChild(el('p', 'thai-ns', TT[12])); hRoyxat(); }
+    }
+    fetch('https://api.thehisobchi.uz/thai', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ savol: q, til: TIL }) })
+      .then(function (r) { var st = r.status; return r.json().catch(function () { return null; }).then(function (j) { if (!tugadi) { tugadi = true; clearTimeout(vaqt); chiz2(j, st); } }); })
+      .catch(function () { if (!tugadi) { tugadi = true; clearTimeout(vaqt); chiz2(null, 0); } });
   }
   var hv = 0;
   hk.setAttribute('aria-expanded', 'false');
@@ -473,9 +527,9 @@
     e.preventDefault(); var l = hr.querySelectorAll('.izla-n');
     if (!R) { hChiz(); return; }
     if (hr.hidden) hChiz(); l = hr.querySelectorAll('.izla-n');
-    if (l.length) { location.href = l[hj >= 0 ? hj : 0].href; } else hk.focus();
+    if (l.length) { location.href = l[hj >= 0 ? hj : 0].href; } else if (hk.value.trim().length >= 3) thaiSor(hk.value.trim()); else hk.focus();
   });
-  document.addEventListener('click', function (e) { if (!F.contains(e.target)) hYop(); });
+  document.addEventListener('click', function (e) { if (e.target.isConnected && !F.contains(e.target)) hYop(); });   // bosilgan tugma o'rnini THAI javobi egallagan bo'lsa — yopilmasin
 })();
 /* ---- Bo'g'in ko'chirish (2026-12-27, Bratan): ikki chetga tekislangan matnda o'zbekcha so'zlar qator oxirida
    bo'g'in bo'yicha bo'linadi («korxo-nalarning», «avtomat-lashtirish»). Brauzerlarda o'zbek tili lug'ati yo'q, shuning uchun
