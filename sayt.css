@@ -2171,8 +2171,10 @@ html[data-tema="tun"] .hd-ich { border-left-color: #2E4A39; }
 .bs-biz > h1 { max-width: 760px; text-align: center; text-wrap: balance; }
 /* «Biz haqimizda» matni — har bir abzats xat boshi bilan (Bratan, 2026-12-27) */
 .bs-biz > p:not(.kl-izoh) { text-indent: 1.7em; }
-/* Telefonda (tor ustun) ikki chetga tekislash so'zlar orasida katta bo'shliq qoldiradi — brauzerlar o'zbek so'zini bo'g'inga bo'la olmaydi; shuning uchun 600px dan kengda */
-@media (min-width: 600px) { .bs-biz > p, .mn-manba, .kl-izoh, .bs-s p, .mq-kir, .mq-xul, .mq-3 li > div, .mn-bs > p, .or-m p, .or-nega p, .sk-i li, .n-imt, .tx-narx p { text-align: justify; text-justify: inter-word; hyphens: auto; text-wrap: pretty; } }
+/* Uzun matn barcha ekranlarda ikki chetga (Bratan, 2026-12-27): so'zlar qator oxirida bo'g'in bo'yicha bo'linadi —
+   o'zbekchani sayt.js (thBogin), rus va inglizchani brauzer bo'ladi, shuning uchun telefonda ham katta bo'shliq qolmaydi */
+.bs-biz > p, .mn-manba, .kl-izoh, .bs-s p, .mq-kir, .mq-xul, .mq-3 li > div, .mn-bs > p, .or-m p, .or-nega p, .sk-i li, .n-imt, .tx-narx p { text-align: justify; text-justify: inter-word; -webkit-hyphens: auto; hyphens: auto; text-wrap: pretty; }
+.bs-biz > p, .mn-manba, .kl-izoh, .bs-s p, .mq-kir, .mq-xul, .mq-3 li > div, .mn-bs > p, .or-m p, .or-nega p, .sk-i li, .n-imt, .tx-narx p, .qn-matn > p, .qm > p, .kb.matn > p, .kb.matn > ul > li, .kb.matn > ol > li { -webkit-hyphens: auto; hyphens: auto; hyphenate-limit-chars: 6 2 2; }
 
 /* TUN:BOSH — avtomatik, qo'lda o'zgartirmang (tun_yasa.py) */
 html[data-tema="tun"] header.bosh { background: #5C5E28; }

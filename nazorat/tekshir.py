@@ -380,6 +380,9 @@ try:
     if not re.search(r'\.kb\.matn > p:not\(\.izoh\) \{[^}]*text-align:\s*justify', _cj): x('sayt.css: oferta va siyosat matni ikki chetga tekislanmagan (justify yo\'q)')
     # 2026-12-27 (Bratan): boshqa sahifalardagi uzun matn ham ikki chetga, «Biz haqimizda» sarlavhasi markazda
     if not re.search(r'\.bs-biz > p, \.mn-manba[^{]*\{[^}]*text-align:\s*justify', _cj): x('sayt.css: sahifalardagi uzun matn (Biz haqimizda, izohlar, savol-javob, jarimalar, bank haqida) ikki chetga tekislanmagan')
+    # 2026-12-27 (Bratan): telefonda ham ikki chetga, so'zlar bo'g'in bo'yicha bo'linsin
+    if re.search(r'@media \(min-width: 600px\) \{ \.bs-biz > p', _cj): x('sayt.css: uzun matn telefonda yana chapdan — ikki chetga tekislash barcha ekranlarda bo\'lishi kerak')
+    if 'window.thBogin' not in open(os.path.join(ild, 'sayt.js'), encoding='utf-8').read(): x('sayt.js: o\'zbekcha bo\'g\'in ko\'chirish (thBogin) yo\'q — telefonda matnda katta bo\'shliqlar chiqadi')
     if not re.search(r'\.bs-biz > h1 \{[^}]*text-align:\s*center', _cj): x('sayt.css: «Biz haqimizda» sarlavhasi markazda emas')
     if not re.search(r'\.bs-biz > p(?::not\(\.kl-izoh\))? \{[^}]*text-indent', _cj): x('sayt.css: «Biz haqimizda» abzatslari xat boshisiz (text-indent yo\'q)')
     for _f in ('oferta.html', 'hamkor-oferta.html', 'maxfiylik.html'):

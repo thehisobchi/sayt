@@ -50,7 +50,7 @@
   }
   var QOSH = new RegExp("\\b(Google (?:Disk|Drive|Play|Chrome|Docs|Sheets|Maps|Business)|Disk)(?=[a-z‘])", 'g');   // brend nomiga yopishgan qo'shimcha: «Google Disk’ка» — kirill.py dan avtomatik
   function thKir(s) { if (s == null) return ''; s = String(s); return parcha(thLat(s).replace(QOSH, '$1’'), function (t) { return kir1(lug(t)); }); }   // bo'sh qiymat yozuvga aylanib chiqmasin (2026-12-25)
-  window.thLat = thLat; window.thKir = thKir;
+  window.thLat = thLat; window.thKir = thKir; window.thHimoya = HIMOYA;   // thHimoya — bo'g'in ko'chirish brend nomlarini bo'lmasin (2026-12-27)
   window.thIsm = function (x) { x = String(x == null ? '' : x); return x ? '\u2068' + x.replace(/[\u2068\u2069]/g, '') + '\u2069' : x; };
   function uzMatn(s) { return yozuv === 'oz' ? thKir(s) : s; }
   function bitta(el) {
@@ -416,4 +416,100 @@
     } else chiz();
   }
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.izla-b'); if (b) { e.preventDefault(); och(); } });
+})();
+/* ---- Bo'g'in ko'chirish (2026-12-27, Bratan): ikki chetga tekislangan matnda o'zbekcha so'zlar qator oxirida
+   bo'g'in bo'yicha bo'linadi («korxo-nalarning», «avtomat-lashtirish»). Brauzerlarda o'zbek tili lug'ati yo'q, shuning uchun
+   so'z ichiga ko'rinmas «yumshoq chiziqcha» (U+00AD) qo'yiladi — u faqat qator oxirida «-» bo'lib ko'rinadi. Rus va ingliz
+   matnini brauzerning o'zi bo'ladi (CSS hyphens: auto). Qoidalar: har bo'g'inda bitta unli; sh/ch/ng/o'/g' bo'linmaydi;
+   qator oxirida ham, boshida ham bitta harf qolmaydi; tutuq belgisi, ь va ъ oldidan bo'linmaydi; qisqartma va brend nomlari (sayt.js dagi
+   HIMOYA ro'yxati), raqamli, sayt/pochta manzillari va xorijiy so'zlar (w, c) bo'linmaydi. Nusxa olinganda yumshoq chiziqchalar olib tashlanadi. */
+(function () {
+  var SHY = '\u00AD', AP = 'ʻʼ‘’\'`';
+  var UNLI_L = 'aeiouöAEIOUÖ', UNLI_K = 'аеёиоуўэюяыАЕЁИОУЎЭЮЯЫ';
+  function birlik(w) {   // so'zni tovush birliklariga ajratadi: [matn, tur] tur: u — unli, d — undosh, b — oldidan bo'linmaydigan (ь ъ tutuq)
+    var r = [], i = 0, n = w.length;
+    while (i < n) {
+      var c = w[i], c2 = w[i + 1] || '', lc = c.toLowerCase(), l2 = c2.toLowerCase();
+      if ((lc === 'o' || lc === 'g') && c2 && AP.indexOf(c2) >= 0) { r.push([c + c2, lc === 'o' ? 'u' : 'd']); i += 2; continue; }   // o' g'
+      if ((lc === 's' || lc === 'c') && l2 === 'h') { r.push([c + c2, 'd']); i += 2; continue; }   // sh ch
+      if ((lc === 'n' && l2 === 'g') || (lc === 'н' && l2 === 'г')) { r.push([c + c2, 'd']); i += 2; continue; }   // ng нг
+      if (AP.indexOf(c) >= 0 || lc === 'ь' || lc === 'ъ') { r.push([c, 'b']); i++; continue; }
+      r.push([c, (UNLI_L.indexOf(c) >= 0 || UNLI_K.indexOf(c) >= 0) ? 'u' : 'd']); i++;
+    }
+    return r;
+  }
+  function harfSoni(b, a, z) { var s = 0; for (var i = a; i < z; i++) s += b[i][0].replace(/[ʻʼ‘’'`ьъЬЪ]/g, '').length ? 1 : 0; return s; }
+  function bol(w) {   // bitta so'z (faqat harflar) → yumshoq chiziqchali
+    if (w.length < 5 || w.indexOf(SHY) >= 0) return w;
+    var b = birlik(w), uz = [], i;
+    for (i = 0; i < b.length; i++) if (b[i][1] === 'u') uz.push(i);
+    if (uz.length < 2) return w;
+    var nuqta = [];
+    for (var k = 0; k + 1 < uz.length; k++) {
+      var a = uz[k], z = uz[k + 1], und = z - a - 1, p;   // a va z unlilar orasida «und» ta birlik
+      if (und <= 1) p = a + 1; else p = z - 1;   // V-V, V-CV, VC-CV, VCC-CV
+      while (p <= z && b[p] && b[p][1] === 'b') p++;   // ь, ъ, tutuq oldidan bo'linmaydi
+      if (p > z) continue;
+      if (harfSoni(b, 0, p) < 2 || harfSoni(b, p, b.length) < 2) continue;   // bitta harf qolmasin
+      nuqta.push(p);
+    }
+    if (!nuqta.length) return w;
+    var s = '', j = 0;
+    for (i = 0; i < b.length; i++) { if (nuqta[j] === i) { s += SHY; j++; } s += b[i][0]; }
+    return s;
+  }
+  function soz(w, kir) {   // bitta so'z (oldi-ortida tutuq bo'lishi mumkin)
+    var bosh = (w.match(/^[ʻʼ‘’'`]+/) || [''])[0], oxir = (w.match(/[ʻʼ‘’'`]+$/) || [''])[0], o = w.slice(bosh.length, w.length - oxir.length);
+    if (!o || /^.+[A-ZÖŞÇĞÑ\u0400-\u042F\u040E]/.test(o)) return w;   // qisqartma va brend (THE, HISOBCHI, THTax, YouTube) — bosh harfdan keyin katta harf
+    var lat = /[a-z]/i.test(o), krl = /[\u0400-\u04FF]/.test(o);
+    if (lat && krl) return w;   // aralash yozuv
+    if (lat && kir) return w;   // kirill matn ichidagi lotincha so'z — xorijiy nom
+    if (/w|c(?!h)|ph/i.test(o)) return w;   // xorijiy so'z
+    return bosh + bol(o) + oxir;
+  }
+  function qism(t, kir) {
+    return t.replace(/\S+/g, function (q) {
+      if (/[0-9@\/\\_=#&%+]|[A-Za-z]\.[A-Za-z]|\u2068/.test(q)) return q;   // raqam, manzil, pochta, ism-belgi
+      return q.replace(/[A-Za-zÖöŞşÇçĞğÑñ\u0400-\u04FFʻʼ‘’'`]+/g, function (w) { return soz(w, kir); });
+    });
+  }
+  function boyla(t, kir) {   // matn bo'lagi → so'zlari bo'lingan; brend va xorijiy nomlar (sayt.js dagi HIMOYA) tegilmaydi
+    var H = window.thHimoya; if (!H) return qism(t, kir);
+    var re = new RegExp(H.source, 'g'), s = '', i = 0, m;
+    while ((m = re.exec(t))) { if (!m[0].length) { re.lastIndex++; continue; } s += qism(t.slice(i, m.index), kir) + m[0]; i = m.index + m[0].length; }
+    return s + qism(t.slice(i), kir);
+  }
+  window.thBogin = boyla;
+  if (typeof document === 'undefined') return;
+  var HT = document.documentElement, ESKI = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
+  var NOMZOD = 'p, li, .mn-manba, .kl-izoh, .mq-kir, .mq-xul, .mq-3 li > div, .n-imt, td';
+  function ozbekmi() { return /^uz/.test(HT.lang || ''); }
+  function element(el) {
+    if (!el || el.nodeType !== 1 || el.closest('script, style, pre, code, textarea, [contenteditable], .tq, nav, header, footer')) return;
+    var cs = getComputedStyle(el); if (cs.textAlign !== 'justify') return;
+    var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), n;
+    while ((n = w.nextNode())) {
+      var v = n.nodeValue; if (!v || v.length < 5 || (ESKI && ESKI.get(n) === v)) continue;
+      var y = boyla(v, HT.lang === 'uz-Cyrl'); if (y !== v) n.nodeValue = y; if (ESKI) ESKI.set(n, y);
+    }
+  }
+  function hudud(r) {
+    if (!ozbekmi()) return;
+    if (r.nodeType === 3) r = r.parentNode; if (!r || r.nodeType !== 1) return;
+    var e = r.closest ? r.closest(NOMZOD) : null; if (e) element(e);
+    var l = r.querySelectorAll ? r.querySelectorAll(NOMZOD) : [];
+    for (var i = 0; i < l.length; i++) element(l[i]);
+  }
+  var navbat = [], vaqt = 0;
+  function yigil(r) { navbat.push(r); if (!vaqt) vaqt = setTimeout(function () { vaqt = 0; var q = navbat; navbat = []; for (var i = 0; i < q.length; i++) if (q[i].isConnected !== false) hudud(q[i]); }, 60); }
+  function bosh() { yigil(document.body || HT); }
+  if (window.MutationObserver) new MutationObserver(function (ml) {
+    for (var i = 0; i < ml.length; i++) { var m = ml[i]; if (m.type === 'attributes') { if (m.target === HT) bosh(); continue; } yigil(m.target); }
+  }).observe(HT, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['lang'] });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bosh); else bosh();
+  window.addEventListener('load', bosh);
+  document.addEventListener('copy', function (e) {   // nusxada yumshoq chiziqcha qolmasin
+    var s = window.getSelection ? String(window.getSelection()) : ''; if (s.indexOf(SHY) < 0 || !e.clipboardData) return;
+    e.clipboardData.setData('text/plain', s.split(SHY).join('')); e.preventDefault();
+  });
 })();

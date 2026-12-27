@@ -138,8 +138,10 @@
     tozala(); var s = sodda(inp.value.trim()); if (s.length < 2) { son.textContent = ''; bOld.disabled = bKey.disabled = true; return; }
     var w = document.createTreeWalker(matn, NodeFilter.SHOW_TEXT), n;
     while ((n = w.nextNode()) && topilgan.length < 2000) {
-      var t = sodda(n.nodeValue), k = t.indexOf(s);
-      while (k >= 0 && topilgan.length < 2000) { var r = document.createRange(); r.setStart(n, k); r.setEnd(n, k + s.length); topilgan.push(r); k = t.indexOf(s, k + s.length); }
+      var xom = n.nodeValue, ix = [], toza = '';   // yumshoq chiziqcha (U+00AD, bo'g'in ko'chirish) qidiruvga xalaqit bermasin
+      for (var c = 0; c < xom.length; c++) if (xom.charCodeAt(c) !== 173) { ix.push(c); toza += xom[c]; }
+      var t = sodda(toza), k = t.indexOf(s);
+      while (k >= 0 && topilgan.length < 2000) { var r = document.createRange(); r.setStart(n, ix[k]); r.setEnd(n, ix[k + s.length - 1] + 1); topilgan.push(r); k = t.indexOf(s, k + s.length); }
     }
     bOld.disabled = bKey.disabled = !topilgan.length;
     if (!topilgan.length) { son.textContent = T.yoq; return; }
