@@ -2169,6 +2169,8 @@ html[data-tema="tun"] .hd-ich { border-left-color: #2E4A39; }
 /* Matn joylashuvi (Bratan, 2026-12-27, namuna — «Biz haqimizda» hujjati): sarlavha markazda, uzun matn ikki chetga tekislanadi.
    Hujjat sahifalari (oferta, siyosat, qonun) uchun qoida yuqorida — .kb.matn va .qn-matn. Bu yerda — qolgan sahifalardagi uzun matn. */
 .bs-biz > h1 { max-width: 760px; text-align: center; text-wrap: balance; }
+/* «Biz haqimizda» matni — har bir abzats xat boshi bilan (Bratan, 2026-12-27) */
+.bs-biz > p { text-indent: 1.7em; }
 /* Telefonda (tor ustun) ikki chetga tekislash so'zlar orasida katta bo'shliq qoldiradi — brauzerlar o'zbek so'zini bo'g'inga bo'la olmaydi; shuning uchun 600px dan kengda */
 @media (min-width: 600px) { .bs-biz > p, .mn-manba, .kl-izoh, .bs-s p, .mq-kir, .mq-xul, .mq-3 li > div, .mn-bs > p, .or-m p, .or-nega p, .sk-i li, .n-imt, .tx-narx p { text-align: justify; text-justify: inter-word; hyphens: auto; text-wrap: pretty; } }
 
