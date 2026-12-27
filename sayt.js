@@ -411,7 +411,11 @@
     if (q.length < 2) return;
     var t = mosla(q);
     if (!t.length) { nat.appendChild(el('p', 'izla-xb', S[2])); return; }
-    t.slice(0, 30).forEach(function (x) { var a = el('a', 'izla-n'); a.href = PFX + '/' + x.s; a.appendChild(el('b', null, x.n)); if (x.d) a.appendChild(el('span', null, x.d)); nat.appendChild(a); });
+    t.slice(0, 30).forEach(function (x) {   // yuqoridagi qidiruv oynasida ham bosh sahifadagi kabi ko'rinish
+      var a = el('a', 'izla-n izl-n'); a.href = PFX + '/' + x.s; var tt = x._t || (x._t = turi(x)); a.appendChild(belgi(tt));
+      var m = el('span', 'izl-mt'), b = el('b'); b.appendChild(ajrat(qisqaNom(x.n), kir.value)); m.appendChild(b); if (x.d) m.appendChild(el('span', 'izl-d', x.d)); a.appendChild(m);
+      a.appendChild(el('span', 'izl-t', TN[tt][0])); nat.appendChild(a);
+    });
   }
   function yop() { if (oyna) { oyna.hidden = true; document.documentElement.classList.remove('izla-ochiq'); } }
   function och() {
@@ -447,6 +451,48 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(sigdir);
     if (window.MutationObserver) L.forEach(function (x) { if (x[0]) new MutationObserver(function () { clearTimeout(rv); rv = setTimeout(sigdir, 30); }).observe(x[0], { childList: true, characterData: true, subtree: true }); });
   })();
+  // ---- Natijalar ro'yxati (Bratan, 2026-12-27): har natija turi rangli belgi bilan (bosh sahifa kartalari ranglarida), bo'lim filtrlari,
+  // qisqa sarlavha va bir qatorli izoh, qidirilgan so'z ajratiladi; ko'p bo'lsa — shu yerning o'zida «Yana N ta»
+  var TUR = {   // tur: [rang, belgi, nom (birlik), nom (ko'plik)]
+    kal: ['#295644', '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h2M12 18h2M16 15v3"/>'],
+    qon: ['#3F3F46', '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H12v16h5.5a2.5 2.5 0 0 1 2.5 2.5z"/>'],
+    sk: ['#5C2350', '<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M8 14h2M14 14h2M8 17h2"/>'],
+    ido: ['#174A5C', '<path d="M3 21h18M5 21V10M19 21V10M9 21v-7M15 21v-7M3 10l9-6 9 6"/>'],
+    bank: ['#174A5C', '<path d="M3 21h18M3 10h18M5 6l7-3 7 3M6 10v8M10 10v8M14 10v8M18 10v8"/>'],
+    mal: ['#174A5C', '<circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/>'],
+    das: ['#8A6328', '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M7 20h10M12 16v4M12 7v5M9.5 9.5 12 12l2.5-2.5"/>'],
+    nam: ['#295644', '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>'],
+    xiz: ['#4E4F22', '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>'],
+    say: ['#6E6B4E', '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>']
+  };
+  var TN = { '': { kal: ['Kalkulyator', 'Kalkulyatorlar'], qon: ['Qonunçilik', 'Qonunçilik'], sk: ['Kalendar', 'Kalendar'], ido: ['Idora', 'Idoralar'], bank: ['Bank', 'Banklar'], mal: ['Ma’lumotnoma', 'Ma’lumotnoma'], das: ['Dastur', 'Dasturlar'], nam: ['Namuna', 'Namunalar'], xiz: ['Xizmatlar', 'Xizmatlar'], say: ['Sahifa', 'Sahifalar'], h: 'Hammasi' },
+    oz: { kal: ['Калькулятор', 'Калькуляторлар'], qon: ['Қонунчилик', 'Қонунчилик'], sk: ['Календар', 'Календар'], ido: ['Идора', 'Идоралар'], bank: ['Банк', 'Банклар'], mal: ['Маълумотнома', 'Маълумотнома'], das: ['Дастур', 'Дастурлар'], nam: ['Намуна', 'Намуналар'], xiz: ['Хизматлар', 'Хизматлар'], say: ['Саҳифа', 'Саҳифалар'], h: 'Ҳаммаси' },
+    ru: { kal: ['Калькулятор', 'Калькуляторы'], qon: ['Законодательство', 'Законодательство'], sk: ['Календарь', 'Календарь'], ido: ['Ведомство', 'Ведомства'], bank: ['Банк', 'Банки'], mal: ['Справочник', 'Справочник'], das: ['Программа', 'Программы'], nam: ['Шаблон', 'Шаблоны'], xiz: ['Услуги', 'Услуги'], say: ['Страница', 'Страницы'], h: 'Все' },
+    en: { kal: ['Calculator', 'Calculators'], qon: ['Legislation', 'Legislation'], sk: ['Calendar', 'Calendar'], ido: ['Agency', 'Agencies'], bank: ['Bank', 'Banks'], mal: ['Reference', 'Reference'], das: ['Program', 'Programs'], nam: ['Template', 'Templates'], xiz: ['Services', 'Services'], say: ['Page', 'Pages'], h: 'All' } }[PX];
+  function turi(r) {
+    var u = r.s || '';
+    if (/kalkulyator|summa-soz|^vositalar/.test(u)) return 'kal';
+    if (/^qonunchilik|kodeksi|qonun/.test(u)) return 'qon';
+    if (/kalendar/.test(u)) return 'sk';
+    if (/^idora-/.test(u)) return 'ido';
+    if (/^bank-/.test(u)) return 'bank';
+    if (/^malumotnoma|asosiy-raqamlar|mamuriy|nsfo/.test(u)) return 'mal';
+    if (/dastur|thtax|ijara|office|yuklab|ornatish/.test(u)) return 'das';
+    if (/namuna/.test(u)) return 'nam';
+    if (/xizmat|hamkor\.|hamkorlar|narxlar|kabinet|ariza|market/.test(u)) return 'xiz';
+    return 'say';
+  }
+  function qisqaNom(n) { var i = n.indexOf(' — '); return i >= 3 ? n.slice(0, i) : n; }
+  function belgi(t) { var x = el('span', 'izl-ik'); x.style.background = TUR[t][0]; x.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + TUR[t][1] + '</svg>'; return x; }
+  function ajrat(matn, q) {   // qidirilgan so'z (yozuvidan qat'i nazar) ajratib ko'rsatiladi; matn faqat textContent bilan qo'yiladi
+    var st = sodda(q).split(' ').filter(function (w) { return w.length > 1 && !SAVOL[w]; }).map(function (w) { return w.length > 6 ? w.slice(0, 6) : w; });
+    var f = document.createDocumentFragment();
+    String(matn).split(/(\s+)/).forEach(function (w) {
+      var sw = sodda(w), ok = sw && st.some(function (u) { return sw.indexOf(u) === 0; });
+      if (ok) f.appendChild(el('mark', 'izl-m', w)); else f.appendChild(document.createTextNode(w));
+    });
+    return f;
+  }
   var F = document.querySelector('.es-izla'); if (!F) return;
   var hk = F.querySelector('.es-izla-k'), hr = F.querySelector('.es-izla-r'), hT = [], hj = -1;
   var Y = { '': ['Yana %s ta natija', 'Natijalar yuklanmoqda…'], oz: ['Яна %s та натижа', 'Натижалар юкланмоқда…'], ru: ['Ещё результатов: %s', 'Загружаем результаты…'], en: ['%s more results', 'Loading results…'] }[PX];
@@ -457,18 +503,53 @@
   }
   function hYop() { hr.hidden = true; hr.textContent = ''; hT = []; hj = -1; hk.setAttribute('aria-expanded', 'false'); }
   function hBelgi() { var l = hr.querySelectorAll('.izla-n'); for (var i = 0; i < l.length; i++) l[i].classList.toggle('tanlangan', i === hj); if (l[hj]) l[hj].scrollIntoView({ block: 'nearest' }); }
+  var hF = '', hKor = 8;
   function hChiz() {
     var q = hk.value.trim(); hr.textContent = ''; hj = -1;
     if (sodda(q).length < 2) { hYop(); return; }
     if (!R) { hr.hidden = false; hr.appendChild(el('p', 'izla-xb', yuk ? Y[1] : S[5])); hYukla(function () {}); return; }
-    hT = topish(q); hr.hidden = false; hk.setAttribute('aria-expanded', 'true');
+    hT = topish(q); hF = ''; hKor = 8; hr.hidden = false; hk.setAttribute('aria-expanded', 'true'); hJoy();
     if (q.length >= 3) hr.appendChild(thaiTugma(q));
     hRoyxat();
   }
   function hRoyxat() {
-    if (!hT.length) { hr.appendChild(el('p', 'izla-xb', S[2])); return; }
-    hT.slice(0, 8).forEach(function (r) { var a = el('a', 'izla-n'); a.href = PFX + '/' + r.s; a.appendChild(el('b', null, r.n)); if (r.d) a.appendChild(el('span', null, r.d)); hr.appendChild(a); });
-    if (hT.length > 8) { var m = el('button', 'es-izla-m', Y[0].replace('%s', hT.length - 8)); m.type = 'button'; m.addEventListener('click', function () { var v = hk.value; hYop(); och(); kir.value = v; chiz(); }); hr.appendChild(m); }
+    var eski = hr.querySelector('.izl-r'); if (eski) eski.remove();
+    var w = el('div', 'izl-r'); hr.appendChild(w);
+    if (!hT.length) { w.appendChild(el('p', 'izla-xb', S[2])); return; }
+    var q = hk.value.trim(), son = {}, tartib = [];
+    hT.forEach(function (r) { var t = r._t || (r._t = turi(r)); if (!son[t]) { son[t] = 0; tartib.push(t); } son[t]++; });
+    if (tartib.length > 1) {
+      var ch = el('div', 'izl-f'); ch.setAttribute('role', 'group');
+      var tugma = function (t, nom, n) {
+        var b = el('button', 'izl-c' + (hF === t ? ' faol' : ''), nom + ' '); b.type = 'button'; b.setAttribute('aria-pressed', hF === t ? 'true' : 'false');
+        b.appendChild(el('span', null, String(n)));
+        b.addEventListener('click', function () { hF = t; hKor = 8; hj = -1; hRoyxat(); hk.focus({ preventScroll: true }); });
+        ch.appendChild(b);
+      };
+      tugma('', TN.h, hT.length);
+      tartib.sort(function (x, y) { return son[y] - son[x]; }).forEach(function (t) { tugma(t, TN[t][1], son[t]); });
+      w.appendChild(ch);
+    }
+    var l = hF ? hT.filter(function (r) { return r._t === hF; }) : hT;
+    l.slice(0, hKor).forEach(function (r) {
+      var a = el('a', 'izla-n izl-n'); a.href = PFX + '/' + r.s; a.appendChild(belgi(r._t));
+      var m = el('span', 'izl-mt'), b = el('b'); b.appendChild(ajrat(qisqaNom(r.n), q)); m.appendChild(b);
+      if (r.d) m.appendChild(el('span', 'izl-d', r.d)); a.appendChild(m);
+      if (!hF) a.appendChild(el('span', 'izl-t', TN[r._t][0]));
+      w.appendChild(a);
+    });
+    if (l.length > hKor) {
+      var y = el('button', 'es-izla-m', Y[0].replace('%s', l.length - hKor)); y.type = 'button';
+      y.addEventListener('click', function () { hKor = 40; hRoyxat(); hk.focus({ preventScroll: true }); });
+      w.appendChild(y);
+    }
+  }
+  // telefonda natijalar ekranning qolgan qismini to'liq egallaydi: qidiruv tepaga suriladi, ro'yxat balandligi ekranga moslanadi
+  function hJoy() {
+    if (window.innerWidth > 700) { hr.style.maxHeight = ''; return; }
+    var t = F.getBoundingClientRect().top;
+    if (t > 12) window.scrollBy({ top: t - 8, behavior: 'smooth' });
+    setTimeout(function () { var p = hk.getBoundingClientRect(); hr.style.maxHeight = Math.max(260, (window.visualViewport ? window.visualViewport.height : window.innerHeight) - p.bottom - 16) + 'px'; }, 320);
   }
   // ---- THAI (2026-12-27, Bratan): saytdagi qidiruvning sun'iy intellekt yordamçisi. Javob faqat sayt ma'lumotlaridan, manbaga havola bilan (api.thehisobchi.uz/thai)
   var TT = { '': ['THAI’dan söraş', 'Sun’iy intellekt sayt ma’lumotlari asosida javob beradi', 'THAI javob tayyorlamoqda…', 'THAI javobi', 'Manbalar:', 'THAI — sun’iy intellekt va xato qilişi mumkin: muhim qarordan oldin manbani tekşiring. Bu yuridik maslahat emas.', 'Saytda bu savolga javob topilmadi. Savolni boşqaça yozib köring yoki mutaxassisga murojaat qiling.', 'THAI hozir band. Savolingizga mos sahifalar:', 'Bugungi savollar soni tugadi. Ertaga yana urinib köring.', 'THAI bilan boğlanib bölmadi. Internetni tekşirib, qayta urinib köring.', 'Mutaxassis topiş', 'Savolingizdagi şaxsiy raqamlar sun’iy intellektga yuborilmadi.', 'Qidiruv natijalari'],
@@ -477,10 +558,11 @@
     en: ['Ask THAI', 'AI answers using the site’s own materials', 'THAI is preparing an answer…', 'THAI answer', 'Sources:', 'THAI is an AI and can make mistakes: check the source before any important decision. This is not legal advice.', 'The site has no answer to this question. Try rephrasing it or contact a specialist.', 'THAI is busy right now. Matching pages:', 'Today’s question limit has been reached. Please try again tomorrow.', 'Could not reach THAI. Check your connection and try again.', 'Find a specialist', 'Personal numbers in your question were not sent to the AI.', 'Search results'] }[PX];
   var TIL = /^\/lotin\//.test(location.pathname) ? 'uz' : (PX || 'yn'), tSon = 0;
   var IKON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z" fill="currentColor"/><path d="M19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" fill="currentColor"/></svg>';
-  function thaiTugma(q) {
+  function thaiTugma(q) {   // yupqa qator: «THAI'dan so'rash: «savol»»
     var b = el('button', 'thai-b'); b.type = 'button'; b.innerHTML = IKON;
-    var m = el('span', 'thai-bm'); m.appendChild(el('b', null, TT[0])); m.appendChild(el('span', null, TT[1])); b.appendChild(m);
-    b.addEventListener('click', function () { thaiSor(q); });
+    var m = el('span', 'thai-bm'), k = el('b', null, TT[0] + ': '); m.appendChild(k); m.appendChild(el('span', 'thai-q', '«' + q + '»')); b.appendChild(m);
+    var o = el('span', 'thai-o2'); o.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'; b.appendChild(o);
+    b.title = TT[1]; b.addEventListener('click', function () { thaiSor(q); });
     return b;
   }
   function thaiBlok() { var d = el('div', 'thai'); d.setAttribute('role', 'region'); d.setAttribute('aria-live', 'polite'); var u = el('div', 'thai-u'); u.innerHTML = IKON; u.appendChild(el('b', null, TT[3])); u.appendChild(el('span', 'thai-beta', 'beta')); d.appendChild(u); d.setAttribute('aria-label', TT[3]); return d; }
@@ -514,7 +596,7 @@
       else { d.appendChild(thaiMatn(j.javob, j.manbalar)); thaiManbalar(d, j.manbalar); }
       if (j && j.yashirildi) d.appendChild(el('p', 'thai-o', TT[11]));
       thaiOgoh(d);
-      if (R && hT.length) { hr.appendChild(el('p', 'thai-ns', TT[12])); hRoyxat(); }
+      if (R && hT.length) { hr.appendChild(el('p', 'thai-ns', TT[12])); hF = ''; hKor = 8; hRoyxat(); }
     }
     fetch('https://api.thehisobchi.uz/thai', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ savol: q, til: TIL }) })
       .then(function (r) { var st = r.status; return r.json().catch(function () { return null; }).then(function (j) { if (!tugadi) { tugadi = true; clearTimeout(vaqt); chiz2(j, st); } }); })
@@ -523,7 +605,7 @@
   var hv = 0;
   hk.setAttribute('aria-expanded', 'false');
   hk.addEventListener('input', function () { clearTimeout(hv); if (!R) hYukla(function () {}); hv = setTimeout(hChiz, 120); });
-  hk.addEventListener('focus', function () { if (!R) hYukla(function () {}); if (hk.value.trim()) hChiz(); });
+  hk.addEventListener('focus', function () { if (!R) hYukla(function () {}); if (hk.value.trim() && hr.hidden) hChiz(); });   // ochiq ro'yxat (filtr, THAI javobi) qayta chizilmasin
   hk.addEventListener('keydown', function (e) {
     var l = hr.querySelectorAll('.izla-n');
     if (e.key === 'ArrowDown' && l.length) { e.preventDefault(); hj = (hj + 1) % l.length; hBelgi(); }
