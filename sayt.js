@@ -416,6 +416,51 @@
     } else chiz();
   }
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.izla-b'); if (b) { e.preventDefault(); och(); } });
+  // Bosh sahifadagi katta qidiruv (Bratan, 2026-12-27): natijalar shu yerning o'zida, ostida ochiladi; Enter — birinchi natijaga, «Yana N ta» — to'liq oynada
+  var F = document.querySelector('.es-izla'); if (!F) return;
+  var hk = F.querySelector('.es-izla-k'), hr = F.querySelector('.es-izla-r'), hT = [], hj = -1;
+  var Y = { '': ['Yana %s ta natija', 'Natijalar yuklanmoqda…'], oz: ['Яна %s та натижа', 'Натижалар юкланмоқда…'], ru: ['Ещё результатов: %s', 'Загружаем результаты…'], en: ['%s more results', 'Loading results…'] }[PX];
+  function topish(q) {
+    var soz = sodda(q).split(' '), t = [];
+    for (var i = 0; i < R.length; i++) {
+      var r = R[i], b = 0, ok = true;
+      for (var j = 0; j < soz.length; j++) { var w = soz[j], a = r._n.indexOf(w); if (a === 0) b += 6; else if (a > 0) b += 4; else if (r._d.indexOf(w) >= 0) b += 1; else { ok = false; break; } }
+      if (ok) t.push([b - r._n.length / 400, r]);
+    }
+    return t.sort(function (x, y) { return y[0] - x[0]; }).map(function (x) { return x[1]; });
+  }
+  function hYukla(cb) {
+    if (R) { cb(); return; }
+    if (!yuk) { yuk = true; fetch(PFX + '/izla.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { d.forEach(function (r) { r._n = sodda(r.n); r._d = sodda(r.d || ''); }); R = d; yuk = false; hChiz(); }).catch(function () { yuk = false; hChiz(); }); }
+  }
+  function hYop() { hr.hidden = true; hr.textContent = ''; hT = []; hj = -1; hk.setAttribute('aria-expanded', 'false'); }
+  function hBelgi() { var l = hr.querySelectorAll('.izla-n'); for (var i = 0; i < l.length; i++) l[i].classList.toggle('tanlangan', i === hj); if (l[hj]) l[hj].scrollIntoView({ block: 'nearest' }); }
+  function hChiz() {
+    var q = hk.value.trim(); hr.textContent = ''; hj = -1;
+    if (sodda(q).length < 2) { hYop(); return; }
+    if (!R) { hr.hidden = false; hr.appendChild(el('p', 'izla-xb', yuk ? Y[1] : S[5])); hYukla(function () {}); return; }
+    hT = topish(q); hr.hidden = false; hk.setAttribute('aria-expanded', 'true');
+    if (!hT.length) { hr.appendChild(el('p', 'izla-xb', S[2])); return; }
+    hT.slice(0, 8).forEach(function (r) { var a = el('a', 'izla-n'); a.href = PFX + '/' + r.s; a.appendChild(el('b', null, r.n)); if (r.d) a.appendChild(el('span', null, r.d)); hr.appendChild(a); });
+    if (hT.length > 8) { var m = el('button', 'es-izla-m', Y[0].replace('%s', hT.length - 8)); m.type = 'button'; m.addEventListener('click', function () { var v = hk.value; hYop(); och(); kir.value = v; chiz(); }); hr.appendChild(m); }
+  }
+  var hv = 0;
+  hk.setAttribute('aria-expanded', 'false');
+  hk.addEventListener('input', function () { clearTimeout(hv); if (!R) hYukla(function () {}); hv = setTimeout(hChiz, 120); });
+  hk.addEventListener('focus', function () { if (!R) hYukla(function () {}); if (hk.value.trim()) hChiz(); });
+  hk.addEventListener('keydown', function (e) {
+    var l = hr.querySelectorAll('.izla-n');
+    if (e.key === 'ArrowDown' && l.length) { e.preventDefault(); hj = (hj + 1) % l.length; hBelgi(); }
+    else if (e.key === 'ArrowUp' && l.length) { e.preventDefault(); hj = (hj - 1 + l.length) % l.length; hBelgi(); }
+    else if (e.key === 'Escape') { hYop(); }
+  });
+  F.addEventListener('submit', function (e) {
+    e.preventDefault(); var l = hr.querySelectorAll('.izla-n');
+    if (!R) { hChiz(); return; }
+    if (hr.hidden) hChiz(); l = hr.querySelectorAll('.izla-n');
+    if (l.length) { location.href = l[hj >= 0 ? hj : 0].href; } else hk.focus();
+  });
+  document.addEventListener('click', function (e) { if (!F.contains(e.target)) hYop(); });
 })();
 /* ---- Bo'g'in ko'chirish (2026-12-27, Bratan): ikki chetga tekislangan matnda o'zbekcha so'zlar qator oxirida
    bo'g'in bo'yicha bo'linadi («korxo-nalarning», «avtomat-lashtirish»). Brauzerlarda o'zbek tili lug'ati yo'q, shuning uchun
