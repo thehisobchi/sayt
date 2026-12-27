@@ -2528,3 +2528,6 @@ html[data-tema="tun"] .tugma.asosiy span, html[data-tema="tun"] .bs2-t1 span, ht
 html[data-tema="tun"] input, html[data-tema="tun"] select, html[data-tema="tun"] textarea { background-color: #222419; color: #ECE8D4; border-color: #3A3C2B; }
 html[data-tema="tun"] input::placeholder, html[data-tema="tun"] textarea::placeholder { color: #8C8A76; }
 /* TUN:OXIR */
+/* Rahbar pochtasi — «Biz haqimizda» (2026-12-27) */
+.bs-ish a.bs-pochta { font-size: 15px; color: var(--z); text-decoration: none; width: fit-content; }
+.bs-ish a.bs-pochta:hover { text-decoration: underline; }
