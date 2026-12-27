@@ -419,8 +419,8 @@
 })();
 /* ---- Bo'g'in ko'chirish (2026-12-27, Bratan): ikki chetga tekislangan matnda o'zbekcha so'zlar qator oxirida
    bo'g'in bo'yicha bo'linadi («korxo-nalarning», «avtomat-lashtirish»). Brauzerlarda o'zbek tili lug'ati yo'q, shuning uchun
-   so'z ichiga ko'rinmas «yumshoq chiziqcha» (U+00AD) qo'yiladi — u faqat qator oxirida «-» bo'lib ko'rinadi. Rus va ingliz
-   matnini brauzerning o'zi bo'ladi (CSS hyphens: auto). Qoidalar: har bo'g'inda bitta unli; sh/ch/ng/o'/g' bo'linmaydi;
+   so'z ichiga ko'rinmas «yumshoq chiziqcha» (U+00AD) qo'yiladi — u faqat qator oxirida «-» bo'lib ko'rinadi. Rus matni ham shu
+   qoidalar bilan bo'linadi; inglizchani brauzer bo'ladi (CSS hyphens: auto). Qoidalar: har bo'g'inda bitta unli; sh/ch/ng/o'/g' bo'linmaydi;
    qator oxirida ham, boshida ham bitta harf qolmaydi; tutuq belgisi, ь va ъ oldidan bo'linmaydi; qisqartma va brend nomlari (sayt.js dagi
    HIMOYA ro'yxati), raqamli, sayt/pochta manzillari va xorijiy so'zlar (w, c) bo'linmaydi. Nusxa olinganda yumshoq chiziqchalar olib tashlanadi. */
 (function () {
@@ -439,7 +439,7 @@
     return r;
   }
   function harfSoni(b, a, z) { var s = 0; for (var i = a; i < z; i++) s += b[i][0].replace(/[ʻʼ‘’'`ьъЬЪ]/g, '').length ? 1 : 0; return s; }
-  function bol(w) {   // bitta so'z (faqat harflar) → yumshoq chiziqchali
+  function bol(w, rus) {   // bitta so'z (faqat harflar) → yumshoq chiziqchali
     if (w.length < 5 || w.indexOf(SHY) >= 0) return w;
     var b = birlik(w), uz = [], i;
     for (i = 0; i < b.length; i++) if (b[i][1] === 'u') uz.push(i);
@@ -448,6 +448,8 @@
     for (var k = 0; k + 1 < uz.length; k++) {
       var a = uz[k], z = uz[k + 1], und = z - a - 1, p;   // a va z unlilar orasida «und» ta birlik
       if (und <= 1) p = a + 1; else p = z - 1;   // V-V, V-CV, VC-CV, VCC-CV
+      if (rus && und >= 3) p = a + 2;   // ruschada: «тер-ских», «соб-ствен», «пред-при»
+      else if (rus && und === 2 && 'рл'.indexOf(b[z - 1][0].toLowerCase()) >= 0 && 'рлмнй'.indexOf(b[a + 1][0].toLowerCase()) < 0) p = a + 1;   // «про-грамма», «се-кре-тарь»
       while (p <= z && b[p] && b[p][1] === 'b') p++;   // ь, ъ, tutuq oldidan bo'linmaydi
       if (p > z) continue;
       if (harfSoni(b, 0, p) < 2 || harfSoni(b, p, b.length) < 2) continue;   // bitta harf qolmasin
@@ -465,7 +467,7 @@
     if (lat && krl) return w;   // aralash yozuv
     if (lat && kir) return w;   // kirill matn ichidagi lotincha so'z — xorijiy nom
     if (/w|c(?!h)|ph/i.test(o)) return w;   // xorijiy so'z
-    return bosh + bol(o) + oxir;
+    return bosh + bol(o, RUS) + oxir;
   }
   function qism(t, kir) {
     return t.replace(/\S+/g, function (q) {
@@ -473,7 +475,9 @@
       return q.replace(/[A-Za-zÖöŞşÇçĞğÑñ\u0400-\u04FFʻʼ‘’'`]+/g, function (w) { return soz(w, kir); });
     });
   }
-  function boyla(t, kir) {   // matn bo'lagi → so'zlari bo'lingan; brend va xorijiy nomlar (sayt.js dagi HIMOYA) tegilmaydi
+  var RUS = false;
+  function boyla(t, kir, rus) {   // matn bo'lagi → so'zlari bo'lingan; brend va xorijiy nomlar (sayt.js dagi HIMOYA) tegilmaydi; kir — kirill matn, rus — ruscha
+    RUS = !!rus;
     var H = window.thHimoya; if (!H) return qism(t, kir);
     var re = new RegExp(H.source, 'g'), s = '', i = 0, m;
     while ((m = re.exec(t))) { if (!m[0].length) { re.lastIndex++; continue; } s += qism(t.slice(i, m.index), kir) + m[0]; i = m.index + m[0].length; }
@@ -483,14 +487,14 @@
   if (typeof document === 'undefined') return;
   var HT = document.documentElement, ESKI = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
   var NOMZOD = 'p, li, .mn-manba, .kl-izoh, .mq-kir, .mq-xul, .mq-3 li > div, .n-imt, td';
-  function ozbekmi() { return /^uz/.test(HT.lang || ''); }
+  function ozbekmi() { return /^(uz|ru)/.test(HT.lang || ''); }   // rus tilida ham: Windows'dagi Chrome ruschani o'zi bo'lmaydi (2026-12-27 sinovda katta bo'shliqlar chiqdi)
   function element(el) {
     if (!el || el.nodeType !== 1 || el.closest('script, style, pre, code, textarea, [contenteditable], .tq, nav, header, footer')) return;
     var cs = getComputedStyle(el); if (cs.textAlign !== 'justify') return;
     var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), n;
     while ((n = w.nextNode())) {
       var v = n.nodeValue; if (!v || v.length < 5 || (ESKI && ESKI.get(n) === v)) continue;
-      var y = boyla(v, HT.lang === 'uz-Cyrl'); if (y !== v) n.nodeValue = y; if (ESKI) ESKI.set(n, y);
+      var y = boyla(v, HT.lang === 'uz-Cyrl' || HT.lang === 'ru', HT.lang === 'ru'); if (y !== v) n.nodeValue = y; if (ESKI) ESKI.set(n, y);
     }
   }
   function hudud(r) {
