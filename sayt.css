@@ -2161,6 +2161,9 @@ html[data-tema="tun"] .hd-ich { border-left-color: #2E4A39; }
 /* Rahbar pochtasi — «Biz haqimizda» (2026-12-27) */
 .bs-ish a.bs-pochta { font-size: 15px; color: var(--z); text-decoration: none; width: fit-content; }
 .bs-ish a.bs-pochta:hover { text-decoration: underline; }
+/* Rahbariyat bloki — bitta karta, ism-sharif bir qatorda (2026-12-27) */
+.bs-ishlar.bs-rahbar { grid-template-columns: 1fr; }
+.bs-rahbar .bs-ish b { white-space: nowrap; }
 /* Matn joylashuvi (Bratan, 2026-12-27, namuna — «Biz haqimizda» hujjati): sarlavha markazda, uzun matn ikki chetga tekislanadi.
    Hujjat sahifalari (oferta, siyosat, qonun) uchun qoida yuqorida — .kb.matn va .qn-matn. Bu yerda — qolgan sahifalardagi uzun matn. */
 .bs-biz > h1 { max-width: 760px; text-align: center; text-wrap: balance; }
