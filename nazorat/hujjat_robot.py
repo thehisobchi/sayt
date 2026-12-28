@@ -292,11 +292,36 @@ def birliklar(s):
 def raqamlar(s): return re.findall(r'\d+', re.sub(r'<[^>]+>', ' ', s))
 
 
+# Matn haqiqatan inglizchami: model ba'zan o'zbekcha (lotin) bandni o'girmay, o'zini qaytaradi — kirill tekshiruvi buni ko'rmaydi (28.12.2026: Suv kodeksi).
+EN_SOZ = set('the of and to in for shall by or is be on with this from as at are that not its may which their has have been under any other if no'.split())
+UZ_SOZ = set("va bilan uchun boʻyicha hamda yoki tomonidan ushbu toʻgʻrisida toʻgʻrisidagi modda moddasi boʻlgan boʻlsa boʻladi boʻlishi qilish qilinadi etiladi etish etilgan "
+             "kerak mumkin emas shuningdek asosida asosan muvofiq tartibda belgilangan orqali haqida haqidagi qonun qonuni qonunchilik qarori qoidalar umumiy boʻlim bob ilova davlat organlari".split())
+UZ_QOSH = re.compile(r"(lari|larni|larning|larga|larda|lardan|ning|ligi|adi|idagi|sidagi|ilgan|ishi|ayotgan)$")
+
+
+def sozlar(s): return re.findall(r"[A-Za-zʻʼ‘’'`]+", re.sub(r'<[^>]+>', ' ', s))
+
+
+def ozbekcha_qolgan(asl, tr):
+    """Tarjima o'rniga o'zbekcha (lotin) matn turibdimi."""
+    w = [re.sub("[‘’'`]", 'ʻ', x) for x in sozlar(tr)]
+    en = sum(x.lower() in EN_SOZ for x in w)
+    uz = sum(x.lower() in UZ_SOZ or (x[:1].islower() and ('ʻ' in x[1:-1] and not re.search('ʻ(s|t|re|ll|ve|d)$', x) or (len(x) > 6 and bool(UZ_QOSH.search(x))))) for x in w)
+    if uz >= 2 and uz > en: return True
+    if uz >= 4 and uz > 0.4 * en: return True   # yarmi o'girilgan
+    a = [re.sub("[‘’'`]", 'ʻ', x).lower() for x in sozlar(asl)]
+    kich = [x for x in w if x[:1].islower() and len(x) > 3]; qolgan = sum(x in set(a) for x in kich)   # lotincha manbaning kichik harfli so'zlari tarjimada o'zicha turibdi
+    if qolgan >= 2 and qolgan >= 0.4 * len(kich): return True
+    if a == [x.lower() for x in w] and any(x.lower() in UZ_SOZ or (len(x) > 6 and UZ_QOSH.search(x.lower())) for x in w) and not en: return True   # qisqa sarlavha o'zgarmay qaytgan
+    return False
+
+
 def tarjima_tekshir(asl, tr):
     """Bitta birlikning tarjimasini tekshiradi. To'g'ri bo'lsa None, aks holda sababi. Nazoratchi ham shu funksiyani ishlatadi."""
     if not isinstance(tr, str) or not tr.strip(): return "bo'sh"
     if '```' in tr or re.match(r'\s*(translation|here is)\b', tr, re.I): return 'ortiqcha izoh'
     if KIRILL.search(tr): return 'kirill harfi qolgan: ' + ''.join(sorted(set(KIRILL.findall(tr))))[:10]
+    if ozbekcha_qolgan(asl, tr): return "oʻzbekcha qolgan (oʻgirilmagan)"
     if [m.group(1).lower() for m in TEG.finditer(asl)] != [m.group(1).lower() for m in TEG.finditer(tr)]: return 'HTML teglari mos emas'
     a, t = raqamlar(asl), raqamlar(tr); qol = list(t)
     for r in a:
@@ -315,7 +340,7 @@ def tarjima_toza(tr): return re.sub(r'[ \t]{2,}', ' ', str(tr).translate(OXSHASH
 class Tarjimon:
     """Server bilan aloqa: guvohnoma (har 4 daqiqada yangilanadi), so'rovlar orasidagi tanaffus, chegara va xatolar."""
     def __init__(self, muddat):
-        self.muddat = muddat; self.tok = None; self.tv = 0; self.oxirgi = 0; self.sorov = 0; self.toxta = ''; self.ketma = 0; self.model = {}
+        self.muddat = muddat; self.tok = None; self.tv = 0; self.oxirgi = 0; self.sorov = 0; self.toxta = ''; self.ketma = 0; self.model = {}; self.kutdi = 0; self.yangi = 0
         self.url = os.environ.get('ACTIONS_ID_TOKEN_REQUEST_URL'); self.rt = os.environ.get('ACTIONS_ID_TOKEN_REQUEST_TOKEN')
         if not self.url or not self.rt: self.toxta = 'guvohnoma yoʻq (GitHub Actions tashqarisida)'
 
@@ -338,18 +363,22 @@ class Tarjimon:
         try: k, j = self.post({'holat': 1}, 30); return j if k == 200 else None
         except Exception: return None
 
-    def tarjima(self, manba, matnlar, muhim):
+    def tarjima(self, manba, matnlar, muhim, qayta=False):
         """→ tarjimalar ro'yxati yoki None (self.toxta — butunlay to'xtash sababi)."""
         if self.toxta: return None
         if time.time() > self.muddat: self.toxta = 'vaqt'; return None
         kut = self.oxirgi + TARJIMA_ORALIQ - time.time()
         if kut > 0: time.sleep(kut)
         self.oxirgi = time.time(); self.sorov += 1
-        try: k, j = self.post({'manba': manba, 'muhim': bool(muhim), 'matnlar': matnlar})
-        except Exception as e: k, j = 0, {'xato': str(e)[:100]}
+        for _ in range(8):
+            try: k, j = self.post({'manba': manba, 'muhim': bool(muhim), 'qayta': bool(qayta), 'matnlar': matnlar})
+            except Exception as e: k, j = 0, {'xato': str(e)[:100]}
+            kut = float(j.get('kut') or 0) if k == 429 else 0   # daqiqalik chegara: server aytgancha kutib, o'sha so'rovni takrorlaydi
+            if not 0 < kut <= 150 or time.time() + kut > self.muddat: break
+            time.sleep(kut + 1); self.oxirgi = time.time(); self.kutdi += 1
         if k == 200 and isinstance(j.get('tarjima'), list) and len(j['tarjima']) == len(matnlar):
             self.ketma = 0; self.model[j.get('model', '?')] = self.model.get(j.get('model', '?'), 0) + 1; return j['tarjima']
-        if k == 429: self.toxta = 'kunlik yoki daqiqalik chegara (server: limit)'; return None
+        if k == 429: self.toxta = f"kunlik chegara (server: {j.get('kut', '?')} soniyadan keyin)"; return None
         if k == 401: self.tok = None
         self.ketma += 1
         if self.ketma >= 4: self.toxta = f'ketma-ket 4 ta xato (oxirgisi: {k} {str(j.get("xato", ""))[:60]} {"; ".join(j.get("xatolar") or [])[:160]})'
@@ -392,19 +421,21 @@ def hujjat_tarjima(O, lid, tur, v, hs, T, bs):
             k0 = json.load(gzip.open(kp))
             if k0.get('oq') == TARJIMA_NUSXA and k0.get('asos') == manba: kesh = k0.get('t') or {}
         except Exception: kesh = {}
+    for b in birlik:   # keshdagi eski tarjimalar bugungi tekshiruvdan qayta o'tadi: tekshiruv kuchaysa, o'tmagani qayta tarjima qilinadi
+        if iz(b) in kesh and tarjima_tekshir(b, kesh[iz(b)]): del kesh[iz(b)]
     kerak = []; korildi = set()
     for b in birlik:
         h = iz(b)
         if h not in kesh and h not in korildi: kerak.append(b); korildi.add(h)
     muhim = tur in ('kodeks', 'qonun'); xatolar = []
-    def yubor(paket, muh):
-        tr = T.tarjima(manba, paket, muh)
+    def yubor(paket, muh, qayta=False):
+        tr = T.tarjima(manba, paket, muh, qayta)
         if tr is None: return None
         yomon = []
         for a, t in zip(paket, tr):
             t2 = tarjima_toza(t); sab = tarjima_tekshir(a, t2)
             if sab: yomon.append((a, sab))
-            else: kesh[iz(a)] = t2
+            else: kesh[iz(a)] = t2; T.yangi += 1
         return yomon
     i = 0
     while i < len(kerak) and not T.toxta:
@@ -413,7 +444,7 @@ def hujjat_tarjima(O, lid, tur, v, hs, T, bs):
         yomon = yubor(paket, muhim)
         if yomon is None: i -= len(paket); break
         for a, sab in yomon:   # tekshiruvdan o'tmagan bo'lak — yakka holda, kuchli model bilan yana bir marta
-            y2 = yubor([a], True)
+            y2 = yubor([a], True, True)
             if y2 is None: i = len(kerak) + 1; break
             if y2: xatolar.append(f'{y2[0][1]}: «{a[:70]}»')
     kerakli = {iz(b) for b in birlik}
@@ -441,14 +472,16 @@ def hujjat_tarjima(O, lid, tur, v, hs, T, bs):
 def tarjima_kerakmi(hs, bog):
     """Hujjatga AI tarjimasi kerakmi: rasmiy inglizchasi yo'q, manba matni bor, tarjima yo'q yoki eskirgan."""
     if bog.get('en'): return False   # lex.uz da rasmiy inglizcha matn bor — o'sha olinadi
+    if not (hs.get('yn') or {}).get('tug'): return False   # lex.uz dagi til tugmalari hali ko'rilmagan: rasmiy inglizchasi yoki ruschasi bo'lishi mumkin
+    if bog.get('ru') and not hs.get('ru'): return False   # ruscha rasmiy matn topilgan, hali olinmagan — tarjima o'shandan qilinadi
     manba = 'ru' if (hs.get('ru') and not hs['ru'].get('matnsiz')) else 'yn'
     m = hs.get(manba)
     if not m or m.get('matnsiz') or not m.get('hajm'): return False
     e = hs.get('en')
     if not e: return True
     if not e.get('mt'): return False
-    if e.get('xato'):   # tekshiruvdan o'tmagan: 7 kundan keyin yoki manba yangilansa qayta urinadi
-        try: return (datetime.date.today() - datetime.datetime.strptime(e.get('xtek', ''), '%d.%m.%Y').date()).days >= 7 or e.get('xtahrir') != m.get('tahrir', '')
+    if e.get('xato'):   # tekshiruvdan o'tmagan: 2 kundan keyin yoki manba yangilansa qayta urinadi
+        try: return (datetime.date.today() - datetime.datetime.strptime(e.get('xtek', ''), '%d.%m.%Y').date()).days >= 2 or e.get('xtahrir') != m.get('tahrir', '')
         except Exception: return True
     if not e.get('hajm'): return True
     return e.get('asos') != manba or e.get('asos_tahrir') != m.get('tahrir', '') or e.get('oq') != TARJIMA_NUSXA
@@ -497,6 +530,12 @@ OZSINOV = [   # tarjima tekshiruvining o'z sinovi: robot har safar avval shuni o
     ('Утвердить положение о порядке выдачи лицензий согласно приложению.', 'Approve.', 'uzunlik'),
     ('Утвердить положение.', '```Approve the regulation.```', 'izoh'),
     ('ХI БЎЛИМ', 'SECTION ХI', 'kirill'),
+    ('Suv obyektlaridan foydalanish ushbu Qonunga muvofiq amalga oshiriladi.', 'Suv obyektlaridan foydalanish ushbu Qonunga muvofiq amalga oshiriladi.', 'ozbekcha'),
+    ('Umumiy qoidalar', 'Umumiy qoidalar', 'ozbekcha'),
+    ('Umumiy qoidalar', 'General Provisions', None),
+    ('Oʻzbekneftgaz AJ va Oʻzbekiston temir yoʻllari AJ', 'Oʻzbekneftgaz JSC and Oʻzbekiston Temir Yoʻllari JSC', None),
+    ('Shavkat Mirziyoyev', 'Shavkat Mirziyoyev', None),
+    ('28-bob. Suvga doir davlatlararo munosabatlar', '28-bob. Suvga doir davlatlararo munosabatlar', 'ozbekcha'),
 ]
 
 
@@ -591,7 +630,12 @@ def main():
     eskiq = [x for x in juft if (H[hammasi[x[0]][0]].get(str(x[0]), {}).get(x[1]) or {}).get('oq') not in (None, '', lexoqi.NUSXA)]
     eskiq.sort(key=lambda x: (list(TUR).index(hammasi[x[0]][0]), x[0]))
     es = set(eskiq); bor = [x for x in bor if x not in es]
-    navbat = [x for x in yoq if asos(x)] + [x for x in eskiq if asos(x)] + [x for x in yoq if not asos(x)] + [x for x in eskiq if not asos(x)] + bor
+    # til tugmalari hali ko'rilmagan hujjatlar (AI tarjimasidan oldin rasmiy ruscha va inglizcha matn izlanadi): kodeks, qonun, farmon oldin
+    tugk = set(); tugsiz = [x for x in bor if x[1] == 'yn' and not H[hammasi[x[0]][0]][str(x[0])]['yn'].get('tug')]
+    ts0 = set(tugsiz); tugsiz += [(lid, 'yn') for lid, (tur, v) in hammasi.items() if (lid, 'yn') not in ts0 and (H[tur].get(str(lid)) or {}).get('yn') and not H[tur][str(lid)]['yn'].get('tug')]
+    ts = set(tugsiz); es2 = set(eskiq); tugsiz = [x for x in tugsiz if x not in es2]; bor = [x for x in bor if x not in ts]
+    tugsiz.sort(key=lambda x: (list(TUR).index(hammasi[x[0]][0]), [-int(c) for c in ''.join(sk(hammasi[x[0]][1])) if c.isdigit()]))
+    navbat = [x for x in yoq if asos(x)] + [x for x in eskiq if asos(x)] + [x for x in tugsiz if hammasi[x[0]][0] in ('kodeks', 'qonun', 'farmon')] + [x for x in yoq if not asos(x)] + [x for x in eskiq if not asos(x)] + [x for x in tugsiz if hammasi[x[0]][0] not in ('kodeks', 'qonun', 'farmon')] + bor
     matn_tugash = boshi + daqiqa * 60 * (0.62 if TARJIMA_YOQ else 0.97)   # qolgan vaqt — inglizcha tarjimaga
     for lid, til in navbat:
         if time.time() > matn_tugash: print('vaqt chegarasi — qolgani keyingi ishga tushishda', flush=True); break
@@ -599,6 +643,7 @@ def main():
         url = f"https://lex.uz/ru/docs/{v['ru']}" if til == 'ru' else (f"https://lex.uz/uz/docs/{bg(lid)['en']}" if til == 'en' else f"https://lex.uz/uz/docs/{'-' if til == 'yn' else ''}{lid}")
         def tugma_ol(sah):   # o'zbekcha sahifadagi «На русском» / «In english» tugmalari: ro'yxatda topilmagan ruscha va rasmiy inglizcha matn
             if til not in ('yn', 'oz'): return
+            if len(sah) > 3000 and re.search(r'lex\.uz|docContentHeader|lx_date', sah): tugk.add(lid); hs.setdefault('yn', {})['tug'] = 1
             t = tugmalar(sah); b = bg(lid)
             if t.get('ru') and not v.get('ru'): b['ru'] = v['ru'] = t['ru']; print(f'+ ruscha matn topildi (til tugmasidan): {tur} {lid} → {t["ru"]}', flush=True)
             if t.get('en') and b.get('en') != t['en']: b['en'] = t['en']; print(f'+ rasmiy inglizcha matn topildi: {tur} {lid} → {t["en"]}', flush=True)
@@ -623,6 +668,7 @@ def main():
             d.update({'id': lid, 'tur': tur, 'til': til, 'nom': v['nom'].get(til) or v['nom']['yn'], 'belgi': v['belgi'].get(til) or v['belgi']['yn'], 'sana': v['sana'], 'olingan': bs, 'manba': url, 'ru': v.get('ru'), 'oq': lexoqi.NUSXA})
             nb = matn_saqla(O, lid, til, d, hajm)
             hs[til] = {'tahrir': d['tahrir'], 'tek': bs, 'olingan': bs, 'hajm': hajm, 'bob': nb, 'modda': sum(1 for x in d['qismlar'] if x[0] == 'm'), 'oq': lexoqi.NUSXA, **({'rasmiy': 1} if til == 'en' else {})}
+            if lid in tugk and hs.get('yn'): hs['yn']['tug'] = 1
             yangi += 1; ketma = 0
             if yangi % 25 == 0: print(f'+ {yangi} ta matn olindi (oxirgisi: {tur} {lid}/{til})', flush=True)
         except Exception as e:
@@ -658,6 +704,15 @@ def main():
         print(f"tarjima: tayyor {tj['tayyor']}, chala (keyingi safar davom etadi) {tj['chala']}, tekshiruvdan oʻtmagan {tj['xato']}; soʻrovlar {T.sorov} {json.dumps(T.model)}; toʻxtash sababi: {T.toxta or 'navbat tugadi'}", flush=True)
         if T.toxta.startswith('ketma-ket'): ogoh.append('tarjima: ' + T.toxta)
     elif TARJIMA_YOQ: print('tarjima: ' + T.toxta, flush=True)
+    # tarjima holati ochiq faylda (holat.json): nazoratchi va egasi ko'rib turadi; navbat bor-u 36 soat birorta ham yangi bo'lak chiqmasa — xato (qorovul xabar beradi)
+    eh = (j_oq(os.path.join(O, 'holat.json')) or {}).get('tarjima') or {}; qoldi = 0
+    if TARJIMA_YOQ:
+        qoldi = sum(1 for lid, (tur, v) in hammasi.items() if tarjima_kerakmi(H[tur].get(str(lid), {}), B[tur].get(str(lid)) or {}))
+        tn = {'navbat': qoldi, 'tugma_korilmagan': sum(1 for lid, (tur, v) in hammasi.items() if (H[tur].get(str(lid)) or {}).get('yn') and not H[tur][str(lid)]['yn'].get('tug')),
+              'sorov': T.sorov, 'kutdi': T.kutdi, 'bolak': T.yangi, 'tayyor': tj['tayyor'], 'chala': tj['chala'], 'xato': tj['xato'], 'olib_tashlandi': len(buzuq) if not oz else 0, 'model': T.model, 'toxta': T.toxta,
+              'oxirgi': int(time.time()) if T.yangi or not qoldi else eh.get('oxirgi', int(time.time()))}
+        if time.time() - tn['oxirgi'] > 36 * 3600: xato.append(f'tarjima 36 soatdan beri oldinga siljimayapti (navbatda {qoldi} ta): {T.toxta}')
+    else: tn = eh
     # 3) qidiruv ro'yxati (sayt sahifasi o'qiydi) va sayt xaritasi — har tur uchun
     jami_bor = 0; jami = 0; jami_en = 0; jami_ai = 0
     for tur in turlar:
@@ -679,7 +734,7 @@ def main():
         j_yoz(os.path.join(O, 'izla', f'{tur}.json'), iz)
         os.makedirs(os.path.join(O, 'sitemap'), exist_ok=True)
         open(os.path.join(O, 'sitemap', f'{tur}.xml'), 'w', encoding='utf-8', newline='\n').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + '\n'.join(sm) + '\n</urlset>\n')
-    j_yoz(os.path.join(O, 'holat.json'), {'yangilangan': bs, 'vaqt': int(time.time()), 'hujjat': jami, 'matnli': jami_bor, 'inglizcha': jami_en, 'inglizcha_ai': jami_ai, 'tur': {tur: j_oq(os.path.join(O, 'royxat', tur, 'index.json'), {}).get('jami', 0) for tur in TUR}})
+    j_yoz(os.path.join(O, 'holat.json'), {'yangilangan': bs, 'vaqt': int(time.time()), 'hujjat': jami, 'matnli': jami_bor, 'inglizcha': jami_en, 'inglizcha_ai': jami_ai, 'tarjima': tn, 'tur': {tur: j_oq(os.path.join(O, 'royxat', tur, 'index.json'), {}).get('jami', 0) for tur in TUR}})
     if len(qxato) > max(8, urinish * 0.15): xato.append(f'{len(qxato)} ta hujjat olinmadi ({urinish} urinishdan)')
     print(f'HUJJATLAR: {jami} ta, lotincha matni bor: {jami_bor}, inglizchasi bor: {jami_en} (shundan AI tarjimasi: {jami_ai}); bu safar yangi matn: {yangi}, lex.uz da matni hali yoʻq: {matnsiz}, tahriri tekshirildi: {tekshirildi}')
     print('OGOHLANTIRISH:', len(ogoh)); [print(' ', x) for x in ogoh[:60]]
