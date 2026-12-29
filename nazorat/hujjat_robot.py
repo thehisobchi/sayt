@@ -289,6 +289,9 @@ def birliklar(s):
     return out
 
 
+OYLAR = 'January February March April May June July August September October November December'.split()
+
+
 def raqamlar(s): return re.findall(r'\d+', re.sub(r'<[^>]+>', ' ', s))
 
 
@@ -326,6 +329,8 @@ def tarjima_tekshir(asl, tr):
     a, t = raqamlar(asl), raqamlar(tr); qol = list(t)
     for r in a:
         if r in qol: qol.remove(r)
+        elif len(r) == 2 and r[0] == '0' and r[1] in qol: qol.remove(r[1])   # 05 → 5
+        elif len(r) == 2 and 1 <= int(r) <= 12 and re.search(r'\d\.' + r + r'\.\d{4}', asl) and OYLAR[int(r) - 1] in tr: pass   # 14.02.2025 → February 14, 2025
         else: return f'raqam yoʻqoldi: {r}'
     if len(qol) > 2: return f"ortiqcha raqam: {' '.join(qol[:4])}"
     la, lt = len(re.sub(r'<[^>]+>', '', asl)), len(re.sub(r'<[^>]+>', '', tr))
@@ -340,7 +345,7 @@ def tarjima_toza(tr): return re.sub(r'[ \t]{2,}', ' ', str(tr).translate(OXSHASH
 class Tarjimon:
     """Server bilan aloqa: guvohnoma (har 4 daqiqada yangilanadi), so'rovlar orasidagi tanaffus, chegara va xatolar."""
     def __init__(self, muddat):
-        self.muddat = muddat; self.tok = None; self.tv = 0; self.oxirgi = 0; self.sorov = 0; self.toxta = ''; self.ketma = 0; self.model = {}; self.kutdi = 0; self.yangi = 0; self.dam_gacha = 0
+        self.muddat = muddat; self.tok = None; self.tv = 0; self.oxirgi = 0; self.sorov = 0; self.toxta = ''; self.ketma = 0; self.model = {}; self.kutdi = 0; self.yangi = 0; self.dam_gacha = 0; self.band = 0
         self.url = os.environ.get('ACTIONS_ID_TOKEN_REQUEST_URL'); self.rt = os.environ.get('ACTIONS_ID_TOKEN_REQUEST_TOKEN')
         if not self.url or not self.rt: self.toxta = 'guvohnoma yoʻq (GitHub Actions tashqarisida)'
 
@@ -373,11 +378,14 @@ class Tarjimon:
         for _ in range(8):
             try: k, j = self.post({'manba': manba, 'muhim': bool(muhim), 'qayta': bool(qayta), 'matnlar': matnlar})
             except Exception as e: k, j = 0, {'xato': str(e)[:100]}
+            if k == 502 and re.search(r'gemini 50\d|time', ' '.join(j.get('xatolar') or []), re.I) and self.band < 14:   # Google serveri band: to'xtamay, biroz kutib qayta so'raydi
+                self.band += 1; j = dict(j, kut=(30, 60, 90, 120)[min(_, 3)]); k = 429 if time.time() + j['kut'] < self.muddat else 502
             kut = float(j.get('kut') or 0) if k == 429 else 0   # daqiqalik chegara: server aytgancha kutib, o'sha so'rovni takrorlaydi
             if not 0 < kut <= 150 or time.time() + kut > self.muddat: break
             time.sleep(kut + 1); self.oxirgi = time.time(); self.kutdi += 1
         if k == 200 and isinstance(j.get('tarjima'), list) and len(j['tarjima']) == len(matnlar):
             self.ketma = 0; self.model[j.get('model', '?')] = self.model.get(j.get('model', '?'), 0) + 1; return j['tarjima']
+        if k == 429 and j.get('xato') == 'ai': k = 502
         if k == 429: self.dam_gacha = int(time.time() + float(j.get('kut') or 0)); self.toxta = f"kunlik chegara (server: {j.get('kut', '?')} soniyadan keyin)"; return None
         if k == 401: self.tok = None
         self.ketma += 1
@@ -537,6 +545,8 @@ OZSINOV = [   # tarjima tekshiruvining o'z sinovi: robot har safar avval shuni o
     ('Suv obyektlaridan foydalanish ushbu Qonunga muvofiq amalga oshiriladi.', 'Suv obyektlaridan foydalanish ushbu Qonunga muvofiq amalga oshiriladi.', 'ozbekcha'),
     ('Umumiy qoidalar', 'Umumiy qoidalar', 'ozbekcha'),
     ('Umumiy qoidalar', 'General Provisions', None),
+    ('Указ Президента, от 05.02.2025 г. № УП-23', 'Presidential Decree No. UP-23 of February 5, 2025', None),
+    ('Указ Президента, от 14.02.2025 г. № УП-23', 'Presidential Decree No. UP-23 of March 14, 2025', 'raqam'),
     ('Oʻzbekneftgaz AJ va Oʻzbekiston temir yoʻllari AJ', 'Oʻzbekneftgaz JSC and Oʻzbekiston Temir Yoʻllari JSC', None),
     ('Shavkat Mirziyoyev', 'Shavkat Mirziyoyev', None),
     ('28-bob. Suvga doir davlatlararo munosabatlar', '28-bob. Suvga doir davlatlararo munosabatlar', 'ozbekcha'),
@@ -718,7 +728,7 @@ def main():
     if TARJIMA_YOQ:
         qoldi = sum(1 for lid, (tur, v) in hammasi.items() if tarjima_kerakmi(H[tur].get(str(lid), {}), B[tur].get(str(lid)) or {}))
         tn = {'navbat': qoldi, 'tugma_korilmagan': sum(1 for lid, (tur, v) in hammasi.items() if (H[tur].get(str(lid)) or {}).get('yn') and not H[tur][str(lid)]['yn'].get('tug')),
-              'sorov': T.sorov, 'kutdi': T.kutdi, 'bolak': T.yangi, 'tayyor': tj['tayyor'], 'chala': tj['chala'], 'xato': tj['xato'], 'olib_tashlandi': len(buzuq) if not oz else 0, 'model': T.model, 'toxta': T.toxta, 'dam_gacha': T.dam_gacha,
+              'sorov': T.sorov, 'kutdi': T.kutdi, 'band': T.band, 'bolak': T.yangi, 'tayyor': tj['tayyor'], 'chala': tj['chala'], 'xato': tj['xato'], 'olib_tashlandi': len(buzuq) if not oz else 0, 'model': T.model, 'toxta': T.toxta, 'dam_gacha': T.dam_gacha,
               'oxirgi': int(time.time()) if T.yangi or not qoldi else eh.get('oxirgi', int(time.time()))}
         if time.time() - tn['oxirgi'] > 36 * 3600: xato.append(f'tarjima 36 soatdan beri oldinga siljimayapti (navbatda {qoldi} ta): {T.toxta}')
     else: tn = eh
