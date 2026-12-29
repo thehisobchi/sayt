@@ -319,6 +319,56 @@ def ozbekcha_qolgan(asl, tr):
     return False
 
 
+# Atamalar lex.uz dagi rasmiy inglizcha matnlardagidek va hamma tarjimada bir xil (30.12.2026: 5190 bandni solishtirish natijasi).
+# (manbada bor, manbada yo'q, inglizchada, o'rniga). Tuzatish aniq qoida bilan, sun'iy intellektsiz: eski tarjimalarga ham qo'llanadi.
+ATAMALAR = [(re.compile(a, re.I), re.compile(y, re.I) if y else None, re.compile(e, re.I), o) for a, y, e, o in [
+    ('сервитут', '', r'\ban easement', 'a servitude'), ('сервитут', '', r'\beasement', 'servitude'),
+    ('инкассов', '', r'\ban inkasso order', 'a collection order'), ('инкассов', '', r'\binkasso order', 'collection order'),
+    ('налогов\\w+ задолженност', 'недоимк', r'\btax arrears are\b', 'tax debt is'), ('налогов\\w+ задолженност', 'недоимк', r'\btax arrears were\b', 'tax debt was'),
+    ('налогов\\w+ задолженност', 'недоимк', r'\btax arrears have\b', 'tax debt has'), ('налогов\\w+ задолженност', 'недоимк', r'\btax arrears\b', 'tax debt'),
+    ('нанимател', 'работодател|аренд|трудов', r'\ban employer\b', 'a tenant'), ('нанимател', 'работодател|аренд|трудов', r'\bemployer\b', 'tenant'), ('нанимател', 'работодател|аренд|трудов', r'\bemployers\b', 'tenants'),
+    ('нанимател', 'аренд|лизинг', r'\blessee', 'tenant'), ('наймодател', 'аренд|лизинг', r'\blessor', 'landlord'),
+    ('арендатор', 'нанимател|найм', r'\btenant', 'lessee'), ('арендодател', 'наймодател|найм', r'\blandlord', 'lessor'),
+    ('договор\\w* (?:\\w+ ){0,3}найма', 'аренд|трудов', r'\blease (agreement|contract)', r'tenancy \1'),
+    ('ордер', '', r'\((order|orders)\)', lambda m: '(warrant' + m.group(1)[5:] + ')'), ('обменн\\w+ ордер', '', r'\bexchange order', 'exchange warrant'),
+    ('обособленн\\w+ подразделени', '', r'\bseparate (division|unit)', 'separate subdivision'),
+    ('дехкан', '', r'\bde(hkh|kh)an', 'dehkan'), ('выкуп', '', r'\bbuy-out', 'buyout'),
+    ('физическ\\w+', '', r'\blegal and (?:physical|natural) (?:entities|persons)', 'legal entities and individuals'), ('физическ\\w+ лиц', '', r'\bphysical (?:entities|persons)', 'individuals'), ('физическ\\w+ лиц', '', r'\ba physical (?:entity|person)', 'an individual'),
+    ('реализаци\\w+ (?:\\w+ )?(?:товар|земельн|имуществ|в собственность|продукци|сельскохоз)', '', r'\brealization (?=(?:of|into)\b)', 'sale '),
+]]
+
+
+def atama_tuzat(asl, tr):
+    """Tarjimadagi atamalarni qoidaga keltiradi (katta-kichik harf saqlanadi)."""
+    for a, y, e, o in ATAMALAR:
+        if not e.search(tr) or not a.search(asl) or (y and y.search(asl)): continue
+        def q(m):
+            z = o(m) if callable(o) else m.expand(o)
+            h = m.group(0)
+            return z.upper() if h.isupper() and len(h) > 2 else z[0].upper() + z[1:] if h[0].isupper() else z
+        tr = e.sub(q, tr)
+    return tr
+
+
+RSON = [(re.compile(r'(?<![а-яё])(?:%s)(?![а-яё])' % k, re.I), re.compile(v, re.I)) for k, v in (
+    ('дв(?:а|е|ух|ум|умя)', r'\btwo|second|both|dual|twice|2'), ('тр(?:и|ех|ём|ем|емя)', r'three|third|thrice|3'), ('четыр(?:е|ех|ем)', 'four|4'), ('пят(?:ь|и|ью)', 'five|fifth|5'), ('шест(?:ь|и|ью)', 'six|6'),
+    ('семи', 'seven|7'), ('восемь|восьми', 'eight|8'), ('девят(?:ь|и)', 'nin|9'), ('десят(?:ь|и|ью)', r'\bten|10'), ('пятнадцат[ьи]', 'fifteen|15'), ('двадцат[ьи]', 'twent|20'), ('тридцат[ьи]', 'thirt|30'))]
+INKOR = re.compile(r"\b(not|non\w*|nor?|none|neither|never|without|unless|except\w*|prohibit\w*|forbid\w*|fail\w*|least|only|cannot|lack\w*|un\w{3,}|in\w{4,}|il\w{4,}|im\w{4,}|ir\w{4,}|dis\w{3,}|outside|beyond|other|within|up to|maximum|minimum|absence|exceed\w*|refus\w*|\w+less|late\w*|any\w*|no\w*|avoid\w*|contrary|regardless|evad\w*)\b", re.I)
+
+
+def mano_tekshir(asl, tr):
+    """Ma'no tekshiruvi (ruscha manba): inkor yo'qolmasin, majburiyat va huquq almashmasin, so'z bilan yozilgan son tushib qolmasin, ish beruvchi — ijarachi emas."""
+    a, t = re.sub(r'<[^>]+>', ' ', asl), re.sub(r'<[^>]+>', ' ', tr)
+    if re.search(r'(?<![а-яё])(?:не|нельзя|запрещ\w+)(?![а-яё])', a, re.I) and not INKOR.search(t): return 'inkor yoʻqolgan'
+    if not re.search(r'(?<![а-яё])(?:не|ни|нет|без|вне|кроме|иначе|нельзя|лишь|только|недо\w*|не\w{3,}|исключ\w*|отсутств\w*|отказ\w*|запрещ\w*|прекра\w*)(?![а-яё])', a, re.I) and re.search(r'[а-я]{4}', a) and re.search(r'\b(not|cannot|never|neither)\b', t, re.I): return 'ortiqcha inkor'
+    if re.search(r'(?<![а-яё])обязан[ыао]?(?![а-яё])', a, re.I) and not re.search(r'\b(shall|must|oblig\w*|require\w*|bound|dut(y|ies)|ha(ve|s) to|order\w*|compel\w*)\b', t, re.I): return 'majburiyat yoʻqolgan'
+    if re.search(r'(?<![а-яё])вправе(?![а-яё])', a, re.I) and not re.search(r'\b(rights?|may|entitled|can|could|authori\w*|empowered|allowed)\b', t, re.I): return 'huquq yoʻqolgan'
+    if re.search('нанимател', a, re.I) and not re.search('работодател|трудов', a, re.I) and re.search(r'\bemployer', t, re.I): return 'nanimatel — employer emas'
+    for k, v in RSON:
+        if k.search(a) and not v.search(t): return 'soʻz bilan yozilgan son yoʻqolgan'
+    return None
+
+
 def tarjima_tekshir(asl, tr):
     """Bitta birlikning tarjimasini tekshiradi. To'g'ri bo'lsa None, aks holda sababi. Nazoratchi ham shu funksiyani ishlatadi."""
     if not isinstance(tr, str) or not tr.strip(): return "bo'sh"
@@ -336,7 +386,8 @@ def tarjima_tekshir(asl, tr):
     la, lt = len(re.sub(r'<[^>]+>', '', asl)), len(re.sub(r'<[^>]+>', '', tr))
     if la >= 40 and not (0.45 <= lt / la <= 2.6): return f'uzunlik mos emas ({la} → {lt})'
     if la >= 12 and lt < 3: return 'juda qisqa'
-    return None
+    m = mano_tekshir(asl, tr)
+    return f'maʼno: {m}' if m else None
 
 
 def tarjima_toza(tr): return re.sub(r'[ \t]{2,}', ' ', str(tr).translate(OXSHASH)).strip()
@@ -430,7 +481,9 @@ def hujjat_tarjima(O, lid, tur, v, hs, T, bs):
             if k0.get('oq') == TARJIMA_NUSXA and k0.get('asos') == manba: kesh = k0.get('t') or {}
         except Exception: kesh = {}
     for b in birlik:   # keshdagi eski tarjimalar bugungi tekshiruvdan qayta o'tadi: tekshiruv kuchaysa, o'tmagani qayta tarjima qilinadi
-        if iz(b) in kesh and tarjima_tekshir(b, kesh[iz(b)]): del kesh[iz(b)]
+        if iz(b) in kesh:
+            kesh[iz(b)] = atama_tuzat(b, kesh[iz(b)])
+            if tarjima_tekshir(b, kesh[iz(b)]): del kesh[iz(b)]
     kerak = []; korildi = set()
     for b in birlik:
         h = iz(b)
@@ -441,7 +494,7 @@ def hujjat_tarjima(O, lid, tur, v, hs, T, bs):
         if tr is None: return None
         yomon = []
         for a, t in zip(paket, tr):
-            t2 = tarjima_toza(t); sab = tarjima_tekshir(a, t2)
+            t2 = atama_tuzat(a, tarjima_toza(t)); sab = tarjima_tekshir(a, t2)
             if sab: yomon.append((a, sab))
             else: kesh[iz(a)] = t2; T.yangi += 1
         return yomon
@@ -455,6 +508,7 @@ def hujjat_tarjima(O, lid, tur, v, hs, T, bs):
             y1 = yubor([x[0] for x in yomon], True, True)
             if y1 is None: i = len(kerak) + 1; break
             yomon = y1
+        if len(yomon) > 8: xatolar += [f'{x[1]}: «{x[0][:70]}»' for x in yomon[8:]]; yomon = yomon[:8]   # yakka so'rovlar chegaralanadi: kunlik limit bitta hujjatga ketib qolmasin
         for a, sab in yomon:   # tekshiruvdan o'tmagan bo'lak — yakka holda, kuchli model bilan yana bir marta
             y2 = yubor([a], True, True)
             if y2 is None: i = len(kerak) + 1; break
@@ -545,6 +599,13 @@ OZSINOV = [   # tarjima tekshiruvining o'z sinovi: robot har safar avval shuni o
     ('Suv obyektlaridan foydalanish ushbu Qonunga muvofiq amalga oshiriladi.', 'Suv obyektlaridan foydalanish ushbu Qonunga muvofiq amalga oshiriladi.', 'ozbekcha'),
     ('Umumiy qoidalar', 'Umumiy qoidalar', 'ozbekcha'),
     ('Umumiy qoidalar', 'General Provisions', None),
+    ('Наниматель не вправе передавать помещение.', 'The tenant has the right to transfer the premises.', 'inkor'),
+    ('Наниматель не вправе передавать помещение.', 'The tenant shall not have the right to transfer the premises.', None),
+    ('Собственник вправе продать дом.', 'The owner shall sell the house.', 'huquq'),
+    ('Собственник обязан уплатить налог.', 'The owner may pay the tax.', 'majburiyat'),
+    ('Договор заключается сроком до пяти лет.', 'The contract is concluded for a term of up to three years.', 'son'),
+    ('Договор заключается сроком до пяти лет.', 'The contract is concluded for a term of up to five years.', None),
+    ('Если наниматель не внес плату', 'If the employer has not paid', 'employer'),
     ('Указ Президента, от 05.02.2025 г. № УП-23', 'Presidential Decree No. UP-23 of February 5, 2025', None),
     ('Указ Президента, от 14.02.2025 г. № УП-23', 'Presidential Decree No. UP-23 of March 14, 2025', 'raqam'),
     ('Oʻzbekneftgaz AJ va Oʻzbekiston temir yoʻllari AJ', 'Oʻzbekneftgaz JSC and Oʻzbekiston Temir Yoʻllari JSC', None),
@@ -559,11 +620,17 @@ def tarjima_ozsinov():
         r = tarjima_tekshir(a, t)
         if (r is None) != (kut is None): xato.append(f'«{t}»: kutilgan {kut}, natija {r}')
     if tarjima_tekshir('ХI БЎЛИМ', tarjima_toza('SECTION ХI')) is not None: xato.append("kirill o'xshash harf tuzatilmadi")
+    for a, t, k in (('Если наниматель не внес плату', 'If the employer fails to pay', 'If the tenant fails to pay'), ('ПУБЛИЧНЫЙ СЕРВИТУТ', 'PUBLIC EASEMENT', 'PUBLIC SERVITUDE'), ('Недоимка и налоговая задолженность', 'Tax arrears and tax debt', 'Tax arrears and tax debt'),
+                    ('Налоговая задолженность взыскивается', 'Tax arrears are collected', 'Tax debt is collected'), ('Договор найма жилого помещения', 'Lease agreement for residential premises', 'Tenancy agreement for residential premises')):
+        if atama_tuzat(a, t) != k: xato.append(f'atama: «{t}» → «{atama_tuzat(a, t)}»')
     s = 'Матн<br>' + 'Gap. ' * 3000; q = birliklar(s)
     if ''.join(x[1] for x in q) != s.replace('  ', ' ') and ''.join(x[1] for x in q).replace(' ', '') != s.replace(' ', ''): xato.append("uzun xatboshi bo'linganda matn yo'qoldi")
     t = '<table><tbody><tr><td>Номи</td><td>1 000</td></tr></tbody></table>'; q = birliklar(t)
     if [x[1] for x in q if x[0] == 'b'] != ['Номи'] or ''.join(x[1] for x in q) != t: xato.append("jadval kataklarga to'g'ri bo'linmadi")
     return xato
+
+
+ATAMA_SANOQ = [0]
 
 
 def tarjima_nazorat(O, H, hammasi, n, bs):
@@ -585,6 +652,10 @@ def tarjima_nazorat(O, H, hammasi, n, bs):
             elif ma != me: sabab = 'modda raqamlari mos emas'
             elif e.get('asos_tahrir') != (hs.get(e.get('asos', 'ru')) or {}).get('tahrir', ''): sabab = None   # manba yangilangan — oddiy qayta tarjima navbatida
             else:
+                s2 = [atama_tuzat(a, t) for a, t in zip(sa, se)]
+                if s2 != se:   # atamalar qoidaga keltiriladi — hujjat saytdan tushmasdan, joyida tuzatiladi
+                    q2 = segment_qoy(en['qismlar'], s2); hj = sum(len(json.dumps(x, ensure_ascii=False)) for x in q2)
+                    e['bob'] = matn_saqla(O, lid, 'en', dict(en, qismlar=q2), hj); e['hajm'] = hj; ATAMA_SANOQ[0] += 1; se = s2
                 for a, t in zip(sa, se):
                     if HARF.search(a) and a.strip():
                         r = tarjima_tekshir(a, t)
@@ -728,7 +799,7 @@ def main():
     if TARJIMA_YOQ:
         qoldi = sum(1 for lid, (tur, v) in hammasi.items() if tarjima_kerakmi(H[tur].get(str(lid), {}), B[tur].get(str(lid)) or {}))
         tn = {'navbat': qoldi, 'tugma_korilmagan': sum(1 for lid, (tur, v) in hammasi.items() if (H[tur].get(str(lid)) or {}).get('yn') and not H[tur][str(lid)]['yn'].get('tug')),
-              'sorov': T.sorov, 'kutdi': T.kutdi, 'band': T.band, 'bolak': T.yangi, 'tayyor': tj['tayyor'], 'chala': tj['chala'], 'xato': tj['xato'], 'olib_tashlandi': len(buzuq) if not oz else 0, 'model': T.model, 'toxta': T.toxta, 'dam_gacha': T.dam_gacha,
+              'sorov': T.sorov, 'kutdi': T.kutdi, 'band': T.band, 'bolak': T.yangi, 'tayyor': tj['tayyor'], 'chala': tj['chala'], 'xato': tj['xato'], 'olib_tashlandi': len(buzuq) if not oz else 0, 'atama_tuzatildi': ATAMA_SANOQ[0], 'model': T.model, 'toxta': T.toxta, 'dam_gacha': T.dam_gacha,
               'oxirgi': int(time.time()) if T.yangi or not qoldi else eh.get('oxirgi', int(time.time()))}
         if time.time() - tn['oxirgi'] > 36 * 3600: xato.append(f'tarjima 36 soatdan beri oldinga siljimayapti (navbatda {qoldi} ta): {T.toxta}')
     else: tn = eh
