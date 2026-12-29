@@ -340,7 +340,7 @@ def tarjima_toza(tr): return re.sub(r'[ \t]{2,}', ' ', str(tr).translate(OXSHASH
 class Tarjimon:
     """Server bilan aloqa: guvohnoma (har 4 daqiqada yangilanadi), so'rovlar orasidagi tanaffus, chegara va xatolar."""
     def __init__(self, muddat):
-        self.muddat = muddat; self.tok = None; self.tv = 0; self.oxirgi = 0; self.sorov = 0; self.toxta = ''; self.ketma = 0; self.model = {}; self.kutdi = 0; self.yangi = 0
+        self.muddat = muddat; self.tok = None; self.tv = 0; self.oxirgi = 0; self.sorov = 0; self.toxta = ''; self.ketma = 0; self.model = {}; self.kutdi = 0; self.yangi = 0; self.dam_gacha = 0
         self.url = os.environ.get('ACTIONS_ID_TOKEN_REQUEST_URL'); self.rt = os.environ.get('ACTIONS_ID_TOKEN_REQUEST_TOKEN')
         if not self.url or not self.rt: self.toxta = 'guvohnoma yoʻq (GitHub Actions tashqarisida)'
 
@@ -378,7 +378,7 @@ class Tarjimon:
             time.sleep(kut + 1); self.oxirgi = time.time(); self.kutdi += 1
         if k == 200 and isinstance(j.get('tarjima'), list) and len(j['tarjima']) == len(matnlar):
             self.ketma = 0; self.model[j.get('model', '?')] = self.model.get(j.get('model', '?'), 0) + 1; return j['tarjima']
-        if k == 429: self.toxta = f"kunlik chegara (server: {j.get('kut', '?')} soniyadan keyin)"; return None
+        if k == 429: self.dam_gacha = int(time.time() + float(j.get('kut') or 0)); self.toxta = f"kunlik chegara (server: {j.get('kut', '?')} soniyadan keyin)"; return None
         if k == 401: self.tok = None
         self.ketma += 1
         if self.ketma >= 4: self.toxta = f'ketma-ket 4 ta xato (oxirgisi: {k} {str(j.get("xato", ""))[:60]} {"; ".join(j.get("xatolar") or [])[:160]})'
@@ -640,7 +640,12 @@ def main():
     ts = set(tugsiz); es2 = set(eskiq); tugsiz = [x for x in tugsiz if x not in es2]; bor = [x for x in bor if x not in ts]
     tugsiz.sort(key=lambda x: (list(TUR).index(hammasi[x[0]][0]), [-int(c) for c in ''.join(sk(hammasi[x[0]][1])) if c.isdigit()]))
     navbat = [x for x in yoq if asos(x)] + [x for x in eskiq if asos(x)] + [x for x in tugsiz if hammasi[x[0]][0] in ('kodeks', 'qonun', 'farmon')] + [x for x in yoq if not asos(x)] + [x for x in eskiq if not asos(x)] + [x for x in tugsiz if hammasi[x[0]][0] not in ('kodeks', 'qonun', 'farmon')] + bor
-    matn_tugash = boshi + daqiqa * 60 * (0.62 if TARJIMA_YOQ else 0.97)   # qolgan vaqt — inglizcha tarjimaga
+    # AI ning kunlik chegarasi tugagan bo'lsa (oldingi ishga tushish holat.json ga yozgan), tarjimaga vaqt ajratilmaydi — hammasi lex.uz matnlariga ketadi
+    eski_t = (j_oq(os.path.join(O, 'holat.json')) or {}).get('tarjima') or {}; ai_dam = float(eski_t.get('dam_gacha') or 0) > boshi + daqiqa * 60
+    kop = sum(1 for x in tugsiz) + sum(1 for x in yoq) > 500
+    if kop: daqiqa = max(daqiqa, 60) if daqiqa >= 45 else daqiqa   # navbat katta: GitHub dagi 75 daqiqalik chegara ichida uzoqroq ishlaydi
+    matn_tugash = boshi + daqiqa * 60 * (0.62 if TARJIMA_YOQ and not ai_dam else 0.92)   # qolgan vaqt — inglizcha tarjimaga
+    print(f'matnlarga {round((matn_tugash - boshi) / 60)} daqiqa' + (' (AI kunlik chegarasi tugagan, tarjima kutmoqda)' if ai_dam else ''), flush=True)
     for lid, til in navbat:
         if time.time() > matn_tugash: print('vaqt chegarasi — qolgani keyingi ishga tushishda', flush=True); break
         tur, v = hammasi[lid]; hs = H[tur].setdefault(str(lid), {}); eski = hs.get(til); urinish += 1
@@ -713,7 +718,7 @@ def main():
     if TARJIMA_YOQ:
         qoldi = sum(1 for lid, (tur, v) in hammasi.items() if tarjima_kerakmi(H[tur].get(str(lid), {}), B[tur].get(str(lid)) or {}))
         tn = {'navbat': qoldi, 'tugma_korilmagan': sum(1 for lid, (tur, v) in hammasi.items() if (H[tur].get(str(lid)) or {}).get('yn') and not H[tur][str(lid)]['yn'].get('tug')),
-              'sorov': T.sorov, 'kutdi': T.kutdi, 'bolak': T.yangi, 'tayyor': tj['tayyor'], 'chala': tj['chala'], 'xato': tj['xato'], 'olib_tashlandi': len(buzuq) if not oz else 0, 'model': T.model, 'toxta': T.toxta,
+              'sorov': T.sorov, 'kutdi': T.kutdi, 'bolak': T.yangi, 'tayyor': tj['tayyor'], 'chala': tj['chala'], 'xato': tj['xato'], 'olib_tashlandi': len(buzuq) if not oz else 0, 'model': T.model, 'toxta': T.toxta, 'dam_gacha': T.dam_gacha,
               'oxirgi': int(time.time()) if T.yangi or not qoldi else eh.get('oxirgi', int(time.time()))}
         if time.time() - tn['oxirgi'] > 36 * 3600: xato.append(f'tarjima 36 soatdan beri oldinga siljimayapti (navbatda {qoldi} ta): {T.toxta}')
     else: tn = eh
