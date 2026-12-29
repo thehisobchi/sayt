@@ -2311,6 +2311,25 @@ a.izla-n.izl-n.qd-n .izl-t { margin-top: 4px; }
 @media (max-width: 700px) { section:has(> .qd) { padding-top: 14px; } .qd .izl-f { margin-right: -16px; } .qd-n .izl-mt b { font-size: 16px; } }
 html[data-tema="tun"] .qd-n .izl-mt b { color: #ECE8D4; }
 html[data-tema="tun"] .qd { --varaq: #222419; --chz: #3A3C2B; --fokus: #9AAAF4; }
+
+/* Tor telefonlar (400 px va undan tor): logotip, qidiruv, mavzu, til va «Kirish» bitta qatorga sig'adi, sahifa yonga siljimaydi (29.12.2026) */
+@media (max-width: 400px) {
+  .ust .logo-k { height: 36px; }
+  .ust .ung { gap: 6px; flex: 0 0 auto; }
+  .ust .til-g { display: none; }
+  .ust .hsa-kir { padding: 0 13px; font-size: 14px; }
+}
+@media (max-width: 350px) {
+  .ich.ust { width: calc(100% - 28px); }
+  .ust .logo-k { height: 31px; }
+  .ust .ung { gap: 4px; }
+  .ust .hsa-kir { padding: 0 10px; font-size: 13px; }
+  .fk3 .fk3-g { grid-template-columns: repeat(2, minmax(0, auto)); column-gap: 14px; }
+  .fk3 .fk3-u a { font-size: 14px; }
+  main h1 { font-size: 26px; }
+  .mn-hub > *, .mn-hub a, .mn-n { min-width: 0; max-width: 100%; overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; }
+}
+
 /* TUN:BOSH — avtomatik, qo'lda o'zgartirmang (tun_yasa.py) */
 html[data-tema="tun"] header.bosh { background: #5C5E28; }
 html[data-tema="tun"] .qidir input { background: #222419; }

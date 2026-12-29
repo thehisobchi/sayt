@@ -458,6 +458,12 @@ try:
         for _e in _rm.tarjima_ozsinov(): x('hujjat roboti, tarjima tekshiruvi: ' + _e)
         if 'en' not in _rm.TILLAR: x("hujjat roboti: inglizcha matn (en) tillar ro'yxatidan tushib qolgan")
 except Exception as _e: x('hujjat roboti tarjima nazorati ishlamadi: ' + str(_e)[:120])
+# Tor telefon ekranida sahifa yonga siljimasin (29.12.2026): haqiqiy brauzerda 320, 360, 375 px
+import importlib.util as _iu
+_ts = _iu.spec_from_file_location('tor_ekran', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tor_ekran.py')); _te = _iu.module_from_spec(_ts); _ts.loader.exec_module(_te)
+_tr, _tn = _te.tekshir()
+if _tr is None: OGOH.append('tor ekran nazorati: brauzer topilmadi yoki javob bermadi, tekshirilmadi')
+for _u, _w, _s in (_tr or [])[:20]: x('%s: %s px li telefonda sahifa yonga siljiydi (eni %s px)' % (_u, _w, _s))
 for s in XATO: print('XATO:', s)
 print('Kartalar: %d, ochiq: %d, tarjima juftlari: %d' % (len(nom), len(hol), len(uz)))
 sys.exit(1 if XATO else 0)
