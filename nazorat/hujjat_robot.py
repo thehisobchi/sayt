@@ -443,6 +443,10 @@ def hujjat_tarjima(O, lid, tur, v, hs, T, bs):
         while i < len(kerak) and len(paket) < TARJIMA_BOLAK and (not paket or hajm + len(kerak[i]) <= TARJIMA_HAJM): paket.append(kerak[i]); hajm += len(kerak[i]); i += 1
         yomon = yubor(paket, muhim)
         if yomon is None: i -= len(paket); break
+        if len(yomon) > 1:   # o'tmaganlari avval birga qayta so'raladi (kunlik so'rovlar tejaladi), shundan keyin ham o'tmagani — yakka holda
+            y1 = yubor([x[0] for x in yomon], True, True)
+            if y1 is None: i = len(kerak) + 1; break
+            yomon = y1
         for a, sab in yomon:   # tekshiruvdan o'tmagan bo'lak — yakka holda, kuchli model bilan yana bir marta
             y2 = yubor([a], True, True)
             if y2 is None: i = len(kerak) + 1; break
