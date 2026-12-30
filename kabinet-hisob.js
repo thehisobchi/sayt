@@ -41,13 +41,15 @@
   var H = el('div', 'hs'); H.hidden = true; K.parentNode.insertBefore(H, K);
   var BOSH = el('div', 'hs-bosh'); H.appendChild(BOSH);
   var NAV = el('nav', 'hs-nav'); NAV.setAttribute('aria-label', 'Kabinet'); H.appendChild(NAV);
-  var BOL = {}, TAB = [['asosiy', 'Asosiy', 'Главная'], ['shaxs', 'Şaxsiy ma’lumotlar', 'Личные данные'], ['xizmatlar', 'Xizmatlarim', 'Мои сервисы'], ['qurilmalar', 'Qurilmalar va xavfsizlik', 'Устройства и безопасность'], ['jamoa', 'Jamoa', 'Команда'], ['raqamlar', 'TH-raqamlar', 'TH-номера'], ['boshqaruv', 'Boşqaruv', 'Управление'], ['obuna', 'Hamyon va obuna', 'Кошелёк и подписки']];   // hamyon — oxirida: unga avatar ostidagi balansdan bir bosişda kiriladi (2026-12-18)
+  var BOL = {}, TAB = [['asosiy', 'Asosiy', 'Главная'], ['shaxs', 'Şaxsiy ma’lumotlar', 'Личные данные'], ['xizmatlar', 'Xizmatlarim', 'Мои сервисы'], ['qurilmalar', 'Qurilmalar va xavfsizlik', 'Устройства и безопасность'], ['foydalanuvchilar', 'Foydalanuvçilar', 'Пользователи'], ['jamoa', 'Jamoa', 'Команда'], ['raqamlar', 'TH-raqamlar', 'TH-номера'], ['boshqaruv', 'Boşqaruv', 'Управление'], ['obuna', 'Hamyon va obuna', 'Кошелёк и подписки']];   // hamyon — oxirida: unga avatar ostidagi balansdan bir bosişda kiriladi (2026-12-18)
   var NB = {};
   TAB.forEach(function (t) {
     var b = el('a', 'hs-t', t[1], t[2]); b.href = '#' + t[0]; NB[t[0]] = b; NAV.appendChild(b);
     var s = el('section', 'hs-b'); s.setAttribute('data-b', t[0]); BOL[t[0]] = s; H.appendChild(s);
   });
-  NB.jamoa.hidden = true; NB.raqamlar.hidden = true;
+  NB.jamoa.hidden = true; NB.raqamlar.hidden = true; NB.foydalanuvchilar.hidden = true;
+  // sayt egasi (kabinet-ega.js töldiradi): boş sahifada qisqa körsatkiçlar, alohida bölimda töliq statistika — oddiy foydalanuvçida ikkalasi ham yöq
+  var EGQ = el('div'); EGQ.id = 'kab-ega-qisqa'; EGQ.hidden = true; BOL.asosiy.appendChild(EGQ); var EGT = el('div'); EGT.id = 'kab-ega-toliq'; BOL.foydalanuvchilar.appendChild(EGT);
   // Asosiy
   var HOL = el('div', 'hs-hol'); BOL.asosiy.appendChild(HOL);   // umumiy holat: kirgan zahoti hammasi bir qarashda (2026-12-19)
   var TEZ = el('div', 'hs-q'); BOL.asosiy.appendChild(TEZ);
@@ -801,7 +803,7 @@
     H.hidden = false; D.hidden = true; K.hidden = false;
     document.title = (ru() ? 'Мой кабинет' : (document.documentElement.lang === 'uz-Cyrl' && window.thKir ? window.thKir('Kabinetim') : 'Kabinetim')) + ' — THE HISOBCHI';
     NB.boshqaruv.hidden = !(men.egasi || men.operator || (men.xodim && men.xodim.length));
-    NB.jamoa.hidden = !men.egasi; NB.raqamlar.hidden = !men.egasi; if (men.egasi) { jamoaOl(); raqamOl(); }
+    NB.jamoa.hidden = !men.egasi; NB.raqamlar.hidden = !men.egasi; NB.foydalanuvchilar.hidden = !men.egasi; if (men.egasi) { jamoaOl(); raqamOl(); }
     if (!prof || prof.id !== men.id) prof = { id: men.id, ism: men.ism || men.nom || (men.tg_user ? '@' + men.tg_user : men.email), email: men.email, rasm: men.rasm, harf: ((men.ism || men.nom || men.email || men.tg_user || 'T')[0] || 'T').toUpperCase() };
     xiz = xiz || prof.xizmatlar || null;
     boshChiz(); tezChiz(); xizChiz(); tarifChiz(); qurChiz(); shaxsChiz(); holChiz(); bolimTanla();
@@ -833,7 +835,7 @@
   }
   document.addEventListener('th-men', function (e) { var m = e.detail || null; var id = m ? m.id : null;
     if (!m && belgi() && oxirgiId === undefined) return;   // sahifa endi oçildi, hisob tekşirilmoqda — kiriş formasi miltillamasin
-    if (m && id === oxirgiId) { men = m; NB.boshqaruv.hidden = !(men.egasi || men.operator || (men.xodim && men.xodim.length)); NB.jamoa.hidden = !men.egasi; NB.raqamlar.hidden = !men.egasi; bolimTanla(); return; } oxirgiId = id; holatQoy(m); });
+    if (m && id === oxirgiId) { men = m; NB.boshqaruv.hidden = !(men.egasi || men.operator || (men.xodim && men.xodim.length)); NB.jamoa.hidden = !men.egasi; NB.raqamlar.hidden = !men.egasi; NB.foydalanuvchilar.hidden = !men.egasi; bolimTanla(); return; } oxirgiId = id; holatQoy(m); });
   if (ILOVA && !belgi()) dasturChiz('kir');
   if (belgi()) { K.hidden = true; if (ILOVA) dasturChiz('jarayon'); else if (prof && prof.ism) { H.hidden = false; boshChiz(); bolimTanla(); } }   // kirgan foydalanuvçi uçun darhol (miltillamasin)
 })();

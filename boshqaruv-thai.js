@@ -8,7 +8,7 @@
   var YOQ = /(manba|matn|ma.?lumot)[^.]{0,60}(yo.?q\b|mavjud emas|berilmagan|k[oö]rsatilmagan|keltirilmagan|topilmadi)|(источник|материал|сведени|информаци)[^.]{0,60}(нет|не содерж|не указан|отсутств|не найден)|(нет|отсутству\S*) (информации|сведений|данных)|sources? (do|does) not|not (contain|specified|mentioned)/i;
   function til() { return /^(ru|en)$/.test(document.documentElement.lang) ? 'ru' : 'uz'; }
   function el(tag, cls, uz, ru) { var e = document.createElement(tag); if (cls) e.className = cls; if (uz != null) { e.textContent = til() === 'ru' && ru != null ? ru : uz; if (ru != null) { e.setAttribute('data-uz', uz); e.setAttribute('data-ru', ru); } } return e; }
-  function asl(tag, cls, m) { var e = el(tag, cls); e.textContent = m; e.setAttribute('translate', 'no'); return e; }   // odam yozgan matn o'girilmaydi
+  function asl(tag, cls, m) { var e = el(tag, cls); e.textContent = m; e.setAttribute('translate', 'no'); e.setAttribute('data-asl', ''); return e; }   // odam yozgan matn o'girilmaydi
   function belgi() { try { return localStorage.getItem('thKab') || ''; } catch (e) { return ''; } }
   function sor(yol) { return window.thSor(yol, { method: 'GET', headers: { authorization: 'Bearer ' + belgi() } }).then(function (r) { return r.json().then(function (j) { j._kod = r.status; return j; }); }); }
   function kun(s) { var d = new Date(s * 1000); return ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.' + d.getFullYear(); }
