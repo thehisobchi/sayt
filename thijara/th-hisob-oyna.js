@@ -1,6 +1,6 @@
 /* THE HISOBCHI — hisob oynasi (2026-12-20). BITTA MANBA: /home/claude/umumiy/th-hisob-oyna.js
    Sayt, THIjara, THTax va keyingi har bir TH dasturi shu faylning nusxasini ishlatadi — oyna hamma joyda bir xil.
-   Google kabi: oynada faqat hisob — rasm, poçta, ism, şu dasturdagi tarif holati, «Hisobni boşqariş», «Çiqiş».
+   Google kabi: oynada faqat hisob — rasm, poçta, ism, şu dasturdagi tarif holati, «Kiriş», «Çiqiş».
    Dasturlar ro'yxati, sozlamalar va sinxronlaş bu yerda emas: ular kabinetda va dasturning «Sozlamalar»ida.
    Yozuvlar yangi alifboda, data-uz / data-ru bilan — sayt ularni tanlangan yozuvga özi ögiradi. */
 (function () {
@@ -42,7 +42,7 @@
     '.tho.tun .tho-dh.ogoh{color:#F0B44C}.tho.tun .tho-dh.tola{color:#FF8A80}';
   function uslub() { if (document.getElementById('tho-css')) return; var s = document.createElement('style'); s.id = 'tho-css'; s.textContent = CSS; (document.head || document.documentElement).appendChild(s); }
   // Inglizça (2026-12-21): til 'en' bölsa ruscha matn şu lug'at bilan inglizçaga
-  var EN = { 'Аккаунт THE HISOBCHI': 'THE HISOBCHI account', 'Без ограничений — VIP': 'Unlimited — VIP', 'Бесплатно': 'Free', 'Бесплатный тариф': 'Free plan', 'Все возможности включены': 'All features on', 'Выйти': 'Sign out', 'Здравствуйте!': 'Hello!', 'Здравствуйте, ': 'Hello, ', 'Конфиденциальность': 'Privacy', 'Места': 'Slots', 'Организации': 'Companies', 'Объекты': 'Properties', 'Оферта': 'Offer', 'Подписка до ': 'Subscription until ', 'Управление аккаунтом': 'Manage account', ' — заняты': ' — full' };
+  var EN = { 'Аккаунт THE HISOBCHI': 'THE HISOBCHI account', 'Без ограничений — VIP': 'Unlimited — VIP', 'Бесплатно': 'Free', 'Бесплатный тариф': 'Free plan', 'Все возможности включены': 'All features on', 'Выйти': 'Sign out', 'Здравствуйте!': 'Hello!', 'Здравствуйте, ': 'Hello, ', 'Конфиденциальность': 'Privacy', 'Места': 'Slots', 'Организации': 'Companies', 'Объекты': 'Properties', 'Оферта': 'Offer', 'Подписка до ': 'Subscription until ', 'Войти в кабинет': 'Open my account', ' — заняты': ' — full' };
   function en(r) { if (r == null) return r; r = String(r); if (EN[r] != null) return EN[r]; for (var k in EN) if (k.length > 3 && r.indexOf(k) >= 0) r = r.split(k).join(EN[k]); return window.thEn ? window.thEn(r) : r; }
   function el(t, c, uz, ru, til) {
     var e = document.createElement(t); if (c) e.className = c;
@@ -97,7 +97,7 @@
       k.appendChild(m); M.appendChild(k);
     }
     var bs = el('div', 'tho-b');
-    var kb = el('button', 'tho-k', 'Hisobni boşqariş', 'Управление аккаунтом', til); kb.type = 'button'; kb.addEventListener('click', function () { if (o.kabinet) o.kabinet(); }); bs.appendChild(kb);
+    var kb = el('button', 'tho-k', 'Kiriş', 'Войти в кабинет', til); kb.type = 'button'; kb.addEventListener('click', function () { if (o.kabinet) o.kabinet(); }); bs.appendChild(kb);
     var cb = el('button', 'tho-c', 'Çiqiş', 'Выйти', til); cb.type = 'button'; cb.addEventListener('click', function () { if (o.chiqish) o.chiqish(); }); bs.appendChild(cb);
     M.appendChild(bs);
     var ft = el('div', 'tho-f');

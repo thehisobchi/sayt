@@ -51,6 +51,7 @@
   // sayt egasi (kabinet-ega.js töldiradi): boş sahifada qisqa körsatkiçlar, alohida bölimda töliq statistika — oddiy foydalanuvçida ikkalasi ham yöq
   var EGQ = el('div'); EGQ.id = 'kab-ega-qisqa'; EGQ.hidden = true; BOL.asosiy.appendChild(EGQ); var EGT = el('div'); EGT.id = 'kab-ega-toliq'; BOL.foydalanuvchilar.appendChild(EGT);
   // Asosiy
+  var HBQ = el('div', 'hs-hb'); HBQ.id = 'kab-bot'; BOL.asosiy.appendChild(HBQ);   // mijozlar yozadigan bot — xizmat taklif qiladiganlarda eng tepada (2026-12-30)
   var HOL = el('div', 'hs-hol'); BOL.asosiy.appendChild(HOL);   // umumiy holat: kirgan zahoti hammasi bir qarashda (2026-12-19)
   var TEZ = el('div', 'hs-q'); BOL.asosiy.appendChild(TEZ);
   var USUL = el('div'); USUL.id = 'kab-usul'; BOL.asosiy.appendChild(USUL);
@@ -190,6 +191,7 @@
     if (x.yoq && men) {
       var h = elonHol(); w.appendChild(el('span', 'hs-el hs-el-' + h[2], h[0], h[1]));
       if (!men.egasi && !men.telegram && men.holat !== 'qoralama') { var a = el('a', 'hs-el-t', 'Telegramni ulaş', 'Подключить Telegram'); a.href = '#asosiy'; w.appendChild(a); }
+      else if (!men.egasi) { var hb = el('a', 'hs-el-t', men.hb ? 'Mijozlar boti ulangan' : 'Mijozlar botini ulaş', men.hb ? 'Бот для клиентов подключён' : 'Подключить бот для клиентов'); hb.href = '#asosiy'; w.appendChild(hb); }
     }
     m.appendChild(w);
   }
@@ -482,7 +484,12 @@
     if (iz) m.appendChild(el('span', 'hs-hk-z', iz[0], iz[1])); a.appendChild(m); return a;
   }
   function shaxsTola() { var x = shx || {}, n = ['fio', 'telefon', 'shahar', 'manzil'].filter(function (k) { return x[k]; }).length, z = nzOl(); return n + (z.pasport ? 1 : 0) + (z.jshshir ? 1 : 0); }
+  function hbChiz() {
+    HBQ.textContent = ''; var kat = (xiz || []).filter(function (x) { return x.k === 'katalog'; })[0];
+    var q = kat && kat.yoq && window.thHbQator ? window.thHbQator() : null; if (q) HBQ.appendChild(q);
+  }
   function holChiz() {
+    hbChiz();
     HOL.textContent = ''; if (!prof) return;
     HOL.appendChild(el('h2', 'hs-h', 'Hisobingiz holati', 'Состояние аккаунта'));
     var g = el('div', 'hs-hg'), y = (xiz || []).filter(function (x) { return x.yoq; });
@@ -921,7 +928,7 @@
     }
     if (window.google && window.google.accounts) bosh(); else { var sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true; sc.onload = bosh; document.head.appendChild(sc); }
   }
-  document.addEventListener('th-men', function (e) { var m = e.detail || null; var id = m ? m.id : null;
+  document.addEventListener('th-men', function (e) { var m = e.detail || null; setTimeout(hbChiz, 0); var id = m ? m.id : null;
     if (!m && belgi() && oxirgiId === undefined) return;   // sahifa endi oçildi, hisob tekşirilmoqda — kiriş formasi miltillamasin
     if (m && id === oxirgiId) { men = m; NB.boshqaruv.hidden = !(men.egasi || men.operator || (men.xodim && men.xodim.length)); NB.jamoa.hidden = !men.egasi; NB.raqamlar.hidden = !men.egasi; NB.foydalanuvchilar.hidden = !men.egasi; bolimTanla(); xizChiz(); return; } oxirgiId = id; holatQoy(m); });
   if (ILOVA && !belgi()) dasturChiz('kir');

@@ -141,13 +141,20 @@
   function maydon(nomi_uz, nomi_ru, kalit, keng) { var l = el('label', keng ? 'keng' : ''); l.appendChild(el('span', '', nomi_uz, nomi_ru)); var i = document.createElement('input'); i.type = 'text'; i.maxLength = 80; i.value = men[kalit] || ''; i.setAttribute('data-k', kalit); i.addEventListener('input', function () { men[kalit] = i.value; }); l.appendChild(i); return l; }
   // ---- hamkorlar boti: mijozlar hamkorga şu bot orqali yozadi (raqam va Telegram hisobi ikki tomonga ham körinmaydi)
   var hbKut = null;
+  // «Asosiy» bölimida doim köz oldida (kabinet-hisob.js qöyadi): bot nomi — havola (Bratan, 2026-12-30: avval yopiq anketa içida edi, hech kim topmasdi)
   function hbQator() {
-    var d = el('div', 'hol elon' + (men.hb ? ' yx' : ''));
+    var d = el('div', 'hol elon hb-k' + (men.hb ? ' yx' : '')), t = el('div', 'hb-m');
+    t.appendChild(el('b', '', 'Mijozlar bilan yozişuv', 'Переписка с клиентами'));
+    t.appendChild(men.hb ? el('span', '', '✓ Bot ulangan. Mijozlar xabari Telegram’dagi şu botga keladi:', '✓ Бот подключён. Сообщения клиентов приходят в этот бот в Telegram:')
+      : el('span', '', 'Mijozlar xabari sizga hali yetmaydi. Şu botni bir marta ulang:', 'Сообщения клиентов до вас пока не доходят. Подключите этот бот — один раз:'));
+    var ha = el('a', 'hb-h'); ha.href = 'https://t.me/TheHisobchiHamkorBot' + (men.hb ? '' : '?start=ulan'); ha.target = '_blank'; ha.rel = 'noopener'; ha.textContent = '@TheHisobchiHamkorBot'; ha.setAttribute('data-asl', ''); ha.setAttribute('translate', 'no');
+    if (!men.hb) ha.addEventListener('click', function (e) { e.preventDefault(); b.click(); });   // havola ham tugma kabi: şaxsiy ulaş havolasi bilan oçiladi
+    t.appendChild(ha); d.appendChild(t);
     if (men.hb) {
-      d.appendChild(el('span', '', '✓ Mijozlar sizga @TheHisobchiHamkorBot orqali yozadi. Javob beriş uçun mijoz xabariga «Ответить» qilib yozing.', '✓ Клиенты пишут вам через @TheHisobchiHamkorBot. Чтобы ответить, нажмите «Ответить» на сообщении клиента.'));
+      var o = el('a', 'tugma asosiy kich-t', 'Botni oçiş', 'Открыть бот'); o.href = ha.href; o.target = '_blank'; o.rel = 'noopener'; d.appendChild(o);
+      d.appendChild(el('small', '', 'Javob beriş uçun mijoz xabariga «Ответить» qilib yozing. Raqamingiz mijozga körinmaydi.', 'Чтобы ответить, нажмите «Ответить» на сообщении клиента. Ваш номер клиенту не виден.'));
       return d;
     }
-    d.appendChild(el('span', '', 'Mijozlar xabari sizga hali yetmaydi. @TheHisobchiHamkorBot botini ulang — bir marta bosiş kifoya.', 'Сообщения клиентов до вас пока не доходят. Подключите бот @TheHisobchiHamkorBot — достаточно одного нажатия.'));
     var b = el('button', 'tugma asosiy kich-t', 'Botni ulaş', 'Подключить бот'); b.type = 'button';
     b.addEventListener('click', function () {
       var tgw = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData ? window.Telegram.WebApp : null;
@@ -164,6 +171,7 @@
     d.appendChild(el('small', '', 'Telegram oçiladi — «Start» tugmasini bosing. Mijozning raqami sizga, sizniki mijozga körinmaydi.', 'Откроется Telegram — нажмите «Старт». Номер клиента не виден вам, ваш — клиенту.'));
     return d;
   }
+  window.thHbQator = function () { return men && !men.egasi ? hbQator() : null; };
   function hbKuz() {   // ulanganini kutiş: 3 daqiqagaça har 3 soniyada
     if (hbKut) clearInterval(hbKut); var n = 0;
     hbKut = setInterval(function () { if (++n > 60) return clearInterval(hbKut); sor('/men').then(function (j) { if (j.men && j.men.hb) { clearInterval(hbKut); men = j.men; chiz(); } }).catch(function () {}); }, 3000);
@@ -209,7 +217,7 @@
     }
     // Google orqali kirgan, lekin Telegram ulanmagan mutaxassis: karta tasdiqlansa ham saytda çiqmaydi — buni anketa yuborişdan oldin ham oçiq aytamiz (2026-12-18)
     if (!men.egasi && !men.telegram && (men.holat !== 'qoralama' || HK)) K.appendChild(el('div', 'hol', men.holat === 'tasdiq' ? 'E’loningiz tasdiqlangan, lekin saytda hali körinmayapti: Telegramni ulang. Mijozlar sizga Telegram orqali yozadi, yangi arizalar ham Telegramga keladi.' : 'Muhim: e’loningiz saytda çiqişi uçun «Asosiy» bölimida Telegramni ulang. Mijozlar sizga Telegram orqali yozadi, yangi arizalar ham Telegramga keladi.', men.holat === 'tasdiq' ? 'Объявление одобрено, но пока не видно на сайте: подключите Telegram. Клиенты пишут вам в Telegram, новые заявки тоже приходят в Telegram.' : 'Важно: чтобы объявление появилось на сайте, подключите Telegram в разделе «Главная». Клиенты пишут вам в Telegram, новые заявки тоже приходят в Telegram.'));
-    if (!men.egasi && men.holat !== 'qoralama') K.appendChild(hbQator());   // mijozlar bilan yozişma — @TheHisobchiHamkorBot
+    if (!QOBIQ && !men.egasi && men.holat !== 'qoralama') K.appendChild(hbQator());   // mijozlar bilan yozişma — @TheHisobchiHamkorBot
     var q1 = el('div', 'qut'); q1.appendChild(el('h2', '', QOBIQ ? 'Kiriş usullari' : 'Hisobim', QOBIQ ? 'Способы входа' : 'Мой аккаунт'));
     if (QOBIQ && men.google) q1.appendChild(usulQator('Google', true, men.email, 'google'));
     q1.appendChild(usulQator('Telegram', men.telegram, men.tg_user ? '@' + men.tg_user : '', 'telegram'));

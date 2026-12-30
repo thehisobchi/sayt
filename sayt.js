@@ -333,11 +333,11 @@
     if (b) fetch(API[0] + '/hisob/chiqish', { method: 'POST', headers: { authorization: 'Bearer ' + b } }).catch(function () { return fetch(API[1] + '/hisob/chiqish', { method: 'POST', headers: { authorization: 'Bearer ' + b } }); }).catch(function () {});
     if (window.thKabChiq) window.thKabChiq();
   }
-  // Hisob oynasi — barça TH dasturlarida bir xil (umumiy th-hisob-oyna.js, 2026-12-20): rasm, poçta, ism, «Hisobni boşqariş», «Çiqiş».
+  // Hisob oynasi — barça TH dasturlarida bir xil (umumiy th-hisob-oyna.js, 2026-12-20): rasm, poçta, ism, «Kiriş», «Çiqiş».
   var OY = null;
   function oynaYukla(cb) {
     if (window.THHisobOyna) { if (cb) cb(); return; }
-    if (!OY) { OY = []; var sc = document.createElement('script'); sc.src = '/th-hisob-oyna.js?v=1'; sc.onload = function () { var q = OY; OY = []; q.forEach(function (f) { f(); }); }; sc.onerror = function () { OY = null; }; document.head.appendChild(sc); }
+    if (!OY) { OY = []; var sc = document.createElement('script'); sc.src = '/th-hisob-oyna.js?v=2'; sc.onload = function () { var q = OY; OY = []; q.forEach(function (f) { f(); }); }; sc.onerror = function () { OY = null; }; document.head.appendChild(sc); }
     if (cb && OY) OY.push(cb);
   }
   function menyu() {

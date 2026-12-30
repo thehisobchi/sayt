@@ -422,6 +422,7 @@ footer.bosh-f .hamkor-k { display: inline; }   /* bosh sahifada ham ko‘rinadi 
 /* E'lon muddati bloki (2026-12-10) */
 .hol.elon { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; }
 .hol.elon > span { flex: 1 1 260px; font-weight: 600; }
+.hs-hb .hol { margin: 0 0 24px; } .hb-m { flex: 1 1 260px; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; } .hb-m b { font-size: 16.5px; } .hb-h { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; padding: 3px 0; }
 .hol.elon small { flex-basis: 100%; opacity: .75; }
 .hol.elon.tez { background: #FBF3D9; }
 .hol.elon .kich-t { padding: 9px 20px; font-size: 15px; }
