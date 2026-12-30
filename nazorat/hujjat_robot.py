@@ -9,7 +9,7 @@
 #   - ro'yxatdan chiqqan (kuchini yo'qotgan) hujjatning matni ombordan olib tashlanadi;
 #   - har bir hujjat alohida: bittasi olinmasa, qolganlari davom etadi; lex.uz javob bermasa (ketma-ket xato) — to'xtaydi.
 # Ishlatish:  python3 hujjat_robot.py --ombor PAPKA [--tur farmon,pq,vmq] [--royxat]      (vaqt: HUJJAT_DAQIQA, sukut 45)
-import sys, os, re, json, html, time, ssl, gzip, datetime, urllib.request, urllib.parse, http.cookiejar
+import sys, os, re, json, html, time, ssl, gzip, datetime, collections, hashlib, shutil, urllib.request, urllib.parse, http.cookiejar
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'qonun'))
 import lexoqi
 
@@ -670,6 +670,61 @@ def tarjima_nazorat(O, H, hammasi, n, bs):
 TARJIMA_YOQ = os.environ.get('HUJJAT_TARJIMA', '1') != '0'
 
 
+# THAI yordamchisi uchun kodekslar indeksi: har modda — alohida bo'lak (uzuni xatboshilar bo'yicha bo'linadi).
+THAI_KODEKS = {6257288: ('Mehnat kodeksi', 'Трудовой кодекс'), 4674902: ('Soliq kodeksi', 'Налоговый кодекс'), 111189: ('Fuqarolik kodeksi (1-qism)', 'Гражданский кодекс (часть первая)'), 180552: ('Fuqarolik kodeksi (2-qism)', 'Гражданский кодекс (часть вторая)'),
+    97664: ('Maʼmuriy javobgarlik kodeksi', 'Кодекс об административной ответственности'), 104720: ('Oila kodeksi', 'Семейный кодекс'), 106136: ('Uy-joy kodeksi', 'Жилищный кодекс'), 152653: ('Yer kodeksi', 'Земельный кодекс'), 6445145: ('Konstitutsiya', 'Конституция'), 2876354: ('Bojxona kodeksi', 'Таможенный кодекс')}
+TH_SHARD, TH_GR, TH_UZ = 512, 6, 1250
+def th_sodda(s):
+    s = s.lower()
+    for a, b in (('ö','o'),('ğ','g'),('ş','sh'),('ç','ch'),('ё','е')): s = s.replace(a, b)
+    return re.sub(r"[‘’ʻʼ'`\"«»]", '', s)
+def th_soz(s): return [w[:6] for w in re.findall(r'[a-zа-яўқғҳ0-9]+', th_sodda(s)) if len(w) > 1]
+def th_shard(w):
+    h = 0
+    for c in w: h = (h * 31 + ord(c)) % 1000003
+    return h % TH_SHARD
+def thai_indeks(O):
+    J = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':'))
+    for til in ('yn', 'ru'):
+        d = []
+        for i, nom in THAI_KODEKS.items():
+            pap = os.path.join(O, 'matn', '%02d' % (i % 100)); q = []; bosh = None
+            fn = lambda s='': os.path.join(pap, f'{i}-{til}{s}.json.gz')
+            if not os.path.exists(fn()): continue
+            bosh = json.load(gzip.open(fn())); q = list(bosh.get('qismlar') or [])
+            for b in bosh.get('bob') or []:
+                if os.path.exists(fn(f"-{b['n']}")): q += json.load(gzip.open(fn(f"-{b['n']}"))).get('qismlar') or []
+            bob = ''; korilgan = set()
+            for x in q:
+                if x[0] == 's': bob = x[2]; continue
+                if x[0] != 'm' or not x[1]: continue
+                xat = [str(p if isinstance(p, str) else (p[-1] if p and isinstance(p[-1], str) else '')).strip() for p in x[4] or []]; xat = [p for p in xat if p]
+                if not xat or x[1] in korilgan: continue
+                korilgan.add(x[1]); r = str(x[1]); kor = re.sub(r'\^(\d+)', lambda m: m[1].translate(str.maketrans('0123456789', '⁰¹²³⁴⁵⁶⁷⁸⁹')), r)
+                sar = (f'{kor}-modda' if til == 'yn' else f'Статья {kor}') + (('. ' + x[2]) if x[2] else ''); url = f"{i}?m={r.replace('^', '-')}"
+                bol = []; t = ''
+                for p in xat:
+                    while len(p) > TH_UZ: k = p.rfind(' ', 0, TH_UZ); k = k if k > 200 else TH_UZ; bol += [t] if t else []; t = ''; bol.append(p[:k]); p = p[k:].strip()
+                    if t and len(t) + len(p) > TH_UZ: bol.append(t); t = p
+                    else: t = (t + '\n' + p) if t else p
+                if t: bol.append(t)
+                for b in bol: d.append((nom[0 if til == 'yn' else 1], sar, url, b, bob))
+        if len(d) < 4000: raise ValueError(f'moddalar kam: {til} {len(d)}')   # matn yo\'qolgan bo\'lsa eski baza saqlanadi
+        iz = hashlib.md5(J(d).encode()).hexdigest()[:10]; chiq = os.path.join(O, 'thai', til); mf = os.path.join(chiq, 'meta.json')
+        if os.path.exists(mf) and json.load(open(mf, encoding='utf-8')).get('iz') == iz: continue   # o'zgarmagan
+        post = collections.defaultdict(list); uz = []
+        for n, x in enumerate(d):
+            w = th_soz(' '.join((x[0], x[1], x[1], x[4], x[3]))); uz.append(len(w))
+            for s, c in collections.Counter(w).items(): post[s] += [n, c]
+        shutil.rmtree(chiq, ignore_errors=True); os.makedirs(chiq); q = [dict() for _ in range(TH_SHARD)]
+        for s, p in sorted(post.items()): q[th_shard(s)][s] = p
+        def yoz(o, f): open(os.path.join(chiq, f), 'w', encoding='utf-8').write(J(o))
+        for k in range(TH_SHARD): yoz(q[k], f'ix-{k:02d}.json')
+        for g in range(0, len(d), TH_GR): yoz([list(x[:4]) for x in d[g:g + TH_GR]], f'b-{g // TH_GR:03d}.json')
+        yoz({s: len(p) // 2 for s, p in sorted(post.items()) if len(s) >= 3 and len(p) >= 6 and not s.isdigit()}, 'soz.json')
+        yoz({'N': len(d), 'iz': iz, 'avg': round(sum(uz) / len(uz), 3), 'len': uz, 'gr': TH_GR, 'shard': TH_SHARD}, 'meta.json')
+        print('THAI indeksi:', til, len(d), "bo'lak,", len(post), "so'z")
+
 def main():
     a = sys.argv[1:]; boshi = time.time(); O = os.path.abspath(a[a.index('--ombor') + 1])
     turlar = [x for x in (a[a.index('--tur') + 1].split(',') if '--tur' in a else TUR) if x in TUR]
@@ -825,6 +880,9 @@ def main():
         os.makedirs(os.path.join(O, 'sitemap'), exist_ok=True)
         open(os.path.join(O, 'sitemap', f'{tur}.xml'), 'w', encoding='utf-8', newline='\n').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + '\n'.join(sm) + '\n</urlset>\n')
     j_yoz(os.path.join(O, 'holat.json'), {'yangilangan': bs, 'vaqt': int(time.time()), 'hujjat': jami, 'matnli': jami_bor, 'inglizcha': jami_en, 'inglizcha_ai': jami_ai, 'tarjima': tn, 'tur': {tur: j_oq(os.path.join(O, 'royxat', tur, 'index.json'), {}).get('jami', 0) for tur in TUR}})
+    if 'kodeks' in turlar:   # THAI yordamchisining kodekslar bazasi — matn o'zgargandagina qayta quriladi
+        try: thai_indeks(O)
+        except Exception as e: xato.append(f'THAI indeksi: {type(e).__name__}: {e}')
     if len(qxato) > max(8, urinish * 0.15): xato.append(f'{len(qxato)} ta hujjat olinmadi ({urinish} urinishdan)')
     print(f'HUJJATLAR: {jami} ta, lotincha matni bor: {jami_bor}, inglizchasi bor: {jami_en} (shundan AI tarjimasi: {jami_ai}); bu safar yangi matn: {yangi}, lex.uz da matni hali yoʻq: {matnsiz}, tahriri tekshirildi: {tekshirildi}')
     print('OGOHLANTIRISH:', len(ogoh)); [print(' ', x) for x in ogoh[:60]]
