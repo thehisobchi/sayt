@@ -25,7 +25,7 @@ window.TH_HAMKOR = {
       "izoh": "Mutaxassisni özingiz tanlang va töğridan-töğri kelişing.",
       "izoh_ru": "Выберите специалиста сами и договоритесь напрямую.",
       "oz": true,
-      "tavsif": "Barça soliq hisobotlarini öz vaqtida tayyorlaş va topşiriş. Muddat va jarima haqida öylamaysiz.",
+      "tavsif": "Barça soliq hisobotlarini öz vaqtida tayyorlaş va topşiriş. Muddat va jarimadan xavotir olmaysiz.",
       "tavsif_ru": "Подготовка и сдача всех налоговых отчётов в срок. Вам не нужно думать о сроках и штрафах.",
       "rasmiy": null,
       "royxat": []
@@ -36,7 +36,7 @@ window.TH_HAMKOR = {
       "izoh": "Mutaxassisni özingiz tanlang va töğridan-töğri kelişing.",
       "izoh_ru": "Выберите специалиста сами и договоритесь напрямую.",
       "oz": true,
-      "tavsif": "Işga qabul, böşatiş, ta’til buyruqlari, mehnat şartnomalari va oylik hisob-kitobini yuritiş.",
+      "tavsif": "Işga qabul qiliş, işdan böşatiş va ta’til buyruqlari, mehnat şartnomalari, oylik hisob-kitobi.",
       "tavsif_ru": "Приём, увольнение, приказы об отпусках, трудовые договоры и расчёт заработной платы.",
       "rasmiy": null,
       "royxat": []
@@ -80,7 +80,7 @@ window.TH_HAMKOR = {
       "izoh": "Mutaxassisni özingiz tanlang va töğridan-töğri kelişing.",
       "izoh_ru": "Выберите специалиста сами и договоритесь напрямую.",
       "oz": false,
-      "tavsif": "Davlat xaridlari va tenderlarni kuzatiş, mosini topiş, ariza va hujjatlarni tayyorlaş.",
+      "tavsif": "Davlat xaridlari va tenderlarni kuzatiş, sizga mosini topiş, ariza va hujjatlarni tayyorlaş.",
       "tavsif_ru": "Отслеживание госзакупок и тендеров, подбор подходящих, подготовка заявок и документов.",
       "rasmiy": null,
       "royxat": []
@@ -91,7 +91,7 @@ window.TH_HAMKOR = {
       "izoh": "Mutaxassisni özingiz tanlang va töğridan-töğri kelişing.",
       "izoh_ru": "Выберите специалиста сами и договоритесь напрямую.",
       "oz": false,
-      "tavsif": "Brend va nomni himoyalaş: nom band emasligini tekşiriş, tovar belgisini röyxatdan ötkaziş va muddatlarini kuzatib boriş.",
+      "tavsif": "Brend va nomni himoyalaş: nom bandligini tekşiriş, tovar belgisini röyxatdan ötkaziş va muddatlarini kuzatib boriş.",
       "tavsif_ru": "Защита бренда и названия: проверка, свободно ли имя, регистрация товарного знака и контроль сроков.",
       "rasmiy": null,
       "royxat": []
@@ -113,7 +113,7 @@ window.TH_HAMKOR = {
       "izoh": "Mutaxassisni özingiz tanlang va töğridan-töğri kelişing.",
       "izoh_ru": "Выберите специалиста сами и договоритесь напрямую.",
       "oz": false,
-      "tavsif": "YaTT yoki MÇJ sifatida röyxatdan ötiş: korxona nomi böş yoki bandligini tekşiriş va nomni oldindan zaxiraga oliş.",
+      "tavsif": "YaTT yoki MÇJ sifatida röyxatdan ötiş: korxona nomi bandligini tekşiriş va nomni oldindan band qiliş.",
       "tavsif_ru": "Регистрация ИП или ООО: проверка, свободно ли название компании, и его предварительное резервирование.",
       "rasmiy": null,
       "royxat": []
