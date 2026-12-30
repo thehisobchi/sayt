@@ -237,6 +237,11 @@ for _h in _g.glob(os.path.join(ild, '*.html')):
     _s = open(_h, encoding='utf-8', errors='ignore').read()
     for _x in ('xizmatlar bilan şuğullan', 'xizmat bilan şuğullan', 'WEFB’', "WEFB'ga", 'ularning filiallarining', 'uçun oçiq eşik', 'kalitlar, oylik'):
         if _x in _s: x(os.path.basename(_h) + ': ğaliz ibora: ' + _x)
+# 2026-12-30 (Bratan): THE HISOBCHI nomi yuridik şaklsiz yoziladi — MÇJ / МЧЖ / ООО / LLC heç qaerda qolmasin
+for _d in ('', 'oz', 'ru', 'en'):
+    for _h in _g.glob(os.path.join(ild, _d, '*.html')):
+        _s = open(_h, encoding='utf-8', errors='ignore').read()
+        if re.search(r'THE HISOBCHI(?:&quot;|["»”])? ?(?:MÇJ|MChJ|МЧЖ|LLC)|ООО (?:&quot;|["«“])?THE HISOBCHI', _s): x(os.path.join(_d, os.path.basename(_h)) + ': THE HISOBCHI yonida yuridik şakl (MÇJ/ООО/LLC) qolgan')
 # imlo (2026-12-22): bir söz ičida lotin va kirill harflari aralaşmasin ("Тoshkent"); "call/koll/колл-марказ" kabi duragay sözlar bölmasin
 import re as _re, html as _ht
 _AR=_re.compile(r'\b(?=\w*[А-Яа-яЁёЎўҚқҒғҲҳ])(?=\w*[A-Za-z])\w+\b'); _DUR=_re.compile(r'(?i)\b(call|koll|колл)[-‑ ]?(markaz|марказ)')
