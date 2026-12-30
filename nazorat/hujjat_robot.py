@@ -756,7 +756,7 @@ def thai_indeks(O):
                     if t and len(t) + len(p) > TH_UZ: bol.append(t); t = p
                     else: t = (t + '\n' + p) if t else p
                 if t: bol.append(t)
-                for b in bol: d.append((nom[0 if til == 'yn' else 1], sar, url, b, bob))
+                for n, b in enumerate(bol): d.append((nom[0 if til == 'yn' else 1], sar, url, b, bob, n))   # n — moddaning nechanchi qismi: THAI bosh qismni ham o'qiydi
         if len(d) < 4000: raise ValueError(f'moddalar kam: {til} {len(d)}')   # matn yo\'qolgan bo\'lsa eski baza saqlanadi
         iz = hashlib.md5(J(d).encode()).hexdigest()[:10]; chiq = os.path.join(O, 'thai', til); mf = os.path.join(chiq, 'meta.json')
         if os.path.exists(mf) and json.load(open(mf, encoding='utf-8')).get('iz') == iz: continue   # o'zgarmagan
@@ -768,7 +768,7 @@ def thai_indeks(O):
         for s, p in sorted(post.items()): q[th_shard(s)][s] = p
         def yoz(o, f): open(os.path.join(chiq, f), 'w', encoding='utf-8').write(J(o))
         for k in range(TH_SHARD): yoz(q[k], f'ix-{k:02d}.json')
-        for g in range(0, len(d), TH_GR): yoz([list(x[:4]) for x in d[g:g + TH_GR]], f'b-{g // TH_GR:03d}.json')
+        for g in range(0, len(d), TH_GR): yoz([list(x[:4]) + ([x[5]] if x[5] else []) for x in d[g:g + TH_GR]], f'b-{g // TH_GR:03d}.json')
         yoz({s: len(p) // 2 for s, p in sorted(post.items()) if len(s) >= 3 and len(p) >= 6 and not s.isdigit()}, 'soz.json')
         yoz({'N': len(d), 'iz': iz, 'avg': round(sum(uz) / len(uz), 3), 'len': uz, 'gr': TH_GR, 'shard': TH_SHARD}, 'meta.json')
         print('THAI indeksi:', til, len(d), "bo'lak,", len(post), "so'z")
