@@ -768,7 +768,7 @@ html[data-tema="tun"] .bl-o { background: #17180F; color: #ECE8D4; } html[data-t
 .fk3 li a.fk3-hammasi { opacity: 1; font-weight: 600; }
 .fk3-p { margin-top: 48px; padding: 20px 0 24px; border-top: 1px solid rgba(243,239,217,.12); display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13.5px; }
 .fk3-p > span { opacity: .74; }
-.fk3-p { flex-wrap: wrap; } .fk3-p > .fk3-w { opacity: 1; color: #E5B049; letter-spacing: .02em; }
+.fk3-p { flex-wrap: wrap; } .fk3-w { display: inline-flex; padding: 12px 0 12px 12px; opacity: .85; transition: opacity .15s; } .fk3-w:hover, .fk3-w:focus-visible { opacity: 1; } .fk3-w img { width: 71px; height: 18px; display: block; } .bs-ega { scroll-margin-top: 90px; }
 footer.bosh-f.fk3 .hamkor-k { display: inline; }
 @media (max-width: 960px) { .fk3-g { grid-template-columns: 1fr 1fr; } .fk3-b { grid-column: 1 / -1; } }
 @media (max-width: 520px) { footer.ff.fk3 { padding-top: 44px; } .fk3-g { grid-template-columns: 1fr 1fr; gap: 32px 20px; } .fk3-a li { overflow-wrap: anywhere; } .fk3-p { margin-top: 36px; } }
