@@ -340,6 +340,7 @@ ATAMALAR = [(re.compile(a, re.I), re.compile(y, re.I) if y else None, re.compile
 
 def atama_tuzat(asl, tr):
     """Tarjimadagi atamalarni qoidaga keltiradi (katta-kichik harf saqlanadi)."""
+    tr = chiqindi_tuzat(asl, tr)
     for a, y, e, o in ATAMALAR:
         if not e.search(tr) or not a.search(asl) or (y and y.search(asl)): continue
         def q(m):
@@ -356,6 +357,44 @@ RSON = [(re.compile(r'(?<![а-яё])(?:%s)(?![а-яё])' % k, re.I), re.compile(
 INKOR = re.compile(r"\b(not|non\w*|nor?|none|neither|never|without|unless|except\w*|prohibit\w*|forbid\w*|fail\w*|least|only|cannot|lack\w*|un\w{3,}|in\w{4,}|il\w{4,}|im\w{4,}|ir\w{4,}|dis\w{3,}|outside|beyond|other|within|up to|maximum|minimum|absence|exceed\w*|refus\w*|\w+less|late\w*|any\w*|no\w*|avoid\w*|contrary|regardless|evad\w*)\b", re.I)
 
 
+# Tomonlar almashib qolmasin (30.12.2026: Mehnat kodeksida «по инициативе работника» — «on the employer's initiative» bo'lib qolgan edi)
+def _t(*x): return [(re.compile(r'(?<![а-яё])(?:%s)' % a, re.I), re.compile(r'\b(?:%s)' % b, re.I), re.compile(r'(?<![а-яё])(?:%s)' % c, re.I), re.compile(r'\b(?:%s)' % d, re.I)) for a, b, c, d in x]
+TASHABBUS = _t(('инициатив[а-я]+ (?:работника|работников)(?![а-яё])', r"(?:employees?|workers?|staff)['’]?s?['’]? (?:own )?initiative|initiatives? (?:of|by|from) (?:\w+ ){0,2}(?:employee|worker)", 'инициатив[а-я]+ работодател', r"employers?['’]s?['’]? (?:own )?initiative|initiatives? (?:of|by|from) (?:\w+ ){0,2}employer"))[0]
+TOMON = _t(('работник', 'employee|worker|staff|personnel', 'работодател', 'employer'), ('покупател', 'buyer|purchaser|customer', 'продав(?:ец|ц)', 'seller|vendor'), ('кредитор(?!ск)', 'creditor|lender', 'должник|дебитор', 'debtor'),
+    ('истец|истц', 'plaintiff|claimant', 'ответчик', 'defendant|respondent'), ('подрядчик', 'contractor', 'заказчик', 'customer|client'), ('арендодател', 'lessor|landlord', 'арендатор', 'lessee|tenant'), ('займодав', 'lender|creditor', 'за[её]мщик', 'borrower'),
+    ('импорт', 'import', 'экспорт', 'export'), ('увелич|повыш', 'increas|rais|improv|rais|enhanc|higher|exceed|elevat', 'уменьш|сниж|пониж', 'decreas|reduc|lower'))
+
+
+# Begona harflar (30.12.2026): AI ba'zan so'zlarni yopishtirib («ofthis», «performnotarial») yoki ikki marta yozadi, orasiga «_» qo'yadi
+CHIQINDI = re.compile(r"\b(?:of(?!f|ten\b|t\b)[a-z]{2,}|epiz|shamness|duression|cumpulsory|tolod|performnotarial|theof|ofthe|tothe|inthe|andthe)\b", re.I)
+TAKROR = re.compile(r"\b(?!that\b|had\b|one\b)([a-z]{3,})\s+\1\b(?!-)", re.I)
+CHIQ_JOYIDA = ((r'\bof cumpulsory the\b', 'of the'), (r'\boforod the\b', 'of the'), (r'\bofency of\b', 'of'), (r'\bofisters of\b', 'of'), (r'\btolod to\b', 'to'), (r'\bduression\b', 'duress'), (r'\bshamness\b', 'sham nature'))
+def chiqindi_tuzat(asl, tr):   # shubhasiz holatlar joyida tuzatiladi
+    if '_' not in asl and '_' in tr: tr = re.sub(r'(?<=[A-Za-z])_(?=[A-Za-z])', ' ', re.sub(r'\bepiz_', 'the ', tr))
+    tr = re.sub(r'\bofthis\b', 'of this', tr); tr = re.sub(r'\bperformnotarial\b', 'perform notarial', tr)
+    for x, y in CHIQ_JOYIDA: tr = re.sub(x, y, tr)
+    if re.search('по инициативе работника(?![а-яё])', asl, re.I) and not re.search('работодател', asl, re.I): tr = re.sub(r"\bemployer(['’]s initiative)", r'employee\1', tr)
+    if not re.search(r'(?<![а-яёa-z])([а-яёa-z]{3,})\s+\1(?![а-яёa-z])', asl, re.I): tr = TAKROR.sub(r'\1', tr)
+    return re.sub(r'\b(the|of|to|and|shall|be|for|is|in|by)(\s+)\1\b(?!-)', r'\1', tr)
+def chiqindi_tekshir(a, t):
+    m = CHIQINDI.search(t)
+    if m and m.group(0).lower() not in a.lower(): return f'begona soʻz: {m.group(0)}'
+    if '_' in t and '_' not in a: return 'begona belgi: _'
+    m = TAKROR.search(t)
+    return f'soʻz ikki marta yozilgan: {m.group(1)}' if m else None
+
+
+def tomon_tekshir(a, t):
+    A, A2, B, B2 = TASHABBUS
+    if A.search(a) and not B.search(a) and B2.search(t) and not A2.search(t): return 'tashabbus egasi almashgan'
+    if B.search(a) and not A.search(a) and A2.search(t) and not B2.search(t): return 'tashabbus egasi almashgan'
+    for A, A2, B, B2 in TOMON:
+        x, y, p, q = A.search(a), B.search(a), A2.search(t), B2.search(t)
+        if x and not y and q and not p: return f'tomonlar almashgan: {x.group(0)} — {q.group(0)}'
+        if y and not x and p and not q: return f'tomonlar almashgan: {y.group(0)} — {p.group(0)}'
+    return None
+
+
 def mano_tekshir(asl, tr):
     """Ma'no tekshiruvi (ruscha manba): inkor yo'qolmasin, majburiyat va huquq almashmasin, so'z bilan yozilgan son tushib qolmasin, ish beruvchi — ijarachi emas."""
     a, t = re.sub(r'<[^>]+>', ' ', asl), re.sub(r'<[^>]+>', ' ', tr)
@@ -364,6 +403,8 @@ def mano_tekshir(asl, tr):
     if re.search(r'(?<![а-яё])обязан[ыао]?(?![а-яё])', a, re.I) and not re.search(r'\b(shall|must|oblig\w*|require\w*|bound|dut(y|ies)|ha(ve|s) to|order\w*|compel\w*)\b', t, re.I): return 'majburiyat yoʻqolgan'
     if re.search(r'(?<![а-яё])вправе(?![а-яё])', a, re.I) and not re.search(r'\b(rights?|may|entitled|can|could|authori\w*|empowered|allowed)\b', t, re.I): return 'huquq yoʻqolgan'
     if re.search('нанимател', a, re.I) and not re.search('работодател|трудов', a, re.I) and re.search(r'\bemployer', t, re.I): return 'nanimatel — employer emas'
+    x = tomon_tekshir(a, t)
+    if x: return x
     for k, v in RSON:
         if k.search(a) and not v.search(t): return 'soʻz bilan yozilgan son yoʻqolgan'
     return None
@@ -386,6 +427,8 @@ def tarjima_tekshir(asl, tr):
     la, lt = len(re.sub(r'<[^>]+>', '', asl)), len(re.sub(r'<[^>]+>', '', tr))
     if la >= 40 and not (0.45 <= lt / la <= 2.6): return f'uzunlik mos emas ({la} → {lt})'
     if la >= 12 and lt < 3: return 'juda qisqa'
+    x = chiqindi_tekshir(re.sub(r'<[^>]+>', ' | ', asl), re.sub(r'<[^>]+>', ' | ', tr))   # jadvalning ikki katagidagi bir xil so'z — takror emas
+    if x: return x
     m = mano_tekshir(asl, tr)
     return f'maʼno: {m}' if m else None
 
@@ -623,6 +666,11 @@ def tarjima_ozsinov():
     for a, t, k in (('Если наниматель не внес плату', 'If the employer fails to pay', 'If the tenant fails to pay'), ('ПУБЛИЧНЫЙ СЕРВИТУТ', 'PUBLIC EASEMENT', 'PUBLIC SERVITUDE'), ('Недоимка и налоговая задолженность', 'Tax arrears and tax debt', 'Tax arrears and tax debt'),
                     ('Налоговая задолженность взыскивается', 'Tax arrears are collected', 'Tax debt is collected'), ('Договор найма жилого помещения', 'Lease agreement for residential premises', 'Tenancy agreement for residential premises')):
         if atama_tuzat(a, t) != k: xato.append(f'atama: «{t}» → «{atama_tuzat(a, t)}»')
+    for a, t, k in (('по инициативе работника', "on the employer's initiative", "on the employee's initiative"), ('Законы Республики обязательны', 'Laws_of the the Republic are mandatory', 'Laws of the Republic are mandatory'), ('дача согласия', 'giving giving consent ofthis', 'giving consent of this')):
+        if atama_tuzat(a, t) != k: xato.append(f'begona: «{t}» → «{atama_tuzat(a, t)}»')
+    if tarjima_tekshir('<table><tr><td>Срок</td><td>Срок</td></tr></table>', '<table><tr><td>Term</td><td>Term</td></tr></table>') is not None: xato.append('jadval kataklari takror deb olindi')
+    for a, t in (('Договор расторгнут по инициативе работодателя.', "The contract was terminated on the employee's initiative."), ('Продавец обязан передать товар.', 'The buyer shall transfer the goods.'), ('Совершение преступления', 'Commission ofency of a crime')):
+        if tarjima_tekshir(a, t) is None: xato.append(f'oʻtib ketdi: «{t}»')
     s = 'Матн<br>' + 'Gap. ' * 3000; q = birliklar(s)
     if ''.join(x[1] for x in q) != s.replace('  ', ' ') and ''.join(x[1] for x in q).replace(' ', '') != s.replace(' ', ''): xato.append("uzun xatboshi bo'linganda matn yo'qoldi")
     t = '<table><tbody><tr><td>Номи</td><td>1 000</td></tr></tbody></table>'; q = birliklar(t)
