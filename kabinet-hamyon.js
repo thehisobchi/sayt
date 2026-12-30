@@ -128,7 +128,8 @@
     if (o.faol) {
       var oyQ = Math.floor((o.gacha - Date.now() / 1000) / (30 * 86400)), bk = el('button', 'tugma kich', 'Bekor qiliş', 'Отменить'); bk.type = 'button';
       bk.addEventListener('click', function () {
-        var m = oyQ > 0 ? T('Obunani bekor qilasizmi?\n\nIşlatilmagan ' + oyQ + ' ta töliq oy puli hamyonga qaytadi. Joriy oy oxirigaça obuna işlayveradi.', 'Отменить подписку?\n\nДеньги за ' + oyQ + ' неиспользованных полных месяцев вернутся в кошелёк. До конца текущего месяца подписка действует.')
+        var qs = o.qaytadi != null ? o.qaytadi : 0; oyQ = o.oyQ != null ? o.oyQ : oyQ;
+        var m = oyQ > 0 ? T('Obunani bekor qilasizmi?\n\nHamyonga ' + som(qs) + ' söm qaytadi: oldindan tölangan ' + oyQ + ' ta töliq oy uçun. Işlatilgan oylar oddiy narxda, çegirmasiz hisoblandi.\n\nJoriy oy oxirigaça obuna işlayveradi.', 'Отменить подписку?\n\nВ кошелёк вернётся ' + som(qs) + ' сум: за оплаченные вперёд полные месяцы (' + oyQ + '). Использованные месяцы посчитаны по обычной цене, без скидки.\n\nДо конца текущего месяца подписка действует.')
           : T('Obunani bekor qilasizmi?\n\nQaytariladigan töliq oy yöq: obuna ' + sanaS(o.gacha) + ' gaça işlaydi va uzaytirilmaydi.', 'Отменить подписку?\n\nПолных месяцев к возврату нет: подписка действует до ' + sanaS(o.gacha) + ' и не продлится.');
         if (!window.confirm(m) || band) return; band = true;
         sor('/hisob/obuna/bekor', { k: o.k }).then(function (j) { band = false; if (j._kod === 200) window.alert(T('Bekor qilindi. Hamyonga ' + som(j.qaytdi) + ' söm qaytdi.', 'Отменено. В кошелёк возвращено ' + som(j.qaytdi) + ' сум.')); yukla(); }).catch(function () { band = false; });
@@ -140,7 +141,7 @@
   function pullik(q) {
     var w = el('div', 'hy-pul');
     w.appendChild(el('h3', 'hy-pul-s', 'Obunalar va pullik xizmatlar', 'Подписки и платные услуги'));
-    w.appendChild(el('p', 'hy-izoh', 'Pul faqat siz tasdiqlaganingizda yechiladi. Muddatini istalgan payt oldindan uzaytirişingiz mumkin — yangi muddat hozirgisining oxiridan qöşiladi. 3, 6 va 12 oyga olsangiz arzonroq. Bekor qilsangiz, işlatilmagan töliq oylar puli hamyonga qaytadi.', 'Деньги списываются только после вашего подтверждения. Продлить можно заранее в любой момент — новый срок добавится к концу текущего. На 3, 6 и 12 месяцев дешевле. При отмене деньги за неиспользованные полные месяцы вернутся в кошелёк.'));
+    w.appendChild(el('p', 'hy-izoh', 'Pul faqat siz tasdiqlaganingizda yechiladi. Muddatini istalgan payt oldindan uzaytirişingiz mumkin — yangi muddat hozirgisining oxiridan qöşiladi. 3, 6 va 12 oyga olsangiz arzonroq. Bekor qilsangiz, işlatilmagan töliq oylar puli hamyonga qaytadi, işlatilgan oylar esa çegirmasiz narxda hisoblanadi.', 'Деньги списываются только после вашего подтверждения. Продлить можно заранее в любой момент — новый срок добавится к концу текущего. На 3, 6 и 12 месяцев дешевле. При отмене деньги за неиспользованные полные месяцы вернутся в кошелёк, а использованные месяцы считаются по цене без скидки.'));
     if (!OB) { w.appendChild(el('p', 'hs-bos', 'Obunalar yuklanmadi — sahifani yangilang.', 'Подписки не загрузились — обновите страницу.')); q.appendChild(w); return; }
     (OB.obunalar || []).forEach(function (o) { if (o.k === 'thtax' && !o.ochiq) return; if (o.k === 'galochka' && D.holat === 'qoralama' && !o.faol) return; karta(w, o); });
     var kf = D.narx_hol && D.narx_hol.kelgusi && D.narx_hol.kelgusi.foiz !== bf() ? D.narx_hol.kelgusi : null, kfs = kf ? kun(kf.vaqt) : '';   // foiz özgarişi rejalaştirilgan bölsa — sanasi bilan
