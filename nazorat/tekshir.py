@@ -482,6 +482,12 @@ try:
         for _e in _rm.tarjima_ozsinov(): x('hujjat roboti, tarjima tekshiruvi: ' + _e)
         if 'en' not in _rm.TILLAR: x("hujjat roboti: inglizcha matn (en) tillar ro'yxatidan tushib qolgan")
 except Exception as _e: x('hujjat roboti tarjima nazorati ishlamadi: ' + str(_e)[:120])
+# Saytda parol yo'q — «password» turidagi maydon bo'lmasin (30.12.2026): brauzer unga shu kompyuterda saqlangan qiymatni o'zi qo'yadi
+# (pasport maydonida boshqa odamning seriyasi chiqib qolgan edi). Yashirish kerak bo'lsa — text maydon va .hs-sir sinfi.
+for _f in _g.glob(os.path.join(ild, '*.js')) + _g.glob(os.path.join(ild, '*.html')):
+    if re.search(r'''type=["']password|\.type\s*=[^;\n]{0,60}['"]password['"]''', open(_f, encoding='utf-8').read()): x(os.path.basename(_f) + ': «password» turidagi maydon — brauzer boshqa odamning ma\'lumotini o\'zi to\'ldirib yuboradi')
+_kh = open(os.path.join(ild, 'kabinet-hisob.js'), encoding='utf-8').read()
+if 'function tozala()' not in _kh or 'prof.id !== men.id)) tozala()' not in _kh: x('kabinet: hisob almashganda oldingi odamning ma\'lumoti tozalanmayapti')
 # Tor telefon ekranida sahifa yonga siljimasin (29.12.2026): haqiqiy brauzerda 320, 360, 375 px
 import importlib.util as _iu
 _ts = _iu.spec_from_file_location('tor_ekran', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tor_ekran.py')); _te = _iu.module_from_spec(_ts); _ts.loader.exec_module(_te)
