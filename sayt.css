@@ -1493,6 +1493,10 @@ html[data-tema="tun"] .hs-rsk{background:rgba(255,255,255,.06)}
 .hy-ob-q { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; font-size: 14px; }
 .hy-ob-av { display: inline-flex; gap: 8px; align-items: center; cursor: pointer; }
 .hy-ob .tugma { margin: 0; }
+.hy-ob-tg button.tugma { border: 0; font-family: inherit; font-weight: 500; cursor: pointer; }
+.hy-xiz-b b::first-letter { text-transform: uppercase; } .hy-xiz-b b { display: inline-block; }
+.hy-ob .hy-xiz-t { min-width: 0; }
+@media (max-width: 560px) { .hy-ob { flex-wrap: nowrap; } .hy-xiz-b { max-width: 100%; } .hy-xiz-b b, .hy-ob .hy-narx { max-width: 100%; white-space: normal; overflow-wrap: anywhere; } }
 .hy-ob-tg .tugma { padding: 8px 20px; font-size: 15px; min-height: 0; }
 .hy-ob-son .tugma { width: 34px; height: 34px; padding: 0; min-height: 0; display: inline-grid; place-items: center; font-size: 18px; line-height: 1; }
 .hy-ob-q .tugma { padding: 6px 14px; font-size: 14px; min-height: 0; }

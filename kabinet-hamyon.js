@@ -17,7 +17,7 @@
   function kun(ms) { var d = new Date(ms); return ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.' + d.getFullYear(); }
   // tasdiq belgisi — katalogdagi bilan bir xil rasm (harf emas: klaviaturadan yozib bo'lmaydi)
   var GAL = '<svg class="th-gal" viewBox="0 0 24 24" aria-hidden="true"><path fill="#1D9BF0" d="M12 1.5l2.6 2 3.2-.4 1.2 3 3 1.2-.4 3.2 2 2.6-2 2.6.4 3.2-3 1.2-1.2 3-3.2-.4-2.6 2-2.6-2-3.2.4-1.2-3-3-1.2.4-3.2-2-2.6 2-2.6-.4-3.2 3-1.2 1.2-3 3.2.4z"/><path d="M7.5 12.3l3 3 6-6.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  var TUR = { yechish: ['Yechib olindi', 'Списано'], toldirish: ['Hamyon töldirildi', 'Пополнение'], bonus: ['THE HISOBCHI bonusi', 'Бонус THE HISOBCHI'], galochka: ['Tasdiq belgisi', 'Знак подтверждения'], thijara: ['THIjara obunasi', 'Подписка THIjara'], thtax: ['THTax obunasi', 'Подписка THTax'], qaytarish: ['Obuna puli qaytarildi', 'Возврат за подписку'], tuzatish: ['Tuzatiş', 'Корректировка'], ochish: ['Ariza oçiş', 'Открытие заявки'], qaytarish: ['Qaytarildi', 'Возврат'], otkazma: ['Ötkazma', 'Перевод'] };
+  var TUR = { hammasi: ['Töliq obuna', 'Полная подписка'], yechish: ['Yechib olindi', 'Списано'], toldirish: ['Hamyon töldirildi', 'Пополнение'], bonus: ['THE HISOBCHI bonusi', 'Бонус THE HISOBCHI'], galochka: ['Tasdiq belgisi', 'Знак подтверждения'], thijara: ['THIjara obunasi', 'Подписка THIjara'], thtax: ['THTax obunasi', 'Подписка THTax'], qaytarish: ['Obuna puli qaytarildi', 'Возврат за подписку'], tuzatish: ['Tuzatiş', 'Корректировка'], ochish: ['Ariza oçiş', 'Открытие заявки'], qaytarish: ['Qaytarildi', 'Возврат'], otkazma: ['Ötkazma', 'Перевод'] };
 
   // avatar ostidagi balans uçun (kabinet-hisob.js): faqat raqamlar, sayt egasiga — yöq
   function xabarla() { var d = D && !D.egasi ? { asosiy: D.asosiy || 0, bonus: D.bonus || 0 } : null; window.thHamyonBal = d; try { document.dispatchEvent(new CustomEvent('th-hamyon', { detail: d })); } catch (e) {} }
@@ -35,27 +35,38 @@
   // Pullik xizmatlar (Bratan, 2026-12-18): hammasi bir joyda — nomi, narxi, nima uçunligi va yoqiş/öçiriş. Hech narsa mutaxassis özi yoqmaguncha yechilmaydi.
   // Obunalar (Bratan, 2026-12-20): har bir pullik xizmat bitta kartada — nima beradi, narxi, holati; muddatidan oldin uzaytiriş (1/3/6/12 oy, uzoq muddatga çegirma),
   // bepul çegaraga yetmasdan qöşimça joy oliş, avto-uzaytiriş va bekor qiliş (işlatilmagan töliq oylar puli hamyonga qaytadi). Pul faqat foydalanuvçi tasdiqlaganda yechiladi.
-  var NOM = { galochka: ['Tasdiq belgisi', 'Знак подтверждения'], thijara: ['THIjara — qöşimça obyektlar', 'THIjara — дополнительные объекты'], thtax: ['THTax — qöşimça korxonalar', 'THTax — дополнительные организации'] };
-  var NIMA = { galochka: ['«Xizmatlar» bölimida nomingiz yonida tasdiq belgisi, röyxatda boşqalardan yuqorida turasiz, e’loningiz 30 kunda yaşirinmaydi.', 'Знак рядом с названием в разделе «Услуги», вы выше других в списке, объявление не скрывается через 30 дней.'],
+  var NOM = { hammasi: ['Töliq obuna', 'Полная подписка'], galochka: ['Tasdiq belgisi', 'Знак подтверждения'], thijara: ['THIjara — qöşimça obyektlar', 'THIjara — дополнительные объекты'], thtax: ['THTax — qöşimça korxonalar', 'THTax — дополнительные организации'] };
+  var NIMA = { hammasi: ['Hammasi bitta obunada: THIjara obyektlari çeklovsiz va tasdiq belgisi. THTax oçilganda u ham kiradi.', 'Всё в одной подписке: объекты THIjara без ограничений и знак подтверждения. Когда откроется THTax, он тоже войдёт.'],
+    galochka: ['«Xizmatlar» bölimida nomingiz yonida tasdiq belgisi, röyxatda boşqalardan yuqorida turasiz, e’loningiz 30 kunda yaşirinmaydi.', 'Знак рядом с названием в разделе «Услуги», вы выше других в списке, объявление не скрывается через 30 дней.'],
     thijara: ['Bepul tarifdan ortiq obyektlar uçun joy. Obyekt boşiga oyiga.', 'Места для объектов сверх бесплатного тарифа. Цена за объект в месяц.'], thtax: ['Bepul korxonalardan ortiqlari uçun joy. Korxona boşiga oyiga.', 'Места для организаций сверх бесплатных. Цена за организацию в месяц.'] };
   var BIRLIK = { thijara: ['obyekt', 'объект'], thtax: ['korxona', 'организация'] };
   function ru() { return til() === 'ru'; }
   function T(uz, r) { return ru() ? r : uz; }
   function sanaS(t) { return t ? kun(t * 1000) : ''; }
   function narxHis(o, son, oy) { var c = (OB.chegirma || {})[oy] || 0; return Math.round(o.birlik * son * oy * (100 - c) / 100); }
+  function yz(e, uz, r) { e.setAttribute('data-uz', uz); e.setAttribute('data-ru', r); e.textContent = T(uz, r); }   // til almaşsa ham ögiriladi
+  function ol(k) { return (OB.obunalar || []).filter(function (x) { return x.k === k; })[0]; }
   function karta(w, o) {
-    var t0 = TAN[o.k] || (TAN[o.k] = { oy: 1, son: o.k === 'galochka' ? 1 : Math.max(1, o.son || Math.max(1, (o.ishlatildi || 0) - (o.bepul || 0))) });
+    var yakka = o.k === 'galochka' || o.k === 'hammasi';   // joylar soni yöq obunalar
+    var t0 = TAN[o.k] || (TAN[o.k] = { oy: 1, son: yakka ? 1 : Math.max(1, o.son || Math.max(1, (o.ishlatildi || 0) - (o.bepul || 0))) });
     var r = el('div', 'hy-xiz hy-ob' + (o.faol ? ' hy-on' : '')), ik = el('span', 'hy-gal-ik');
-    if (o.k === 'galochka') ik.innerHTML = GAL; else { var lg = { thijara: 'THIjara', thtax: 'THTax', thoffice: 'THOffice' }[o.k]; if (lg) { var im = document.createElement('img'); im.src = '/belgi/' + lg + '.svg'; im.alt = ''; im.className = 'hy-ik-img'; ik.appendChild(im); } }   // dastur öz logotipi bilan (2026-12-23: ▦/▤ örniga)
+    if (o.k === 'galochka') ik.innerHTML = GAL; else if (o.k === 'hammasi') { var ih = document.createElement('img'); ih.src = '/favicon-192.png'; ih.alt = ''; ih.className = 'hy-ik-img'; ik.appendChild(ih); } else { var lg = { thijara: 'THIjara', thtax: 'THTax', thoffice: 'THOffice' }[o.k]; if (lg) { var im = document.createElement('img'); im.src = '/belgi/' + lg + '.svg'; im.alt = ''; im.className = 'hy-ik-img'; ik.appendChild(im); } }   // dastur öz logotipi bilan (2026-12-23: ▦/▤ örniga)
     r.appendChild(ik);
     var t = el('div', 'hy-xiz-t');
     var b1 = el('div', 'hy-xiz-b'); b1.appendChild(el('b', '', NOM[o.k][0], NOM[o.k][1]));
-    b1.appendChild(el('span', 'hy-narx', som(o.birlik) + ' söm / ' + (o.k === 'galochka' ? 'oy' : BIRLIK[o.k][0] + ' / oy'), som(o.birlik) + ' сум / ' + (o.k === 'galochka' ? 'мес.' : BIRLIK[o.k][1] + ' / мес.'))); t.appendChild(b1);
+    b1.appendChild(el('span', 'hy-narx', som(o.birlik) + ' söm / ' + (yakka ? 'oy' : BIRLIK[o.k][0] + ' / oy'), som(o.birlik) + ' сум / ' + (yakka ? 'мес.' : BIRLIK[o.k][1] + ' / мес.'))); t.appendChild(b1);
     t.appendChild(el('span', 'hy-xiz-n', NIMA[o.k][0], NIMA[o.k][1]));
+    if (o.toliqda) { t.appendChild(el('span', 'hy-xiz-h', 'Töliq obunaga kiradi — alohida tölaş şart emas.', 'Входит в полную подписку — отдельно платить не нужно.')); r.appendChild(t); w.appendChild(r); return; }
+    if (o.k === 'hammasi') {
+      var gb = ol('galochka'), tb = ol('thijara');
+      if (!o.faol && gb && tb && tb.birlik) { var nq = Math.ceil((o.birlik - gb.birlik) / tb.birlik); t.appendChild(el('span', 'hy-xiz-n', 'Belgi va ' + nq + ' tadan ortiq qöşimça obyekt kerak bölsa, alohida olgandan arzon.', 'Выгоднее, чем по отдельности, если нужны знак и больше ' + nq + ' дополнительных объектов.')); }
+      if (!o.tek) t.appendChild(el('span', '', 'Belgi YaTT yoki MÇJ guvohnomasi tekşirilgandan keyin yonadi. Qolgan hammasi darhol işlaydi.', 'Знак включится после проверки свидетельства ИП или ООО. Остальное работает сразу.'));
+      if (!o.faol && (OB.obunalar || []).some(function (x) { return x.k !== 'hammasi' && x.faol; })) t.appendChild(el('span', '', 'Alohida obunalaringizning qolgan kunlari puli hamyonga qaytadi.', 'Остаток отдельных подписок вернётся в кошелёк по дням.'));
+    }
     // holat
     var hol;
-    if (o.k !== 'galochka' && o.ishlatildi != null) t.appendChild(el('span', 'hy-xiz-h', 'Hozir ' + o.ishlatildi + ' ta ' + BIRLIK[o.k][0] + '. Bepul tarifda — ' + o.bepul + ' ta' + (o.son ? ', obuna bilan yana ' + o.son + ' ta' : '') + '.', 'Сейчас: ' + o.ishlatildi + '. Бесплатно — ' + o.bepul + (o.son ? ', по подписке ещё ' + o.son : '') + '.'));
-    if (o.faol) hol = [sanaS(o.gacha) + ' gaça tölangan' + (o.k !== 'galochka' ? ' (' + o.son + ' ta joy)' : '') + '. ' + (o.avto ? 'Keyin avtomatik 1 oyga uzayadi.' : 'Keyin uzaytirilmaydi — pul yechilmaydi.'), 'Оплачено до ' + sanaS(o.gacha) + (o.k !== 'galochka' ? ' (' + o.son + ' мест)' : '') + '. ' + (o.avto ? 'Затем продлится на 1 месяц автоматически.' : 'Дальше не продлевается — деньги не спишутся.')];
+    if (!yakka && o.ishlatildi != null) t.appendChild(el('span', 'hy-xiz-h', 'Hozir ' + o.ishlatildi + ' ta ' + BIRLIK[o.k][0] + '. Bepul tarifda — ' + o.bepul + ' ta' + (o.son ? ', obuna bilan yana ' + o.son + ' ta' : '') + '.', 'Сейчас: ' + o.ishlatildi + '. Бесплатно — ' + o.bepul + (o.son ? ', по подписке ещё ' + o.son : '') + '.'));
+    if (o.faol) hol = [sanaS(o.gacha) + ' gaça tölangan' + (!yakka ? ' (' + o.son + ' ta joy)' : '') + '. ' + (o.avto ? 'Keyin avtomatik 1 oyga uzayadi.' : 'Keyin uzaytirilmaydi — pul yechilmaydi.'), 'Оплачено до ' + sanaS(o.gacha) + (!yakka ? ' (' + o.son + ' мест)' : '') + '. ' + (o.avto ? 'Затем продлится на 1 месяц автоматически.' : 'Дальше не продлевается — деньги не спишутся.')];
     else hol = ['Faol emas.', 'Не активна.'];
     t.appendChild(el('span', 'hy-xiz-h', hol[0], hol[1]));
     if (o.k === 'galochka' && !o.tek) {
@@ -65,7 +76,7 @@
     }
     // tanlov: son (joylar) va muddat
     var tq = el('div', 'hy-ob-t');
-    if (o.k !== 'galochka') {
+    if (!yakka) {
       var sl = el('label', 'hy-ob-son'); sl.appendChild(el('span', '', o.faol ? 'Joylar soni:' : 'Nechta joy:', o.faol ? 'Количество мест:' : 'Сколько мест:'));
       var mn = el('button', 'tugma kich', '−'), si = document.createElement('input'), pl = el('button', 'tugma kich', '+'); mn.type = pl.type = 'button';
       si.type = 'number'; si.min = o.faol ? o.son : 1; si.max = 1000; si.value = Math.max(t0.son, o.faol ? o.son : 1); si.inputMode = 'numeric';
@@ -76,7 +87,7 @@
       t0.son = Number(si.value);
     }
     var ml = el('div', 'hy-ob-oy'); ml.setAttribute('role', 'radiogroup'); ml.setAttribute('aria-label', T('Muddat', 'Срок'));
-    var OYLAR = o.faol && o.k !== 'galochka' ? [0, 1, 3, 6, 12] : [1, 3, 6, 12];
+    var OYLAR = o.faol && !yakka ? [0, 1, 3, 6, 12] : [1, 3, 6, 12];
     var nt = el('div', 'hy-ob-n');
     function yangi() {
       ml.textContent = '';
@@ -88,11 +99,11 @@
       });
       if (t0.oy === 0 && t0.son <= o.son) t0.oy = 1;
       // summa: yangi muddat + (faol bölsa) qöşilgan joylar qolgan kunlarga
-      var summa = t0.oy ? narxHis(o, o.k === 'galochka' ? 1 : t0.son, t0.oy) : 0, hz = Date.now() / 1000;
-      if (o.faol && o.k !== 'galochka' && t0.son > o.son) summa += Math.round(o.birlik * (t0.son - o.son) * Math.max(0, o.gacha - hz) / (30 * 86400));
+      var summa = t0.oy ? narxHis(o, yakka ? 1 : t0.son, t0.oy) : 0, hz = Date.now() / 1000;
+      if (o.faol && !yakka && t0.son > o.son) summa += Math.round(o.birlik * (t0.son - o.son) * Math.max(0, o.gacha - hz) / (30 * 86400));
       var dan = o.faol ? o.gacha : hz, gacha = t0.oy ? dan + t0.oy * 30 * 86400 : o.gacha;
-      nt.textContent = T('Jami: ' + som(summa) + ' söm · ' + sanaS(gacha) + ' gaça', 'Итого: ' + som(summa) + ' сум · до ' + sanaS(gacha));
-      sb.textContent = o.faol ? (t0.oy ? T('Uzaytiriş', 'Продлить') : T('Joy qöşiş', 'Добавить места')) : T('Sotib oliş', 'Купить');
+      yz(nt, 'Jami: ' + som(summa) + ' söm · ' + sanaS(gacha) + ' gaça', 'Итого: ' + som(summa) + ' сум · до ' + sanaS(gacha));
+      if (o.faol && t0.oy) yz(sb, 'Uzaytiriş', 'Продлить'); else if (o.faol) yz(sb, 'Joy qöşiş', 'Добавить места'); else yz(sb, 'Sotib oliş', 'Купить');
       sb._summa = summa; sb._gacha = gacha;
     }
     tq.appendChild(ml); t.appendChild(tq);
@@ -105,7 +116,7 @@
       band = true; sb.disabled = true;
       sor('/hisob/obuna/sotib', { k: o.k, oy: t0.oy, son: t0.son }).then(function (j) {
         band = false;
-        if (j._kod === 200) { window.alert(T('Tayyor: ' + som(j.summa) + ' söm yechildi. ' + sanaS(j.gacha) + ' gaça amal qiladi.', 'Готово: списано ' + som(j.summa) + ' сум. Действует до ' + sanaS(j.gacha) + '.')); TAN[o.k] = null; }
+        if (j._kod === 200) { window.alert(T('Tayyor: ' + som(j.summa) + ' söm yechildi. ' + sanaS(j.gacha) + ' gaça amal qiladi.' + (j.qaytdi ? ' Alohida obunalardan ' + som(j.qaytdi) + ' söm qaytdi.' : ''), 'Готово: списано ' + som(j.summa) + ' сум. Действует до ' + sanaS(j.gacha) + '.' + (j.qaytdi ? ' За отдельные подписки возвращено ' + som(j.qaytdi) + ' сум.' : ''))); TAN[o.k] = null; }
         else window.alert(j.xato === 'pul' ? T('Hamyonda mablağ yetarli emas.', 'Недостаточно средств.') : T('Bajarib bölmadi. Qayta urinib köring.', 'Не удалось. Попробуйте ещё раз.'));
         yukla();
       }).catch(function () { band = false; sb.disabled = false; });
@@ -133,7 +144,8 @@
     if (!OB) { w.appendChild(el('p', 'hs-bos', 'Obunalar yuklanmadi — sahifani yangilang.', 'Подписки не загрузились — обновите страницу.')); q.appendChild(w); return; }
     (OB.obunalar || []).forEach(function (o) { if (o.k === 'thtax' && !o.ochiq) return; if (o.k === 'galochka' && D.holat === 'qoralama' && !o.faol) return; karta(w, o); });
     var kf = D.narx_hol && D.narx_hol.kelgusi && D.narx_hol.kelgusi.foiz !== bf() ? D.narx_hol.kelgusi : null, kfs = kf ? kun(kf.vaqt) : '';   // foiz özgarişi rejalaştirilgan bölsa — sanasi bilan
-    w.appendChild(el('p', 'hy-izoh', 'Narxlar BHMga bog‘liq (tasdiq belgisi — ' + bf() + '%' + (kf ? ', ' + kfs + ' dan ' + kf.foiz + '%' : '') + '; THIjara obyekti — 5%, THTax korxonasi — 25%). Narx özgarsa, tölangan muddat narxi özgarmaydi.', 'Цены привязаны к БРВ (знак — ' + bf() + '%' + (kf ? ', с ' + kfs + ' — ' + kf.foiz + '%' : '') + '; объект THIjara — 5%, организация THTax — 25%). При изменении цены оплаченный срок не меняется.'));
+    var fz = function (k) { var x = ol(k); return x && x.foiz || 0; };
+    w.appendChild(el('p', 'hy-izoh', 'Narxlar BHMga boğliq: töliq obuna — ' + fz('hammasi') + '%, tasdiq belgisi — ' + bf() + '%' + (kf ? ', ' + kfs + ' dan ' + kf.foiz + '%' : '') + ', THIjara obyekti — ' + fz('thijara') + '%, THTax korxonasi — ' + fz('thtax') + '%. Narx özgarsa, tölangan muddat narxi özgarmaydi.', 'Цены привязаны к БРВ: полная подписка — ' + fz('hammasi') + '%, знак — ' + bf() + '%' + (kf ? ', с ' + kfs + ' — ' + kf.foiz + '%' : '') + ', объект THIjara — ' + fz('thijara') + '%, организация THTax — ' + fz('thtax') + '%. При изменении цены оплаченный срок не меняется.'));
     w.appendChild(el('p', 'hy-izoh', 'Boşqa hamma narsa bepul: e’lon joylaştiriş va uzaytiriş, mijozlar bilan yozişiş, soliq kalendari, kalkulyatorlar, THOffice, THIjara (5 tagaça obyekt).', 'Всё остальное бесплатно: размещение и продление объявления, переписка с клиентами, налоговый календарь, калькуляторы, THOffice, THIjara (до 5 объектов).'));
     q.appendChild(w);
   }

@@ -488,6 +488,14 @@ for _f in _g.glob(os.path.join(ild, '*.js')) + _g.glob(os.path.join(ild, '*.html
     if re.search(r'''type=["']password|\.type\s*=[^;\n]{0,60}['"]password['"]''', open(_f, encoding='utf-8').read()): x(os.path.basename(_f) + ': «password» turidagi maydon — brauzer boshqa odamning ma\'lumotini o\'zi to\'ldirib yuboradi')
 _kh = open(os.path.join(ild, 'kabinet-hisob.js'), encoding='utf-8').read()
 if 'function tozala()' not in _kh or 'prof.id !== men.id)) tozala()' not in _kh: x('kabinet: hisob almashganda oldingi odamning ma\'lumoti tozalanmayapti')
+# Pullik xizmat narxi hamma joyda bir xil bo'lsin (30.12.2026): oferta, THTax sahifasi va THAI bazasi
+try:
+    _of = open(os.path.join(ild, 'hamkor-oferta.html'), encoding='utf-8').read(); _tx = open(os.path.join(ild, 'thtax.html'), encoding='utf-8').read(); _bl = open(os.path.join(ild, 'ai', 'bilim-yn.json'), encoding='utf-8').read()
+    _a = re.search(r'THTax korxonasi uçun (\d+) foizi', _of).group(1); _b = re.search(r'BHMning (\d+) foizi', _tx).group(1); _c = set(re.findall(r'THTax korxonasi uçun (\d+) foizi', _bl))
+    if _a != _b or _c != {_a}: x('THTax narxi har xil: oferta %s%%, sahifa %s%%, THAI %s' % (_a, _b, sorted(_c)))
+    _y = re.search(r'5, 10 va (\d+) foiz', _of).group(1)
+    if _y != re.search(r'5, 10 va (\d+) foiz', _tx).group(1): x('yillik chegirma ofertada va THTax sahifasida har xil')
+except Exception as _e: x('narxlar nazorati ishlamadi: ' + str(_e)[:120])
 # Tor telefon ekranida sahifa yonga siljimasin (29.12.2026): haqiqiy brauzerda 320, 360, 375 px
 import importlib.util as _iu
 _ts = _iu.spec_from_file_location('tor_ekran', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tor_ekran.py')); _te = _iu.module_from_spec(_ts); _ts.loader.exec_module(_te)

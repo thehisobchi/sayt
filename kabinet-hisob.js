@@ -91,6 +91,7 @@
   function tarifEl(x) {
     var t = x.tarif || {}, w = el('div', 'hs-tf');
     if (t.vip) { w.appendChild(vipBelgi()); w.appendChild(el('span', 'hs-tf-s', 'Çeklanmagan', 'Без ограничений')); return w; }
+    if (t.toliq) { w.appendChild(el('span', 'hs-tf-b', 'TÖLIQ OBUNA', 'ПОЛНАЯ ПОДПИСКА')); w.appendChild(el('span', 'hs-tf-s', 'Çeklovsiz', 'Без ограничений')); return w; }
     w.appendChild(el('span', 'hs-tf-b', 'BEPUL', 'БЕСПЛАТНО'));
     if (t.limit > 1 && t.ishlatildi != null) {
       var f = t.ishlatildi / t.limit, o = el('span', 'hs-tf-o'), i = document.createElement('i'); i.style.width = Math.min(100, Math.round(f * 100)) + '%'; o.appendChild(i); w.appendChild(o);
