@@ -112,7 +112,7 @@
     if (ks) t.appendChild(el('div', 'kq-tur', ks, ksr));
     bo.appendChild(av); bo.appendChild(t); a.appendChild(bo);
     if (x.tavsif) a.appendChild(matnEl('kq-tv', x.tavsif, x.tavsif_ru, x.tavsif_en)); a.appendChild(narxEl(x.narx));   // yo'nalishlar ro'yxati kartada ko'rsatilmaydi (Bratan, 2026-12-14): mijoz allaqachon shu yo'nalish sahifasida
-    var tg = el('div', 'kq-tug'); if (/^https:\/\/t\.me\//.test(x.tg || '')) tg.appendChild(tgTugma(x.tg)); if (x.tel && x.id) tg.appendChild(telTugma(x.id)); if (!tg.firstChild) tg.appendChild(el('span', 'kq-tez', 'Boğlaniş tez orada qöşiladi', 'Связь скоро появится')); a.appendChild(tg);   // hamkorning Telegrami yöq bölsa — bizning aloqa botimizga EMAS
+    var tg = el('div', 'kq-tug'); if (/^https:\/\/t\.me\//.test(x.tg || '')) tg.appendChild(tgTugma(x.tg)); if (x.tel && x.id) tg.appendChild(telTugma(x.id)); a.appendChild(tg);   // server har bir e'longa yozish havolasini beradi: bot ulanmagan bo'lsa ham mijoz kirib kutadi, mutaxassis chaqiriladi (hamkorbot.js)
     if (x.id && API) a.appendChild(shikoyat(x.id));
     if (top) a.appendChild(el('span', 'rek', 'Reklama', 'Реклама')); return a;
   }

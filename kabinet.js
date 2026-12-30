@@ -147,7 +147,7 @@
       d.appendChild(el('span', '', '✓ Mijozlar sizga @TheHisobchiHamkorBot orqali yozadi. Javob beriş uçun mijoz xabariga «Ответить» qilib yozing.', '✓ Клиенты пишут вам через @TheHisobchiHamkorBot. Чтобы ответить, нажмите «Ответить» на сообщении клиента.'));
       return d;
     }
-    d.appendChild(el('span', '', 'Mijozlar sizga yoza olişi uçun @TheHisobchiHamkorBot botini ulang.', 'Подключите бот @TheHisobchiHamkorBot, чтобы клиенты могли вам писать.'));
+    d.appendChild(el('span', '', 'Mijozlar xabari sizga hali yetmaydi. @TheHisobchiHamkorBot botini ulang — bir marta bosiş kifoya.', 'Сообщения клиентов до вас пока не доходят. Подключите бот @TheHisobchiHamkorBot — достаточно одного нажатия.'));
     var b = el('button', 'tugma asosiy kich-t', 'Botni ulaş', 'Подключить бот'); b.type = 'button';
     b.addEventListener('click', function () {
       var tgw = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData ? window.Telegram.WebApp : null;
