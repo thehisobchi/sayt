@@ -596,9 +596,12 @@ main .bs-b + .bs-b:not(.bs-oq) { border-top: 0; }
 .bs-biz .bs-lid { font-size: 19px; max-width: 760px; margin: 0 0 14px; } .bs-biz > p { max-width: 760px; }
 /* Egalik imzosi (2026-12-30): WEFB logotipi va bitta aniq gap — bosiladigan narsaga öxşamaydi */
 .bs-ega { max-width: 760px; margin: 40px 0 0; display: flex; justify-content: center; }
-.bs-ega-q { box-sizing: border-box; width: 300px; max-width: 100%; padding: 38px 32px 40px; border-radius: 22px; background: #14150C; display: flex; flex-direction: column; align-items: center; }
-.bs-ega .bs-th { width: 168px; height: 72px; display: block; } .bs-ch { width: 168px; height: 1px; margin: 24px 0 18px; background: rgba(229,176,73,.45); } .bs-from { font-size: 15px; line-height: 1; letter-spacing: .02em; color: #C9C5AE; } .bs-ega img { width: 150px; height: 38px; margin-top: 12px; display: block; }
+.bs-ega-q { box-sizing: border-box; max-width: 100%; padding: 36px 44px; border-radius: 22px; background: #14150C; display: flex; align-items: center; justify-content: center; }
+.bs-ega .bs-th { width: 160px; height: 68px; flex: none; display: block; } .bs-ch { width: 1px; height: 68px; flex: none; margin: 0 32px; background: rgba(229,176,73,.45); } .bs-w { display: flex; flex-direction: column; align-items: center; flex: none; } .bs-from { font-size: 15px; line-height: 1; letter-spacing: .02em; color: #C9C5AE; } .bs-ega img { width: 160px; height: 41px; margin-top: 12px; display: block; }
 html[data-tema="tun"] .bs-ega-q { background: #1F2016; box-shadow: 0 0 0 1px #34362A; }
+@media (max-width: 600px) { .bs-ega-q { width: 100%; padding: 30px 12px; } .bs-ega .bs-th { width: 108px; height: 46px; } .bs-ch { height: 50px; margin: 0 clamp(12px, 5vw, 22px); } .bs-ega img { width: 108px; height: 27px; margin-top: 9px; } .bs-from { font-size: 13.5px; } }
+@media (max-width: 350px) { .bs-ega .bs-th { width: 94px; height: 40px; } .bs-ega img { width: 94px; height: 24px; } .bs-ch { height: 44px; } }
+.bs-ishlar.bs-rahbar { max-width: 760px; margin-top: 28px; text-align: center; } .bs-rahbar .bs-ish { align-items: center; }
 .bs-biz .bs-sar { margin-top: 40px; }
 .bs-aloqa { display: flex; flex-wrap: wrap; gap: 12px; } .bs-aloqa a { display: inline-flex; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 14px; background: #fff; border: 1px solid var(--ch); text-decoration: none; } .bs-aloqa svg { width: 20px; height: 20px; color: var(--z); }
 @media (max-width: 900px) { .bs-ishlar { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
