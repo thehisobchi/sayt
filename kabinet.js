@@ -226,7 +226,19 @@
     }
     // saqlangan matnning avtomatik tarjimasi (server tarjima qiladi; matn o'zgarsa yashiriladi)
     var TJ = men.tarjima || {};
-    function tarjKor(tj, asl) { if (!tj || !asl) return null; var ru = /[\u0400-\u04FF]/.test(asl), t = ru ? tj.uz : tj.ru; if (!t || t === asl) return null; return el('small', 'tarj', (ru ? 'Özbekça tarjimasi: ' : 'Rusça tarjimasi: ') + t, (ru ? 'Перевод на узбекский: ' : 'Перевод на русский: ') + t); }
+    // til serverda matnning o'zidan aniqlanadi (tj.til: uz, oz — kirill o'zbekcha, ru, rl — lotin harfli ruscha, en); odam yozganidan boshqa hamma tildagisi ko'rsatiladi
+    function tarjKor(tj, asl) {
+      if (!tj || !asl) return null;
+      var t = tj.til || (/[\u0400-\u04FF]/.test(asl) ? 'ru' : 'uz'), q = el('small', 'tarj'), n = 0; q.style.fontWeight = '400';
+      [['uz', 'Özbekça', 'На узбекском'], ['ru', 'Rusça', 'На русском'], ['en', 'Inglizça', 'На английском']].forEach(function (x) {
+        var m = tj[x[0]]; if (x[0] === 'uz' && m && document.documentElement.lang === 'uz-Cyrl' && window.thKir) m = window.thKir(m);   // kirill rejimida o'zbekchasi ham kirillda
+        if (!m || t === x[0] || m === asl) return;
+        if (tj.chala && (x[0] === 'ru') !== /[\u0400-\u04FF]/.test(tj[x[0]])) return;   // hali tarjima bo'lmagan matn tarjima deb ko'rsatilmaydi
+        var d = el('span', 'tarj-q'); d.style.display = 'block'; if (n) d.style.marginTop = '5px'; d.appendChild(el('b', '', x[1], x[2])); d.appendChild(document.createTextNode(': ')); var s = el('span', '', m); s.setAttribute('data-asl', ''); s.lang = x[0]; s.style.fontWeight = '400'; d.appendChild(s); q.appendChild(d); n++;
+      });
+      if (tj.chala) { var tq = el('span', 'tarj-q', 'Tarjima hali tayyor emas. Sayt uni bir necha soat içida özi tayyorlaydi.', 'Перевод ещё не готов. Сайт подготовит его сам в течение нескольких часов.'); tq.style.display = 'block'; q.appendChild(tq); n++; }
+      return n ? q : null;
+    }
     function tarjUla(w, ta, tj) { var asl = ta.value, k = tarjKor(tj, asl); if (!k) return; w.appendChild(k); ta.addEventListener('input', function () { k.style.display = ta.value === asl ? '' : 'none'; }); }
     var q2 = el('div', 'qut'); q2.appendChild(el('h2', '', 'Ma’lumotlarim', 'Мои данные')); var m = el('div', 'may');
     m.appendChild(maydon('Nomi', 'Название', 'nom'));
@@ -247,7 +259,7 @@
       iz.textContent = ''; var tan = Object.keys(Y).filter(function (k) { return men.xizmatlar.indexOf(k) >= 0; });
       if (!tan.length) return;
       iz.appendChild(el('h3', '', 'Har bir xizmat uçun izoh va narx', 'Описание и цена для каждой услуги'));
-      iz.appendChild(el('p', 'eslat', 'Bu izoh va narx mijozga faqat şu xizmat sahifasida körinadi. Izohni böş qoldirsangiz, umumiy tavsif çiqadi; narxni böş qoldirsangiz, «Narx kelişuv asosida» deb yoziladi. Özbekça yoki rusça yozing: saqlaganingizda ikkinçi tilga avtomatik tarjima qilinadi.', 'Это описание и цену клиент увидит только на странице этой услуги. Если описание пустое, покажется общее; если цена пустая, будет «Цена по договорённости». Пишите на узбекском или русском: при сохранении текст автоматически переводится на второй язык.'));
+      iz.appendChild(el('p', 'eslat', 'Bu izoh va narx mijozga faqat şu xizmat sahifasida körinadi. Izohni böş qoldirsangiz, umumiy tavsif çiqadi; narxni böş qoldirsangiz, «Narx kelişuv asosida» deb yoziladi. Qaysi til va yozuvda qulay bölsa, şunda yozing: saqlaganingizda sayt matnni qolgan tillarga özi tarjima qiladi.', 'Это описание и цену клиент увидит только на странице этой услуги. Если описание пустое, покажется общее; если цена пустая, будет «Цена по договорённости». Пишите на любом удобном языке и любыми буквами: при сохранении сайт сам переведёт текст на остальные языки.'));
       tan.forEach(function (k) {
         var w = el('label', 'keng'); w.appendChild(el('span', '', Y[k].nom, Y[k].nom_ru));
         var t = document.createElement('textarea'); t.maxLength = 160; t.rows = 2; t.value = men.izohlar[k] || ''; t.placeholder = men.tavsif || (til() === 'ru' ? 'Общее описание' : 'Umumiy tavsif');

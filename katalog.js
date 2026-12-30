@@ -97,13 +97,15 @@
   // tasdiq belgisi: rasm (harf emas — nomga yozib bo'lmaydi), faqat server bergan «gal» bilan chiqadi
   var GAL_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1D9BF0" d="M12 1.5l2.6 2 3.2-.4 1.2 3 3 1.2-.4 3.2 2 2.6-2 2.6.4 3.2-3 1.2-1.2 3-3.2-.4-2.6 2-2.6-2-3.2.4-1.2-3-3-1.2.4-3.2-2-2.6 2-2.6-.4-3.2 3-1.2 1.2-3 3.2.4z"/><path d="M7.5 12.3l3 3 6-6.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function galBelgi() { var b = document.createElement('span'); b.className = 'th-gal'; b.innerHTML = GAL_SVG; b.setAttribute('role', 'img'); var u = 'Hujjatlari THE HISOBCHI tomonidan tekşirilgan hamkor', r = 'Документы партнёра проверены THE HISOBCHI'; b.setAttribute('data-t-uz', u); b.setAttribute('data-t-ru', r); function yoz() { var y = document.documentElement.getAttribute('data-til'); b.title = til() === 'ru' ? r : (y === 'oz' && window.thKir ? window.thKir(u) : (y === 'uz' && window.thLat ? window.thLat(u) : u)); b.setAttribute('aria-label', b.title); } yoz(); b.addEventListener('mouseenter', yoz); b.addEventListener('focus', yoz); b.tabIndex = 0; return b; }
+  // mutaxassis yozgan matn: har tilda serverdagi o'z tarjimasi (inglizcha ham) — sayt lug'ati bilan bo'lak-bo'lak o'girilmaydi (2026-12-30)
+  function matnEl(cls, uz, ru, en) { var e = el('p', cls, uz, ru || uz); if (en) e.setAttribute('data-en', en); return e; }
   function karta(x, top) {
     var a = el('article', 'kq' + (top ? ' top' : '')), bo = el('div', 'kq-bosh'), av = el('div', 'kq-av', String(x.nom).charAt(0).toUpperCase()), t = el('div');
     av.style.background = rang(x.nom); var nm = el('div', 'kq-nm', x.nom); if (x.gal) nm.appendChild(galBelgi()); t.appendChild(nm);
     var ks = [x.tur && x.tur.replace(/\bMChJ\b/g, 'MÇJ'), x.shahar].filter(Boolean).join(' · '), ksr = [x.tur_ru || x.tur, x.shahar_ru || x.shahar].filter(Boolean).join(' · ');
     if (ks) t.appendChild(el('div', 'kq-tur', ks, ksr));
     bo.appendChild(av); bo.appendChild(t); a.appendChild(bo);
-    if (x.tavsif) a.appendChild(el('p', 'kq-tv', x.tavsif, x.tavsif_ru || x.tavsif)); a.appendChild(narxEl(x.narx));   // yo'nalishlar ro'yxati kartada ko'rsatilmaydi (Bratan, 2026-12-14): mijoz allaqachon shu yo'nalish sahifasida
+    if (x.tavsif) a.appendChild(matnEl('kq-tv', x.tavsif, x.tavsif_ru, x.tavsif_en)); a.appendChild(narxEl(x.narx));   // yo'nalishlar ro'yxati kartada ko'rsatilmaydi (Bratan, 2026-12-14): mijoz allaqachon shu yo'nalish sahifasida
     var tg = el('div', 'kq-tug'); if (/^https:\/\/t\.me\//.test(x.tg || '')) tg.appendChild(tgTugma(x.tg)); if (x.tel && x.id) tg.appendChild(telTugma(x.id)); if (!tg.firstChild) tg.appendChild(el('span', 'kq-tez', 'Boğlaniş tez orada qöşiladi', 'Связь скоро появится')); a.appendChild(tg);   // hamkorning Telegrami yöq bölsa — bizning aloqa botimizga EMAS
     if (x.id && API) a.appendChild(shikoyat(x.id));
     if (top) a.appendChild(el('span', 'rek', 'Reklama', 'Реклама')); return a;
@@ -114,7 +116,7 @@
     var en = el('div', 'kq-nm', 'THE HISOBCHI'); en.appendChild(galBelgi()); t.appendChild(en);   // platformaning o'z kartasi doim tasdiqlangan (Bratan, 2026-12-14)
     av.innerHTML = '<svg viewBox="0 0 256 256" aria-hidden="true"><g fill="#F3EFD9" transform="translate(128 128) scale(1.65) translate(-67.4 -55.1)"><rect x="18" y="15" width="58.9" height="10.8"/><rect x="37.5" y="15" width="13.5" height="69.4"/><rect x="55.3" y="27" width="13.2" height="68.2"/><rect x="103.6" y="24.2" width="13.2" height="71"/><rect x="55.3" y="52.8" width="61.5" height="11.8"/></g></svg>';
     bo.appendChild(av); bo.appendChild(t); a.appendChild(bo);
-    if (ega && ega.izoh) a.appendChild(el('p', 'kq-tv', ega.izoh, ega.izoh_ru || ega.izoh)); else if (tv) a.appendChild(el('p', 'kq-tv', tv, tvr)); a.appendChild(narxEl(ega && ega.narx));   // sayt egasi kabinetda shu xizmat uchun izoh yozgan bo'lsa — o'sha
+    if (ega && ega.izoh) a.appendChild(matnEl('kq-tv', ega.izoh, ega.izoh_ru, ega.izoh_en)); else if (tv) a.appendChild(el('p', 'kq-tv', tv, tvr)); a.appendChild(narxEl(ega && ega.narx));   // sayt egasi kabinetda shu xizmat uchun izoh yozgan bo'lsa — o'sha
     var tg = el('div', 'kq-tug'); tg.appendChild(tgTugma(TG)); a.appendChild(tg); return a;
   }
   function mos(x) { return (!tanlov.shahar || x.shahar === tanlov.shahar) && (!tanlov.tur || x.tur === tanlov.tur) && (!tanlov.tek || x.gal); }
