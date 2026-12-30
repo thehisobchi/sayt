@@ -99,6 +99,23 @@ if _nm and ('id="hn2-izla"' not in _nm or 'namuna-izla.js' not in _nm): x('hujja
 if '.hn2-r li[hidden]' not in open('sayt.css', encoding='utf-8').read(): x('sayt.css: qidiruvda yashirilgan namunalar ko\'rinib qoladi (li[hidden] qoidasi yo\'q)')
 if 'class="ff fk fk3' not in h: x('bosh sahifada yangi pastki qism (fk3) yo\'q')
 _css = open('sayt.css', encoding='utf-8').read()
+# mantiq qoidalari (Bratan, 30.12.2026): sahifa öziga özi zid bölmasin, tez eskiradigan gap bölmasin
+_T = {}
+for _il, _d, _ff in os.walk(ild):
+    if '.git' in _il.split(os.sep): continue
+    for _f in _ff:
+        if _f.endswith('.html'): _T[os.path.relpath(os.path.join(_il, _f), ild).replace(os.sep, '/')] = open(os.path.join(_il, _f), encoding='utf-8').read()
+for _n, _s in _T.items():
+    _b = _n.split('/')[-1]
+    if _b == 'office.html' and 'data-uz="Tez orada"' in _s: x(_n + ': dastur yuklab olinadi, lekin qismida «Tez orada» yozilgan')
+    if re.search(r'data-uz="[^"]*\d{4}-yil (?:yanvar|fevral|mart|aprel|may|iyun|iyul|avgust|sentabr|oktabr|noyabr|dekabr) holati', _s): x(_n + ': «… oy holati» yozuvi keyingi oyda eskiradi — sana har körsatkiçning yonida bölsin')
+    if re.search(r'-kalkulyator\.html$', _b) and '<a class="orqa" href="./">' in _s: x(_n + ': orqaga tugmasi boş sahifaga oborayapti — «Kalkulyator va namunalar»ga qaytişi kerak')
+    if 'Yangilari şu yerga' in _s or 'eski lotin, kirill' in _s: x(_n + ': eskirgan yoki ortiqça gap qaytgan')
+for _t in ('yn', 'ru'):   # THAI hali oçilmagan (noindex) bölimni tayyor xizmat deb aytmasin
+    _p = os.path.join(ild, 'ai', 'bilim-%s.json' % _t)
+    if os.path.exists(_p):
+        for _u in sorted({_z['url'] for _z in json.load(open(_p, encoding='utf-8'))['bolaklar']}):
+            if re.search(r'name="robots" content="[^"]*noindex', _T.get(_u, '')): x('THAI bazasida hali oçilmagan sahifa bor: ' + _u)
 # shior bitta (Bratan, 30.12.2026): eski shior qaytmasin; bosh sahifada shior ostida bo'limlar sanab o'tilmaydi — yangi yo'nalish qo'shilsa eskirib qoladi
 if 'es-tav' in h: x('bosh sahifada shior ostidagi sanab ötiş (es-tav) qaytib qolgan — bölimlar pastda turadi')
 for _il, _d, _ff in os.walk(ild):
