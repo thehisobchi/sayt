@@ -506,12 +506,10 @@ try:
     _y = re.search(r'5, 10 va (\d+) foiz', _of).group(1)
     if _y != re.search(r'5, 10 va (\d+) foiz', _tx).group(1): x('yillik chegirma ofertada va THTax sahifasida har xil')
 except Exception as _e: x('narxlar nazorati ishlamadi: ' + str(_e)[:120])
-# Footerda bo'limlar ro'yxati takrorlanmaydi (30.12.2026): bitta «Barça bölimlar» tugmasi, kartochkalar bosh sahifadan olinadi
-_bk = open(os.path.join(ild, 'index.html'), encoding='utf-8').read()
-if len(re.findall(r'<a class="es-k[^"]*" href="[^"]+"><span class="es-ik"><svg', _bk)) < 4: x('index.html: bo\'lim kartochkalari topilmadi — «Barça bölimlar» oynasi bo\'sh qoladi')
+# Footerda bo'limlar ro'yxati ham, «Barça bölimlar» tugmasi ham yo'q (31.12.2026): logotip yonida ijtimoiy tarmoqlar turadi
 for _f in _g.glob(os.path.join(ild, '*.html')) + [os.path.join(ild, _t, 'index.html') for _t in ('oz', 'ru', 'en')]:
     _s = open(_f, encoding='utf-8').read()
-    if 'class="fk3-g"' in _s and ('class="fk3-bt"' not in _s or re.search(r'<nav class="fk3-u"[^>]*><h2[^>]*data-ru="Разделы"', _s)): x(os.path.relpath(_f, ild) + ': footerda bo\'limlar ro\'yxati takror yoki «Barça bölimlar» tugmasi yo\'q')
+    if 'class="fk3-g"' in _s and ('class="fk3-bt"' in _s or not re.search(r'class="fk3-logo".*?</a>\s*<div class="ftar">', _s, re.S) or re.search(r'<nav class="fk3-u"[^>]*><h2[^>]*data-ru="Разделы"', _s)): x(os.path.relpath(_f, ild) + ': footerda bo\'limlar ro\'yxati takror, «Barça bölimlar» tugmasi qaytgan yoki tarmoqlar logotip yonida emas')
 # Tor telefon ekranida sahifa yonga siljimasin (29.12.2026): haqiqiy brauzerda 320, 360, 375 px
 import importlib.util as _iu
 # Til tengligi (30.12.2026): til almashganda kartochka bo'yi va sahifa tuzilishi o'zgarmasin
