@@ -238,6 +238,9 @@ OXSHASH = str.maketrans('АВСЕНІКМОРТХаеорсухі', 'ABCEHIKMOPT
 TEG = re.compile(r'</?([a-z0-9]+)\b[^>]*>', re.I)
 
 
+BOSH_TEG = re.compile(r'<(sup|sub|b|i|u)>\s*</\1>', re.I)   # ichi bo'sh teg: ko'rinishga ta'siri yo'q, tarjimada tushib qolsa xato emas
+
+
 def iz(s): import hashlib; return hashlib.sha1(s.encode('utf-8')).hexdigest()[:12]
 
 
@@ -293,6 +296,24 @@ OYLAR = 'January February March April May June July August September October Nov
 
 
 def raqamlar(s): return re.findall(r'\d+', re.sub(r'<[^>]+>', ' ', s))
+
+
+# Qo'lda tekshirib o'girilgan bandlar (31.12.2026): AI qayta-qayta yiqilgan yakka bandlar butun kodeksni ushlab turmasin. Fayl: [[manba bandi, tarjimasi], ..]
+try: QOLDA = {a: t for a, t in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tarjima_qol.json'), encoding='utf-8'))}
+except Exception: QOLDA = {}
+TEKSHIR_NUSXA = '2'          # tekshiruv yumshatilsa yoki aniqlashsa oshiriladi: o'tmagan hujjatlar 2 kun kutmay qayta uriniladi
+TASHKILOT = {'АО': 'JSC', 'ООО': 'LLC', 'АКБ': 'JSCB', 'СП': 'JV', 'ЧП': 'PE', 'ГУП': 'SUE', 'СП ООО': 'JV LLC', 'ИП ООО': 'FE LLC', '': ''}
+NOMLAR = re.compile(r'^(%s)\s*([«"“]+)\s*([^«»"“”А-Яа-яЁёЎўҚқҒғҲҳ<>]{2,80}?)\s*[»"”]+$' % '|'.join(sorted(TASHKILOT, key=len, reverse=True)))
+
+
+def nom_ogir(b):
+    """Faqat korxona nomidan iborat band («ООО «Buxoro shahar sharobsavdo»»): AI siz, aniq qoida bilan. Nom o'z yozuvida qoladi."""
+    m = NOMLAR.match(b.strip())
+    if not m or (not m.group(1) and any(w.lower() in UZ_SOZ for w in sozlar(m.group(3)))): return None
+    return (TASHKILOT[m.group(1)] + ' ' if m.group(1) else '') + '“' + m.group(3) + '”'
+
+
+def tayyor_tarjima(b): return QOLDA.get(b) or nom_ogir(b)
 
 
 # Matn haqiqatan inglizchami: model ba'zan o'zbekcha (lotin) bandni o'girmay, o'zini qaytaradi — kirill tekshiruvi buni ko'rmaydi (28.12.2026: Suv kodeksi).
@@ -352,9 +373,9 @@ def atama_tuzat(asl, tr):
 
 
 RSON = [(re.compile(r'(?<![а-яё])(?:%s)(?![а-яё])' % k, re.I), re.compile(v, re.I)) for k, v in (
-    ('дв(?:а|е|ух|ум|умя)', r'\btwo|second|both|dual|twice|2'), ('тр(?:и|ех|ём|ем|емя)', r'three|third|thrice|3'), ('четыр(?:е|ех|ем)', 'four|4'), ('пят(?:ь|и|ью)', 'five|fifth|5'), ('шест(?:ь|и|ью)', 'six|6'),
+    ('дв(?:а|е|ух|ум|умя)', r'\btwo|second|both|dual|twice|doubl\w*|hal(?:f|v)\w*|twofold|2'), ('тр(?:и|ех|ём|ем|емя)', r'three|third|thrice|3'), ('четыр(?:е|ех|ем)', 'four|4'), ('пят(?:ь|и|ью)', 'five|fifth|5'), ('шест(?:ь|и|ью)', 'six|6'),
     ('семи', 'seven|7'), ('восемь|восьми', 'eight|8'), ('девят(?:ь|и)', 'nin|9'), ('десят(?:ь|и|ью)', r'\bten|10'), ('пятнадцат[ьи]', 'fifteen|15'), ('двадцат[ьи]', 'twent|20'), ('тридцат[ьи]', 'thirt|30'))]
-INKOR = re.compile(r"\b(not|non\w*|nor?|none|neither|never|without|unless|except\w*|prohibit\w*|forbid\w*|fail\w*|least|only|cannot|lack\w*|un\w{3,}|in\w{4,}|il\w{4,}|im\w{4,}|ir\w{4,}|dis\w{3,}|outside|beyond|other|within|up to|maximum|minimum|absence|exceed\w*|refus\w*|\w+less|late\w*|any\w*|no\w*|avoid\w*|contrary|regardless|evad\w*)\b", re.I)
+INKOR = re.compile(r"\b(not|non\w*|nor?|none|neither|never|without|unless|except\w*|prohibit\w*|forbid\w*|fail\w*|least|only|cannot|lack\w*|un\w{3,}|in\w{4,}|il\w{4,}|im\w{4,}|ir\w{4,}|dis\w{3,}|outside|beyond|other|within|up to|maximum|minimum|absence|exceed\w*|refus\w*|\w+less|late\w*|any\w*|no\w*|avoid\w*|prevent\w*|preclud\w*|contrary|regardless|evad\w*)\b", re.I)
 
 
 # Tomonlar almashib qolmasin (30.12.2026: Mehnat kodeksida «по инициативе работника» — «on the employer's initiative» bo'lib qolgan edi)
@@ -369,7 +390,16 @@ TOMON = _t(('работник', 'employee|worker|staff|personnel', 'работо
 CHIQINDI = re.compile(r"\b(?:of(?!f|ten\b|t\b)[a-z]{2,}|epiz|shamness|duression|cumpulsory|tolod|performnotarial|theof|ofthe|tothe|inthe|andthe)\b", re.I)
 TAKROR = re.compile(r"\b(?!that\b|had\b|one\b)([a-z]{3,})\s+\1\b(?!-)", re.I)
 CHIQ_JOYIDA = ((r'\bof cumpulsory the\b', 'of the'), (r'\boforod the\b', 'of the'), (r'\bofency of\b', 'of'), (r'\bofisters of\b', 'of'), (r'\btolod to\b', 'to'), (r'\bduression\b', 'duress'), (r'\bshamness\b', 'sham nature'))
+YOT = re.compile(r'[\u0370-\u03ff\u0530-\u1dff\u2c00-\ud7ff\uf900-\ufdff\ufe70-\uffef\ufffd]')   # begona yozuv (hind, xitoy, arab...): «ofೆಂದು» (31.12.2026)
+def yot_tuzat(asl, tr):   # begona yozuv faqat qolgan jumla shubhasiz butun bo'lganda olib tashlanadi; aks holda band qayta tarjima qilinadi
+    if not YOT.search(tr) or YOT.search(asl): return tr
+    Y = '(?:' + YOT.pattern + r'|[\u200b-\u200d])+'; P = r'\b(of|to|on|in|under|by|for|from|with|at)'
+    tr = re.sub(P + r'\s*' + Y + r'\s*(?=(?:the|Projects)\b)', r'\1 ', tr)
+    tr = re.sub(P + r'\s*' + Y + r'he\b', r'\1 the', tr); tr = re.sub(P + r'\s*' + Y + r'\s+(?=(?:Republic of|President of|Cabinet of)\b)', r'\1 the ', tr)
+    tr = re.sub(r'\bRepublic ' + Y + r' (?=Uzbekistan)', 'Republic of ', tr); return re.sub(r'\b(has|have)' + Y + r' (?=the right)', r'\1 ', tr)
 def chiqindi_tuzat(asl, tr):   # shubhasiz holatlar joyida tuzatiladi
+    tr = yot_tuzat(asl, tr); tr = re.sub(r'(\b(?:19|20)\d\d) y\.(?=[\s,;)]|$)', r'\1', tr)   # «2017 y.» — ruscha «г.» izi
+    tr = re.sub(r'\b([Ll])abour(?!\w* Organi[sz]ation)', r'\1abor', tr); tr = re.sub(r'\bLABOUR\b', 'LABOR', tr)   # bir xil imlo
     if '_' not in asl and '_' in tr: tr = re.sub(r'(?<=[A-Za-z])_(?=[A-Za-z])', ' ', re.sub(r'\bepiz_', 'the ', tr))
     tr = re.sub(r'\bofthis\b', 'of this', tr); tr = re.sub(r'\bperformnotarial\b', 'perform notarial', tr)
     for x, y in CHIQ_JOYIDA: tr = re.sub(x, y, tr)
@@ -377,6 +407,8 @@ def chiqindi_tuzat(asl, tr):   # shubhasiz holatlar joyida tuzatiladi
     if not re.search(r'(?<![а-яёa-z])([а-яёa-z]{3,})\s+\1(?![а-яёa-z])', asl, re.I): tr = TAKROR.sub(r'\1', tr)
     return re.sub(r'\b(the|of|to|and|shall|be|for|is|in|by)(\s+)\1\b(?!-)', r'\1', tr)
 def chiqindi_tekshir(a, t):
+    y = [x for x in YOT.findall(t) if x not in a]
+    if y: return 'begona yozuv: ' + ''.join(y)[:10]
     m = CHIQINDI.search(t)
     if m and m.group(0).lower() not in a.lower(): return f'begona soʻz: {m.group(0)}'
     if '_' in t and '_' not in a: return 'begona belgi: _'
@@ -413,19 +445,22 @@ def mano_tekshir(asl, tr):
 def tarjima_tekshir(asl, tr):
     """Bitta birlikning tarjimasini tekshiradi. To'g'ri bo'lsa None, aks holda sababi. Nazoratchi ham shu funksiyani ishlatadi."""
     if not isinstance(tr, str) or not tr.strip(): return "bo'sh"
+    if tr == tayyor_tarjima(asl): return None   # qo'lda tekshirilgan band yoki korxona nomi
     if '```' in tr or re.match(r'\s*(translation|here is)\b', tr, re.I): return 'ortiqcha izoh'
     if KIRILL.search(tr): return 'kirill harfi qolgan: ' + ''.join(sorted(set(KIRILL.findall(tr))))[:10]
     if ozbekcha_qolgan(asl, tr): return "oʻzbekcha qolgan (oʻgirilmagan)"
-    if [m.group(1).lower() for m in TEG.finditer(asl)] != [m.group(1).lower() for m in TEG.finditer(tr)]: return 'HTML teglari mos emas'
+    if [m.group(1).lower() for m in TEG.finditer(BOSH_TEG.sub('', asl))] != [m.group(1).lower() for m in TEG.finditer(BOSH_TEG.sub('', tr))]: return 'HTML teglari mos emas'
     a, t = raqamlar(asl), raqamlar(tr); qol = list(t)
     for r in a:
         if r in qol: qol.remove(r)
         elif len(r) == 2 and r[0] == '0' and r[1] in qol: qol.remove(r[1])   # 05 → 5
         elif len(r) == 2 and 1 <= int(r) <= 12 and re.search(r'\d\.' + r + r'\.\d{4}', asl) and OYLAR[int(r) - 1] in tr: pass   # 14.02.2025 → February 14, 2025
+        elif len(r) >= 4 and re.search(r'(?<![\d,])' + f'{int(r):,}' + r'(?![\d])', tr): pass   # 30063 → 30,063
         else: return f'raqam yoʻqoldi: {r}'
     if len(qol) > 2: return f"ortiqcha raqam: {' '.join(qol[:4])}"
     la, lt = len(re.sub(r'<[^>]+>', '', asl)), len(re.sub(r'<[^>]+>', '', tr))
-    if la >= 40 and not (0.45 <= lt / la <= 2.6): return f'uzunlik mos emas ({la} → {lt})'
+    qisq = la < 120 and len(re.findall(r'(?<![А-Яа-яЁё])(?:[А-ЯЁ]{3,}|(?:Гос|Мин)[а-я]{3,})', asl)) >= 2   # qisqartma nomlar ro'yxati («МИД, ИСМИ, ЦЭИ») inglizchada to'liq yoziladi
+    if la >= 40 and not (0.45 <= lt / la <= (5 if qisq else 2.6)) and not (la < 90 and 0.38 <= lt / la < 0.45): return f'uzunlik mos emas ({la} → {lt})'
     if la >= 12 and lt < 3: return 'juda qisqa'
     x = chiqindi_tekshir(re.sub(r'<[^>]+>', ' | ', asl), re.sub(r'<[^>]+>', ' | ', tr))   # jadvalning ikki katagidagi bir xil so'z — takror emas
     if x: return x
@@ -439,7 +474,7 @@ def tarjima_toza(tr): return re.sub(r'[ \t]{2,}', ' ', str(tr).translate(OXSHASH
 class Tarjimon:
     """Server bilan aloqa: guvohnoma (har 4 daqiqada yangilanadi), so'rovlar orasidagi tanaffus, chegara va xatolar."""
     def __init__(self, muddat):
-        self.muddat = muddat; self.tok = None; self.tv = 0; self.oxirgi = 0; self.sorov = 0; self.toxta = ''; self.ketma = 0; self.model = {}; self.kutdi = 0; self.yangi = 0; self.dam_gacha = 0; self.band = 0
+        self.muddat = muddat; self.tok = None; self.tv = 0; self.oxirgi = 0; self.sorov = 0; self.toxta = ''; self.ketma = 0; self.model = {}; self.kutdi = 0; self.yangi = 0; self.dam_gacha = 0; self.band = 0; self.uzun = 0
         self.url = os.environ.get('ACTIONS_ID_TOKEN_REQUEST_URL'); self.rt = os.environ.get('ACTIONS_ID_TOKEN_REQUEST_TOKEN')
         if not self.url or not self.rt: self.toxta = 'guvohnoma yoʻq (GitHub Actions tashqarisida)'
 
@@ -475,7 +510,10 @@ class Tarjimon:
             if k == 502 and re.search(r'gemini 50\d|time', ' '.join(j.get('xatolar') or []), re.I) and self.band < 14:   # Google serveri band: to'xtamay, biroz kutib qayta so'raydi
                 self.band += 1; j = dict(j, kut=(30, 60, 90, 120)[min(_, 3)]); k = 429 if time.time() + j['kut'] < self.muddat else 502
             kut = float(j.get('kut') or 0) if k == 429 else 0   # daqiqalik chegara: server aytgancha kutib, o'sha so'rovni takrorlaydi
-            if not 0 < kut <= 150 or time.time() + kut > self.muddat: break
+            if kut > 150:   # server 3–15 daqiqa kutishni so'rasa, ish to'xtamaydi (31.12.2026: ikki safar bitta so'rovdan keyin behuda tugagan) — bir ishga tushishda ko'pi bilan 3 marta
+                if kut > 1000 or self.uzun >= 3: break
+                self.uzun += 1
+            if kut <= 0 or time.time() + kut + 60 > self.muddat: break
             time.sleep(kut + 1); self.oxirgi = time.time(); self.kutdi += 1
         if k == 200 and isinstance(j.get('tarjima'), list) and len(j['tarjima']) == len(matnlar):
             self.ketma = 0; self.model[j.get('model', '?')] = self.model.get(j.get('model', '?'), 0) + 1; return j['tarjima']
@@ -524,6 +562,7 @@ def hujjat_tarjima(O, lid, tur, v, hs, T, bs):
             if k0.get('oq') == TARJIMA_NUSXA and k0.get('asos') == manba: kesh = k0.get('t') or {}
         except Exception: kesh = {}
     for b in birlik:   # keshdagi eski tarjimalar bugungi tekshiruvdan qayta o'tadi: tekshiruv kuchaysa, o'tmagani qayta tarjima qilinadi
+        if tayyor_tarjima(b): kesh[iz(b)] = tayyor_tarjima(b); continue
         if iz(b) in kesh:
             kesh[iz(b)] = atama_tuzat(b, kesh[iz(b)])
             if tarjima_tekshir(b, kesh[iz(b)]): del kesh[iz(b)]
@@ -564,7 +603,7 @@ def hujjat_tarjima(O, lid, tur, v, hs, T, bs):
     if not all(h in kesh for h in kerakli):
         kesh_yoz()
         if xatolar and i == len(kerak):   # hamma bo'lak yuborildi, lekin ba'zilari tekshiruvdan o'tmadi — hujjat chiqarilmaydi (eski tarjimasi bo'lsa, o'sha qoladi)
-            hs['en'] = dict(hs.get('en') or {}, mt=1, xato=len(xatolar), sabab=xatolar[:3], xtek=bs, xtahrir=(hs.get(manba) or {}).get('tahrir', ''))
+            hs['en'] = dict(hs.get('en') or {}, mt=1, xato=len(xatolar), sabab=xatolar[:3], xtek=bs, xq=TEKSHIR_NUSXA, xtahrir=(hs.get(manba) or {}).get('tahrir', ''))
             return 'xato', None, None
         return 'chala', None, None
     tr_seg = [''.join(x[1] if x[0] == 'm' else kesh[iz(x[1])] for x in q) for q in qoliplar]
@@ -589,6 +628,7 @@ def tarjima_kerakmi(hs, bog):
     e = hs.get('en')
     if not e: return True
     if not e.get('mt'): return False
+    if e.get('xato') and e.get('xq') != TEKSHIR_NUSXA: return True
     if e.get('xato'):   # tekshiruvdan o'tmagan: 2 kundan keyin yoki manba yangilansa qayta urinadi
         try: return (datetime.date.today() - datetime.datetime.strptime(e.get('xtek', ''), '%d.%m.%Y').date()).days >= 2 or e.get('xtahrir') != m.get('tahrir', '')
         except Exception: return True
@@ -653,6 +693,15 @@ OZSINOV = [   # tarjima tekshiruvining o'z sinovi: robot har safar avval shuni o
     ('Указ Президента, от 14.02.2025 г. № УП-23', 'Presidential Decree No. UP-23 of March 14, 2025', 'raqam'),
     ('Oʻzbekneftgaz AJ va Oʻzbekiston temir yoʻllari AJ', 'Oʻzbekneftgaz JSC and Oʻzbekiston Temir Yoʻllari JSC', None),
     ('Shavkat Mirziyoyev', 'Shavkat Mirziyoyev', None),
+    ('ООО «Buxoro shahar sharobsavdo»', 'LLC “Buxoro shahar sharobsavdo”', None),
+    ('«Umumiy qoidalar va boʻlim»', '“Umumiy qoidalar va boʻlim”', 'ozbekcha'),
+    ('статьей 215^5<sup> </sup>настоящего Кодекса', 'Article 215^5 of this Code', None),
+    ('статьей 215<sup>5</sup> настоящего Кодекса', 'Article 215 of this Code, 5', 'teg'),
+    ('штраф подлежит уменьшению в два раза', 'the fine shall be reduced by half', None),
+    ('не допускать применение детского труда;', 'to prevent the use of child labour;', None),
+    ('в размере 30063 тыс долларов США', 'in the amount of 30,063 thousand US dollars', None),
+    ('в размере 30063 тыс долларов США', 'in the amount of 30,065 thousand US dollars', 'raqam'),
+    ('Уполномоченный при Президенте Республики', 'Ombudsman under the President ofೆಂದು the Republic', 'begona yozuv'),
     ('28-bob. Suvga doir davlatlararo munosabatlar', '28-bob. Suvga doir davlatlararo munosabatlar', 'ozbekcha'),
 ]
 
@@ -666,7 +715,7 @@ def tarjima_ozsinov():
     for a, t, k in (('Если наниматель не внес плату', 'If the employer fails to pay', 'If the tenant fails to pay'), ('ПУБЛИЧНЫЙ СЕРВИТУТ', 'PUBLIC EASEMENT', 'PUBLIC SERVITUDE'), ('Недоимка и налоговая задолженность', 'Tax arrears and tax debt', 'Tax arrears and tax debt'),
                     ('Налоговая задолженность взыскивается', 'Tax arrears are collected', 'Tax debt is collected'), ('Договор найма жилого помещения', 'Lease agreement for residential premises', 'Tenancy agreement for residential premises')):
         if atama_tuzat(a, t) != k: xato.append(f'atama: «{t}» → «{atama_tuzat(a, t)}»')
-    for a, t, k in (('по инициативе работника', "on the employer's initiative", "on the employee's initiative"), ('Законы Республики обязательны', 'Laws_of the the Republic are mandatory', 'Laws of the Republic are mandatory'), ('дача согласия', 'giving giving consent ofthis', 'giving consent of this')):
+    for a, t, k in (('по инициативе работника', "on the employer's initiative", "on the employee's initiative"), ('Законы Республики обязательны', 'Laws_of the the Republic are mandatory', 'Laws of the Republic are mandatory'), ('дача согласия', 'giving giving consent ofthis', 'giving consent of this'), ('Президент Республики', 'President ofೆಂದು the Republic', 'President of the Republic'), ('от 29.08.2017 г. № 440', 'dated 29.08.2017 y. No. 440', 'dated 29.08.2017 No. 440')):
         if atama_tuzat(a, t) != k: xato.append(f'begona: «{t}» → «{atama_tuzat(a, t)}»')
     if tarjima_tekshir('<table><tr><td>Срок</td><td>Срок</td></tr></table>', '<table><tr><td>Term</td><td>Term</td></tr></table>') is not None: xato.append('jadval kataklari takror deb olindi')
     for a, t in (('Договор расторгнут по инициативе работодателя.', "The contract was terminated on the employee's initiative."), ('Продавец обязан передать товар.', 'The buyer shall transfer the goods.'), ('Совершение преступления', 'Commission ofency of a crime')):
@@ -679,6 +728,21 @@ def tarjima_ozsinov():
 
 
 ATAMA_SANOQ = [0]
+
+
+def juftlar(a, t):
+    """Jadvalli segment → [(manba katagi, tarjima katagi)] yoki None (jadval emas yoki tuzilma mos emas)."""
+    if '<td' not in a: return None
+    x, y = re.split(r'(<[^>]+>)', a), re.split(r'(<[^>]+>)', t)
+    if x[1::2] != y[1::2]: return None
+    return [(p.strip(), q.strip()) for p, q in zip(x[::2], y[::2]) if p.strip() and HARF.search(p)]
+
+
+def juft_atama(a, t):
+    if '<td' in a:
+        x, y = re.split(r'(<[^>]+>)', a), re.split(r'(<[^>]+>)', t)
+        if x[1::2] == y[1::2]: return [(p, q if i % 2 or not q.strip() else q[:len(q) - len(q.lstrip())] + atama_tuzat(p.strip(), q.strip()) + q[len(q.rstrip()):]) for i, (p, q) in enumerate(zip(x, y))]
+    return [(a, atama_tuzat(a, t))]
 
 
 def tarjima_nazorat(O, H, hammasi, n, bs):
@@ -700,13 +764,14 @@ def tarjima_nazorat(O, H, hammasi, n, bs):
             elif ma != me: sabab = 'modda raqamlari mos emas'
             elif e.get('asos_tahrir') != (hs.get(e.get('asos', 'ru')) or {}).get('tahrir', ''): sabab = None   # manba yangilangan — oddiy qayta tarjima navbatida
             else:
-                s2 = [atama_tuzat(a, t) for a, t in zip(sa, se)]
+                s2 = [''.join(y for _, y in juft_atama(a, t)) for a, t in zip(sa, se)]
                 if s2 != se:   # atamalar qoidaga keltiriladi — hujjat saytdan tushmasdan, joyida tuzatiladi
                     q2 = segment_qoy(en['qismlar'], s2); hj = sum(len(json.dumps(x, ensure_ascii=False)) for x in q2)
                     e['bob'] = matn_saqla(O, lid, 'en', dict(en, qismlar=q2), hj); e['hajm'] = hj; ATAMA_SANOQ[0] += 1; se = s2
                 for a, t in zip(sa, se):
                     if HARF.search(a) and a.strip():
-                        r = tarjima_tekshir(a, t)
+                        j = juftlar(a, t)   # jadval kataklari alohida-alohida tekshiriladi (tarjima paytidagidek)
+                        r = next((q for q in (tarjima_tekshir(x, y) for x, y in j) if q), None) if j else tarjima_tekshir(a, t)
                         nb = sum(1 for x in birliklar(a) if x[0] == 'b')
                         if r and not (nb > 1 and (r.startswith('uzunlik') or r.startswith('ortiqcha raqam'))): sabab = f'{r}: «{a[:60]}»'; break
         if sabab:
