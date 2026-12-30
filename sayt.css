@@ -595,11 +595,11 @@ main .bs-b + .bs-b:not(.bs-oq) { border-top: 0; }
 .bs-s p { margin: 0 0 18px; opacity: .78; max-width: 720px; }
 .bs-biz .bs-lid { font-size: 19px; max-width: 760px; margin: 0 0 14px; } .bs-biz > p { max-width: 760px; }
 /* Egalik imzosi (2026-12-30): WEFB logotipi va bitta aniq gap — bosiladigan narsaga öxşamaydi */
-.bs-ega { display: flex; align-items: center; gap: 28px; max-width: 760px; margin: 32px 0 0; padding: 28px 32px; border-radius: 20px; background: #14150C; color: #F3EFD9; }
-.bs-ega img { width: 150px; height: auto; flex: none; } .bs-ega > div { display: flex; flex-direction: column; gap: 4px; padding-left: 28px; border-left: 1px solid rgba(229,176,73,.4); }
-.bs-ega b { font-size: 19px; font-weight: 500; line-height: 1.3; } .bs-ega span { font-size: 14.5px; line-height: 1.5; color: #C9C5AE; }
+.bs-ega { max-width: 760px; margin: 32px 0 0; padding: 32px; border-radius: 20px; background: #14150C; color: #F3EFD9; }
+.bs-ega-q { display: flex; align-items: center; gap: 22px; } .bs-ega .bs-th { width: 122px; height: 52px; flex: none; } .bs-ega img { width: 132px; height: auto; flex: none; } .bs-from { font-size: 17px; line-height: 1; color: #C9C5AE; }
+.bs-ega p { margin: 20px 0 0; font-size: 14.5px; line-height: 1.5; color: #C9C5AE; text-indent: 0; text-align: left; }
 html[data-tema="tun"] .bs-ega { background: #1F2016; box-shadow: 0 0 0 1px #34362A; }
-@media (max-width: 600px) { .bs-ega { flex-direction: column; align-items: flex-start; gap: 18px; padding: 24px; } .bs-ega img { width: 132px; } .bs-ega > div { padding: 18px 0 0; border-left: 0; border-top: 1px solid rgba(229,176,73,.4); width: 100%; } }
+@media (max-width: 600px) { .bs-ega { padding: 26px 24px; } .bs-ega-q { gap: 14px; } .bs-ega .bs-th { width: 98px; height: 42px; } .bs-ega img { width: 108px; } .bs-from { font-size: 15px; } }
 .bs-biz .bs-sar { margin-top: 40px; }
 .bs-aloqa { display: flex; flex-wrap: wrap; gap: 12px; } .bs-aloqa a { display: inline-flex; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 14px; background: #fff; border: 1px solid var(--ch); text-decoration: none; } .bs-aloqa svg { width: 20px; height: 20px; color: var(--z); }
 @media (max-width: 900px) { .bs-ishlar { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
