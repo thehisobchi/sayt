@@ -99,6 +99,13 @@ if _nm and ('id="hn2-izla"' not in _nm or 'namuna-izla.js' not in _nm): x('hujja
 if '.hn2-r li[hidden]' not in open('sayt.css', encoding='utf-8').read(): x('sayt.css: qidiruvda yashirilgan namunalar ko\'rinib qoladi (li[hidden] qoidasi yo\'q)')
 if 'class="ff fk fk3' not in h: x('bosh sahifada yangi pastki qism (fk3) yo\'q')
 _css = open('sayt.css', encoding='utf-8').read()
+# shior bitta (Bratan, 30.12.2026): eski shior qaytmasin; bosh sahifada shior ostida bo'limlar sanab o'tilmaydi — yangi yo'nalish qo'shilsa eskirib qoladi
+if 'es-tav' in h: x('bosh sahifada shior ostidagi sanab ötiş (es-tav) qaytib qolgan — bölimlar pastda turadi')
+for _il, _d, _ff in os.walk(ild):
+    for _f in _ff:
+        if _f.endswith('.html') and '.git' not in _il:
+            _s = open(os.path.join(_il, _f), encoding='utf-8').read()
+            if re.search('Biznesingiz u(?:ç|ch)un hammasi|Бизнесингиз учун ҳаммаси|Всё для вашего бизнеса —|Everything for your business —', _s): x(os.path.relpath(os.path.join(_il, _f), ild) + ': eski şior qolgan')
 if 'class="muhr"' in h or '.muhr' in _css: x('bosh sahifada muhr qaytib qolgan — u 2026-12-11 egasining qarori bilan olib tashlangan')
 # Office plitkasi «Bepul vositalar» sahifasida, bosh sahifada esa unga havola (bosh sahifa ixchamlashtirildi, 2026-12-12)
 if 'class="bs5-p" href="office.html"' not in open('bepul-dasturlar.html', encoding='utf-8').read(): x('bepul-dasturlar.html da Office plitkasi yo\'q')
