@@ -452,6 +452,32 @@
       izlaOl(function (d) { R = d; yuk = false; chiz(); }, function () { yuk = false; chiz(); });
     } else chiz();
   }
+  // «Barça bölimlar» (2026-12-30): kartoçkalar boş sahifaning özidan olinadi — bölim qöşilsa, bu yerda ham özi paydo böladi
+  (function () {
+    var tg = document.querySelector('.fk3-bt'), D = null, V = null; if (!tg || !window.fetch || !window.HTMLDialogElement) return;   // eski brauzerda — boş sahifaga ötadi
+    function yukla() {
+      if (V) return V;
+      var u = tg.href, k = document.querySelector('.es-r .es-k') ? Promise.resolve(document) : fetch(u).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (h) { return new DOMParser().parseFromString(h, 'text/html'); });
+      V = k.then(function (d) {
+        var r = [].map.call(d.querySelectorAll('.es-r .es-k'), function (a) { var n = a.querySelector('.es-n'), i = a.querySelector('.es-ik svg'), z = a.querySelector('.es-d'); return n && i ? { h: new URL(a.getAttribute('href'), u).href, n: n.textContent.trim(), z: z ? z.textContent.trim() : '', i: i } : null; }).filter(Boolean);
+        if (!r.length) throw 0; return r;
+      }); V.catch(function () { V = null; }); return V;
+    }
+    function qur(r) {
+      D = el('dialog', 'bl-o'); D.setAttribute('aria-labelledby', 'bl-n');
+      var ust = el('div', 'bl-u'), h = el('h2', '', tg.textContent.trim()), x = el('button', 'bl-x'); h.id = 'bl-n'; x.type = 'button'; x.setAttribute('aria-label', S[3]); x.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>'; x.addEventListener('click', function () { D.close(); });
+      ust.appendChild(h); ust.appendChild(x); D.appendChild(ust);
+      var g = el('nav', 'bl-r'); g.setAttribute('aria-labelledby', 'bl-n');
+      r.forEach(function (o) { var a = el('a', 'bl-k'), i = el('span', 'bl-i'); a.href = o.h; if (a.href === location.href.split(/[?#]/)[0]) a.setAttribute('aria-current', 'page'); i.appendChild(document.importNode(o.i, true)); a.appendChild(i); a.appendChild(el('b', '', o.n)); if (o.z) a.appendChild(el('span', 'bl-d', o.z)); g.appendChild(a); });
+      D.appendChild(g); D.addEventListener('click', function (e) { if (e.target === D) D.close(); });
+      D.addEventListener('close', function () { document.documentElement.classList.remove('izla-ochiq'); }); document.body.appendChild(D);
+    }
+    ['pointerenter', 'touchstart', 'focus'].forEach(function (t) { tg.addEventListener(t, function () { yukla().catch(function () {}); }, { passive: true, once: true }); });
+    tg.addEventListener('click', function (e) {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault();
+      yukla().then(function (r) { if (!D) qur(r); if (!D.open) { D.showModal(); document.documentElement.classList.add('izla-ochiq'); } }).catch(function () { location.href = tg.href; });
+    });
+  })();
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.izla-b'); if (b) { e.preventDefault(); och(); } });
   // Bosh sahifadagi katta qidiruv (Bratan, 2026-12-27): natijalar shu yerning o'zida, ostida ochiladi; Enter — birinchi natijaga, «Yana N ta» — to'liq oynada
   // Shior va izoh bitta qatorga aniq sig'sin (Bratan, 2026-12-27): har til va har ekranda harf o'lchami konteyner kengligiga qarab tanlanadi (kirill lotindan kengroq)
