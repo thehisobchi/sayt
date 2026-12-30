@@ -761,8 +761,7 @@ html[data-tema="tun"] .bl-o { background: #17180F; color: #ECE8D4; } html[data-t
   .bl-k { grid-template-columns: 1fr; gap: 10px; padding: 14px; } .bl-k .bl-i { grid-row: auto; } .bl-k .bl-d { display: none; } .bl-k b { font-size: 15.5px; overflow-wrap: anywhere; }
 }
 .fk3 .fk3-logo { display: inline-block; opacity: 1; }
-.fk3 .fk3-logo .logo-k { height: 44px; width: auto; margin: 0; }
-.fk3 .fk3-tav { margin: 16px 0 20px; max-width: 30ch; line-height: 1.55; opacity: .72; font-size: 14.5px; }
+.fk3 .fk3-logo { margin-bottom: 26px; } .fk3 .fk3-logo img { width: 84px; height: 78px; display: block; }
 .fk3 .ftar { margin: 0; gap: 8px; }
 .fk3 .ftar a { width: 36px; height: 36px; background: rgba(243,239,217,.08); border: 1px solid rgba(243,239,217,.16); }
 .fk3 .ftar a:hover { background: rgba(243,239,217,.16); }
@@ -808,7 +807,6 @@ footer.bosh-f.fk3 .hamkor-k { display: inline; }
 }
 .hn2 section.hn2-g { padding: 0; margin: 0 0 30px; border: 0; background: none; }
 .hn2-q { display: block; white-space: normal; margin-top: 3px; font-size: 13px; }
-.fk3 .fk3-tav { max-width: 34ch; }
 .hn2-iz input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; cursor: pointer; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232F3016' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E") center / 14px no-repeat; opacity: .55; }
 .hn2-iz input::-webkit-search-cancel-button:hover { opacity: 1; }
 .hn2-r li[hidden], .hn2 section.hn2-g[hidden] { display: none; }
