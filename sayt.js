@@ -57,6 +57,21 @@
     if (til === 'ru') { if (EN && el.hasAttribute('data-en')) el.textContent = el.getAttribute('data-en'); else if (el.hasAttribute('data-ru')) el.textContent = EN && window.thEn ? window.thEn(el.getAttribute('data-ru')) : el.getAttribute('data-ru'); return; }
     el.textContent = uzMatn(el.getAttribute('data-uz'));
   }
+  // Til tengligi (30.12.2026): skript chizgan kartochka matniga ham eng uzun tildagi nusxasi (data-bo) yoziladi — til almashganda kartochka bo'yi o'zgarmaydi.
+  // Tayyor sahifalarda buni nazorat/til_teng.py oldindan yozib qo'yadi; ko'rinishi — sayt.css dagi [data-bo].
+  var ENI = null, KART = '.karta,.plitka,.mn-hk,.bs5-p,.kl-taklif,.kq';
+  function eni(s) { try { ENI = ENI || document.createElement('canvas').getContext('2d'); ENI.font = '16px Commissioner, sans-serif'; return ENI.measureText(s).width; } catch (e) { return s.length; } }
+  function tengla(r) {
+    var e = (r || document).querySelectorAll('[data-uz][data-ru]');
+    for (var i = -1; i < e.length; i++) {
+      var x = i < 0 ? r : e[i]; if (!x || !x.getAttribute || !x.getAttribute('data-uz') || !x.closest(KART) || x.closest('.tugma,.nish,.bs5-pt,button')) continue;
+      var o = x.parentNode, n = /^(P|H2|H3|B|SMALL|DIV)$/.test(x.nodeName) ? x : (/^(A|SPAN)$/.test(x.nodeName) && o && /^(P|H2|H3)$/.test(o.nodeName) && o.children.length === 1 ? o : null);
+      if (!n || n.hasAttribute('data-bo') || (n === x && x.children.length)) continue;
+      var u = x.getAttribute('data-uz'), ru = x.getAttribute('data-ru'), v = [u, thKir(u), ru, x.getAttribute('data-en') || (window.thEn ? window.thEn(ru) : '')], b = '', k = -1;
+      for (var j = 0; j < 4; j++) { var w = v[j] ? eni(v[j]) : 0; if (w > k) { k = w; b = v[j]; } }
+      if (b) n.setAttribute('data-bo', b);
+    }
+  }
   function hammasi(r) {
     var e = (r || document).querySelectorAll('[data-uz]'); for (var i = 0; i < e.length; i++) bitta(e[i]);
     var p = (r || document).querySelectorAll('[data-ph-uz]'); for (var k = 0; k < p.length; k++) p[k].setAttribute('placeholder', til === 'ru' ? ((EN && p[k].getAttribute('data-ph-en')) || p[k].getAttribute('data-ph-ru')) : uzMatn(p[k].getAttribute('data-ph-uz')));
@@ -65,7 +80,7 @@
     var b = document.body;
     HT.lang = EN ? 'en' : (til === 'ru' ? 'ru' : (yozuv === 'oz' ? 'uz-Cyrl' : 'uz')); window.TH_EN_FAOL = EN;
     if (YAKKA) { var tt = (EN && b.getAttribute('data-t-en')) || b.getAttribute('data-t-' + til); if (tt) document.title = til === 'ru' ? tt : uzMatn(tt); }
-    hammasi(document);
+    hammasi(document); tengla(document);
     var joriy = EN ? 'en' : (til === 'ru' ? 'ru' : yozuv);
     var ta = document.querySelectorAll('.til a'); for (var j = 0; j < ta.length; j++) { var k = ta[j].getAttribute('data-til'); if (k === joriy) ta[j].setAttribute('aria-current', 'true'); else ta[j].removeAttribute('aria-current'); }
     var sm = document.querySelector('.til summary'), NM = { yn: ['Özbekça', 'UZ', 'uz'], oz: ['Ўзбекча', 'ЎЗ', 'uz-Cyrl'], ru: ['Русский', 'RU', 'ru'], en: ['English', 'EN', 'en'] };   // bitta tugma: joriy til nomi (2026-12-21)
@@ -76,6 +91,7 @@
   function enYukla() { if (window.thEnHammasi) { window.thEnHammasi(); return; } if (document.getElementById('th-en-js')) return; var sc = document.createElement('script'); sc.id = 'th-en-js'; sc.src = '/en.js'; sc.onload = function () { if (EN && window.thEnHammasi) window.thEnHammasi(); }; document.head.appendChild(sc); }
   // Boshqa skriptlar keyin chizgan matnlar ham sahifa yozuviga o'giriladi
   if (window.MutationObserver) new MutationObserver(function (ml) {
+    for (var q = 0; q < ml.length; q++) for (var h = 0; h < ml[q].addedNodes.length; h++) if (ml[q].addedNodes[h].nodeType === 1) tengla(ml[q].addedNodes[h]);
     if (til === 'ru' && !YAKKA) return;
     for (var i = 0; i < ml.length; i++) for (var j = 0; j < ml[i].addedNodes.length; j++) {
       var n = ml[i].addedNodes[j]; if (n.nodeType !== 1) continue;

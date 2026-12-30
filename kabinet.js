@@ -224,6 +224,23 @@
       var pc = el('div', 'past'), cb = el('button', 'kich', 'Çiqiş', 'Выйти'); cb.type = 'button'; cb.addEventListener('click', function () { belgi(''); men = null; arizalar = null; xabar = null; mutOch = false; chiz(); }); pc.appendChild(cb); K.appendChild(pc);
       return;
     }
+    // e'lon rasmi: tanlangan rasm sayt tomonidan moslanadi va siqiladi (elon-rasm.js), darhol saqlanadi — «Saqlaş va yuboriş» shart emas
+    function rasmQator() {
+      var q = el('div', 'er-qator'), av = el('div', 'kq-av er-av', String(men.nom || men.ism || 'T').charAt(0).toUpperCase()), t = el('div', 'er-t'), h = el('p', 'eslat', 'E’londa nomingiz yonida turadi: logotip yoki suratingiz. Istalgan hajmdagi rasmni tanlang — sayt uni özi moslaydi va siqadi.', 'Стоит рядом с названием в объявлении: логотип или ваше фото. Выберите изображение любого размера — сайт сам подгонит и сожмёт его.'), b = el('div', 'er-b'), xt = el('p', 'er-x');
+      if (window.thElonRasmQoy) window.thElonRasmQoy(av, men.elon_rasm); av.setAttribute('data-asl', '');
+      var f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.hidden = true;
+      var qo = el('button', 'kich', men.elon_rasm ? 'Rasmni almaştiriş' : 'Rasm qöyiş', men.elon_rasm ? 'Заменить фото' : 'Добавить фото'), oc = el('button', 'kich xavf-ch', 'Öçiriş', 'Удалить'); qo.type = oc.type = 'button'; oc.hidden = !men.elon_rasm;
+      var XR = { ochilmadi: ['Bu fayl rasm sifatida oçilmadi. JPG, PNG yoki WebP rasm tanlang.', 'Не удалось открыть файл как изображение. Выберите JPG, PNG или WebP.'], 'rasm-mos-emas': ['Bu rasm e’longa mos emas. Logotip yoki öz suratingizni qöying; pasport va bank kartasi surati mumkin emas.', 'Это изображение не подходит. Поставьте логотип или своё фото; снимки паспорта и банковской карты нельзя.'], kop: ['Bugun rasm köp marta almaştirildi. Ertaga urinib köring.', 'Сегодня фото меняли слишком много раз. Попробуйте завтра.'], tarmoq: ['Rasm saqlanmadi. Internetni tekşirib, qayta urinib köring.', 'Фото не сохранилось. Проверьте интернет и попробуйте ещё раз.'] };
+      function xat(k) { xt.textContent = ''; var x = XR[k] || XR.tarmoq; xt.appendChild(el('span', '', x[0], x[1])); qo.disabled = oc.disabled = false; }
+      function yubor(yol, tana) {
+        qo.disabled = oc.disabled = true; xt.textContent = ''; xt.appendChild(el('span', 'er-kut', 'Saqlanyapti…', 'Сохраняется…'));
+        sor(yol, tana).then(function (j) { if (!j.ok) return xat(j.xato); men.elon_rasm = j.elon_rasm || ''; q.parentNode.replaceChild(rasmQator(), q); }).catch(function () { xat('tarmoq'); });
+      }
+      qo.addEventListener('click', function () { f.click(); });
+      f.addEventListener('change', function () { var x = f.files && f.files[0]; f.value = ''; if (!x || !window.thElonRasm) return; xt.textContent = ''; window.thElonRasm(x, til(), function (d, bekor, k) { if (d) yubor('/men/rasm', { rasm: d }); else if (k) xat(k); }); });
+      oc.addEventListener('click', function () { yubor('/men/rasm-ochir', {}); });
+      b.appendChild(qo); b.appendChild(oc); t.appendChild(b); t.appendChild(h); xt.setAttribute('role', 'status'); t.appendChild(xt); q.appendChild(av); q.appendChild(t); q.appendChild(f); return q;
+    }
     // saqlangan matnning avtomatik tarjimasi (server tarjima qiladi; matn o'zgarsa yashiriladi)
     var TJ = men.tarjima || {};
     // til serverda matnning o'zidan aniqlanadi (tj.til: uz, oz — kirill o'zbekcha, ru, rl — lotin harfli ruscha, en); odam yozganidan boshqa hamma tildagisi ko'rsatiladi
@@ -240,7 +257,7 @@
       return n ? q : null;
     }
     function tarjUla(w, ta, tj) { var asl = ta.value, k = tarjKor(tj, asl); if (!k) return; w.appendChild(k); ta.addEventListener('input', function () { k.style.display = ta.value === asl ? '' : 'none'; }); }
-    var q2 = el('div', 'qut'); q2.appendChild(el('h2', '', 'Ma’lumotlarim', 'Мои данные')); var m = el('div', 'may');
+    var q2 = el('div', 'qut'); q2.appendChild(el('h2', '', 'Ma’lumotlarim', 'Мои данные')); var m = el('div', 'may'); q2.appendChild(rasmQator());
     m.appendChild(maydon('Nomi', 'Название', 'nom'));
     m.appendChild(royxatMaydon('Turi', 'Тип', 'tur', TURLAR));
     m.appendChild(royxatMaydon('Şahar (viloyat)', 'Город (область)', 'shahar', SHAHARLAR));

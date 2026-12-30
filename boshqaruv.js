@@ -29,7 +29,13 @@
     return s.indexOf(izla) >= 0;
   }
   function qator(a) {
-    var r = el('div', 'ariza'), c = el('div', 'kt'); c.appendChild(el('b', '', a.nom || '—'));
+    var r = el('div', 'ariza'), c = el('div', 'kt');
+    if (a.elon_rasm && window.thElonRasmQoy) {   // e'londagi rasm: nomaqbul bo'lsa bir tugma bilan olinadi, e'lonning o'zi qoladi
+      var rq = el('div', 'er-qator'), ra = el('div', 'kq-av'); window.thElonRasmQoy(ra, a.elon_rasm); var ro = el('button', 'kich xavf-ch', 'Rasmni olib taşlaş', 'Убрать фото'); ro.type = 'button';
+      ro.addEventListener('click', function () { ro.disabled = true; sor('/admin/rasm-ochir', { id: a.id }).then(function (j) { if (j.ok) a.elon_rasm = ''; else xabar = 'xato'; chiz(); }).catch(function () { xabar = 'tarmoq'; chiz(); }); });
+      rq.appendChild(ra); rq.appendChild(ro); c.appendChild(rq);
+    }
+    c.appendChild(el('b', '', a.nom || '—'));
     c.appendChild(el('div', 'ks', [a.tur, a.shahar, a.telefon, a.tg_user ? '@' + a.tg_user : (a.email || '')].filter(Boolean).join(' · ')));
     if (a.tavsif) c.appendChild(el('div', 'ks', a.tavsif));
     var xz = (a.xizmatlar || []).filter(function (k) { return Y[k]; });

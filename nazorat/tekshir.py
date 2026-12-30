@@ -504,6 +504,9 @@ for _f in _g.glob(os.path.join(ild, '*.html')) + [os.path.join(ild, _t, 'index.h
     if 'class="fk3-g"' in _s and ('class="fk3-bt"' not in _s or re.search(r'<nav class="fk3-u"[^>]*><h2[^>]*data-ru="Разделы"', _s)): x(os.path.relpath(_f, ild) + ': footerda bo\'limlar ro\'yxati takror yoki «Barça bölimlar» tugmasi yo\'q')
 # Tor telefon ekranida sahifa yonga siljimasin (29.12.2026): haqiqiy brauzerda 320, 360, 375 px
 import importlib.util as _iu
+# Til tengligi (30.12.2026): til almashganda kartochka bo'yi va sahifa tuzilishi o'zgarmasin
+_tt = _iu.spec_from_file_location('til_teng', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'til_teng.py')); _tm = _iu.module_from_spec(_tt); _tt.loader.exec_module(_tm)
+for _l in _tm.tekshir(ild)[0]: x(_l)
 _ts = _iu.spec_from_file_location('tor_ekran', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tor_ekran.py')); _te = _iu.module_from_spec(_ts); _ts.loader.exec_module(_te)
 _tr, _tn = _te.tekshir()
 if _tr is None: OGOH.append('tor ekran nazorati: brauzer topilmadi yoki javob bermadi, tekshirilmadi')
