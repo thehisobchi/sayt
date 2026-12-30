@@ -4,6 +4,12 @@
   var K = document.getElementById('katalog'), D = window.TH_HAMKOR || {}, Y = D.yonalish || {};
   if (!K) return;
   var TG = 'https://t.me/TheHisobchiAloqaBot?start=sayt';
+  // chizilgan bo'lakni sahifa tiliga o'tkazish. Inglizchada avval tayyor tarjima (data-en) olinadi: internetdan kech kelgan e'lon matni
+  // lug'at bilan bo'lak-bo'lak o'girilib, «Веду учёт from…» bo'lib chiqqan edi (30.12.2026)
+  function tilga(q) {
+    var e = q.querySelectorAll('[data-uz]'), l = document.documentElement.lang, i, r;
+    for (i = 0; i < e.length; i++) { r = e[i].getAttribute('data-ru'); e[i].textContent = l === 'en' ? e[i].getAttribute('data-en') || (window.thEn ? window.thEn(r) : r) : l === 'ru' ? r : e[i].getAttribute('data-uz'); }
+  }
   function el(tag, cls, uz, ru) { var e = document.createElement(tag); if (cls) e.className = cls; if (uz != null) { e.textContent = uz; if (ru != null) { e.setAttribute('data-uz', uz); e.setAttribute('data-ru', ru); } } return e; }
   function havola(cls, url, uz, ru) { var a = el('a', cls); a.href = /^https:\/\/t\.me\//.test(url || '') ? url : TG; a.target = '_blank'; a.rel = 'noopener'; a.appendChild(el('span', '', uz, ru)); return a; }
   var m = /[?&]y=([a-z0-9-]+)/.exec(location.search), kalit = m ? m[1] : '', B = Y[kalit];
@@ -80,11 +86,11 @@
         yb.disabled = true;
         window.thSor('/shikoyat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: id, tur: tur, izoh: iz.value }) }).then(function () {
           w.textContent = ''; w.appendChild(el('p', 'kq-sh-ok', 'Rahmat. Şikoyatingiz sayt egasiga yuborildi.', 'Спасибо. Жалоба отправлена владельцу сайта.'));
-          var e = w.querySelectorAll('[data-uz]'), l = til(); for (var i = 0; i < e.length; i++) e[i].textContent = e[i].getAttribute('data-' + l);
+          tilga(w);
         }).catch(function () { yb.disabled = false; });
       });
       tq.appendChild(bk); tq.appendChild(yb); f.appendChild(tq); w.appendChild(f);
-      var e = w.querySelectorAll('[data-uz]'), l = til(); for (var i = 0; i < e.length; i++) e[i].textContent = e[i].getAttribute('data-' + l);
+      tilga(w);
     });
     return w;
   }
@@ -138,14 +144,14 @@
     if (q.length > 1) { var h2 = el('div', 'hb alm-q'); h2.appendChild(el('span', 'alm', 'Tartib har kuni almaşadi — hammaga teng', 'Порядок меняется каждый день — поровну для всех')); joy.appendChild(h2); }
     if (bizMi()) k.appendChild(bizniki()); t.forEach(function (x) { k.appendChild(karta(x, true)); }); q.forEach(function (x) { k.appendChild(karta(x, false)); }); joy.appendChild(k);
     if (!t.length && !q.length && (R.length || !bizMi())) joy.appendChild(el('p', 'boshq', R.length ? 'Tanlovga mos mutaxassis topilmadi.' : 'Bu yönalişda hozirça mutaxassislar yöq.', R.length ? 'По выбранным условиям специалистов нет.' : 'В этом направлении пока нет специалистов.'));
-    var e = joy.querySelectorAll('[data-uz]'), l = til(); for (var i = 0; i < e.length; i++) e[i].textContent = e[i].getAttribute('data-' + l);
+    tilga(joy);
   }
   var sq = el('div', 'hb sarq'); sq.appendChild(sar); K.insertBefore(sq, joy);
   saralash(); chiz();
   // kabinet yordamchisi sozlangan bo'lsa, tasdiqlangan hamkorlar o'sha yerdan olinadi
   if (API && window.fetch && window.thSor) window.thSor('/royxat?y=' + encodeURIComponent(kalit)).then(function (r) { return r.json(); }).then(function (j) {
     if (!j || !j.royxat) return; jonli = true; tartibla((B.royxat || []).concat(j.royxat)); saralash(); chiz();
-    var e = sar.querySelectorAll('[data-uz]'), l = til(); for (var i = 0; i < e.length; i++) e[i].textContent = e[i].getAttribute('data-' + l);
+    tilga(sar);
   }).catch(function () {});
   // Pastdagi ikki taklif — qutisiz, ikki ingichka qator (Bratan, 2026-12-14: «juda katta ko'rinyapti»)
   (function () {

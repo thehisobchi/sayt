@@ -77,6 +77,9 @@ def tekshir(ild=ILD, yoz=False):
     c = open(os.path.join(ild, 'sayt.css'), encoding='utf-8').read()
     if '[data-bo]::before' not in c: xato.append('sayt.css: [data-bo] qoidasi yöq — kartochkalar har tilda har xil böyda çiqadi')
     if 'function tengla(' not in open(os.path.join(ild, 'sayt.js'), encoding='utf-8').read(): xato.append('sayt.js: tengla() yöq — skript çizgan kartoçkalar har tilda har xil böyda çiqadi')
+    # skript matnni «data-» + til bilan özi almaştirsa, inglizça sahifada tayyor tarjima (data-en) ötkazib yuboriladi va aralaş til çiqadi
+    for f in sorted(glob.glob(os.path.join(ild, '*.js'))):
+        if re.search(r"textContent = \w+(?:\[\w+\])?\.getAttribute\('data-' \+ ", open(f, encoding='utf-8').read()): xato.append(os.path.basename(f) + ": matn «data-» + til bilan yozilyapti — inglizçada data-en olinmaydi, aralaş til çiqadi (katalog.js dagi tilga() kabi qiling)")
     return xato, n
 
 
