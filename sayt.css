@@ -761,7 +761,9 @@ html[data-tema="tun"] .bl-o { background: #17180F; color: #ECE8D4; } html[data-t
   .bl-k { grid-template-columns: 1fr; gap: 10px; padding: 14px; } .bl-k .bl-i { grid-row: auto; } .bl-k .bl-d { display: none; } .bl-k b { font-size: 15.5px; overflow-wrap: anywhere; }
 }
 .fk3 .fk3-logo { display: inline-block; opacity: 1; }
-.fk3 .fk3-logo { margin-bottom: 22px; } .fk3 .fk3-logo img { width: 60px; height: 56px; display: block; }
+/* Logotip yonida «Barça bölimlar», ostida tarmoqlar (2026-12-30) */
+.fk3-b { width: 0; min-width: 100%; display: flex; flex-wrap: wrap; gap: 22px 20px; align-items: center; align-content: flex-start; } .fk3-b .ftar { flex: 0 0 100%; margin: 0; } .fk3-b .fk3-bt { margin: 0; white-space: nowrap; }
+.fk3 .fk3-logo { margin: 0; } .fk3 .fk3-logo img { width: 60px; height: 56px; display: block; }
 .fk3 .ftar { margin: 0; gap: 8px; }
 .fk3 .ftar a { width: 36px; height: 36px; background: rgba(243,239,217,.08); border: 1px solid rgba(243,239,217,.16); }
 .fk3 .ftar a:hover { background: rgba(243,239,217,.16); }
