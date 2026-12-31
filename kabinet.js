@@ -355,7 +355,7 @@
     if (!men.egasi && men.xodim && men.xodim.length) {   // ---- THE HISOBCHI xodimi: faqat sayt egasi bergan vazifalar
       var VZ = { karta: ['Mutaxassis e’lonlarini tekşiriş', 'Проверка объявлений специалистов', 'boshqaruv.html'], hujjat: ['Hujjatlarni tekşirib, tasdiq belgisi beriş', 'Проверка документов и знак', 'boshqaruv.html'], belgi: ['Tasdiq belgisini olib taşlaş', 'Снятие знака', 'boshqaruv.html'],
         pul: ['Hamyonlarga pul kiritiş', 'Пополнение кошельков', 'boshqaruv.html#hamyonlar'], bonus: ['Bonus beriş', 'Начисление бонусов', 'boshqaruv.html#hamyonlar'], jurnal: ['Jurnalni köriş', 'Просмотр журнала', 'boshqaruv.html#jurnal'],
-        murojaat: ['Mijozlar murojaatlari', 'Обращения клиентов', 'operator.html'], thtax: ['THTax dasturi (buxgalter)', 'Программа THTax (бухгалтер)', '#xizmatlar'] };
+        murojaat: ['Mijozlar murojaatlari', 'Обращения клиентов', 'operator.html'], thtax: ['THE HISOBCHI Tax dasturi (buxgalter)', 'Программа THE HISOBCHI Tax (бухгалтер)', '#xizmatlar'] };
       var qx = el('div', 'qut'); qx.appendChild(el('h2', '', 'THE HISOBCHI xodimi', 'Сотрудник THE HISOBCHI'));
       qx.appendChild(el('p', '', 'Sayt egasi sizga quyidagi vazifalarni bergan. Har bir amalingiz jurnalga yoziladi.', 'Владелец сайта поручил вам следующие задачи. Каждое ваше действие записывается в журнал.'));
       var ul = el('div', 'hs-jm');

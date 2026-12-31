@@ -14,7 +14,7 @@
   var PORT = /^\d{4,5}$/.test(P.get('port') || '') && +P.get('port') > 1023 && +P.get('port') < 65536 ? P.get('port') : '';
   var HOLAT = /^[A-Za-z0-9_-]{16,64}$/.test(P.get('holat') || '') ? P.get('holat') : '';
   var QAYT = { thijara: '/thijara/' }[P.get('qayt') || ''] || '';   // brauzer ilovasi (şu sayt ichida) — kirgandan keyin qaytadi
-  var DNOM = { thijara: 'THIjara', thtax: 'THTax', thoffice: 'THOffice' };
+  var DNOM = { thijara: 'THE HISOBCHI Ijara', thtax: 'THE HISOBCHI Tax', thoffice: 'THE HISOBCHI Office' };
   // kod orqali ulaş (dastur o'zi 127.0.0.1 da kuta olmasa — masalan THOffice): kabinet.html?ulash=ABCD-EFGH
   var ULASH = /^[A-Za-z0-9]{4}-[A-Za-z0-9]{4}$/.test(P.get('ulash') || '') ? P.get('ulash').toUpperCase() : '', ULNOM = '';
   var ILOVA = !!(DASTUR || QAYT || ULASH);
@@ -110,7 +110,7 @@
     TRF.textContent = ''; var p = prof || {};
     if (p.vip || (men && men.vip)) {
       var v = el('div', 'hs-vipk'), h3 = el('h3'); h3.appendChild(vipBelgi()); h3.appendChild(el('span', '', 'THE HISOBCHI egasi', 'Владелец THE HISOBCHI')); v.appendChild(h3);
-      v.appendChild(el('p', 'hy-izoh', 'Hisobingizda barça imkoniyatlar oçiq, obuna talab qilinmaydi. Tasdiq belgisi saytda, kabinetda va barça TH dasturlarida doim körinadi.', 'В вашем аккаунте открыты все возможности, подписка не требуется. Знак подтверждения всегда видна на сайте, в кабинете и во всех программах TH.'));
+      v.appendChild(el('p', 'hy-izoh', 'Hisobingizda barça imkoniyatlar oçiq, obuna talab qilinmaydi. Tasdiq belgisi saytda, kabinetda va barça THE HISOBCHI dasturlarida doim körinadi.', 'В вашем аккаунте открыты все возможности, подписка не требуется. Знак подтверждения всегда видна на сайте, в кабинете и во всех программах THE HISOBCHI.'));
       var ul = el('ul'); [['Barça xizmat va dasturlar — çeklanmagan', 'Все сервисы и программы — без ограничений'], ['Tasdiq belgisi — doimiy', 'Знак подтверждения — постоянно'], ['Jamoa: xodim qöşiş va ruxsat beriş', 'Команда: добавление сотрудников и права'], ['Boşqaruv: mutaxassislar, murojaatlar, hamyonlar, jurnal', 'Управление: специалисты, обращения, кошельки, журнал']].forEach(function (a) { ul.appendChild(el('li', '', a[0], a[1])); });
       v.appendChild(ul); TRF.appendChild(v);
       var hq = el('div', 'qut'); hq.appendChild(el('h2', '', 'Hamyonlar', 'Кошельки'));
@@ -239,7 +239,7 @@
   function qurChiz() {
     QR.textContent = '';
     var q1 = el('div', 'qut'); q1.appendChild(el('h2', '', 'Ulangan dasturlar', 'Подключённые программы'));
-    q1.appendChild(el('p', 'hy-izoh', 'Kompyuter va telefondagi TH dasturlari hisobingizga şu yerda körinadi. Dasturga faqat ismingiz, poçtangiz, rasmingiz va «Şaxsiy ma’lumotlar» bölimidagi rekvizitlaringiz beriladi — mijozlaringiz va hujjatlaringiz qurilmaning özida qoladi.', 'Программы TH на компьютере и телефоне, вошедшие в ваш аккаунт. Программе передаются только имя, почта и фото — ваши клиенты и документы остаются на устройстве.'));
+    q1.appendChild(el('p', 'hy-izoh', 'Kompyuter va telefondagi THE HISOBCHI dasturlari hisobingizga şu yerda körinadi. Dasturga faqat ismingiz, poçtangiz, rasmingiz va «Şaxsiy ma’lumotlar» bölimidagi rekvizitlaringiz beriladi — mijozlaringiz va hujjatlaringiz qurilmaning özida qoladi.', 'Программы THE HISOBCHI на компьютере и телефоне, вошедшие в ваш аккаунт. Программе передаются только имя, почта и фото — ваши клиенты и документы остаются на устройстве.'));
     var l = (qur && qur.qurilmalar) || [];
     if (!l.length) q1.appendChild(el('p', 'hs-bos', 'Hozirça heç qaysi dastur kirmagan.', 'Пока ни одна программа не вошла.'));
     l.forEach(function (q) {
@@ -268,7 +268,7 @@
     operator: ['Operator', 'Оператор', ['murojaat'], 'Mijozlar murojaatlariga (sayt va Telegram) javob beradi', 'Отвечает на обращения клиентов (сайт и Telegram)'],
     moderator: ['Moderator', 'Модератор', ['karta', 'hujjat', 'belgi'], 'Mutaxassis e’lonlari va hujjatlarini tekşiradi, tasdiq belgisi beradi', 'Проверяет объявления и документы специалистов, выдаёт знак'],
     kassir: ['Kassir', 'Кассир', ['pul', 'bonus', 'jurnal'], 'Hamyonlarga pul kiritadi, bonus beradi, jurnalni köradi', 'Пополняет кошельки, начисляет бонусы, видит журнал'],
-    buxgalter: ['Buxgalter', 'Бухгалтер', ['thtax'], 'THTax dasturida korxonalar bilan işlaydi', 'Работает с компаниями в программе THTax']
+    buxgalter: ['Buxgalter', 'Бухгалтер', ['thtax'], 'THE HISOBCHI Tax dasturida korxonalar bilan işlaydi', 'Работает с компаниями в программе THE HISOBCHI Tax']
   };
   var JD = null, jxabar = null, jband = false, jyangi = { raqam: '', lav: {}, rx: {} };
   function lavAniq(rl) { var t = []; Object.keys(LAV).forEach(function (k) { if (LAV[k][2].every(function (r) { return rl.indexOf(r) >= 0; })) t.push(k); }); return t; }
@@ -503,7 +503,7 @@
     g.appendChild(holKarta('telegram', ['Telegram', 'Telegram'], prof.telegram ? ['Ulangan', 'Подключён'] : ['Ulanmagan', 'Не подключён'],
       prof.telegram ? [prof.telegram === 'ulangan' ? 'Hujjat va eslatmalar şu yerga keladi' : prof.telegram, prof.telegram === 'ulangan' ? 'Документы и напоминания приходят сюда' : prof.telegram] : ['Ulasangiz, hujjatlar va eslatmalar Telegram’ga keladi', 'Подключите — документы и напоминания будут приходить в Telegram'], '#asosiy-usul', !prof.telegram));
     var ql = (qur && qur.qurilmalar) || [];
-    g.appendChild(holKarta('qurilma', ['Qurilmalar', 'Устройства'], [ql.length + ' ta ulangan', 'Подключено: ' + ql.length], ['Kompyuter va telefondagi TH dasturlari', 'Программы TH на компьютере и телефоне'], '#qurilmalar', false));
+    g.appendChild(holKarta('qurilma', ['Qurilmalar', 'Устройства'], [ql.length + ' ta ulangan', 'Подключено: ' + ql.length], ['Kompyuter va telefondagi THE HISOBCHI dasturlari', 'Программы THE HISOBCHI на компьютере и телефоне'], '#qurilmalar', false));
     if (!prof.vip && BAL) g.appendChild(holKarta('hamyon', ['Hamyon', 'Кошелёк'], [somF(BAL.asosiy) + ' söm', somF(BAL.asosiy) + ' сум'], BAL.bonus ? ['+ ' + somF(BAL.bonus) + ' bonus', '+ ' + somF(BAL.bonus) + ' бонус'] : ['Töldiriş va obunalar', 'Пополнение и подписки'], '#obuna', false));
     HOL.appendChild(g);
   }
@@ -600,7 +600,7 @@
   function shaxsChiz() {
     SX.textContent = ''; if (!prof) return;
     SX.appendChild(el('h2', 'hs-h', 'Şaxsiy ma’lumotlar', 'Личные данные'));
-    SX.appendChild(el('p', 'hs-iz', 'Bir marta kiriting — THIjara şartnomalari, dalolatnomalar va boşqa TH dasturlari özi oladi. Birini özgartirsangiz, hamma joyda yangilanadi.', 'Введите один раз — договоры THIjara, акты и другие программы TH возьмут их сами. Измените в одном месте — обновится везде.'));
+    SX.appendChild(el('p', 'hs-iz', 'Bir marta kiriting — THE HISOBCHI Ijara şartnomalari, dalolatnomalar va boşqa THE HISOBCHI dasturlari özi oladi. Birini özgartirsangiz, hamma joyda yangilanadi.', 'Введите один раз — договоры THE HISOBCHI Ijara, акты и другие программы THE HISOBCHI возьмут их сами. Измените в одном месте — обновится везде.'));
     // Google hisobi
     var q0 = el('div', 'qut hs-sx-p'); q0.appendChild(rasm(prof, 48)); var m0 = el('div');
     var nm = el('b'); nm.textContent = prof.ism || ''; m0.appendChild(nm);
@@ -610,7 +610,7 @@
     // rekvizitlar (serverda)
     var x = shx || {}, f = el('form', 'qut hs-sx'); f.noValidate = true;
     f.appendChild(el('h3', '', 'Rekvizitlar', 'Реквизиты'));
-    f.appendChild(el('p', 'hs-iz', 'Şartnoma va dalolatnomalarga özi qöyiladi (masalan, THIjara’da «Ijaraga beruvçi» yoki «Ijaraçi» sifatida). Korxona bölsangiz — korxona nomini yozing.', 'Подставляются в договоры и акты (например, в THIjara — как «Арендодатель» или «Арендатор»). Если вы компания — укажите её название.'));
+    f.appendChild(el('p', 'hs-iz', 'Şartnoma va dalolatnomalarga özi qöyiladi (masalan, THE HISOBCHI Ijara’da «Ijaraga beruvçi» yoki «Ijaraçi» sifatida). Korxona bölsangiz — korxona nomini yozing.', 'Подставляются в договоры и акты (например, в THE HISOBCHI Ijara — как «Арендодатель» или «Арендатор»). Если вы компания — укажите её название.'));
     var M = [['fio', 'F.I.Ş. yoki korxona nomi', 'Ф.И.О. или название компании', 'text', 'name', 120], ['telefon', 'Telefon', 'Телефон', 'tel', 'tel', 30], ['shahar', 'Şahar (şartnoma tuziladigan joy)', 'Город (место заключения договора)', 'text', 'address-level2', 60], ['manzil', 'Manzil', 'Адрес', 'text', 'street-address', 200]];
     var gr = el('div', 'hs-sx-g'), inp = {};
     M.forEach(function (d) { var l = el('label', 'hs-sx-m'); l.appendChild(el('span', '', d[1], d[2])); var i = document.createElement('input'); i.type = d[3]; i.autocomplete = d[4]; i.maxLength = d[5]; i.value = x[d[0]] || ''; if (d[0] === 'telefon') i.placeholder = '+998 90 123 45 67'; inp[d[0]] = i; l.appendChild(i); gr.appendChild(l); });
@@ -622,7 +622,7 @@
       e.preventDefault(); if (SX_ISH) return; SX_ISH = true; sb.disabled = true; var tik = function () { SX_ISH = false; sb.disabled = false; };
       var t = {}; Object.keys(inp).forEach(function (k) { t[k] = inp[k].value.trim(); });
       if (t.telefon && t.telefon.replace(/\D/g, '').length < 9) { tik(); sxXabar(ru() ? 'Телефон указан не полностью' : 'Telefon raqami töliq emas', true); inp.telefon.focus(); return; }
-      sor('/hisob/shaxs', t).then(function (j) { SX_ISH = false; if (j._kod === 200 && j.shaxs) { shx = j.shaxs; sxXabar(ru() ? 'Сохранено. Программы TH получат при следующем открытии.' : 'Saqlandi. TH dasturlari keyingi oçilişda oladi.', false, true); holChiz(); } else { tik(); sxXabar(ru() ? 'Не удалось сохранить — попробуйте снова' : 'Saqlab bölmadi — qayta urinib köring', true); } })
+      sor('/hisob/shaxs', t).then(function (j) { SX_ISH = false; if (j._kod === 200 && j.shaxs) { shx = j.shaxs; sxXabar(ru() ? 'Сохранено. Программы THE HISOBCHI получат при следующем открытии.' : 'Saqlandi. THE HISOBCHI dasturlari keyingi oçilişda oladi.', false, true); holChiz(); } else { tik(); sxXabar(ru() ? 'Не удалось сохранить — попробуйте снова' : 'Saqlab bölmadi — qayta urinib köring', true); } })
         .catch(function () { tik(); sxXabar(ru() ? 'Нет связи с сервером — попробуйте снова' : 'Server bilan aloqa yöq — qayta urinib köring', true); });
     });
     SX.appendChild(f);
@@ -720,7 +720,7 @@
       var G = {};
       hammasi.forEach(function (f) {
         var d = (f.appProperties && f.appProperties.th) || (/^THIjara/i.test(f.name) ? 'THIjara' : /shaxsiy/i.test(f.name) ? 'Hujjatlarim' : 'THTax');
-        var g = G[d] || (G[d] = { nom: d === 'Hujjatlarim' ? (ru() ? 'Мои документы (кабинет)' : 'Hujjatlarim (kabinet)') : d, n: 0, hajm: 0, vaqt: '' });
+        var g = G[d] || (G[d] = { nom: d === 'Hujjatlarim' ? (ru() ? 'Мои документы (кабинет)' : 'Hujjatlarim (kabinet)') : ({ THIjara: DNOM.thijara, THTax: DNOM.thtax, THOffice: DNOM.thoffice }[d] || d), n: 0, hajm: 0, vaqt: '' });
         g.n++; g.hajm += Number(f.size) || 0; if (f.modifiedTime > g.vaqt) g.vaqt = f.modifiedTime;
       });
       return { joy: (r[0].j || {}).storageQuota || null, guruh: Object.keys(G).map(function (k) { return G[k]; }) };
@@ -774,7 +774,7 @@
     var eski = document.getElementById('hs-dk'), q = el('div', 'qut hs-sx'); q.id = 'hs-dk';
     var D0 = DISK || { tayyor: false, ulangan: false, sinx: false };
     q.appendChild(el('h3', '', 'Google Disk', 'Google Диск'));
-    q.appendChild(el('p', 'hs-iz', 'THIjara, THTax va «Hujjatlarim» Google Diskingizda — «THE HISOBCHI» papkasida saqlanadi. Dasturlar Diskda faqat özlari yaratgan fayllarni köradi, boşqa fayllaringizga tegmaydi.', 'THIjara, THTax и «Мои документы» хранятся в вашем Google Диске — в папке «THE HISOBCHI». Программы видят в Диске только созданные ими файлы и не трогают остальные.'));
+    q.appendChild(el('p', 'hs-iz', 'THE HISOBCHI Ijara, Tax va «Hujjatlarim» Google Diskingizda — «THE HISOBCHI» papkasida saqlanadi. Dasturlar Diskda faqat özlari yaratgan fayllarni köradi, boşqa fayllaringizga tegmaydi.', 'THE HISOBCHI Ijara, Tax и «Мои документы» хранятся в вашем Google Диске — в папке «THE HISOBCHI». Программы видят в Диске только созданные ими файлы и не трогают остальные.'));
     if (D0.tayyor) {
       var hr = el('div', 'hs-dk-u');
       if (D0.ulangan) {
@@ -784,20 +784,20 @@
         hr.appendChild(el('span', 'hs-iz', 'Bir marta ulaysiz — brauzerda oçilgan kabinetda. Keyin dasturlar Google ruxsatini qayta söramaydi.', 'Подключаете один раз — в кабинете, открывшемся в браузере. Потом программы не спрашивают разрешение Google снова.'));
         var a = el('a', 'tugma asosiy', 'Google Diskni ulaş', 'Подключить Google Диск'); a.href = 'https://thehisobchi.uz/kabinet.html#shaxs'; a.target = '_blank'; a.rel = 'noopener'; hr.appendChild(a);
       } else {
-        hr.appendChild(el('span', 'hs-iz', 'Bir marta ulaysiz — keyin THIjara, THTax va kabinet Google ruxsatini qayta söramaydi.', 'Подключаете один раз — потом THIjara, THTax и кабинет не спрашивают разрешение Google снова.'));
+        hr.appendChild(el('span', 'hs-iz', 'Bir marta ulaysiz — keyin THE HISOBCHI Ijara, Tax va kabinet Google ruxsatini qayta söramaydi.', 'Подключаете один раз — потом THE HISOBCHI Ijara, Tax и кабинет не спрашивают разрешение Google снова.'));
         var ub = el('button', 'tugma asosiy', DK_ISH ? 'Kuting…' : 'Google Diskni ulaş', DK_ISH ? 'Подождите…' : 'Подключить Google Диск'); ub.type = 'button'; ub.disabled = DK_ISH; ub.addEventListener('click', diskUla); hr.appendChild(ub);
       }
       q.appendChild(hr);
     }
     var sl = el('label', 'hs-dk-sx'), cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!D0.sinx; cb.addEventListener('change', function () { sinxAlmash(cb.checked); });
     sl.appendChild(cb); var st = el('span'); st.appendChild(el('b', '', 'Avtomatik sinxronlaş — barça dasturlarda', 'Автосинхронизация — во всех программах'));
-    st.appendChild(el('span', 'hs-iz', 'Bitta sozlama: şu yerda yoqsangiz, THIjara, THTax va kabinetda, hamma kompyuterda yoqiladi. Har bir özgariş Diskka özi yoziladi; boşqa kompyuterda hisobingizga kirsangiz — hammasi özi keladi, faqat özgargan joylari yangilanadi.', 'Одна настройка: включите здесь — включится в THIjara, THTax и кабинете на всех компьютерах. Каждое изменение само записывается в Диск; войдёте на другом компьютере — всё придёт само, обновятся только изменённые места.'));
+    st.appendChild(el('span', 'hs-iz', 'Bitta sozlama: şu yerda yoqsangiz, THE HISOBCHI Ijara, Tax va kabinetda, hamma kompyuterda yoqiladi. Har bir özgariş Diskka özi yoziladi; boşqa kompyuterda hisobingizga kirsangiz — hammasi özi keladi, faqat özgargan joylari yangilanadi.', 'Одна настройка: включите здесь — включится в THE HISOBCHI Ijara, Tax и кабинете на всех компьютерах. Каждое изменение само записывается в Диск; войдёте на другом компьютере — всё придёт само, обновятся только изменённые места.'));
     sl.appendChild(st); q.appendChild(sl);
     // Telegram'ga oylik zaxira — ikkinçi, mustaqil nusxa (THTax korxonalari ma'lumoti, siqilgan arxiv)
     var tz = el('label', 'hs-dk-sx'), tc = document.createElement('input'); tc.type = 'checkbox'; tc.checked = !!D0.tgZaxira; tc.disabled = !D0.telegram;
     tc.addEventListener('change', function () { tc.disabled = true; sor('/hisob/tg-zaxira', { yoq: tc.checked }).then(function (j) { if (j._kod === 200 && j.disk) { DISK = j.disk; sxXabar(tc.checked ? (ru() ? 'Ежемесячная копия в Telegram включена — первая придёт в ближайшее время' : 'Telegram’ga oylik zaxira yoqildi — birinçisi tez orada keladi') : (ru() ? 'Ежемесячная копия в Telegram выключена' : 'Telegram’ga oylik zaxira öçirildi'), false, true); } else diskKarta(); }, function () { diskKarta(); }); });
     tz.appendChild(tc); var ts = el('span'); ts.appendChild(el('b', '', 'Har oy Telegram’ga zaxira nusxa', 'Ежемесячная копия в Telegram'));
-    ts.appendChild(el('span', 'hs-iz', D0.telegram ? 'THTax korxonalari ma’lumoti oyiga bir marta siqilgan arxiv bölib Telegram’ingizga keladi — Diskdan mustaqil ikkinçi nusxa. Tiklaş: THTax → «Nusxadan tiklaş».' : 'Buning uçun avval «Asosiy» bölimidagi kiriş usullarida Telegram’ni ulang.', D0.telegram ? 'Данные организаций THTax раз в месяц приходят в ваш Telegram сжатым архивом — вторая копия, независимая от Диска. Восстановление: THTax → «Восстановить из копии».' : 'Для этого сначала подключите Telegram в способах входа раздела «Главная».'));
+    ts.appendChild(el('span', 'hs-iz', D0.telegram ? 'THE HISOBCHI Tax korxonalari ma’lumoti oyiga bir marta siqilgan arxiv bölib Telegram’ingizga keladi — Diskdan mustaqil ikkinçi nusxa. Tiklaş: THE HISOBCHI Tax → «Nusxadan tiklaş».' : 'Buning uçun avval «Asosiy» bölimidagi kiriş usullarida Telegram’ni ulang.', D0.telegram ? 'Данные организаций THE HISOBCHI Tax раз в месяц приходят в ваш Telegram сжатым архивом — вторая копия, независимая от Диска. Восстановление: THE HISOBCHI Tax → «Восстановить из копии».' : 'Для этого сначала подключите Telegram в способах входа раздела «Главная».'));
     tz.appendChild(ts); q.appendChild(tz);
     if (D0.sinx && D0.tayyor && !D0.ulangan) q.appendChild(el('p', 'hs-sx-x', 'Sinxronlaş yoqilgan, lekin Google Disk hali ulanmagan — yuqoridagi tugmani bir marta bosing.', 'Синхронизация включена, но Google Диск ещё не подключён — нажмите кнопку выше один раз.'));
     // Disk holati

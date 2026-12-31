@@ -391,7 +391,8 @@ try:
         if 'kirSoz' in _t or 'ISTISNO' in _t: x(_f + ': eski, alohida kirill o\'girgichi qolgan')
     for _f in _g.glob(os.path.join(ild, '**', '*.js'), recursive=True):
         if os.path.getsize(_f) < 400000 and 'function kirSoz' in open(_f, encoding='utf-8', errors='ignore').read(): x(os.path.relpath(_f, ild) + ': alohida kirill o\'girgichi — umumiy thKirUmumiy ishlatilsin')
-    _SIN = [("viloyatlar — @svg-maps (CC BY 4.0); © OpenStreetMap hissadorlari (ODbL); geoBoundaries, OCHA (CC BY 3.0 IGO)", "вилоятлар — @svg-maps (CC BY 4.0); © OpenStreetMap ҳиссадорлари (ODbL); geoBoundaries, OCHA (CC BY 3.0 IGO)"), ("Google Diskka saqlaş", "Google Disk’ка сақлаш"), ("Google Diskdan tiklaş", "Google Disk’дан тиклаш"), ("THE HISOBCHI hisobingizda saqlanadi", "THE HISOBCHI ҳисобингизда сақланади"),
+    _SIN = [("THE HISOBCHI Ijara, Tax va kabinet, THE HISOBCHI AI javobi", "THE HISOBCHI Ijara, Tax ва кабинет, THE HISOBCHI AI жавоби"), ("THE HISOBCHI Office’da oçing", "THE HISOBCHI Office’да очинг"), ("«Да» (Yes) ni bosing", "«Да» (Yes) ни босинг"),
+            ("viloyatlar — @svg-maps (CC BY 4.0); © OpenStreetMap hissadorlari (ODbL); geoBoundaries, OCHA (CC BY 3.0 IGO)", "вилоятлар — @svg-maps (CC BY 4.0); © OpenStreetMap ҳиссадорлари (ODbL); geoBoundaries, OCHA (CC BY 3.0 IGO)"), ("Google Diskka saqlaş", "Google Disk’ка сақлаш"), ("Google Diskdan tiklaş", "Google Disk’дан тиклаш"), ("THE HISOBCHI hisobingizda saqlanadi", "THE HISOBCHI ҳисобингизда сақланади"),
             ("THIjara, THTax, kabinetda", "THIjara, THTax, кабинетда"), ("«THIjara zaxira 6.json» faylini köradi", "«THIjara zaxira 6.json» файлини кўради"),
             ("Chrome brauzerida oçing", "Chrome браузерида очинг"), ("Telegram'ingizga yuborildi", "Telegram’ингизга юборилди"), ("hisobot.xlsx fayli", "hisobot.xlsx файли"),
             ("IMEI va VIN raqami", "IMEI ва VIN рақами"), ("Word, Excel va PDF fayllar", "Word, Excel ва PDF файллар"), ("OneID orqali kiring", "OneID орқали киринг")]
@@ -472,6 +473,10 @@ except Exception as _e: x('hududlar nazorati: %s' % str(_e)[:100])
 # yordamçi nomi (Bratan, 31.12.2026): «THE HISOBCHI AI»; eski «THAI» nomi odamlar köradigan joyga qaytmasin
 for _f in glob.glob(os.path.join(ild, '*.html')) + glob.glob(os.path.join(ild, '??', '*.html')) + [os.path.join(ild, _n) for _n in ('sayt.js', 'en.js', 'boshqaruv-thai.js')]:
     if re.search(r'(?<![A-Za-z_])THAI(?![A-Za-z_])', open(_f, encoding='utf-8').read()): x(os.path.relpath(_f, ild) + ': eski «THAI» nomi bor — «THE HISOBCHI AI» deb yozilsin')
+# dasturlarning rasmiy nomi (Bratan, 31.12.2026): saytda «THE HISOBCHI Tax / Ijara / Office»; qisqa nom faqat belgi ostida, qavsda va örnatiş izohida
+for _f in glob.glob(os.path.join(ild, '*.html')) + glob.glob(os.path.join(ild, '??', '*.html')):
+    _t = open(_f, encoding='utf-8').read(); _t = re.sub(r'\(TH(?:Tax|Office|Ijara)\)|/TH(?:Tax|Office|Ijara)|THOffice, THIjara (?:yoki|ёки|или|or) THTax', '', _t)
+    if re.search(r'\bTH(?:Tax|Office|Ijara)\b', _t): x(os.path.relpath(_f, ild) + ': dastur qisqa nomda yozilgan — «THE HISOBCHI Tax/Ijara/Office» deb yozilsin')
 for s in OGOH: print('OGOHLANTIRISH:', s)
 # Qidiruv maydoni bor sahifada qidiruv skripti taniydigan kamida bitta ro'yxat elementi bo'lishi shart
 # (2026-12-24: «Soliq kodeksi» sahifasida maydon bor edi, ammo skript moddalarni ko'rmagani uchun hech narsa topmasdi)
@@ -505,7 +510,7 @@ if 'function tozala()' not in _kh or 'prof.id !== men.id)) tozala()' not in _kh:
 # Pullik xizmat narxi hamma joyda bir xil bo'lsin (30.12.2026): oferta, THTax sahifasi va THE HISOBCHI AI bazasi
 try:
     _of = open(os.path.join(ild, 'hamkor-oferta.html'), encoding='utf-8').read(); _tx = open(os.path.join(ild, 'thtax.html'), encoding='utf-8').read(); _bl = open(os.path.join(ild, 'ai', 'bilim-yn.json'), encoding='utf-8').read()
-    _a = re.search(r'THTax korxonasi uçun (\d+) foizi', _of).group(1); _b = re.search(r'BHMning (\d+) foizi', _tx).group(1); _c = set(re.findall(r'THTax korxonasi uçun (\d+) foizi', _bl))
+    _a = re.search(r'THE HISOBCHI Tax korxonasi uçun (\d+) foizi', _of).group(1); _b = re.search(r'BHMning (\d+) foizi', _tx).group(1); _c = set(re.findall(r'THE HISOBCHI Tax korxonasi uçun (\d+) foizi', _bl))
     if _a != _b or _c != {_a}: x('THTax narxi har xil: oferta %s%%, sahifa %s%%, THE HISOBCHI AI %s' % (_a, _b, sorted(_c)))
     _y = re.search(r'5, 10 va (\d+) foiz', _of).group(1)
     if _y != re.search(r'5, 10 va (\d+) foiz', _tx).group(1): x('yillik chegirma ofertada va THTax sahifasida har xil')

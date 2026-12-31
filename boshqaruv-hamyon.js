@@ -77,7 +77,7 @@
     q.appendChild(w);
   }
   var HOLAT = { kutmoqda: ['tekşiruvda', 'на проверке'], toxtatilgan: ['töxtatilgan', 'приостановлен'], rad: ['rad etilgan', 'отклонён'] };
-  var TUR = { hammasi: ['Töliq obuna', 'Полная подписка'], thijara: ['THIjara obunasi', 'Подписка THIjara'], thtax: ['THTax obunasi', 'Подписка THTax'], yechish: ['Yechib olindi', 'Списано'], toldirish: ['Töldiriş', 'Пополнение'], bonus: ['Bonus', 'Бонус'], galochka: ['Tasdiq belgisi', 'Знак подтверждения'], tuzatish: ['Tuzatiş', 'Корректировка'], otkazma: ['Ötkazma', 'Перевод'], ochish: ['Ariza oçiş', 'Открытие заявки'], qaytarish: ['Qaytarildi', 'Возврат'] };
+  var TUR = { hammasi: ['Töliq obuna', 'Полная подписка'], thijara: ['THE HISOBCHI Ijara obunasi', 'Подписка THE HISOBCHI Ijara'], thtax: ['THE HISOBCHI Tax obunasi', 'Подписка THE HISOBCHI Tax'], yechish: ['Yechib olindi', 'Списано'], toldirish: ['Töldiriş', 'Пополнение'], bonus: ['Bonus', 'Бонус'], galochka: ['Tasdiq belgisi', 'Знак подтверждения'], tuzatish: ['Tuzatiş', 'Корректировка'], otkazma: ['Ötkazma', 'Перевод'], ochish: ['Ariza oçiş', 'Открытие заявки'], qaytarish: ['Qaytarildi', 'Возврат'] };
   function qator(h) {
     var li = el('li', 'bh-q'), bosh = el('div', 'bh-b');
     var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!tanlangan[h.id]; cb.setAttribute('aria-label', h.nom);

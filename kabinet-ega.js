@@ -7,7 +7,7 @@
   var F = null, xato = false, filtr = 'hamma', izla = '', kop = 40, egaId = null, vaqt = 0;
   var HOL = { oddiy: ['Oddiy foydalanuvçi', 'Обычный пользователь', 'Oddiy', 'Обычные'], qoralama: ['E’loni tugallanmagan', 'Объявление не завершено', 'E’loni tugallanmagan', 'Не завершили объявление'], kutmoqda: ['Tekşiruv kutmoqda', 'Ожидает проверки', 'Tekşiruv kutmoqda', 'Ожидают проверки'],
     tasdiq: ['E’loni tasdiqlangan', 'Объявление подтверждено', 'E’loni tasdiqlangan', 'Объявление подтверждено'], toxtatilgan: ['Töxtatilgan', 'Приостановлен', 'Töxtatilgan', 'На паузе'], rad: ['Rad etilgan', 'Отклонён', 'Rad etilgan', 'Отклонены'] };
-  var XZ = { thijara: 'THIjara', thtax: 'THTax', thoffice: 'THOffice', kalendar: ['Soliq kalendari eslatmasi', 'Напоминания календаря'], katalog: ['E’lon', 'Объявление'], vositalar: ['Kalkulyator va namunalar', 'Калькуляторы и шаблоны'] };
+  var XZ = { thijara: 'THE HISOBCHI Ijara', thtax: 'THE HISOBCHI Tax', thoffice: 'THE HISOBCHI Office', kalendar: ['Soliq kalendari eslatmasi', 'Напоминания календаря'], katalog: ['E’lon', 'Объявление'], vositalar: ['Kalkulyator va namunalar', 'Калькуляторы и шаблоны'] };
   function ru() { return /^(ru|en)$/.test(document.documentElement.lang); }
   function el(tag, cls, uz, r) { var e = document.createElement(tag); if (cls) e.className = cls; if (uz != null) { e.textContent = ru() && r != null ? r : uz; if (r != null) { e.setAttribute('data-uz', uz); e.setAttribute('data-ru', r); } } return e; }
   function asl(tag, cls, m) { var e = el(tag, cls); e.textContent = m; e.setAttribute('translate', 'no'); e.setAttribute('data-asl', ''); return e; }
