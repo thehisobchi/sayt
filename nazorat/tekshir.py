@@ -368,12 +368,12 @@ _sm = o('sitemap.xml')
 for _r in json.load(open(os.path.join(ild, 'izla.json'), encoding='utf-8')):
     if '#' in _r['s']: continue
     if re.fullmatch(r'qonun-[a-z0-9-]+\.html', _r['s']): continue   # qonun roboti sahifalari o'z xaritasida: sitemap-qonun.xml
-    if _r['s'] not in ('kabinet.html', 'boshqaruv.html', 'operator.html') and f'<loc>https://thehisobchi.uz/{_r["s"]}</loc>' not in _sm: x(f'sitemap.xml da yöq: {_r["s"]} (sitemap_yasa.py ni işga tuşiring)')
+    if _r['s'] not in ('kabinet.html', 'boshqaruv.html', 'operator.html', 'thchat.html') and f'<loc>https://thehisobchi.uz/{_r["s"]}</loc>' not in _sm: x(f'sitemap.xml da yöq: {_r["s"]} (sitemap_yasa.py ni işga tuşiring)')
 if 'class="tema izla-b"' not in open(os.path.join(ild, 'index.html'), encoding='utf-8').read(): x('bosh sahifada qidiruv tugmasi (lupa) yöq')
 # Sayt skriptlari ishga tushadimi (2026-12-24: sayt.js da ICHKI tushib qolib, til almashtirish va boshqa skriptlar bir kun ishlamagan — hech bir qoida ushlamagan edi)
 import subprocess as _sp, shutil as _sh
 if _sh.which('node'):
-    _js = sorted(f for f in _g.glob(os.path.join(ild, '*.js')) if os.path.basename(f) not in ('sw.js', 'operator-sw.js'))
+    _js = sorted(f for f in _g.glob(os.path.join(ild, '*.js')) if os.path.basename(f) not in ('sw.js', 'operator-sw.js', 'thchat-sw.js'))
     _r = _sp.run(['node', os.path.join(ild, 'nazorat', 'js_sinov.js')] + _js, capture_output=True, text=True, timeout=120)
     for _l in _r.stdout.splitlines():
         if _l.startswith('XATO'): x('skript işlamaydi — ' + _l[5:])

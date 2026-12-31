@@ -55,6 +55,9 @@
   var IK_TEL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8.1 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>';
   function telKor(t) { var d = String(t).replace(/\D/g, ''); return d.length === 12 ? '+' + d.slice(0, 3) + ' ' + d.slice(3, 5) + ' ' + d.slice(5, 8) + ' ' + d.slice(8, 10) + ' ' + d.slice(10) : t; }
   function tgTugma(url) { var a = havola('kq-tg', url, 'Telegram orqali yoziş', 'Написать в Telegram'); a.insertAdjacentHTML('afterbegin', IK_TG); return a; }
+  // THE HISOBCHI Chat (thchat.html): hammaga oçilganda server «chat» belgisini beradi; sinov davrida tugmani faqat xodimlar köradi
+  var chatOch = false; try { chatOch = localStorage.getItem('thChatXodim') === '1'; } catch (e) {}
+  function chatTugma(id) { var a = el('a', 'kq-tg kq-yz'); a.href = '/thchat.html?k=' + encodeURIComponent(id) + '&x=' + encodeURIComponent(kalit); a.appendChild(el('span', '', 'Saytda yoziş', 'Написать на сайте')); a.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11h-8l-4 4v-4H4z"/></svg>'); return a; }
   function telTugma(id) {
     var b = el('button', 'kq-tel'); b.type = 'button'; b.insertAdjacentHTML('afterbegin', IK_TEL); b.appendChild(el('span', '', 'Raqamni körsatiş', 'Показать номер'));
     b.addEventListener('click', function () {
@@ -112,7 +115,7 @@
     if (ks) t.appendChild(el('div', 'kq-tur', ks, ksr));
     bo.appendChild(av); bo.appendChild(t); a.appendChild(bo);
     if (x.tavsif) a.appendChild(matnEl('kq-tv', x.tavsif, x.tavsif_ru, x.tavsif_en)); a.appendChild(narxEl(x.narx));   // yo'nalishlar ro'yxati kartada ko'rsatilmaydi (Bratan, 2026-12-14): mijoz allaqachon shu yo'nalish sahifasida
-    var tg = el('div', 'kq-tug'); if (/^https:\/\/t\.me\//.test(x.tg || '')) tg.appendChild(tgTugma(x.tg)); if (x.tel && x.id) tg.appendChild(telTugma(x.id)); a.appendChild(tg);   // server har bir e'longa yozish havolasini beradi: bot ulanmagan bo'lsa ham mijoz kirib kutadi, mutaxassis chaqiriladi (hamkorbot.js)
+    var tg = el('div', 'kq-tug'); if (chatOch && x.id) tg.appendChild(chatTugma(x.id)); if (/^https:\/\/t\.me\//.test(x.tg || '')) tg.appendChild(tgTugma(x.tg)); if (x.tel && x.id) tg.appendChild(telTugma(x.id)); a.appendChild(tg);   // server har bir e'longa yozish havolasini beradi: bot ulanmagan bo'lsa ham mijoz kirib kutadi, mutaxassis chaqiriladi (hamkorbot.js)
     if (x.id && API) a.appendChild(shikoyat(x.id));
     if (top) a.appendChild(el('span', 'rek', 'Reklama', 'Реклама')); return a;
   }
@@ -123,7 +126,7 @@
     av.innerHTML = '<svg viewBox="0 0 256 256" aria-hidden="true"><g fill="#F3EFD9" transform="translate(128 128) scale(1.65) translate(-67.4 -55.1)"><rect x="18" y="15" width="58.9" height="10.8"/><rect x="37.5" y="15" width="13.5" height="69.4"/><rect x="55.3" y="27" width="13.2" height="68.2"/><rect x="103.6" y="24.2" width="13.2" height="71"/><rect x="55.3" y="52.8" width="61.5" height="11.8"/></g></svg>';
     bo.appendChild(av); bo.appendChild(t); a.appendChild(bo);
     if (ega && ega.izoh) a.appendChild(matnEl('kq-tv', ega.izoh, ega.izoh_ru, ega.izoh_en)); else if (tv) a.appendChild(el('p', 'kq-tv', tv, tvr)); a.appendChild(narxEl(ega && ega.narx));   // sayt egasi kabinetda shu xizmat uchun izoh yozgan bo'lsa — o'sha
-    var tg = el('div', 'kq-tug'); tg.appendChild(tgTugma(TG)); a.appendChild(tg); return a;
+    var tg = el('div', 'kq-tug'); if (chatOch && ega && ega.id) tg.appendChild(chatTugma(ega.id)); tg.appendChild(tgTugma(TG)); a.appendChild(tg); return a;
   }
   function mos(x) { return (!tanlov.shahar || x.shahar === tanlov.shahar) && (!tanlov.tur || x.tur === tanlov.tur) && (!tanlov.tek || x.gal); }
   function tanla(maydon, uz, ru) {
@@ -150,7 +153,7 @@
   saralash(); chiz();
   // kabinet yordamchisi sozlangan bo'lsa, tasdiqlangan hamkorlar o'sha yerdan olinadi
   if (API && window.fetch && window.thSor) window.thSor('/royxat?y=' + encodeURIComponent(kalit)).then(function (r) { return r.json(); }).then(function (j) {
-    if (!j || !j.royxat) return; jonli = true; tartibla((B.royxat || []).concat(j.royxat)); saralash(); chiz();
+    if (!j || !j.royxat) return; if (j.chat) chatOch = true; jonli = true; tartibla((B.royxat || []).concat(j.royxat)); saralash(); chiz();
     tilga(sar);
   }).catch(function () {});
   // Pastdagi ikki taklif — qutisiz, ikki ingichka qator (Bratan, 2026-12-14: «juda katta ko'rinyapti»)

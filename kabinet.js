@@ -24,6 +24,7 @@
   function el(tag, cls, uz, ru) { var e = document.createElement(tag); if (cls) e.className = cls; if (uz != null) { e.textContent = til() === 'ru' && ru != null ? ru : uz; if (ru != null) { e.setAttribute('data-uz', uz); e.setAttribute('data-ru', ru); } } return e; }
   // operator paneli «Kiriş»ga yuborgan bölsa (?qayt=operator) — kirgaç özi panelga qaytadi; ruxsati yöq hisob kabinetda qoladi va sababi yoziladi
   function panelga() {
+    if (/[?&]qayt=thchat\b/.test(location.search) && men) { location.replace('/thchat.html'); return true; }   // THE HISOBCHI Chat'dan kirişga kelgan
     if (!/[?&]qayt=operator\b/.test(location.search) || !men) return false;
     if (men.operator) { location.replace('/operator.html'); return true; }
     xabar = ['Bu hisobda mijozlar murojaatlari paneliga ruxsat yöq. Ruxsatni sayt egasi «Jamoa» bölimida beradi.', 'У этого аккаунта нет доступа к панели обращений. Доступ даёт владелец сайта в разделе «Команда».'];
@@ -189,6 +190,12 @@
     d.appendChild(el('small', '', 'Telegram oçiladi — «Start» tugmasini bosing. Mijozning raqami sizga, sizniki mijozga körinmaydi.', 'Откроется Telegram — нажмите «Старт». Номер клиента не виден вам, ваш — клиенту.'));
     return d;
   }
+  // THE HISOBCHI Chat: yozişuvlar ilovasiga kiriş (hozirça sinovda — faqat ruxsati borlarga körinadi)
+  window.thChatQator = function () {
+    if (!men || !men.chat) return null; var n = men.chat.yangi, d = el('div', 'hol elon hb-k yx'), t = el('div', 'hb-m'), b = el('b'); b.textContent = 'THE HISOBCHI Chat'; b.setAttribute('data-asl', ''); b.setAttribute('translate', 'no'); t.appendChild(b);
+    t.appendChild(n ? el('span', '', 'Yangi xabarlar bor: ' + n, 'Есть новые сообщения: ' + n) : el('span', '', 'Mijoz va mutaxassis yozişuvlari şu yerda.', 'Переписка клиентов и специалистов — здесь.')); d.appendChild(t);
+    var a = el('a', 'tugma asosiy kich-t', 'Yozişuvlarni oçiş', 'Открыть переписку'); a.href = '/thchat.html'; d.appendChild(a); return d;
+  };
   window.thHbQator = function () { return men && !men.egasi ? hbQator() : null; };
   function hbKuz() {   // ulanganini kutiş: 3 daqiqagaça har 3 soniyada
     if (hbKut) clearInterval(hbKut); var n = 0;
@@ -333,7 +340,7 @@
     if (men.operator) {   // ---- xodimlar va sayt egasi: mijozlar murojaatlari paneli
       var q5 = el('div', 'qut'); q5.appendChild(el('h2', '', 'Mijozlar murojaatlari', 'Обращения клиентов'));
       q5.appendChild(el('p', '', 'Telegram bot va saytdan kelgan murojaatlarga javob beriş paneli.', 'Панель для ответов на обращения из Telegram-бота и сайта.'));
-      var op = el('a', 'tugma asosiy', 'Panelni oçiş', 'Открыть панель'); op.href = 'operator.html'; q5.appendChild(op);
+      var op = el('a', 'tugma asosiy', 'Panelni oçiş', 'Открыть панель'); op.href = '/thchat.html#murojaat'; q5.appendChild(op);
       K.appendChild(q5);
     }
     if (men.egasi && arizalar) {   // ---- faqat sayt egasiga: qisqa holat va to'liq ro'yxat sahifasiga havola
@@ -355,7 +362,7 @@
     if (!men.egasi && men.xodim && men.xodim.length) {   // ---- THE HISOBCHI xodimi: faqat sayt egasi bergan vazifalar
       var VZ = { karta: ['Mutaxassis e’lonlarini tekşiriş', 'Проверка объявлений специалистов', 'boshqaruv.html'], hujjat: ['Hujjatlarni tekşirib, tasdiq belgisi beriş', 'Проверка документов и знак', 'boshqaruv.html'], belgi: ['Tasdiq belgisini olib taşlaş', 'Снятие знака', 'boshqaruv.html'],
         pul: ['Hamyonlarga pul kiritiş', 'Пополнение кошельков', 'boshqaruv.html#hamyonlar'], bonus: ['Bonus beriş', 'Начисление бонусов', 'boshqaruv.html#hamyonlar'], jurnal: ['Jurnalni köriş', 'Просмотр журнала', 'boshqaruv.html#jurnal'],
-        murojaat: ['Mijozlar murojaatlari', 'Обращения клиентов', 'operator.html'], thtax: ['THE HISOBCHI Tax dasturi (buxgalter)', 'Программа THE HISOBCHI Tax (бухгалтер)', '#xizmatlar'] };
+        murojaat: ['Mijozlar murojaatlari', 'Обращения клиентов', '/thchat.html#murojaat'], thtax: ['THE HISOBCHI Tax dasturi (buxgalter)', 'Программа THE HISOBCHI Tax (бухгалтер)', '#xizmatlar'] };
       var qx = el('div', 'qut'); qx.appendChild(el('h2', '', 'THE HISOBCHI xodimi', 'Сотрудник THE HISOBCHI'));
       qx.appendChild(el('p', '', 'Sayt egasi sizga quyidagi vazifalarni bergan. Har bir amalingiz jurnalga yoziladi.', 'Владелец сайта поручил вам следующие задачи. Каждое ваше действие записывается в журнал.'));
       var ul = el('div', 'hs-jm');

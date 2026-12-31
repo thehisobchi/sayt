@@ -199,6 +199,7 @@ footer span { opacity: .74; }
 .kq-tug { margin-top: auto; padding-top: 6px; display: flex; flex-direction: column; gap: 8px; }
 .kq-tg, .kq-tel { display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px; border-radius: 999px; font: 500 15px 'Commissioner', sans-serif; text-decoration: none; cursor: pointer; box-sizing: border-box; }
 .kq-tg { background: #2AABEE; color: #fff; } .kq-tg:hover { background: #229ED9; }
+.kq .kq-tug .kq-yz { background: #B5366F; color: #fff; } .kq .kq-tug .kq-yz:hover { background: #9A2A5C; }
 .kq-tg svg, .kq-tel svg { width: 17px; height: 17px; flex: none; }
 .kq-tel { background: #fff; border: 1px solid var(--z); color: var(--m); } .kq-tel.ochiq { background: var(--s); font-weight: 600; letter-spacing: .02em; }
 .kq-tel:disabled { opacity: .6; cursor: progress; }

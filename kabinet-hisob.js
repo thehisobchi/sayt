@@ -487,6 +487,7 @@
   function hbChiz() {
     HBQ.textContent = ''; var kat = (xiz || []).filter(function (x) { return x.k === 'katalog'; })[0];
     var q = kat && kat.yoq && window.thHbQator ? window.thHbQator() : null; if (q) HBQ.appendChild(q);
+    var ch = window.thChatQator && window.thChatQator(); if (ch) HBQ.appendChild(ch);
   }
   function holChiz() {
     hbChiz();
