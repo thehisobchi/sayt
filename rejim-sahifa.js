@@ -1,7 +1,8 @@
 /* THE HISOBCHI sayti: soliq rejimi kalkulyatori (soliq-rejimi-kalkulyator.html), 2026-12-12.
    Uch variantni bir xil sotuv narxida solishtiradi (tushum mijozdan olinadigan summa, QQS bilan):
-   1) Aylanmadan olinadigan soliq — 4% (SK 467-m.); YaTT va o'zini o'zi band qilganlar — 1%, yillik daromad 1 mlrd so'mgacha
-      (O'RQ-1108, 25.12.2025, 2026-yil 1-yanvardan). Qo'llash chegarasi — 12 000 BHM (PF-100, 2026-yil 1-iyundan).
+   1) Aylanmadan olinadigan soliq — 4% (SK 467-m.); YaTT va o'zini o'zi band qilganlar — 1%, yillik daromad 12 000 BHM gacha.
+      Qo'llash chegarasi — 12 000 BHM, shu yil 1-yanvaridagi BHM bo'yicha, yil davomida qayta hisoblanmaydi
+      (O'RQ-1216, 29.12.2026: SK 461, 462, 467-m., 2027-yil 1-yanvardan; import qiluvchilarga ham mumkin).
    2) Umumiy tartib: QQS 12% (kirim QQSi hisobga olinadi) + foyda solig'i 15%. Aylanma soliqdan ilk marta o'tganlar
       1 yil foyda solig'idan ozod (O'RQ-1108).
    3) Soddalashtirilgan QQS 6% (2026-yil 1-iyundan 2030-yil 1-yanvargacha; savdo, umumiy ovqatlanish, xizmatlar):
@@ -11,13 +12,13 @@
   'use strict';
   var K = document.getElementById('rejim'); if (!K) return;
   var BHM = [['2026-09-01', 440000], ['2025-08-01', 412000]];
-  var CHEGARA_BHM = 12000, YIRIK = 100e9, YATT_CHEGARA = 1e9;
+  var CHEGARA_BHM = 12000, YIRIK = 100e9;
   function til() { return /^(ru|en)$/.test(document.documentElement.lang) ? 'ru' : 'uz'; }
   function el(tag, cls, uz, ru) { var e = document.createElement(tag); if (cls) e.className = cls; if (uz != null) { e.textContent = til() === 'ru' && ru != null ? ru : uz; if (ru != null) { e.setAttribute('data-uz', uz); e.setAttribute('data-ru', ru); } } return e; }
   function som(n) { return (n < 0 ? '−' : '') + Math.round(Math.abs(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
   function son(s) { return Number(String(s).replace(/[^\d]/g, '')) || 0; }
-  function iso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
-  function bhm() { var s = iso(new Date()); for (var i = 0; i < BHM.length; i++) if (s >= BHM[i][0]) return BHM[i][1]; return BHM[BHM.length - 1][1]; }
+  // chegara uchun BHM: yilning 1-yanvaridagi qiymat (2027-yildan oldingi sanada ham 2027-yil qoidasi ko'rsatiladi)
+  function bhm() { var s = Math.max(2027, new Date().getFullYear()) + '-01-01'; for (var i = 0; i < BHM.length; i++) if (s >= BHM[i][0]) return BHM[i][1]; return BHM[BHM.length - 1][1]; }
   function foiz(x) { return (Math.round(x * 1000) / 10).toString().replace('.', ',') + '%'; }
 
   var holat = { shakl: 'y', soha: 's', ulush: 50, ozod: false };
@@ -71,7 +72,7 @@
     if (!D) { nat.appendChild(el('p', 'kl-bos', 'Yillik tuşumni kiriting — uç rejim darhol soliştiriladi.', 'Введите выручку за год — три режима сравнятся сразу.')); return; }
     var V = [];
     // 1) aylanma soliq
-    var yatt1 = holat.shakl === 'y' && D <= YATT_CHEGARA, st = yatt1 ? 0.01 : 0.04, ay = D * st;
+    var yatt1 = holat.shakl === 'y', st = yatt1 ? 0.01 : 0.04, ay = D * st;
     V.push({ nom: ['Aylanma soliq', 'Налог с оборота'], st: [foiz(st) + ' tuşumdan', foiz(st) + ' от выручки'],
       mumkin: D <= chegara, sabab: ['Tuşum ' + som(chegara) + ' sömdan (12 000 BHM) oşgan — QQS va foyda soliğiga ötiş majburiy', 'Выручка выше ' + som(chegara) + ' сум (12 000 БРВ) — переход на НДС и налог на прибыль обязателен'],
       q: [[['Aylanmadan olinadigan soliq', 'Налог с оборота'], ay]], jami: ay, qol: D - X - ay });
@@ -98,8 +99,7 @@
       b.appendChild(qator('Qölda qoladi', 'Остаётся', som(v.qol), '', 'Tuşum − xarajat − soliq', 'Выручка − расходы − налоги'));
       nat.appendChild(b);
     });
-    if (holat.shakl === 'y' && D > YATT_CHEGARA && D <= chegara) izoh.appendChild(el('p', 'ox-yil', 'YaTT uçun 1% stavka yillik daromad 1 mlrd sömgaça qöllanadi; undan oşsa — 4%.', 'Ставка 1% для ИП применяется при доходе до 1 млрд сум в год; выше — 4%.'));
-    if (D > chegara) izoh.appendChild(el('p', 'ox-yil', '2026-yilda çegara 1-iyundan özgargani uçun yillik çegarani hisoblaş tartibi böyiça Soliq qömitasi tuşuntiriş bermoqda — mutaxassis bilan aniqlaştiring.', 'Так как порог изменился с 1 июня 2026 года, порядок расчёта годового порога уточняется Налоговым комитетом — уточните у специалиста.'));
+    if (D > chegara) izoh.appendChild(el('p', 'ox-yil', 'Çegara yilning 1-yanvaridagi BHM böyiça olinadi va yil davomida özgarmaydi (Soliq kodeksi, 461-modda).', 'Порог берётся по БРВ на 1 января и в течение года не меняется (Налоговый кодекс, статья 461).'));
   }
   hisobla();
 
@@ -113,5 +113,5 @@
   b2.appendChild(el('p', '', 'Tanlangan rejim böyiça hisobot va tölov muddatlari.', 'Сроки отчётов и платежей по выбранному режиму.'));
   var a2 = el('a', 'tugma', 'Muddatlarni köriş', 'Смотреть сроки'); a2.href = 'kalendar.html'; b2.appendChild(a2);
   past.appendChild(b1); past.appendChild(b2); K.appendChild(past);
-  K.appendChild(el('p', 'kl-izoh', 'Hisob 2026-yil dekabr holatidagi qoidalar böyiça: aylanma soliq 4% (YaTT uçun 1%), qöllaş çegarasi 12 000 BHM, QQS 12%, foyda soliği 15%, soddalaştirilgan QQS 6%. Iş haqi soliqlari hamma rejimda bir xil, şuning uçun soliştirişga kiritilmagan. Imtiyozlar, aksiz, mol-mulk va yer soliği hisobga olinmagan. Bu hisob möljal uçun, soliq maslahati emas.', 'Расчёт по правилам на декабрь 2026 года: налог с оборота 4% (для ИП 1%), порог 12 000 БРВ, НДС 12%, налог на прибыль 15%, упрощённый НДС 6%. Налоги с зарплаты одинаковы во всех режимах и в сравнение не входят. Льготы, акцизы, налоги на имущество и землю не учтены. Расчёт ориентировочный и не является налоговой консультацией.'));
+  K.appendChild(el('p', 'kl-izoh', 'Hisob 2027-yil 1-yanvardan amaldagi qoidalar böyiça: aylanma soliq 4% (YaTT uçun 1%), qöllaş çegarasi 12 000 BHM, QQS 12%, foyda soliği 15%, soddalaştirilgan QQS 6%. Iş haqi soliqlari hamma rejimda bir xil, şuning uçun soliştirişga kiritilmagan. Imtiyozlar, aksiz, mol-mulk va yer soliği hisobga olinmagan. Bu hisob möljal uçun, soliq maslahati emas.', 'Расчёт по правилам, действующим с 1 января 2027 года: налог с оборота 4% (для ИП 1%), порог 12 000 БРВ, НДС 12%, налог на прибыль 15%, упрощённый НДС 6%. Налоги с зарплаты одинаковы во всех режимах и в сравнение не входят. Льготы, акцизы, налоги на имущество и землю не учтены. Расчёт ориентировочный и не является налоговой консультацией.'));
 })();

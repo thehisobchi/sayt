@@ -1,10 +1,7 @@
-/* THE HISOBCHI sayti: mol-mulk va yer solig'i kalkulyatori (mol-mulk-kalkulyator.html), 2026-12-12.
-   Manba: Soliq kodeksi, 25.12.2025 dagi O'RQ-1108-son Qonun bilan kiritilgan o'zgarishlar (2026-yil stavkalari).
-   Yuridik shaxs mol-mulki: 1,5%; soliq bazasi 1 kv.m uchun eng kam qiymatdan past bo'lmaydi
-     (Toshkent — 3,53 mln, Nukus va viloyat markazlari — 2,35 mln, boshqa hududlar — 1,39 mln so'm).
-   Jismoniy shaxs mol-mulki: uy-joy 200 kv.m gacha — 0,36%; shaharlarda 200–500 — 0,48%, 500 dan ortiq — 0,64%;
-     boshqa aholi punktlarida 200 dan ortiq — 0,48%; tadbirkorlikda foydalaniladigan noturar ob'ekt — 1,5%.
-   Yer (qishloq xo'jaligiga mo'ljallanmagan): yuridik shaxs — 1 gektar uchun bazaviy stavka; jismoniy shaxs — 1 kv.m uchun.
+/* THE HISOBCHI sayti: mol-mulk va yer solig'i kalkulyatori (mol-mulk-kalkulyator.html), 2026-12-31.
+   Manba: Soliq kodeksi — 2027-yil stavkalari 29.12.2026 dagi O'RQ-1216-son, 2026-yil stavkalari 25.12.2025 dagi O'RQ-1108-son Qonun bo'yicha.
+   Yil tanlanadi: 2027 boshida 2026-yil hisobotlari ham topshiriladi. Har qiymat juft: [2027, 2026].
+   412-modda (1 kv.m eng kam qiymat), 415 (1,5%), 422 (jismoniy shaxs uy-joyi), 429 (yuridik shaxs yeri, 1 ga), 437 (jismoniy shaxs yeri, 1 kv.m).
    Qishloq xo'jaligi yerlari — me'yoriy qiymatning 0,95%. Hududiy kengashlar 0,5–1,2 koeffitsiyent qo'llashi mumkin. */
 (function () {
   'use strict';
@@ -15,30 +12,31 @@
   function son(s) { var v = String(s).replace(/\s/g, '').replace(',', '.').replace(/[^\d.]/g, ''); return Number(v) || 0; }
   function kasr(n, k) { var p = (Math.round(n * Math.pow(10, k)) / Math.pow(10, k)).toString().split('.'); return p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + (p[1] ? ',' + p[1] : ''); }
 
-  // Hududlar: [kalit, uz, ru, yuridik shaxs yer (mln so'm / 1 ga), jismoniy shaxs yer (so'm / 1 kv.m)]
+  // Hududlar: [kalit, uz, ru, yuridik shaxs yer (mln so'm / 1 ga) [2027, 2026], jismoniy shaxs yer (so'm / 1 kv.m) [2027, 2026]]
   var HUDUD = [
-    ['t1', 'Toşkent şahri — 1-hudud', 'г. Ташкент — зона 1', 319, 1856],
-    ['t2', 'Toşkent şahri — 2-hudud', 'г. Ташкент — зона 2', 254.2, 1574],
-    ['t3', 'Toşkent şahri — 3-hudud', 'г. Ташкент — зона 3', 196.6, 1290],
-    ['t4', 'Toşkent şahri — 4-hudud', 'г. Ташкент — зона 4', 130.6, 1014],
-    ['t5', 'Toşkent şahri — 5-hudud', 'г. Ташкент — зона 5', 65.9, 725],
-    ['qq', 'Qoraqalpoğiston Respublikasi', 'Республика Каракалпакстан', 41.2, 377],
-    ['an', 'Andijon viloyati', 'Андижанская область', 51.8, 463],
-    ['bu', 'Buxoro viloyati', 'Бухарская область', 42.4, 377],
-    ['ji', 'Jizzax viloyati', 'Джизакская область', 42.4, 377],
-    ['qa', 'Qaşqadaryo viloyati', 'Кашкадарьинская область', 42.4, 377],
-    ['na', 'Navoiy viloyati', 'Навоийская область', 42.4, 377],
-    ['nm', 'Namangan viloyati', 'Наманганская область', 51.8, 463],
-    ['sa', 'Samarqand viloyati', 'Самаркандская область', 51.8, 463],
-    ['su', 'Surxondaryo viloyati', 'Сурхандарьинская область', 37.7, 353],
-    ['si', 'Sirdaryo viloyati', 'Сырдарьинская область', 31.8, 297],
-    ['tv', 'Toşkent viloyati', 'Ташкентская область', 43.5, 392],
-    ['fa', 'Farğona viloyati', 'Ферганская область', 43.5, 392],
-    ['xo', 'Xorazm viloyati', 'Хорезмская область', 42.4, 377]
+    ['t1', 'Toşkent şahri — 1-hudud', 'г. Ташкент — зона 1', [338.1, 319], [1967, 1856]],
+    ['t2', 'Toşkent şahri — 2-hudud', 'г. Ташкент — зона 2', [269.4, 254.2], [1668, 1574]],
+    ['t3', 'Toşkent şahri — 3-hudud', 'г. Ташкент — зона 3', [208.4, 196.6], [1367, 1290]],
+    ['t4', 'Toşkent şahri — 4-hudud', 'г. Ташкент — зона 4', [138.4, 130.6], [1075, 1014]],
+    ['t5', 'Toşkent şahri — 5-hudud', 'г. Ташкент — зона 5', [69.8, 65.9], [768, 725]],
+    ['qq', 'Qoraqalpoğiston Respublikasi', 'Республика Каракалпакстан', [43.6, 41.2], [400, 377]],
+    ['an', 'Andijon viloyati', 'Андижанская область', [54.9, 51.8], [491, 463]],
+    ['bu', 'Buxoro viloyati', 'Бухарская область', [44.9, 42.4], [400, 377]],
+    ['ji', 'Jizzax viloyati', 'Джизакская область', [44.9, 42.4], [400, 377]],
+    ['qa', 'Qaşqadaryo viloyati', 'Кашкадарьинская область', [44.9, 42.4], [400, 377]],
+    ['na', 'Navoiy viloyati', 'Навоийская область', [44.9, 42.4], [400, 377]],
+    ['nm', 'Namangan viloyati', 'Наманганская область', [54.9, 51.8], [491, 463]],
+    ['sa', 'Samarqand viloyati', 'Самаркандская область', [54.9, 51.8], [491, 463]],
+    ['su', 'Surxondaryo viloyati', 'Сурхандарьинская область', [39.9, 37.7], [374, 353]],
+    ['si', 'Sirdaryo viloyati', 'Сырдарьинская область', [33.7, 31.8], [315, 297]],
+    ['tv', 'Toşkent viloyati', 'Ташкентская область', [46.1, 43.5], [415, 392]],
+    ['fa', 'Farğona viloyati', 'Ферганская область', [46.1, 43.5], [415, 392]],
+    ['xo', 'Xorazm viloyati', 'Хорезмская область', [44.9, 42.4], [400, 377]]
   ];
-  var MIN_KV = { tosh: 3530000, markaz: 2350000, boshqa: 1390000 };   // yuridik shaxs mol-mulki: 1 kv.m uchun eng kam qiymat
+  var MIN_KV = { tosh: [3740000, 3530000], markaz: [2490000, 2350000], boshqa: [1475000, 1390000] };   // yuridik shaxs mol-mulki: 1 kv.m uchun eng kam qiymat
 
-  var holat = { kim: 'k', tur: 'm', joy: 'tosh', jjoy: 'shahar', obyekt: 'uy', yer: 'qx0', hudud: 't1' };
+  var UY = [[0.38, 0.5, 0.68], [0.36, 0.48, 0.64]];   // jismoniy shaxs uy-joyi, foizda: 200 kv.m gacha, 200–500 (boshqa punktda 200 dan ortiq), 500 dan ortiq
+  var holat = { yil: 0, kim: 'k', tur: 'm', joy: 'tosh', jjoy: 'shahar', obyekt: 'uy', yer: 'qx0', hudud: 't1' };
 
   function seg(nomUz, nomRu, vars, kalit, keyin) {
     var g = el('div', 'kl-g'); g.appendChild(el('span', 'kl-gs', nomUz, nomRu));
@@ -85,8 +83,14 @@
   var fKadastr = maydon('Kadastr qiymati', 'Кадастровая стоимость', 'söm', 'сум', '600 000 000', 'Soliq xabarnomasida yoki kadastr guvohnomasida körsatiladi.', 'Указана в налоговом уведомлении или кадастровом паспорте.');
   var fHudud = hududTanlov();
 
+  var IZOH = [["2027-yil stavkalari (Soliq kodeksi, 29.12.2026 dagi ÖRQ-1216-son Qonun bilan kiritilgan özgarişlar). Hududiy kengaşlar yer soliği stavkasiga 0,5 dan 1,2 gaça koeffitsiyent qöllaşi mumkin, imtiyozlar hisobga olinmagan — natija taxminiy.", 'Ставки 2027 года (Налоговый кодекс с изменениями Закона № ЗРУ-1216 от 29.12.2026). Областные кенгаши могут применять к ставкам земельного налога коэффициент от 0,5 до 1,2; льготы не учтены — результат ориентировочный.'],
+    ["2026-yil stavkalari (Soliq kodeksi, 25.12.2025 dagi ÖRQ-1108-son Qonun bilan kiritilgan özgarişlar). Hududiy kengaşlar yer soliği stavkasiga 0,5 dan 1,2 gaça koeffitsiyent qöllaşi mumkin, imtiyozlar hisobga olinmagan — natija taxminiy.", 'Ставки 2026 года (Налоговый кодекс с изменениями Закона № ЗРУ-1108 от 25.12.2025). Областные кенгаши могут применять к ставкам земельного налога коэффициент от 0,5 до 1,2; льготы не учтены — результат ориентировочный.']];
+  var izoh = el('div');
+
   function chiz() {
     tan.textContent = ''; f.textContent = '';
+    izoh.textContent = ''; izoh.appendChild(el('p', 'kl-izoh', IZOH[holat.yil][0], IZOH[holat.yil][1]));
+    tan.appendChild(seg('Yil', 'Год', [[0, '2027', '2027'], [1, '2026', '2026']], 'yil', chiz));
     tan.appendChild(seg('Kim uçun', 'Для кого', [['k', 'Korxona', 'Компания'], ['j', 'Jismoniy şaxs', 'Физлицо']], 'kim', chiz));
     tan.appendChild(seg('Soliq', 'Налог', [['m', 'Mol-mulk soliği', 'Налог на имущество'], ['y', 'Yer soliği', 'Земельный налог']], 'tur', chiz));
     if (holat.kim === 'k' && holat.tur === 'm') {
@@ -128,8 +132,8 @@
     if (holat.kim === 'k' && holat.tur === 'm') {
       var kv = son(fMaydonKv.inp.value), qol = son(fQoldiq.inp.value);
       if (!kv && !qol) return bos('Bino maydonini kiriting — soliq darhol hisoblanadi.', 'Введите площадь здания — налог рассчитается сразу.');
-      var min = kv * MIN_KV[holat.joy], baza = Math.max(qol, min), soliq = baza * 0.015;
-      x.appendChild(qator('Eng kam soliq bazasi', 'Минимальная налоговая база', som(min), '', kasr(kv, 2) + ' kv.m × ' + som(MIN_KV[holat.joy]) + ' söm', kasr(kv, 2) + ' кв.м × ' + som(MIN_KV[holat.joy]) + ' сум'));
+      var min = kv * MIN_KV[holat.joy][holat.yil], baza = Math.max(qol, min), soliq = baza * 0.015;
+      x.appendChild(qator('Eng kam soliq bazasi', 'Минимальная налоговая база', som(min), '', kasr(kv, 2) + ' kv.m × ' + som(MIN_KV[holat.joy][holat.yil]) + ' söm', kasr(kv, 2) + ' кв.м × ' + som(MIN_KV[holat.joy][holat.yil]) + ' сум'));
       if (qol) x.appendChild(qator('Qoldiq qiymati', 'Остаточная стоимость', som(qol)));
       x.appendChild(qator('Soliq bazasi', 'Налоговая база', som(baza), '', qol > min ? 'Qoldiq qiymati — eng kam bazadan yuqori' : 'Eng kam baza qöllanadi', qol > min ? 'Остаточная стоимость выше минимальной базы' : 'Применяется минимальная база'));
       x.appendChild(qator('Yillik mol-mulk soliği', 'Налог на имущество за год', som(soliq), 'ox-asosiy', 'Baza × 1,5%', 'База × 1,5%'));
@@ -143,7 +147,7 @@
       }
       var m2 = son(fYerKv.inp.value);
       if (!m2) return bos('Yer maydonini kiriting — soliq darhol hisoblanadi.', 'Введите площадь участка — налог рассчитается сразу.');
-      var h = hudud(), ga = m2 / 10000, st = h[3] * 1e6, ys = ga * st;
+      var h = hudud(), ga = m2 / 10000, st = h[3][holat.yil] * 1e6, ys = ga * st;
       x.appendChild(qator('Maydon', 'Площадь', kasr(ga, 4) + (til() === 'ru' ? ' га' : ' ga'), '', kasr(m2, 2) + ' kv.m', kasr(m2, 2) + ' кв.м', false));
       x.appendChild(qator('Bazaviy stavka (1 gektar)', 'Базовая ставка (1 гектар)', som(st), '', til() === 'ru' ? h[2] : h[1], h[2]));
       x.appendChild(qator('Yillik yer soliği', 'Земельный налог за год', som(ys), 'ox-asosiy', 'Gektar × bazaviy stavka', 'Гектары × базовая ставка'));
@@ -153,9 +157,9 @@
       if (!kd) return bos('Kadastr qiymatini kiriting — soliq darhol hisoblanadi.', 'Введите кадастровую стоимость — налог рассчитается сразу.');
       var sv;
       if (holat.obyekt === 'tij') sv = 1.5;
-      else if (jm <= 200) sv = 0.36;
-      else if (holat.jjoy === 'boshqa') sv = 0.48;
-      else sv = jm <= 500 ? 0.48 : 0.64;
+      else if (jm <= 200) sv = UY[holat.yil][0];
+      else if (holat.jjoy === 'boshqa') sv = UY[holat.yil][1];
+      else sv = UY[holat.yil][jm <= 500 ? 1 : 2];
       var izU = holat.obyekt === 'tij' ? 'Tadbirkorlikda foydalaniladigan noturar obyekt' : (jm <= 200 ? 'Uy-joy 200 kv.m gaça' : (holat.jjoy === 'boshqa' ? 'Boşqa aholi punktida, 200 kv.m dan ortiq' : (jm <= 500 ? 'Şaharda, 200–500 kv.m' : 'Şaharda, 500 kv.m dan ortiq')));
       var izR = holat.obyekt === 'tij' ? 'Нежилой объект для предпринимательства' : (jm <= 200 ? 'Жильё до 200 кв.м' : (holat.jjoy === 'boshqa' ? 'В другом населённом пункте, свыше 200 кв.м' : (jm <= 500 ? 'В городе, 200–500 кв.м' : 'В городе, свыше 500 кв.м')));
       if (holat.obyekt === 'uy' && !jm) x.appendChild(el('p', 'kl-maslahat', 'Maydon kiritilmadi — 200 kv.m gaça stavka olindi.', 'Площадь не указана — взята ставка для жилья до 200 кв.м.'));
@@ -167,8 +171,8 @@
       var jy = son(fYerKv.inp.value);
       if (!jy) return bos('Yer maydonini kiriting — soliq darhol hisoblanadi.', 'Введите площадь участка — налог рассчитается сразу.');
       var hh = hudud();
-      x.appendChild(qator('Stavka (1 kv.m)', 'Ставка (1 кв.м)', som(hh[4]), '', til() === 'ru' ? hh[2] : hh[1], hh[2]));
-      x.appendChild(qator('Yillik yer soliği', 'Земельный налог за год', som(jy * hh[4]), 'ox-asosiy', kasr(jy, 2) + ' kv.m × ' + som(hh[4]) + ' söm', kasr(jy, 2) + ' кв.м × ' + som(hh[4]) + ' сум'));
+      x.appendChild(qator('Stavka (1 kv.m)', 'Ставка (1 кв.м)', som(hh[4][holat.yil]), '', til() === 'ru' ? hh[2] : hh[1], hh[2]));
+      x.appendChild(qator('Yillik yer soliği', 'Земельный налог за год', som(jy * hh[4][holat.yil]), 'ox-asosiy', kasr(jy, 2) + ' kv.m × ' + som(hh[4][holat.yil]) + ' söm', kasr(jy, 2) + ' кв.м × ' + som(hh[4][holat.yil]) + ' сум'));
       x.appendChild(el('p', 'kl-maslahat', 'Soliq organi xabarnoma yuboradi. Tölaş muddati — 15-oktabrgaça.', 'Налоговый орган присылает уведомление. Срок уплаты — до 15 октября.'));
       nat.appendChild(x);
     }
@@ -185,5 +189,5 @@
   b2.appendChild(el('p', '', "Buxgalter soliqni tekşirib, imtiyozlarni hisobga oladi.", 'Бухгалтер проверит расчёт и учтёт льготы.'));
   var a2 = el('a', 'tugma', 'Buxgalter topiş', 'Найти бухгалтера'); a2.href = 'hamkorlar.html?y=buxgalteriya'; b2.appendChild(a2);
   past.appendChild(b1); past.appendChild(b2); K.appendChild(past);
-  K.appendChild(el('p', 'kl-izoh', "2026-yil stavkalari (Soliq kodeksi, 25.12.2025 dagi ÖRQ-1108-son Qonun bilan kiritilgan özgarişlar). Hududiy kengaşlar yer soliği stavkasiga 0,5 dan 1,2 gaça koeffitsiyent qöllaşi mumkin, imtiyozlar hisobga olinmagan — natija taxminiy. 2027-yildan qat'iy stavkalarni 6% ga indeksatsiya qiliş taklif etilgan.", 'Ставки 2026 года (Налоговый кодекс с изменениями Закона № ЗРУ-1108 от 25.12.2025). Областные кенгаши могут применять к ставкам земельного налога коэффициент от 0,5 до 1,2; льготы не учтены — результат ориентировочный. С 2027 года фиксированные ставки предложено проиндексировать на 6%.'));
+  K.appendChild(izoh);
 })();
