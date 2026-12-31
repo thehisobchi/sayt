@@ -210,7 +210,7 @@ for _h in _g.glob(os.path.join(ild, '**', '*.html'), recursive=True):
 # bo'limlar menyusi (2026-12-21): bo'lim, kalkulyator va namuna sahifalarida joriy bo'lim menyuda belgilangan bölişi kerak
 _JORIY = ['xizmatlar', 'hamkorlar', 'vositalar', 'kalendar', 'malumotnoma', 'malumotnoma-banklar', 'malumotnoma-filiallar', 'malumotnoma-idoralar', 'malumotnoma-elektron', 'malumotnoma-yopilgan', 'malumotnoma-tashkilotlar', 'malumotnoma-moliya', 'qonunchilik', 'soliq-kodeksi', 'mehnat-kodeksi', 'fuqarolik-kodeksi', 'mamuriy-jarimalar', 'malumotnoma-ehf', 'malumotnoma-raqamlar', 'bepul-dasturlar', 'biz-haqimizda', 'ijara', 'office', 'thtax', 'ornatish',
           'oylik-kalkulyator', 'penya-kalkulyator', 'kasallik-kalkulyator', 'tatil-kalkulyator', 'aliment-kalkulyator', 'asosiy-raqamlar',
-          'qqs-kalkulyator', 'mol-mulk-kalkulyator', 'soliq-rejimi-kalkulyator', 'ish-vaqti-kalendari', 'nsfo-2027', 'hujjat-namunalari']
+          'qqs-kalkulyator', 'mol-mulk-kalkulyator', 'soliq-rejimi-kalkulyator', 'ish-vaqti-kalendari', 'nsfo-2027', 'amaliy-qoidalar', 'hujjat-namunalari']
 for _t in ('', 'oz/', 'ru/', 'en/'):
     for _n in _JORIY:
         _f = os.path.join(ild, _t + _n + '.html')

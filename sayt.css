@@ -692,6 +692,7 @@ html[data-tema="tun"] .bs-ega-q { background: #1F2016; box-shadow: 0 0 0 1px #34
 .mq-q li { counter-increment: q; position: relative; padding: 13px 16px 13px 54px; border-radius: 14px; background: var(--f); border: 1px solid var(--ch); line-height: 1.5; }
 .mq-q li::before { content: counter(q); position: absolute; left: 16px; top: 12px; width: 26px; height: 26px; border-radius: 50%; background: var(--z); color: var(--s); font-size: 14px; font-weight: 600; display: grid; place-items: center; }
 .mq .kl-izoh a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.mq-xul + .mq-r { margin-top: 16px; } .mq-r + .kl-izoh { margin-top: 14px; } .mq .orqa { display: inline-block; margin-top: 22px; } .mq > .kb { padding-bottom: 36px; }
 /* ---- Bosh sahifa tepasi: qog'oz va muddatlar varag'i (2026-12-11; muhr 2026-12-11 olib tashlandi) */
 .bs2 { --fokus: #34479A; --qogoz: #F7F6F0; --varaq: #FFFEF9; --chz: #E6E2D0; background: var(--qogoz); color: var(--m); padding-bottom: 92px; border-bottom: 1px solid var(--chz); }
 .bs2 .ust { display: flex; justify-content: space-between; align-items: center; height: 84px; }
