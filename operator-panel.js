@@ -10,7 +10,7 @@
   var TIL = 'yn'; try { TIL = localStorage.getItem('til') || 'yn'; } catch (e) {}
   var TN = { oz: 0, ru: 1, en: 2 }[TIL], LUGAT = window.TH_OP_MATN || {};
   function TT(k) { var q = TN == null ? null : LUGAT[k]; return q ? q[TN] : k; }
-  function tizimTT(m) { return TN == null ? m : String(m).replace(/ (qabul qildi|navbatga qaytardi)$/, function (_, k) { return ' ' + TT(k); }).replace(/ → (.+) ga o'tkazdi$/, function (_, k) { return ' → ' + k + ' (' + TT("o'tkazdi") + ')'; }); }
+  function tizimTT(m) { return TN == null ? m : String(m).replace(/ (qabul qildi|navbatga qaytardi|firibgar deb belgiladi)$/, function (_, k) { return ' ' + TT(k); }).replace(/ → (.+) ga o'tkazdi$/, function (_, k) { return ' → ' + k + ' (' + TT("o'tkazdi") + ')'; }); }
   document.documentElement.lang = { oz: 'uz-Cyrl', ru: 'ru', en: 'en' }[TIL] || 'uz';
   // THE HISOBCHI Chat içida (thchat.html → «Murojaatlar»): öz menyusi yaşirin
   var ICHKI = window.top !== window.self; if (ICHKI) document.documentElement.classList.add('ichki');
@@ -46,11 +46,11 @@
     if (belgi()) o.headers.authorization = 'Bearer ' + belgi();
     return window.thSor(yol, o).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j._kod = r.status; return j; }); });
   }
-  function bildir(m) { var b = el('div', 'bildir', m); document.body.appendChild(b); setTimeout(function () { b.remove(); }, 3500); }
+  function bildir(m, tugma, amal) { document.querySelectorAll('.bildir').forEach(function (x) { x.remove(); }); var b = el('div', 'bildir', m); b.setAttribute('role', 'status'); if (tugma) { var t = el('button', null, tugma); t.onclick = function () { b.remove(); amal(); }; b.appendChild(t); } document.body.appendChild(b); setTimeout(function () { b.remove(); }, tugma ? 9000 : 3500); }
   function bosh(ism) { var p = String(ism || '?').trim().split(/\s+/); return ((p[0] || '?')[0] + ((p[1] || '')[0] || '')).toUpperCase(); }
   function rang(id) { return RANG[Math.abs(Number(id) || 0) % RANG.length]; }
   function vaqt(t) { var d = new Date(t * 1000), b = new Date(); var hm = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); if (d.toDateString() === b.toDateString()) return hm; var k = new Date(b); k.setDate(b.getDate() - 1); if (d.toDateString() === k.toDateString()) return TT('Kecha ') + hm; return ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + ' ' + hm; }
-  function kutish(t) { var s = Math.max(0, (S.hozir || Math.floor(Date.now() / 1000)) - t), d = Math.floor(s / 60); if (d < 1) return TT('hozirgina'); if (d < 60) return d + TT(' daq kutyapti'); var h = Math.floor(d / 60); return h + TT(' soat ') + (d % 60) + TT(' daq kutyapti'); }
+  function kutish(t) { var s = Math.max(0, (S.hozir || Math.floor(Date.now() / 1000)) - t), d = Math.floor(s / 60); if (d < 1) return TT('hozirgina'); if (d < 60) return d + TT(' daq kutyapti'); var h = Math.floor(d / 60); if (h >= 24) return Math.floor(h / 24) + TT(' kun kutyapti'); return h + TT(' soat ') + (d % 60) + TT(' daq kutyapti'); }
   function manba(m) { return (KANAL[m.kanal] || m.kanal) + (m.manba_nomi && m.manba_nomi !== KANAL[m.kanal] ? ' · ' + TT(m.manba_nomi) : ''); }
 
   // ---------- ovoz va bildirişnoma (yangi murojaat yoki yangi xabar)
@@ -61,7 +61,7 @@
     try { if (document.hidden && window.Notification && Notification.permission === 'granted') { var n = new Notification(sarlavha, { body: matn, icon: '/operator-192.png', tag: 'th-op' }); n.onclick = function () { window.focus(); n.close(); }; } } catch (e) {}
   }
   function ruxsatSora() { try { if (window.Notification && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {} }
-  document.addEventListener('click', ruxsatSora, { once: true });
+  if (!ICHKI) document.addEventListener('click', ruxsatSora, { once: true });
 
   // ---------- kirish holatlari
   // kiriş oynasi matnlari 4 tilda (saytda tanlangan til)
@@ -120,7 +120,7 @@
       var yangi = j.xabarlar || [];
       if (yangi.length) { S.xabarlar = S.xabarlar.concat(yangi); S.oxirgiId = yangi[yangi.length - 1].id; }
       if (toliq || yangi.length) suhbatChiz(toliq);
-      else { sarlavhaChiz(); yozuvChiz(); }
+      else { sarlavhaChiz(); ogohChiz(); yozuvChiz(); }
     }).catch(function () {});
   }
 
@@ -149,7 +149,7 @@
     rb.appendChild(mt);
     rb.appendChild(el('h1', null, TT('Murojaatlar')));
     var tb = el('div', 'tablar'); tb.setAttribute('role', 'tablist');
-    var h = S.holat || {}, TABLAR = [['navbat', TT('Navbat'), h.navbat], ['meniki', TT('Meniki'), h.meniki], [TT('yopilgan'), TT('Yopilgan'), null]];
+    var h = S.holat || {}, TABLAR = [['navbat', TT('Navbat'), h.navbat], ['meniki', TT('Meniki'), h.meniki], ['yopilgan', TT('Yopilgan'), null]];
     if (S.men && S.men.ega) TABLAR.splice(2, 0, ['hammasi', TT('Hammasi'), null]);
     TABLAR.forEach(function (x) {
       var b = el('button', 'tab' + (S.tab === x[0] ? ' faol' : '') + (x[0] === 'navbat' ? ' nv' : ''), x[1]); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', S.tab === x[0]);
@@ -163,6 +163,9 @@
       var b = el('button', 'chip' + (S.kanal === x[0] ? ' faol' : ''), x[1]); b.setAttribute('aria-pressed', S.kanal === x[0]);
       b.onclick = function () { S.kanal = x[0]; royxatOl().then(royxatChiz); chiz(); }; ch.appendChild(b);
     });
+    // firibgarlik himoyasi: alohida, körinib turadigan, lekin navbatga aralaşmaydigan bölim
+    var sb = el('button', 'chip shb' + (S.tab === 'shubhali' ? ' faol' : ''), TT('Şubhali')); sb.setAttribute('aria-pressed', S.tab === 'shubhali'); Q.shs = el('span', null, h.shubhali ? String(h.shubhali) : ''); sb.appendChild(Q.shs);
+    sb.onclick = function () { S.tab = S.tab === 'shubhali' ? 'navbat' : 'shubhali'; S.royxat = []; royxatOl().then(royxatChiz); chiz(); }; ch.appendChild(sb);
     rb.appendChild(ch); r.appendChild(rb);
     Q.push = el('div'); r.appendChild(Q.push); pushBanner();
     Q.qr = el('div', 'qator-r'); r.appendChild(Q.qr); a.appendChild(r);
@@ -175,7 +178,7 @@
 
   function royxatChiz() {
     if (!Q.qr) return; Q.qr.innerHTML = '';
-    if (!S.royxat.length) { Q.qr.appendChild(el('div', 'bosh-r', { navbat: TT('Navbat böş. Yangi murojaat kelsa, ovozli signal beriladi.'), meniki: TT('Sizda oçiq suhbat yöq. «Navbat» bölimidan murojaatni qabul qiling.'), hammasi: TT('Oçiq suhbat yöq.'), yopilgan: TT('Yopilgan suhbatlar yöq.') }[S.tab])); return; }
+    if (!S.royxat.length) { Q.qr.appendChild(el('div', 'bosh-r', { navbat: TT('Navbat böş. Yangi murojaat kelsa, ovozli signal beriladi.'), meniki: TT('Sizda oçiq suhbat yöq. «Navbat» bölimidan murojaatni qabul qiling.'), hammasi: TT('Oçiq suhbat yöq.'), shubhali: TT('Şubhali xabar yöq. Firibgar deb belgilangan va himoya özi ajratgan xabarlar şu yerda 30 kun turadi.'), yopilgan: TT('Yopilgan suhbatlar yöq.') }[S.tab])); return; }
     S.royxat.forEach(function (m) {
       var b = el('button', 'q' + (S.faol === m.id ? ' faol' : ''));
       var av = el('div', 'av', bosh(m.ism)); av.style.background = rang(m.id); b.appendChild(av);
@@ -185,6 +188,7 @@
       i.appendChild(t);
       var mm = el('div', 'qm'); mm.appendChild(svg(IK[m.kanal] || IK.xabar, { w: 13 })); mm.appendChild(el('span', null, manba(m) + (S.tab === 'hammasi' && m.op ? ' · ' + m.op : '') + (m.baho ? ' · ' + '★'.repeat(m.baho) : ''))); i.appendChild(mm);
       i.appendChild(el('div', 'qx', m.oxirgi_matn || '—'));
+      if ((m.shubha || []).length && m.holat !== 'shubhali') i.appendChild(el('div', 'qsh', TT('Ehtiyot böling')));
       b.appendChild(i);
       if (m.oqilmagan && m.holat !== 'navbat') b.appendChild(el('span', 'son', String(m.oqilmagan)));
       b.onclick = function () { och(m.id); };
@@ -204,7 +208,10 @@
     var o = el('button', 'orqa'); o.setAttribute('aria-label', TT('Orqaga')); o.appendChild(svg(IK.orqa, { w: 22 })); o.onclick = function () { S.mobilOch = false; S.faol = null; Q.ilova.classList.remove('och'); royxatChiz(); }; Q.sb.appendChild(o);
     var av = el('div', 'av', bosh(m.ism)); av.style.background = rang(m.id); Q.sb.appendChild(av);
     var is = el('div', 'ism'); is.appendChild(el('b', null, m.ism));
-    is.appendChild(el('span', null, manba(m) + ' · ' + (m.holat === 'navbat' ? TT('navbatda') : m.holat === 'yopildi' ? TT('yopilgan') : (m.op_id === S.men.id ? TT('sizga biriktirilgan') : m.op)))); Q.sb.appendChild(is);
+    is.appendChild(el('span', null, manba(m) + ' · ' + (m.holat === 'navbat' ? TT('navbatda') : m.holat === 'yopildi' ? TT('yopilgan') : m.holat === 'shubhali' ? TT('şubhali') : (m.op_id === S.men.id ? TT('sizga biriktirilgan') : m.op)))); Q.sb.appendChild(is);
+    // qabul qilmasdan ham bosiladi; adaşilsa — «Qaytariş»
+    if (m.holat === 'shubhali') { var fe = el('button', 'tg yash', TT('Firibgar emas')); fe.title = TT('Navbatga qaytariş'); fe.onclick = function () { tikla(m.id); }; Q.sb.appendChild(fe); }
+    else if (m.holat === 'navbat' || (m.holat === 'jarayon' && (m.op_id === S.men.id || S.men.ega))) { var fb = el('button', 'tg xavf', TT('Firibgar')); fb.title = TT('«Şubhali» bölimiga ötkaziş va jönatuvçini bloklaş'); fb.onclick = function () { fb.disabled = true; firibgar(m.id); }; Q.sb.appendChild(fb); }
     var meniki = m.holat === 'jarayon' && (m.op_id === S.men.id || S.men.ega);
     if (meniki) {
       var ot = el('button', 'tg', TT('Boşqa xodimga ötkaziş')); ot.onclick = otkazOyna; Q.sb.appendChild(ot);
@@ -222,18 +229,58 @@
     }
   }
 
+  function firibgar(id) {
+    sor('/op/shubhali', { id: id }).then(function (j) {
+      if (!j.ok) { bildir(j.xato === 'band' || j.xato === 'boshqa-xodimda' ? TT('Bu murojaatni boşqa xodim qabul qildi') : TT('Bajarib bölmadi')); yangila(true); return; }
+      S.faol = null; S.mur = null; S.mobilOch = false; if (Q.ilova) Q.ilova.classList.remove('och'); yangila(true);
+      bildir(TT('Bloklandi va «Şubhali»ga ötdi'), TT('Qaytariş'), function () { tikla(id); });
+    }).catch(function () { bildir(TT('Internet bilan aloqa yöq')); });
+  }
+  function tikla(id) { sor('/op/tikla', { id: id }).then(function (j) { if (j.ok) { S.tab = 'navbat'; S.faol = null; S.mur = null; S.mobilOch = false; if (Q.ilova) Q.ilova.classList.remove('och'); yangila(true); bildir(TT('Navbatga qaytarildi')); } else bildir(TT('Bajarib bölmadi')); }).catch(function () { bildir(TT('Internet bilan aloqa yöq')); }); }
+  // himoya nima topgani — xodimga tuşunarli tilda
+  var BELGI = { kod: TT('kod, parol yoki karta raqamini söragan'), daromad: TT('oson daromad va’da qilgan'), investitsiya: TT('kripto, stavka yoki qimor haqida yozgan'), yutuq: TT('yutuq yoki tölov va’da qilgan'), shoshilish: TT('şoşiltirgan'), ilova: TT('dastur örnatişni söragan'), reklama: TT('reklama yoki hamkorlik taklifi'), havola: TT('notaniş havola yuborgan'), dastur: TT('dastur fayli yuborgan'), aralash: TT('harflarni aralaştirib yozgan'), takror: TT('şu matnni boşqa odam ham yuborgan'), tanish: TT('oldin firibgar deb belgilangan matn yoki havola'), sayt: TT('oldin firibgar yuborgan saytga havola') };
+  function ogohChiz() {
+    if (!Q.og || !S.mur) return; var m = S.mur, b = (m.shubha || []).map(function (k) { return BELGI[k]; }).filter(Boolean), k = m.id + m.holat + b.join() + m.bloklangan; if (Q.ogK === k) return; Q.ogK = k; Q.og.textContent = '';
+    if (!b.length && m.holat !== 'shubhali') return;
+    var d = el('div', 'ogoh'); d.setAttribute('role', 'note');
+    d.appendChild(el('b', null, m.holat === 'shubhali' ? (m.bloklangan ? TT('Jönatuvçi bloklangan') : TT('Himoya özi ajratgan')) : TT('Ehtiyot böling')));
+    if (b.length) d.appendChild(el('div', null, TT('Sababi: ') + b.join(', ') + '.'));
+    d.appendChild(el('div', null, m.holat === 'shubhali' ? TT('Havola va fayllar oçilmaydi. 30 kundan keyin yozişma özi öçadi.') : TT('Havola va faylni oçmang, kod va karta raqamini yubormang.')));
+    Q.og.appendChild(d);
+  }
+  // havolalar: taniş saytlar darhol, qolganlari manzili körsatilib söraladi; şubhali suhbatda bosilmaydi
+  var TANISH = /(^|\.)(thehisobchi\.uz|gov\.uz|soliq\.uz|lex\.uz|stat\.uz|cbu\.uz|mehnat\.uz|didox\.uz|e-imzo\.uz|birdarcha\.uz)$/;
+  function matnQoy(p, m) {
+    if (S.mur && S.mur.holat === 'shubhali') { p.appendChild(document.createTextNode(m)); return; }
+    var re = /https?:\/\/[^\s<>"']+/g, i = 0, g;
+    while ((g = re.exec(m))) { var u = g[0].replace(/[.,;:!?)\]]+$/, ''); p.appendChild(document.createTextNode(m.slice(i, g.index))); p.appendChild(havolaEl(u)); i = g.index + u.length; re.lastIndex = i; }
+    p.appendChild(document.createTextNode(m.slice(i)));
+  }
+  function havolaEl(u) {
+    var a = el('a', 'hv', u), h = ''; try { h = new URL(u).hostname; } catch (e) { return document.createTextNode(u); }
+    a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer nofollow'; if (TANISH.test(h)) return a;
+    a.onclick = function (e) {
+      e.preventDefault(); var d = el('div'), f; d.appendChild(el('p', null, TT('Bu havola boşqa saytga olib boradi:'))); d.appendChild(el('div', 'manzil', h));
+      d.appendChild(el('p', null, TT('U yerda parol, SMS kod yoki karta raqamini kiritmang va heç narsa örnatmang.')));
+      var tq = el('div', 'tq'), y = el('button', 'tg yash', TT('Oçmaslik')), b = el('button', 'tg xavf', TT('Baribir oçiş')); y.onclick = function () { f.remove(); }; tq.appendChild(y); tq.appendChild(b); b.onclick = function () { f.remove(); window.open(u, '_blank', 'noopener,noreferrer'); }; d.appendChild(tq);
+      f = oyna(TT('Notaniş havola'), d); f.querySelector('.oyna > .tg').remove(); y.focus();
+    };
+    a.onauxclick = function (e) { e.preventDefault(); }; return a;
+  }
+
   function suhbatChiz(toliq) {
     if (!Q.suhbat) return;
     if (!S.faol) { Q.suhbat.innerHTML = ''; var b = el('div', 'bosh-s'); b.appendChild(svg(IK.xabar, { w: 40 })); b.appendChild(el('div', null, TT('Suhbatni tanlang'))); Q.suhbat.appendChild(b); Q.mal.innerHTML = ''; return; }
     if (toliq || !Q.xl) {
       Q.suhbat.innerHTML = '';
       Q.sb = el('header', 'sb'); Q.suhbat.appendChild(Q.sb);
+      Q.og = el('div'); Q.ogK = null; Q.suhbat.appendChild(Q.og);
       Q.xl = el('div', 'xabarlar'); Q.xl.setAttribute('aria-live', 'polite'); Q.suhbat.appendChild(Q.xl);
       Q.yz = el('div', 'yozuv'); Q.suhbat.appendChild(Q.yz);
       if (!S.mur) { Q.xl.appendChild(el('div', 'tz', TT('Yuklanmoqda…'))); return; }
       Q.qoyilgan = 0; Q.yzKalit = null; Q.malKalit = null; S.eslatmaOz = false;
     }
-    sarlavhaChiz();
+    sarlavhaChiz(); ogohChiz();
     var past = Q.xl.scrollHeight - Q.xl.scrollTop - Q.xl.clientHeight < 80;
     if (Q.qoyilgan === 0) Q.xl.innerHTML = '';
     S.xabarlar.slice(Q.qoyilgan).forEach(function (x) { Q.xl.appendChild(xabarEl(x)); });
@@ -246,7 +293,7 @@
     if (x.kim === 'tizim') return el('div', 'tz', vaqt(x.vaqt) + ' · ' + tizimTT(x.matn));
     var d = el('div', 'x' + (x.kim === 'op' ? ' op' : ''));
     if (x.fayl) d.appendChild(faylEl(x));
-    if (x.matn) d.appendChild(document.createTextNode(x.matn));
+    if (x.matn) matnQoy(d, x.matn);
     d.appendChild(el('div', 'xv', vaqt(x.vaqt) + (x.kim === 'op' && x.op ? ' · ' + x.op : '')));
     return d;
   }
@@ -254,6 +301,10 @@
   function faylOl(id) { if (blobKesh[id]) return Promise.resolve(blobKesh[id]); return window.thSor('/op/fayl?id=' + id, { headers: { authorization: 'Bearer ' + belgi() } }).then(function (r) { if (!r.ok) throw new Error('fayl'); return r.blob(); }).then(function (b) { return (blobKesh[id] = URL.createObjectURL(b)); }); }
   function faylEl(x) {
     var f = x.fayl, w = el('div');
+    if (f.xavfli || (S.mur && S.mur.holat === 'shubhali')) {   // server ham bermaydi
+      var xf = el('div', 'xfl'); xf.appendChild(svg(IK.fayl, { w: 16 })); xf.appendChild(el('span', null, f.nom || ({ rasm: TT('Rasm'), video: TT('Video'), ovoz: TT('Ovozli xabar'), audio: TT('Ovozli xabar') }[f.tur] || TT('Hujjat')))); w.appendChild(xf);
+      w.appendChild(el('small', 'xfs', f.xavfli ? TT('Bu dastur fayli. U qurilmangizga zarar yetkazişi mumkin, şuning uçun oçilmaydi.') : TT('Fayl himoya uçun yopiq.'))); return w;
+    }
     if (f.tur === 'rasm' || f.tur === 'stiker') { var im = el('img'); im.alt = TT('Mijoz yuborgan rasm'); faylOl(x.id).then(function (u) { im.src = u; im.onclick = function () { window.open(u, '_blank'); }; }).catch(function () { im.replaceWith(el('span', null, TT('🖼 Rasm (yuklab bölmadi)'))); }); w.appendChild(im); }
     else if (f.tur === 'ovoz' || f.tur === 'audio') { var au = el('audio'); au.controls = true; au.preload = 'none'; faylOl(x.id).then(function (u) { au.src = u; }).catch(function () {}); w.appendChild(au); }
     else { var a = el('a', 'fl'); a.href = '#'; a.appendChild(svg(IK.fayl, { w: 16 })); a.appendChild(el('span', null, f.nom || (f.tur === 'video' ? TT('Video') : TT('Hujjat')))); a.onclick = function (e) { e.preventDefault(); faylOl(x.id).then(function (u) { var l = document.createElement('a'); l.href = u; l.download = f.nom || 'fayl'; document.body.appendChild(l); l.click(); l.remove(); }).catch(function () { bildir(TT('Faylni olib bölmadi')); }); }; w.appendChild(a); }
@@ -269,6 +320,7 @@
       var qb = el('button', 'tg yash', TT('Qabul qilaman')); qb.onclick = function () { qb.disabled = true; sor('/op/qabul', { id: m.id }).then(function (j) { if (j.ok) { S.tab = 'meniki'; bildir(TT('Murojaat sizga biriktirildi')); yangila(true); } else { bildir(j.xato === 'band' ? TT('Bu murojaatni ') + (j.op || TT('boşqa xodim')) + TT(' qabul qildi') : TT('Qabul qilib bölmadi')); qb.disabled = false; yangila(); } }); };
       bq.appendChild(qb); Q.yz.appendChild(bq); return;
     }
+    if (m.holat === 'shubhali') { Q.yz.appendChild(el('div', 'qabul-band', TT('Bu odamga javob yozilmaydi. Adaşilgan bölsa, «Firibgar emas» tugmasini bosing.'))); return; }
     if (m.holat === 'yopildi') { Q.yz.appendChild(el('div', 'qabul-band', TT('Suhbat yopilgan') + (m.baho ? TT(' · mijoz bahosi: ') + '★'.repeat(m.baho) : '') + TT('. Mijoz yana yozsa, yangi murojaat oçiladi.'))); return; }
     if (m.op_id !== S.men.id && !S.men.ega) { Q.yz.appendChild(el('div', 'qabul-band', TT('Bu suhbat ') + m.op + TT(' da.'))); return; }
     var ty = el('div', 'tayyor');
@@ -413,7 +465,8 @@
     }).catch(function (e) { if (String(e && e.message) !== 'ruxsat') bildir(TT('Yoqib bölmadi. Qayta urinib köring.')); });
   }
   function pushBanner() {
-    if (!Q.push) return; Q.push.innerHTML = '';
+    if (!Q.push || ICHKI) return;   // THE HISOBCHI Chat içida bitta umumiy taklif bor — ikki marta söralmaydi
+    Q.push.innerHTML = '';
     var M = {
       kerak: [TT('Ilova yopiq bölsa ham yangi murojaatlar haqida telefon va kompyuterga xabar kelişi uçun bildirişnomalarni yoqing.'), TT('Yoqiş')],
       ios: [TT('iPhone’da xabar oliş uçun: pastdagi «Поделиться» (⬆) → «На экран «Домой»», söng ilovani şu belgidan oçing.'), null],
@@ -424,7 +477,7 @@
     if (M[1]) { var t = el('button', 'tg yash', M[1]); t.style.height = '36px'; t.onclick = pushYoq; b.appendChild(t); }
     Q.push.appendChild(b);
   }
-  pushHolat().then(function (h) { PUSH = h; pushBanner(); });
+  if (!ICHKI) pushHolat().then(function (h) { PUSH = h; pushBanner(); });
   if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', function (e) { var m = /#m(\d+)/.exec((e.data && e.data.och) || ''); if (m) murniOch(Number(m[1])); });
   function murniOch(id) { if (!S.men) { S.kutilgan = id; return; } och(id); }
   window.addEventListener('hashchange', function () { var m = /^#m(\d+)$/.exec(location.hash); if (m) murniOch(Number(m[1])); });
@@ -443,6 +496,7 @@
         if (toliq) chiz(); else royxatChiz();
         if (toliq && S.faol) { S.xabarlar = []; S.oxirgiId = 0; Q.xl = null; murOl(true); }
         var hm = /^#m(\d+)$/.exec(location.hash); if (toliq && !S.faol && (S.kutilgan || hm)) { var kid = S.kutilgan || Number(hm[1]); S.kutilgan = null; history.replaceState(null, '', location.pathname); och(kid); }
+        if (Q.shs) Q.shs.textContent = S.holat.shubhali || '';
         if (!toliq && tb) { var h = S.holat; Q.ilova.querySelectorAll('.tab').forEach(function (b) { var s = b.querySelector('span'); if (!s) return; if (b.classList.contains('nv')) s.textContent = h.navbat || ''; else if (b.textContent.indexOf(TT('Meniki')) === 0) s.textContent = h.meniki || ''; }); }
       });
     }).catch(function () { band = false; });

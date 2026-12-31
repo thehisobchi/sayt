@@ -109,8 +109,15 @@
   }
 
   // ---------- xabarlar
+  // notaniş saytga havola: avval manzili körsatiladi (firibgarlik havolalaridan himoya)
+  var TANISH = /(^|\.)(thehisobchi\.uz|gov\.uz|soliq\.uz|lex\.uz|stat\.uz|cbu\.uz|mehnat\.uz|didox\.uz|e-imzo\.uz|birdarcha\.uz)$/;
+  function himoya(a, u) {
+    var h = ''; try { h = new URL(u).hostname; } catch (e) {} if (TANISH.test(h)) return;
+    a.addEventListener('auxclick', function (e) { e.preventDefault(); });
+    a.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); oyna(T('hv_n'), function (on, yop) { on.appendChild(el('p', '', T('hv_t'))); on.appendChild(el('div', 'manzil', h || u)); on.appendChild(el('p', '', T('hv_o'))); var q = el('div', 'tq'); q.appendChild(tug('t', T('hv_h'), function () { yop(); window.open(u, '_blank', 'noopener,noreferrer'); })); var y = tug('t as', T('hv_y'), yop); y.setAttribute('data-f', ''); q.appendChild(y); on.appendChild(q); }); });
+  }
   function matnQoy(p, m) { // havolalar bosiladigan; HTML heç qaçon işlatilmaydi
-    var re = /https?:\/\/[^\s<>"']+/g, i = 0, g; while ((g = re.exec(m))) { var u = g[0].replace(/[.,;:!?)\]]+$/, ''); p.appendChild(document.createTextNode(m.slice(i, g.index))); var a = el('a', '', u); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer nofollow'; p.appendChild(a); i = g.index + u.length; re.lastIndex = i; } p.appendChild(document.createTextNode(m.slice(i)));
+    var re = /https?:\/\/[^\s<>"']+/g, i = 0, g; while ((g = re.exec(m))) { var u = g[0].replace(/[.,;:!?)\]]+$/, ''); p.appendChild(document.createTextNode(m.slice(i, g.index))); var a = el('a', '', u); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer nofollow'; himoya(a, u); p.appendChild(a); i = g.index + u.length; re.lastIndex = i; } p.appendChild(document.createTextNode(m.slice(i)));
   }
   function xEl(x, oldingi) {
     var d = el('div', 'x' + (x.meniki ? ' m' : '') + (oldingi && oldingi.meniki === x.meniki && x.vaqt - oldingi.vaqt < 180 && kunFarq(x.vaqt) === kunFarq(oldingi.vaqt) ? ' dv' : ''));
@@ -206,19 +213,24 @@
   function pushBor() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
   var sw = 'serviceWorker' in navigator ? navigator.serviceWorker.register('/thchat-sw.js', { scope: '/thchat.html' }).catch(function () { return null; }) : Promise.resolve(null);
   function obuna() { return !pushBor() ? Promise.resolve(null) : sw.then(function (r) { return r && r.pushManager.getSubscription(); }).catch(function () { return null; }); }
-  function pushSaqla(o) { var j = o.toJSON(); return sor('/chat/push', { endpoint: j.endpoint, keys: j.keys, til: til() }); }
+  // xodim uçun şu bitta ruxsat murojaatlarga ham işlaydi; eski operator ilovasining alohida obunasi yopiladi — bitta xabar ikki marta kelmasin
+  function opObuna(o) {
+    if (!S.men || !S.men.xodim) return; var j = o.toJSON(); sor('/op/push/obuna', { endpoint: j.endpoint, keys: j.keys }).catch(function () {});
+    navigator.serviceWorker.getRegistration('/operator').then(function (r) { if (!r || !/\/operator$/.test(r.scope)) return; return r.pushManager.getSubscription().then(function (e) { if (e && e.endpoint !== o.endpoint) return sor('/op/push/ochir', { endpoint: e.endpoint }).then(function () { return e.unsubscribe(); }); }); }).catch(function () {});
+  }
+  function pushSaqla(o) { opObuna(o); var j = o.toJSON(); return sor('/chat/push', { endpoint: j.endpoint, keys: j.keys, til: til() }); }
   function pushYoq() {
     if (!pushBor()) { bildir(T(iOS && !ornatilgan ? 'bild_ios' : 'bild_yoq')); return Promise.resolve(false); }
     return Notification.requestPermission().then(function (p) { if (p !== 'granted') { bildir(T('bild_blok')); return false; } return Promise.all([sw, sor('/chat/push-kalit')]).then(function (v) { var s = v[1].kalit.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var k = Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); return v[0].pushManager.getSubscription().then(function (o) { return o || v[0].pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: k }); }); }).then(pushSaqla).then(function (j) { return !!j.ok; }); }).catch(function () { bildir(T('x_umumiy')); return false; });
   }
-  function pushOch() { return obuna().then(function (o) { if (!o) return; return sor('/chat/push-ochir', { endpoint: o.endpoint }).then(function () { return o.unsubscribe(); }); }).catch(function () {}); }
+  function pushOch() { return obuna().then(function (o) { if (!o) return; if (S.men && S.men.xodim) sor('/op/push/ochir', { endpoint: o.endpoint }).catch(function () {}); return sor('/chat/push-ochir', { endpoint: o.endpoint }).then(function () { return o.unsubscribe(); }); }).catch(function () {}); }
   function takChiz() {
     if (!Q.tak) return; Q.tak.textContent = ''; var k = +xotira('thchatKeyin') || 0; if (Date.now() - k < 7 * 864e5 || (!pushBor() && !(iOS && !ornatilgan)) || (window.Notification && Notification.permission === 'denied')) return;
     obuna().then(function (o) { if (o || !Q.tak || Q.tak.firstChild) return; var t = el('div', 'taklif'); t.appendChild(el('p', '', T(pushBor() ? 'bild_t' : 'bild_ios'))); var q = el('div'); if (pushBor()) q.appendChild(tug('t as', T('yoq'), function () { pushYoq().then(function (v) { if (v) t.remove(); }); })); q.appendChild(tug('t', T('keyin'), function () { xotira('thchatKeyin', Date.now()); t.remove(); })); t.appendChild(q); Q.tak.appendChild(t); });
   }
   var ac; function tovush() { if (xotira('thchatTovush') === '0') return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); [660, 880].forEach(function (h, i) { var o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * .13; o.frequency.value = h; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.16, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .28); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .3); }); } catch (e) {} }
   document.addEventListener('pointerdown', function () { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) {} }, { once: true });
-  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) { var u = e.data && e.data.och; if (u) location.hash = '#' + (String(u).split('#')[1] || ''); });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) { var u = e.data && e.data.och; if (u) location.hash = '#' + (String(u).split('#')[1] || '').replace(/^m\d+$/, 'murojaat'); });
   var orn; window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); orn = e; });
 
   // ---------- sozlamalar
@@ -242,7 +254,7 @@
   function holatOl() {
     return sor('/chat/holat' + (document.hidden ? '' : '?faol=1')).then(function (j) {
       if (j._kod === 401) { S.men = null; kirOyna('kir'); return false; } if (j._kod === 403) { S.men = null; kirOyna('yopiq'); return false; } if (!j.men) { if (!S.men) kirOyna('tarmoq'); return !!S.men; }
-      var birinchi = !S.men; S.men = j.men; if (birinchi) xotira('thChatXodim', j.men.xodim ? '1' : null); S.ochiq = j.ochiq; S.murojaat = j.murojaat; S.farq = j.hozir - Math.floor(Date.now() / 1000); S.royxat = j.suhbatlar; if (Q.uz) Q.uz.hidden = true; if (birinchi || holatK) { qobiq(); manzil(); }
+      var birinchi = !S.men; S.men = j.men; if (birinchi) { xotira('thChatXodim', j.men.xodim ? '1' : null); obuna().then(function (o) { if (o) opObuna(o); }); } S.ochiq = j.ochiq; S.murojaat = j.murojaat; S.farq = j.hozir - Math.floor(Date.now() / 1000); S.royxat = j.suhbatlar; if (Q.uz) Q.uz.hidden = true; if (birinchi || holatK) { qobiq(); manzil(); }
       var n = S.royxat.reduce(function (a, s) { return a + (s.id === S.faol && !document.hidden && document.hasFocus() ? 0 : s.oqilmagan); }, 0); if (jami >= 0 && n > jami) tovush(); jami = n; document.title = (n ? '(' + n + ') ' : '') + 'THE HISOBCHI Chat'; try { if (navigator.setAppBadge) n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } catch (e) {}
       bolChiz(); royxatChiz(); sbChiz(); yzChiz(); return true;
     }, function () { if (S.men) { if (Q.uz) Q.uz.hidden = false; return true; } kirOyna('tarmoq'); return false; });

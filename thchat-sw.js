@@ -12,6 +12,7 @@ self.addEventListener('push', function (e) {
 });
 self.addEventListener('notificationclick', function (e) {
   e.notification.close(); var url = (e.notification.data && e.notification.data.url) || '/thchat.html';
+  if (url.indexOf('/operator.html') === 0) url = '/thchat.html#murojaat';
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (ro) {
     for (var i = 0; i < ro.length; i++) if (ro[i].url.indexOf('/thchat') >= 0) { ro[i].postMessage({ och: url }); return ro[i].focus(); }
     return self.clients.openWindow(url);

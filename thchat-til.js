@@ -1,5 +1,10 @@
 /* THE HISOBCHI Chat matnlari: [özbekça, ўзбекча, русский, English] */
-window.THCHAT_MATN = {"suhbatlar":["Suhbatlar","Суҳбатлар","Чаты","Chats"],
+window.THCHAT_MATN = {"hv_n":["Notaniş havola","Нотаниш ҳавола","Незнакомая ссылка","Unknown link"],
+"hv_t":["Bu havola boşqa saytga olib boradi:","Бу ҳавола бошқа сайтга олиб боради:","Эта ссылка ведёт на другой сайт:","This link leads to another site:"],
+"hv_o":["U yerda parol, SMS kod yoki karta raqamini kiritmang va heç narsa örnatmang.","У ерда пароль, SMS код ёки карта рақамини киритманг ва ҳеч нарса ўрнатманг.","Не вводите там пароль, код из СМС или номер карты и ничего не устанавливайте.","Do not enter a password, SMS code or card number there, and do not install anything."],
+"hv_h":["Baribir oçiş","Барибир очиш","Всё равно открыть","Open anyway"],
+"hv_y":["Oçmaslik","Очмаслик","Не открывать","Do not open"],
+"suhbatlar":["Suhbatlar","Суҳбатлар","Чаты","Chats"],
 "murojaatlar":["Murojaatlar","Мурожаатлар","Обращения","Requests"],
 "qidir":["Ism böyiça qidiriş","Исм бўйича қидириш","Поиск по имени","Search by name"],
 "sozlama":["Sozlamalar","Созламалар","Настройки","Settings"],
