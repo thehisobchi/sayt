@@ -602,14 +602,14 @@
     if (t > 12) window.scrollBy({ top: t - 8, behavior: 'smooth' });
     setTimeout(function () { var p = hk.getBoundingClientRect(); hr.style.maxHeight = Math.max(260, (window.visualViewport ? window.visualViewport.height : window.innerHeight) - p.bottom - 16) + 'px'; }, 320);
   }
-  // ---- THAI (2026-12-27, Bratan): saytdagi qidiruvning sun'iy intellekt yordamçisi. Javob faqat sayt ma'lumotlaridan, manbaga havola bilan (api.thehisobchi.uz/thai)
-  var TT = { '': ['THAI’dan söraş', 'Sun’iy intellekt sayt ma’lumotlari asosida javob beradi', 'THAI javob tayyorlamoqda…', 'THAI javobi', 'Manbalar:', 'THAI — sun’iy intellekt va xato qilişi mumkin: muhim qarordan oldin manbani tekşiring. Bu yuridik maslahat emas.', 'Saytda bu savolga javob topilmadi. Savolni boşqaça yozib köring yoki mutaxassisga murojaat qiling.', 'THAI hozir band. Savolingizga mos sahifalar:', 'Bugungi savollar soni tugadi. Ertaga yana urinib köring.', 'THAI bilan boğlanib bölmadi. Internetni tekşirib, qayta urinib köring.', 'Mutaxassis topiş', 'Savolingizdagi şaxsiy raqamlar sun’iy intellektga yuborilmadi.', 'Qidiruv natijalari'],
-    oz: ['THAI’дан сўраш', 'Сунъий интеллект сайт маълумотлари асосида жавоб беради', 'THAI жавоб тайёрламоқда…', 'THAI жавоби', 'Манбалар:', 'THAI — сунъий интеллект ва хато қилиши мумкин: муҳим қарордан олдин манбани текширинг. Бу юридик маслаҳат эмас.', 'Сайтда бу саволга жавоб топилмади. Саволни бошқача ёзиб кўринг ёки мутахассисга мурожаат қилинг.', 'THAI ҳозир банд. Саволингизга мос саҳифалар:', 'Бугунги саволлар сони тугади. Эртага яна уриниб кўринг.', 'THAI билан боғланиб бўлмади. Интернетни текшириб, қайта уриниб кўринг.', 'Мутахассис топиш', 'Саволингиздаги шахсий рақамлар сунъий интеллектга юборилмади.', 'Қидирув натижалари'],
-    ru: ['Спросить THAI', 'Искусственный интеллект ответит по материалам сайта', 'THAI готовит ответ…', 'Ответ THAI', 'Источники:', 'THAI — искусственный интеллект и может ошибаться: перед важным решением проверьте источник. Это не юридическая консультация.', 'На сайте нет ответа на этот вопрос. Переформулируйте его или обратитесь к специалисту.', 'THAI сейчас занят. Подходящие страницы:', 'Лимит вопросов на сегодня исчерпан. Попробуйте завтра.', 'Не удалось связаться с THAI. Проверьте интернет и попробуйте ещё раз.', 'Найти специалиста', 'Личные номера из вашего вопроса не были переданы искусственному интеллекту.', 'Результаты поиска'],
-    en: ['Ask THAI', 'AI answers using the site’s own materials', 'THAI is preparing an answer…', 'THAI answer', 'Sources:', 'THAI is an AI and can make mistakes: check the source before any important decision. This is not legal advice.', 'The site has no answer to this question. Try rephrasing it or contact a specialist.', 'THAI is busy right now. Matching pages:', 'Today’s question limit has been reached. Please try again tomorrow.', 'Could not reach THAI. Check your connection and try again.', 'Find a specialist', 'Personal numbers in your question were not sent to the AI.', 'Search results'] }[PX];
+  // ---- THE HISOBCHI AI (2026-12-27, Bratan): saytdagi qidiruvning sun'iy intellekt yordamçisi. Javob faqat sayt ma'lumotlaridan, manbaga havola bilan (api.thehisobchi.uz/thai)
+  var TT = { '': ['AI’dan söraş', 'Sun’iy intellekt sayt ma’lumotlari asosida javob beradi', 'THE HISOBCHI AI javob tayyorlamoqda…', 'THE HISOBCHI AI javobi', 'Manbalar:', 'THE HISOBCHI AI — sun’iy intellekt va xato qilişi mumkin: muhim qarordan oldin manbani tekşiring. Bu yuridik maslahat emas.', 'Saytda bu savolga javob topilmadi. Savolni boşqaça yozib köring yoki mutaxassisga murojaat qiling.', 'THE HISOBCHI AI hozir band. Savolingizga mos sahifalar:', 'Bugungi savollar soni tugadi. Ertaga yana urinib köring.', 'THE HISOBCHI AI bilan boğlanib bölmadi. Internetni tekşirib, qayta urinib köring.', 'Mutaxassis topiş', 'Savolingizdagi şaxsiy raqamlar sun’iy intellektga yuborilmadi.', 'Qidiruv natijalari'],
+    oz: ['AI’дан сўраш', 'Сунъий интеллект сайт маълумотлари асосида жавоб беради', 'THE HISOBCHI AI жавоб тайёрламоқда…', 'THE HISOBCHI AI жавоби', 'Манбалар:', 'THE HISOBCHI AI — сунъий интеллект ва хато қилиши мумкин: муҳим қарордан олдин манбани текширинг. Бу юридик маслаҳат эмас.', 'Сайтда бу саволга жавоб топилмади. Саволни бошқача ёзиб кўринг ёки мутахассисга мурожаат қилинг.', 'THE HISOBCHI AI ҳозир банд. Саволингизга мос саҳифалар:', 'Бугунги саволлар сони тугади. Эртага яна уриниб кўринг.', 'THE HISOBCHI AI билан боғланиб бўлмади. Интернетни текшириб, қайта уриниб кўринг.', 'Мутахассис топиш', 'Саволингиздаги шахсий рақамлар сунъий интеллектга юборилмади.', 'Қидирув натижалари'],
+    ru: ['Спросить AI', 'Искусственный интеллект ответит по материалам сайта', 'THE HISOBCHI AI готовит ответ…', 'Ответ THE HISOBCHI AI', 'Источники:', 'THE HISOBCHI AI — искусственный интеллект и может ошибаться: перед важным решением проверьте источник. Это не юридическая консультация.', 'На сайте нет ответа на этот вопрос. Переформулируйте его или обратитесь к специалисту.', 'THE HISOBCHI AI сейчас занят. Подходящие страницы:', 'Лимит вопросов на сегодня исчерпан. Попробуйте завтра.', 'Не удалось связаться с THE HISOBCHI AI. Проверьте интернет и попробуйте ещё раз.', 'Найти специалиста', 'Личные номера из вашего вопроса не были переданы искусственному интеллекту.', 'Результаты поиска'],
+    en: ['Ask AI', 'AI answers using the site’s own materials', 'THE HISOBCHI AI is preparing an answer…', 'THE HISOBCHI AI answer', 'Sources:', 'THE HISOBCHI AI can make mistakes: check the source before any important decision. This is not legal advice.', 'The site has no answer to this question. Try rephrasing it or contact a specialist.', 'THE HISOBCHI AI is busy right now. Matching pages:', 'Today’s question limit has been reached. Please try again tomorrow.', 'Could not reach THE HISOBCHI AI. Check your connection and try again.', 'Find a specialist', 'Personal numbers in your question were not sent to the AI.', 'Search results'] }[PX];
   var TIL = /^\/lotin\//.test(location.pathname) ? 'uz' : (PX || 'yn'), tSon = 0;
   var IKON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z" fill="currentColor"/><path d="M19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" fill="currentColor"/></svg>';
-  function thaiTugma(q) {   // yupqa qator: «THAI'dan so'rash: «savol»»
+  function thaiTugma(q) {   // yupqa qator: «AI'dan so'rash: «savol»»
     var b = el('button', 'thai-b'); b.type = 'button'; b.innerHTML = IKON;
     var m = el('span', 'thai-bm'), k = el('b', null, TT[0] + ': '); m.appendChild(k); m.appendChild(el('span', 'thai-q', '«' + q + '»')); b.appendChild(m);
     var o = el('span', 'thai-o2'); o.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'; b.appendChild(o);
@@ -654,11 +654,11 @@
       .catch(function () { if (!tugadi) { tugadi = true; clearTimeout(vaqt); chiz2(null, 0); } });
   }
   // ---- Natijalar sahifasi (qidiruv.html?q=…): barcha natijalar, bo'lim filtrlari (manzilda ham saqlanadi — ortga qaytganda o'sha holat),
-  // savol ko'rinishidagi so'rovga THAI javobi o'zi chiqadi, qisqa so'rovga — «THAI'dan so'rash» tugmasi
+  // savol ko'rinishidagi so'rovga THE HISOBCHI AI javobi o'zi chiqadi, qisqa so'rovga — «AI'dan so'rash» tugmasi
   var QD = document.querySelector('.qd-r');
   if (QD) (function () {
     var pr = new URLSearchParams(location.search), q = (pr.get('q') || '').slice(0, 300), f0 = pr.get('t') || '', QT = document.querySelector('.qd-thai');
-    var QS = { '': ['%s ta natija', 'Hech narsa topilmadi. Boşqa söz bilan qidirib köring yoki THAI’dan sörang.', 'Qidiruv natijalari'], oz: ['%s та натижа', 'Ҳеч нарса топилмади. Бошқа сўз билан қидириб кўринг ёки THAI’дан сўранг.', 'Қидирув натижалари'], ru: ['Результатов: %s', 'Ничего не найдено. Попробуйте другое слово или спросите THAI.', 'Результаты поиска'], en: ['%s results', 'Nothing found. Try another word or ask THAI.', 'Search results'] }[PX];
+    var QS = { '': ['%s ta natija', 'Hech narsa topilmadi. Boşqa söz bilan qidirib köring yoki THE HISOBCHI AI’dan sörang.', 'Qidiruv natijalari'], oz: ['%s та натижа', 'Ҳеч нарса топилмади. Бошқа сўз билан қидириб кўринг ёки THE HISOBCHI AI’дан сўранг.', 'Қидирув натижалари'], ru: ['Результатов: %s', 'Ничего не найдено. Попробуйте другое слово или спросите THE HISOBCHI AI.', 'Результаты поиска'], en: ['%s results', 'Nothing found. Try another word or ask THE HISOBCHI AI.', 'Search results'] }[PX];
     var tl = document.querySelectorAll('.til-m a'); for (var i = 0; i < tl.length; i++) tl[i].setAttribute('href', tl[i].getAttribute('href').split('?')[0] + location.search);   // til almashtirilganda so'rov saqlanadi
     if (!q) { hk.focus(); return; }
     hk.value = q; document.title = q + ' — THE HISOBCHI';
@@ -694,7 +694,7 @@
   var hv = 0;
   hk.setAttribute('aria-expanded', 'false');
   hk.addEventListener('input', function () { clearTimeout(hv); if (!R) hYukla(function () {}); hv = setTimeout(hChiz, 120); });
-  hk.addEventListener('focus', function () { if (!R) hYukla(function () {}); if (hk.value.trim() && hr.hidden) hChiz(); });   // ochiq ro'yxat (filtr, THAI javobi) qayta chizilmasin
+  hk.addEventListener('focus', function () { if (!R) hYukla(function () {}); if (hk.value.trim() && hr.hidden) hChiz(); });   // ochiq ro'yxat (filtr, THE HISOBCHI AI javobi) qayta chizilmasin
   hk.addEventListener('keydown', function (e) {
     var l = hr.querySelectorAll('.izla-n');
     if (e.key === 'ArrowDown' && l.length) { e.preventDefault(); hj = (hj + 1) % l.length; hBelgi(); }
@@ -708,7 +708,7 @@
     if (sodda(v).length < 2) { hk.focus(); return; }
     location.href = natijaYol(v);
   });
-  document.addEventListener('click', function (e) { if (e.target.isConnected && !F.contains(e.target)) hYop(); });   // bosilgan tugma o'rnini THAI javobi egallagan bo'lsa — yopilmasin
+  document.addEventListener('click', function (e) { if (e.target.isConnected && !F.contains(e.target)) hYop(); });   // bosilgan tugma o'rnini THE HISOBCHI AI javobi egallagan bo'lsa — yopilmasin
 })();
 /* ---- Bo'g'in ko'chirish (2026-12-27, Bratan): ikki chetga tekislangan matnda o'zbekcha so'zlar qator oxirida
    bo'g'in bo'yicha bo'linadi («korxo-nalarning», «avtomat-lashtirish»). Brauzerlarda o'zbek tili lug'ati yo'q, shuning uchun

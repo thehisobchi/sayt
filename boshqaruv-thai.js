@@ -1,5 +1,5 @@
-/* THE HISOBCHI: sayt egasi paneli — THAI yordamchisiga berilgan savollar (faqat egasi), 2026-12-30.
-   Savollar egasiz saqlanadi: kim so'ragani, hisobi va IP manzili yo'q; 30 kundan keyin o'chadi. Avval javobsiz qolganlari ko'rsatiladi — THAI ni nimaga o'rgatish kerakligi shundan bilinadi.
+/* THE HISOBCHI: sayt egasi paneli — THE HISOBCHI AI yordamchisiga berilgan savollar (faqat egasi), 2026-12-30.
+   Savollar egasiz saqlanadi: kim so'ragani, hisobi va IP manzili yo'q; 30 kundan keyin o'chadi. Avval javobsiz qolganlari ko'rsatiladi — THE HISOBCHI AI ni nimaga o'rgatish kerakligi shundan bilinadi.
    Matnlar ikki tilda (data-uz / data-ru). sayt.js dan OLDIN ulanadi. */
 (function () {
   'use strict';
@@ -25,7 +25,7 @@
   }
   function uslub() { if (document.getElementById('th-sq-u')) return; var u = document.createElement('style'); u.id = 'th-sq-u'; u.textContent = '.th-sq summary{cursor:pointer;min-height:44px;padding:10px 0;overflow-wrap:anywhere}.th-sq summary .kich-izoh{display:inline-block}.th-sj{white-space:pre-line;margin:4px 0 8px;overflow-wrap:anywhere}#thai-savollari .kich-izoh{font-size:13.5px;color:#7b7c63}html[data-tema="tun"] #thai-savollari .kich-izoh{color:#B3B09A}'; document.head.appendChild(u); }
   function chiz() {
-    uslub(); J.textContent = ''; var w = el('div', 'qut bx'); w.id = 'thai-savollari'; w.appendChild(el('h2', '', 'THAI savollari', 'Вопросы к THAI'));
+    uslub(); J.textContent = ''; var w = el('div', 'qut bx'); w.id = 'thai-savollari'; w.appendChild(el('h2', '', 'THE HISOBCHI AI savollari', 'Вопросы к THE HISOBCHI AI'));
     var H = S.filter(function (x) { return x.soni > 0; }), T = S.filter(function (x) { return !x.soni; }), yoq = S.filter(javobsiz); if (!bolim) bolim = yoq.length ? 'yoq' : 'hamma';
     var jami = S.reduce(function (n, x) { return n + (x.soni || 1); }, 0);
     w.appendChild(el('p', 'kich-izoh', 'Oxirgi 30 kun: ' + H.length + ' xil savol, jami ' + jami + ' marta. Kim söragani saqlanmaydi.', 'Последние 30 дней: разных вопросов — ' + H.length + ', всего обращений — ' + jami + '. Кто спрашивал, не сохраняется.'));

@@ -1,3 +1,4 @@
+import glob
 # THE HISOBCHI sayti nazoratchisi. Har yuborishda va har kuni ishlaydi; xato topsa ish "qizil" bo'ladi va egasiga xat boradi.
 # Ishlatish:  python nazorat/tekshir.py [--jonli]
 import re, sys, os, json, html, urllib.request, urllib.error
@@ -111,11 +112,11 @@ for _n, _s in _T.items():
     if re.search(r'data-uz="[^"]*\d{4}-yil (?:yanvar|fevral|mart|aprel|may|iyun|iyul|avgust|sentabr|oktabr|noyabr|dekabr) holati', _s): x(_n + ': «… oy holati» yozuvi keyingi oyda eskiradi — sana har körsatkiçning yonida bölsin')
     if re.search(r'-kalkulyator\.html$', _b) and '<a class="orqa" href="./">' in _s: x(_n + ': orqaga tugmasi boş sahifaga oborayapti — «Kalkulyator va namunalar»ga qaytişi kerak')
     if 'Yangilari şu yerga' in _s or 'eski lotin, kirill' in _s: x(_n + ': eskirgan yoki ortiqça gap qaytgan')
-for _t in ('yn', 'ru'):   # THAI hali oçilmagan (noindex) bölimni tayyor xizmat deb aytmasin
+for _t in ('yn', 'ru'):   # THE HISOBCHI AI hali oçilmagan (noindex) bölimni tayyor xizmat deb aytmasin
     _p = os.path.join(ild, 'ai', 'bilim-%s.json' % _t)
     if os.path.exists(_p):
         for _u in sorted({_z['url'] for _z in json.load(open(_p, encoding='utf-8'))['bolaklar']}):
-            if re.search(r'name="robots" content="[^"]*noindex', _T.get(_u, '')): x('THAI bazasida hali oçilmagan sahifa bor: ' + _u)
+            if re.search(r'name="robots" content="[^"]*noindex', _T.get(_u, '')): x('THE HISOBCHI AI bazasida hali oçilmagan sahifa bor: ' + _u)
 # shior bitta (Bratan, 30.12.2026): eski shior qaytmasin; bosh sahifada shior ostida bo'limlar sanab o'tilmaydi — yangi yo'nalish qo'shilsa eskirib qoladi
 if 'es-tav' in h: x('bosh sahifada shior ostidagi sanab ötiş (es-tav) qaytib qolgan — bölimlar pastda turadi')
 for _il, _d, _ff in os.walk(ild):
@@ -468,6 +469,9 @@ try:
     # hokimlik ma'lumotlari: telefon va sayt shakli to'g'ri, kamida yarmi to'ldirilgan (robot nusxani yo'qotib qo'ymasin)
     if sum(1 for _b in _hb if _b.get('tel') or _b.get('sayt')) and sum(1 for _b in _hb if _b.get('tel') or _b.get('sayt')) < len(_hb) * 0.5: x('hududlar.json: hokimlik ma\'lumotlari keskin kamaygan')
 except Exception as _e: x('hududlar nazorati: %s' % str(_e)[:100])
+# yordamçi nomi (Bratan, 31.12.2026): «THE HISOBCHI AI»; eski «THAI» nomi odamlar köradigan joyga qaytmasin
+for _f in glob.glob(os.path.join(ild, '*.html')) + glob.glob(os.path.join(ild, '??', '*.html')) + [os.path.join(ild, _n) for _n in ('sayt.js', 'en.js', 'boshqaruv-thai.js')]:
+    if re.search(r'(?<![A-Za-z_])THAI(?![A-Za-z_])', open(_f, encoding='utf-8').read()): x(os.path.relpath(_f, ild) + ': eski «THAI» nomi bor — «THE HISOBCHI AI» deb yozilsin')
 for s in OGOH: print('OGOHLANTIRISH:', s)
 # Qidiruv maydoni bor sahifada qidiruv skripti taniydigan kamida bitta ro'yxat elementi bo'lishi shart
 # (2026-12-24: «Soliq kodeksi» sahifasida maydon bor edi, ammo skript moddalarni ko'rmagani uchun hech narsa topmasdi)
@@ -498,11 +502,11 @@ for _f in _g.glob(os.path.join(ild, '*.js')) + _g.glob(os.path.join(ild, '*.html
     if re.search(r'''type=["']password|\.type\s*=[^;\n]{0,60}['"]password['"]''', open(_f, encoding='utf-8').read()): x(os.path.basename(_f) + ': «password» turidagi maydon — brauzer boshqa odamning ma\'lumotini o\'zi to\'ldirib yuboradi')
 _kh = open(os.path.join(ild, 'kabinet-hisob.js'), encoding='utf-8').read()
 if 'function tozala()' not in _kh or 'prof.id !== men.id)) tozala()' not in _kh: x('kabinet: hisob almashganda oldingi odamning ma\'lumoti tozalanmayapti')
-# Pullik xizmat narxi hamma joyda bir xil bo'lsin (30.12.2026): oferta, THTax sahifasi va THAI bazasi
+# Pullik xizmat narxi hamma joyda bir xil bo'lsin (30.12.2026): oferta, THTax sahifasi va THE HISOBCHI AI bazasi
 try:
     _of = open(os.path.join(ild, 'hamkor-oferta.html'), encoding='utf-8').read(); _tx = open(os.path.join(ild, 'thtax.html'), encoding='utf-8').read(); _bl = open(os.path.join(ild, 'ai', 'bilim-yn.json'), encoding='utf-8').read()
     _a = re.search(r'THTax korxonasi uçun (\d+) foizi', _of).group(1); _b = re.search(r'BHMning (\d+) foizi', _tx).group(1); _c = set(re.findall(r'THTax korxonasi uçun (\d+) foizi', _bl))
-    if _a != _b or _c != {_a}: x('THTax narxi har xil: oferta %s%%, sahifa %s%%, THAI %s' % (_a, _b, sorted(_c)))
+    if _a != _b or _c != {_a}: x('THTax narxi har xil: oferta %s%%, sahifa %s%%, THE HISOBCHI AI %s' % (_a, _b, sorted(_c)))
     _y = re.search(r'5, 10 va (\d+) foiz', _of).group(1)
     if _y != re.search(r'5, 10 va (\d+) foiz', _tx).group(1): x('yillik chegirma ofertada va THTax sahifasida har xil')
 except Exception as _e: x('narxlar nazorati ishlamadi: ' + str(_e)[:120])
