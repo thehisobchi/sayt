@@ -22,6 +22,13 @@
   }
   function til() { return /^(ru|en)$/.test(document.documentElement.lang) ? 'ru' : 'uz'; }
   function el(tag, cls, uz, ru) { var e = document.createElement(tag); if (cls) e.className = cls; if (uz != null) { e.textContent = til() === 'ru' && ru != null ? ru : uz; if (ru != null) { e.setAttribute('data-uz', uz); e.setAttribute('data-ru', ru); } } return e; }
+  // operator paneli «Kiriş»ga yuborgan bölsa (?qayt=operator) — kirgaç özi panelga qaytadi; ruxsati yöq hisob kabinetda qoladi va sababi yoziladi
+  function panelga() {
+    if (!/[?&]qayt=operator\b/.test(location.search) || !men) return false;
+    if (men.operator) { location.replace('/operator.html'); return true; }
+    xabar = ['Bu hisobda mijozlar murojaatlari paneliga ruxsat yöq. Ruxsatni sayt egasi «Jamoa» bölimida beradi.', 'У этого аккаунта нет доступа к панели обращений. Доступ даёт владелец сайта в разделе «Команда».'];
+    return false;
+  }
   function belgi(v) { try { if (v === undefined) return localStorage.getItem('thKab') || ''; if (v) localStorage.setItem('thKab', v); else localStorage.removeItem('thKab'); } catch (e) {} return v || ''; }
   function sor(yol, tana) {
     var o = { method: tana ? 'POST' : 'GET', headers: {} }; if (tana) { o.headers['content-type'] = 'application/json'; o.body = JSON.stringify(tana); }
@@ -55,7 +62,7 @@
       tgToxta(); tg.kod = '';
       if (j.xato === 'eskirgan') { chiz(); return; }
       if (j.xato) return xato(j.xato);
-      if (j.belgi) belgi(j.belgi); men = j.men; ochiq = ''; if (men.egasi) arizaOl(); chiz();
+      if (j.belgi) belgi(j.belgi); men = j.men; ochiq = ''; if (panelga()) return; if (men.egasi) arizaOl(); chiz();
     }).catch(function () {});
   }
   function tgToxta() { tg.kutish = false; if (tg.taymer) clearInterval(tg.taymer); tg.taymer = 0; }
@@ -103,7 +110,7 @@
   }
   function kirdi(maqsad, usul, tana) {
     band = true; xabar = null;
-    sor('/' + maqsad + '/' + usul, tana).then(function (j) { band = false; if (j.xato) return xato(j.xato); if (j.belgi) belgi(j.belgi); men = j.men; ochiq = ''; if (men.egasi) arizaOl(); chiz(); }).catch(function () { xato('tarmoq'); });
+    sor('/' + maqsad + '/' + usul, tana).then(function (j) { band = false; if (j.xato) return xato(j.xato); if (j.belgi) belgi(j.belgi); men = j.men; ochiq = ''; if (panelga()) return; if (men.egasi) arizaOl(); chiz(); }).catch(function () { xato('tarmoq'); });
   }
   function arizaOl() { sor('/admin/arizalar').then(function (j) { arizalar = j.arizalar || []; chiz(); }).catch(function () {}); }
 
@@ -140,7 +147,7 @@
   }
   function maydon(nomi_uz, nomi_ru, kalit, keng) { var l = el('label', keng ? 'keng' : ''); l.appendChild(el('span', '', nomi_uz, nomi_ru)); var i = document.createElement('input'); i.type = 'text'; i.maxLength = 80; i.value = men[kalit] || ''; i.setAttribute('data-k', kalit); i.addEventListener('input', function () { men[kalit] = i.value; }); l.appendChild(i); return l; }
   // ---- hamkorlar boti: mijozlar hamkorga şu bot orqali yozadi (raqam va Telegram hisobi ikki tomonga ham körinmaydi)
-  var hbKut = null;
+  var hbKut = null, hbUzildi = false;
   // «Asosiy» bölimida doim köz oldida (kabinet-hisob.js qöyadi): bot nomi — havola (Bratan, 2026-12-30: avval yopiq anketa içida edi, hech kim topmasdi)
   function hbQator() {
     var d = el('div', 'hol elon hb-k' + (men.hb ? ' yx' : '')), t = el('div', 'hb-m');
@@ -149,9 +156,19 @@
       : el('span', '', 'Mijozlar xabari sizga hali yetmaydi. Şu botni bir marta ulang:', 'Сообщения клиентов до вас пока не доходят. Подключите этот бот — один раз:'));
     var ha = el('a', 'hb-h'); ha.href = 'https://t.me/TheHisobchiHamkorBot' + (men.hb ? '' : '?start=ulan'); ha.target = '_blank'; ha.rel = 'noopener'; ha.textContent = '@TheHisobchiHamkorBot'; ha.setAttribute('data-asl', ''); ha.setAttribute('translate', 'no');
     if (!men.hb) ha.addEventListener('click', function (e) { e.preventDefault(); b.click(); });   // havola ham tugma kabi: şaxsiy ulaş havolasi bilan oçiladi
-    t.appendChild(ha); d.appendChild(t);
+    t.appendChild(ha);
+    if (men.hb && men.hb_nom) { var tn = el('span', 'hb-t', 'Ulangan Telegram: ', 'Подключённый Telegram: '), tb = el('b'); tb.textContent = men.hb_nom; tb.setAttribute('data-asl', ''); tb.setAttribute('translate', 'no'); tn = [tn, tb]; var tq = el('div', 'hb-t'); tn.forEach(function (x) { tq.appendChild(x); }); t.appendChild(tq); }
+    d.appendChild(t);
     if (men.hb) {
-      var o = el('a', 'tugma asosiy kich-t', 'Botni oçiş', 'Открыть бот'); o.href = ha.href; o.target = '_blank'; o.rel = 'noopener'; d.appendChild(o);
+      var o = el('a', 'tugma asosiy kich-t', 'Botni oçiş', 'Открыть бот'); o.href = ha.href; o.target = '_blank'; o.rel = 'noopener';
+      var am = el('div', 'hb-am'), uz = el('button', 'kich', 'Botdan uziş', 'Отключить бот'); uz.type = 'button'; am.appendChild(o); am.appendChild(uz); d.appendChild(am);
+      uz.addEventListener('click', function () {   // sahifa içida söraladi — brauzer oynasi çiqmaydi
+        am.textContent = ''; am.className = 'hb-am hb-sor';
+        am.appendChild(el('span', '', 'Bot şu Telegram’dan uzilsinmi? Qayta ulamaguningizça mijozlar xabari sizga yetmaydi. E’loningiz saytda qoladi.', 'Отключить бот от этого Telegram? Пока не подключите снова, сообщения клиентов до вас доходить не будут. Объявление останется на сайте.'));
+        var h = el('button', 'tugma asosiy kich-t', 'Ha, uzilsin', 'Да, отключить'), y = el('button', 'kich', 'Bekor qiliş', 'Отмена'); h.type = y.type = 'button'; am.appendChild(h); am.appendChild(y); y.focus();
+        y.addEventListener('click', chiz);
+        h.addEventListener('click', function () { h.disabled = y.disabled = true; sor('/hb/uzish', {}).then(function (j) { if (!j.men) return xato(j.xato || 'tarmoq'); men.hb = false; men.hb_nom = ''; hbUzildi = true; chiz(); }).catch(function () { h.disabled = y.disabled = false; xato('tarmoq'); }); });
+      });
       d.appendChild(el('small', '', 'Javob beriş uçun mijoz xabariga «Ответить» qilib yozing. Raqamingiz mijozga körinmaydi.', 'Чтобы ответить, нажмите «Ответить» на сообщении клиента. Ваш номер клиенту не виден.'));
       return d;
     }
@@ -168,6 +185,7 @@
       }).catch(function () { b.disabled = false; if (w) w.close(); xato('tarmoq'); });
     });
     d.appendChild(b);
+    if (hbUzildi) d.appendChild(el('small', '', '✓ Bot uzildi. Boşqa Telegram’ga ulaş uçun avval Telegram ilovasida öşa hisobni tanlang, keyin «Botni ulaş» tugmasini bosing.', '✓ Бот отключён. Чтобы подключить другой Telegram, сначала выберите нужный аккаунт в приложении Telegram, затем нажмите «Подключить бот».'));
     d.appendChild(el('small', '', 'Telegram oçiladi — «Start» tugmasini bosing. Mijozning raqami sizga, sizniki mijozga körinmaydi.', 'Откроется Telegram — нажмите «Старт». Номер клиента не виден вам, ваш — клиенту.'));
     return d;
   }
@@ -351,7 +369,7 @@
   // hisobni yuklaş: faqat 401 (sessiya tugagan) bölsa çiqariladi; server yoki tarmoq xatosida — xabar va «Qayta urinish», sessiya saqlanadi
   function menYukla() {
     sor('/men').then(function (j) {
-      if (j.men) { men = j.men; xabar = null; if (men.egasi) arizaOl(); tilSaqla(); }
+      if (j.men) { men = j.men; xabar = null; if (panelga()) return; if (men.egasi) arizaOl(); tilSaqla(); }
       else if (j._kod === 401) belgi('');
       else { xabar = ['Server javob bermadi (' + j._kod + '). Birozdan söng qayta urinib köring.', 'Сервер не ответил (' + j._kod + '). Попробуйте чуть позже.']; if (window.thXatoYoz) window.thXatoYoz('kabinet /men', 'status ' + j._kod); setTimeout(menYukla, 5000); }
       chiz();

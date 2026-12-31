@@ -56,6 +56,25 @@
   document.addEventListener('click', ruxsatSora, { once: true });
 
   // ---------- kirish holatlari
+  // kiriş oynasi matnlari 4 tilda (saytda tanlangan til)
+  var KT = {
+    kir: { yn: 'Mijozlar xabarlariga javob beriş uçun THE HISOBCHI hisobingizga kiring. Kirgaç, şu sahifaga özi qaytadi.', oz: 'Мижозлар хабарларига жавоб бериш учун THE HISOBCHI ҳисобингизга киринг. Киргач, шу саҳифага ўзи қайтади.', ru: 'Войдите в аккаунт THE HISOBCHI, чтобы отвечать на сообщения клиентов. После входа вы вернётесь сюда автоматически.', en: 'Sign in to your THE HISOBCHI account to answer clients. You will be returned here automatically.' },
+    ruxsat: { yn: 'Bu hisobda panelga ruxsat yöq. Ruxsatni sayt egasi kabinetdagi «Jamoa» bölimida beradi.', oz: 'Бу ҳисобда панелга рухсат йўқ. Рухсатни сайт эгаси кабинетдаги «Жамоа» бўлимида беради.', ru: 'У этого аккаунта нет доступа к панели. Доступ даёт владелец сайта в кабинете, в разделе «Команда».', en: 'This account has no access to the panel. The site owner grants it in the “Team” section of the cabinet.' },
+    tarmoq: { yn: 'Serverga ulanib bölmadi. Internetni tekşiring — ulaniş tiklansa, panel özi oçiladi.', oz: 'Серверга уланиб бўлмади. Интернетни текширинг — уланиш тикланса, панель ўзи очилади.', ru: 'Не удалось подключиться к серверу. Проверьте интернет — панель откроется сама, когда связь восстановится.', en: 'Could not reach the server. Check your internet — the panel will open by itself once the connection is back.' },
+    t_kir: { yn: 'Kiriş', oz: 'Кириш', ru: 'Войти', en: 'Sign in' }, t_boshqa: { yn: 'Boşqa hisob bilan kiriş', oz: 'Бошқа ҳисоб билан кириш', ru: 'Войти в другой аккаунт', en: 'Use another account' }, t_qayta: { yn: 'Qayta uriniş', oz: 'Қайта уриниш', ru: 'Повторить', en: 'Try again' }, hisob: { yn: 'Hozirgi hisob: ', oz: 'Ҳозирги ҳисоб: ', ru: 'Текущий аккаунт: ', en: 'Current account: ' }
+  };
+  function kt(k) { var t = 'yn'; try { t = localStorage.getItem('til') || 'yn'; } catch (e) {} return KT[k][t] || KT[k].yn; }
+  var holatK = '';
+  function kirishOyna(k) {   // kir | ruxsat | tarmoq
+    if (holatK === k && ILOVA.querySelector('.kirish')) return; holatK = k; Q = {};
+    ILOVA.innerHTML = ''; var q = el('div', 'kirish'); q.appendChild(el('h1', null, 'THE HISOBCHI Operator')); q.appendChild(el('p', null, kt(k)));
+    if (k === 'ruxsat') { var p = {}; try { p = JSON.parse(localStorage.getItem('thMen') || '{}') || {}; } catch (e) {} if (p.email || p.ism) q.appendChild(el('p', null, kt('hisob') + (p.email || p.ism))); }
+    var a = el('a', null, kt(k === 'kir' ? 't_kir' : k === 'ruxsat' ? 't_boshqa' : 't_qayta')); a.href = k === 'tarmoq' ? '/operator.html' : '/kabinet.html?qayt=operator';
+    if (k === 'ruxsat') a.addEventListener('click', function () { try { localStorage.removeItem('thKab'); localStorage.removeItem('thMen'); } catch (e) {} });
+    q.appendChild(a); ILOVA.appendChild(q);
+  }
+  // kabinetga boşqa oynada kirilsa — panel özi oçiladi
+  window.addEventListener('storage', function (e) { if (e.key === 'thKab' && e.newValue && !S.men) location.reload(); });
   function kirishKerak(matn, tugma) {
     ILOVA.innerHTML = ''; var k = el('div', 'kirish');
     k.appendChild(el('h1', null, 'THE HISOBCHI Operator'));
@@ -67,15 +86,16 @@
   // ---------- ma'lumot olish
   function holatOl() {
     return sor('/op/holat').then(function (j) {
-      if (j._kod === 401) { kirishKerak('Panelga kiriş uçun avval kabinetga Telegram yoki Google orqali kiring, söng şu sahifaga qayting.', true); return false; }
-      if (j._kod === 403) { kirishKerak('Sizda murojaatlar paneliga ruxsat yöq. Ruxsatni sayt egasi beradi.', false); return false; }
-      if (!j.men) return true;
+      if (j._kod === 401) { S.men = null; kirishOyna('kir'); return false; }
+      if (j._kod === 403) { S.men = null; kirishOyna('ruxsat'); return false; }
+      if (!j.men) { if (S.men) return true; kirishOyna('tarmoq'); return false; }
+      holatK = '';
       var eski = S.holat; S.holat = j; S.men = j.men;
       if (eski && j.navbat > eski.navbat) xabarBer('Yangi murojaat', 'Navbatda ' + j.navbat + ' ta murojaat');
       else if (eski && j.oqilmagan > eski.oqilmagan) xabarBer('Yangi xabar', 'Mijozdan yangi xabar keldi');
       var jami = j.navbat + j.oqilmagan; document.title = (jami ? '(' + jami + ') ' : '') + 'Murojaatlar — THE HISOBCHI Operator';
       return true;
-    }).catch(function () { return true; });
+    }).catch(function () { if (S.men) return true; kirishOyna('tarmoq'); return false; });
   }
   function royxatOl() {
     return sor('/op/royxat?tur=' + S.tab + (S.kanal ? '&kanal=' + S.kanal : '')).then(function (j) { if (j.royxat) { S.royxat = j.royxat; S.hozir = j.hozir; } }).catch(function () {});
@@ -420,7 +440,7 @@
     }).catch(function () { band = false; });
   }
   if (!window.thSor) { kirishKerak('Sahifa toliq yuklanmadi. Qayta oching.', false); return; }
-  if (!belgi()) { kirishKerak('Panelga kiriş uçun avval kabinetga Telegram yoki Google orqali kiring, söng şu sahifaga qayting.', true); return; }
+  if (!belgi()) { kirishOyna('kir'); return; }
   ILOVA.textContent = '';
   yangila(true);
   setInterval(function () { if (!document.hidden || (window.Notification && Notification.permission === 'granted')) yangila(false); }, 5000);
