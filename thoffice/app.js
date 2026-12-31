@@ -29,7 +29,7 @@
   // ================= BOSH OYNA =================
   function bosh() {
     if (HOLAT.ozgardi && !confirm(L('Saqlanmagan özgarişlar yöqoladi. Davom etasizmi?'))) return;
-    HOLAT = { tur: null, nom: '', ozgardi: false }; O.textContent = ''; document.title = L('THOffice onlayn');
+    HOLAT = { tur: null, nom: '', ozgardi: false }; O.textContent = ''; document.title = L('THE HISOBCHI Office onlayn');
     I.className = 'bosh'; I.textContent = '';
     var w = el('section', 'b-ich');
     w.appendChild(el('h1', '', 'Fayllar bilan brauzerda ishlang'));
@@ -41,8 +41,8 @@
     w.appendChild(g);
     var t = el('div', 'b-tash'); t.appendChild(el('span', '', TELEFON ? 'Telefondagi, Telegram yoki Google Diskdagi faylni «Fayl oçiş» orqali tanlang.' : 'Faylni şu oynaga sudrab taşlasangiz ham böladi.')); w.appendChild(t);
     var k = el('div', 'b-kom');
-    if (TELEFON) k.appendChild(el('p', '', 'To\'liq THOffice — kompyuter uçun (Windows). Telefonda hozircha şu onlayn versiya işlaydi.'));
-    else { k.appendChild(el('p', '', 'Katta va murakkab fayllar uçun — kompyuterga örnatiladigan to\'liq THOffice (bepul).')); var a = el('a', 'tg', 'To\'liq THOffice\'ni yuklab oliş'); a.href = '/office.html#office-yukla'; k.appendChild(a); }
+    if (TELEFON) k.appendChild(el('p', '', 'To\'liq THE HISOBCHI Office — kompyuter uçun (Windows). Telefonda hozircha şu onlayn versiya işlaydi.'));
+    else { k.appendChild(el('p', '', 'Katta va murakkab fayllar uçun — kompyuterga örnatiladigan to\'liq THE HISOBCHI Office (bepul).')); var a = el('a', 'tg', 'To\'liq THE HISOBCHI Office\'ni yuklab oliş'); a.href = '/office.html#office-yukla'; k.appendChild(a); }
     w.appendChild(k);
     I.appendChild(w);
   }
@@ -58,21 +58,21 @@
   function och(f) {
     if (HOLAT.ozgardi && !confirm(L('Saqlanmagan özgarişlar yöqoladi. Davom etasizmi?'))) return;
     var n = f.name.toLowerCase(), kut = function () { I.className = 'kut'; I.textContent = ''; I.appendChild(el('p', '', 'Oçilmoqda: ' + f.name + '…')); };
-    if (f.size > 60 * 1024 * 1024) { xabar('Fayl juda katta (' + Math.round(f.size / 1048576) + ' MB). Bunday fayllar uçun kompyuterdagi THOffice\'dan foydalaning.', true); return; }
+    if (f.size > 60 * 1024 * 1024) { xabar('Fayl juda katta (' + Math.round(f.size / 1048576) + ' MB). Bunday fayllar uçun kompyuterdagi THE HISOBCHI Office\'dan foydalaning.', true); return; }
     kut();
     f.arrayBuffer().then(function (buf) {
       if (/\.docx$/.test(n)) return yukla('lib/mammoth.browser.min.js').then(function () { return window.mammoth.convertToHtml({ arrayBuffer: buf }); }).then(function (r) { docs(r.value || '<p><br></p>', f.name, r.messages && r.messages.length); });
       if (/\.(xlsx|xls|ods|csv)$/.test(n)) return yukla('lib/xlsx.full.min.js').then(function () { sheets(window.XLSX.read(buf, { type: 'array', cellDates: true, cellFormula: true, sheetStubs: true }), f.name); });
       if (/\.pdf$/.test(n)) return pdf(buf, f.name);
       if (/\.txt$/.test(n)) { var t = new TextDecoder('utf-8').decode(buf); return docs(t.split(/\r?\n/).map(function (q) { return '<p>' + (q ? q.replace(/&/g, '&amp;').replace(/</g, '&lt;') : '<br>') + '</p>'; }).join(''), f.name); }
-      if (/\.doc$/.test(n)) throw new Error('Eski .doc formatini brauzerda oçib bölmaydi. Uni kompyuterdagi THOffice yoki Word\'da .docx qilib saqlang.');
+      if (/\.doc$/.test(n)) throw new Error('Eski .doc formatini brauzerda oçib bölmaydi. Uni kompyuterdagi THE HISOBCHI Office yoki Word\'da .docx qilib saqlang.');
       throw new Error('Bu fayl turini oçib bölmaydi. Word (.docx), Excel (.xlsx, .xls, .csv) va PDF fayllar oçiladi.');
     }).catch(function (e) { bosh(); xabar(String(e && e.message || e), true); });
   }
 
   // ================= THDocs — matn =================
   function docs(html, nom, murakkab) {
-    HOLAT = { tur: 'docs', nom: nom, ozgardi: false }; document.title = asos(nom) + L(' — THOffice onlayn');
+    HOLAT = { tur: 'docs', nom: nom, ozgardi: false }; document.title = asos(nom) + L(' — THE HISOBCHI Office onlayn');
     I.className = 'docs'; I.textContent = ''; O.textContent = '';
     var ism = el('input', 'nom'); ism.value = asos(nom); ism.setAttribute('aria-label', L('Hujjat nomi')); O.appendChild(ism);
     var asb = el('div', 'asb'); I.appendChild(asb);
@@ -94,7 +94,7 @@
     asb.appendChild(tugma('Saqlaş (.docx)', function () { docxSaqla(V, ism.value); }, 'tg asosiy'));
     asb.appendChild(tugma('Yopiş', bosh, 'tg kich'));
     V.addEventListener('input', function () { HOLAT.ozgardi = true; });
-    if (murakkab) xabar('Fayl oçildi. Murakkab bezaklar (kolontitul, ustunlar, izohlar) onlayn versiyada körinmasligi mumkin — ular uçun kompyuterdagi THOffice.', true);
+    if (murakkab) xabar('Fayl oçildi. Murakkab bezaklar (kolontitul, ustunlar, izohlar) onlayn versiyada körinmasligi mumkin — ular uçun kompyuterdagi THE HISOBCHI Office.', true);
     setTimeout(function () { V.focus(); }, 50);
   }
   function docxSaqla(V, nom) {
@@ -129,7 +129,7 @@
         else chiq.push(paragraf(n));
       }
       Array.prototype.forEach.call(V.childNodes, function (n) { blok(n, bolaklar); });
-      var doc = new D.Document({ creator: 'THOffice onlayn', numbering: { config: [{ reference: 'raqam', levels: [{ level: 0, format: D.LevelFormat.DECIMAL, text: '%1.', alignment: D.AlignmentType.START, style: { paragraph: { indent: { left: 720, hanging: 360 } } } }] }] },
+      var doc = new D.Document({ creator: 'THE HISOBCHI Office onlayn', numbering: { config: [{ reference: 'raqam', levels: [{ level: 0, format: D.LevelFormat.DECIMAL, text: '%1.', alignment: D.AlignmentType.START, style: { paragraph: { indent: { left: 720, hanging: 360 } } } }] }] },
         styles: { default: { document: { run: { font: 'Times New Roman', size: 24 } } } },
         sections: [{ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1134, bottom: 1134, left: 1701, right: 850 } } }, children: bolaklar.length ? bolaklar : [new D.Paragraph('')] }] });
       return D.Packer.toBlob(doc);
@@ -141,7 +141,7 @@
   function sheets(wb, nom) {
     (wb ? Promise.resolve() : yukla('lib/xlsx.full.min.js')).then(function () {
       var X = window.XLSX; if (!wb) { wb = X.utils.book_new(); X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([[]]), L('Varaq') + '1'); }
-      HOLAT = { tur: 'sheets', nom: nom, ozgardi: false }; document.title = asos(nom) + L(' — THOffice onlayn');
+      HOLAT = { tur: 'sheets', nom: nom, ozgardi: false }; document.title = asos(nom) + L(' — THE HISOBCHI Office onlayn');
       I.className = 'sheets'; I.textContent = ''; O.textContent = '';
       var ism = el('input', 'nom'); ism.value = asos(nom); ism.setAttribute('aria-label', L('Jadval nomi')); O.appendChild(ism);
       var asb = el('div', 'asb'), fx = el('input', 'fx'); fx.placeholder = L('Katakni tanlang'); fx.setAttribute('aria-label', L('Katak qiymati yoki formula'));
@@ -223,7 +223,7 @@
       var P = window.pdfjsLib; P.GlobalWorkerOptions.workerSrc = 'lib/pdf.worker.min.js';
       return P.getDocument({ data: new Uint8Array(buf.slice(0)), isEvalSupported: false }).promise;
     }).then(function (d) {
-      HOLAT = { tur: 'pdf', nom: nom, ozgardi: false }; document.title = asos(nom) + L(' — THOffice onlayn');
+      HOLAT = { tur: 'pdf', nom: nom, ozgardi: false }; document.title = asos(nom) + L(' — THE HISOBCHI Office onlayn');
       I.className = 'pdf'; I.textContent = ''; O.textContent = ''; O.appendChild(el('span', 'nomt', nom));
       var asb = el('div', 'asb'), mas = TELEFON ? 1 : 1.3, sah = el('span', 'manz', d.numPages + ' sahifa');
       asb.appendChild(tugma('−', function () { mas = Math.max(.5, mas - .2); chiz(); }, 'ik')).setAttribute('aria-label', L('Kiçraytiriş'));

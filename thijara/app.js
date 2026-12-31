@@ -266,11 +266,11 @@
     if (diskVeb()) gsiYukla().catch(function () {});   // tugma bosilganda Google oynasi darhol oçilişi uçun oldindan yuklanadi
     var h = diskHol(), sx = sinxHol(), yoq = sinxYoqmi(), d = diskHisob(), kir = !!(hisobOl() && hisobOl().belgi);
     return '<div data-sinx style="border-top:1px solid var(--chiziq, #e3e3d6);margin-top:14px;padding-top:12px"><h3 style="margin:0 0 6px;font-size:15px">Google Disk</h3>' +
-      '<label class="sinx-ch"><input type="checkbox" data-act="sinxYoq"' + (yoq ? ' checked' : '') + (kir ? '' : ' disabled') + '><span><b>Avtomatik sinxronlaş — barça dasturlarda</b><br>' + (kir ? 'Bitta sozlama: THE HISOBCHI hisobingizda saqlanadi va THIjara, THTax, kabinetda — hamma kompyuterda amal qiladi. Özgarişlar Google Diskingizdagi «THE HISOBCHI» papkasiga özi yoziladi; boşqa kompyuterda hisobingizga kirsangiz, hammasi özi keladi. Özgargan yozuvlar ustidan yoziladi — heç narsa bilmasdan öçmaydi.' : 'Yoqiş uçun yuqori öng burçakdan THE HISOBCHI hisobingizga kiring.') + '</span></label>' +
+      '<label class="sinx-ch"><input type="checkbox" data-act="sinxYoq"' + (yoq ? ' checked' : '') + (kir ? '' : ' disabled') + '><span><b>Avtomatik sinxronlaş — barça dasturlarda</b><br>' + (kir ? 'Bitta sozlama: THE HISOBCHI hisobingizda saqlanadi va THE HISOBCHI Ijara, Tax, kabinetda — hamma kompyuterda amal qiladi. Özgarişlar Google Diskingizdagi «THE HISOBCHI» papkasiga özi yoziladi; boşqa kompyuterda hisobingizga kirsangiz, hammasi özi keladi. Özgargan yozuvlar ustidan yoziladi — heç narsa bilmasdan öçmaydi.' : 'Yoqiş uçun yuqori öng burçakdan THE HISOBCHI hisobingizga kiring.') + '</span></label>' +
       (yoq && d.tayyor && !d.ulangan ? '<div class="sinx-pl" style="margin:8px 0"><div><b>Google Diskni bir marta ulang</b><div class="izoh">Kabinetda «Google Diskni ulaş»ni bir marta bossangiz, dasturlar Google ruxsatini qayta söramaydi.</div></div><button class="btn" data-act="diskUlaKab">Ulaş</button></div>' : '') +
       (yoq ? '<div class="izoh" style="margin:6px 0 10px">' + (sx.vaqt ? 'Oxirgi sinxron: <b>' + vaqtYoz(sx.vaqt) + '</b>' + (sx.olindi ? ' · Diskdan ' + sx.olindi + ' ta özgariş olindi' : '') : 'Hali sinxronlanmagan') + (sx.xato ? ' · <span style="color:var(--late)">' + esc(sx.xato) + '</span>' : '') + (!sinxTokenBor() && sx.vaqt && !d.ulangan ? ' · keyingi sinxronda Google ruxsati söraladi' : '') + '</div>' +
         '<div class="qator"><button class="btn" data-act="sinxHozir"' + (DISK_BAND || SINX_ISH ? ' disabled' : '') + '>' + (SINX_ISH ? 'Sinxronlanmoqda…' : 'Hozir sinxronlaş') + '</button><button class="btn ghost" data-act="diskTikla"' + (DISK_BAND ? ' disabled' : '') + '>Diskdagi nusxa bilan to\'liq almaştiriş</button></div>'
-      : '<div class="izoh" style="margin:6px 0 10px">Yoqilmasa ham, bir martalik zaxira olsa böladi: THIjara Diskingizda faqat özi yaratgan «' + diskNom() + '» faylini köradi, boşqa fayllaringizga tegmaydi.</div>' +
+      : '<div class="izoh" style="margin:6px 0 10px">Yoqilmasa ham, bir martalik zaxira olsa böladi: THE HISOBCHI Ijara Diskingizda faqat özi yaratgan «' + diskNom() + '» faylini köradi, boşqa fayllaringizga tegmaydi.</div>' +
         '<div class="qator"><button class="btn" data-act="diskSaqla"' + (DISK_BAND ? ' disabled' : '') + '>Google Diskka saqlaş</button><button class="btn ghost" data-act="diskTikla"' + (DISK_BAND ? ' disabled' : '') + '>Google Diskdan tiklaş</button></div>' +
         (h.vaqt ? '<div class="izoh" style="margin-top:8px">Diskka oxirgi saqlaş: ' + vaqtYoz(h.vaqt) + '</div>' : '')) +
       (DISK_BAND && window.thBaza && window.thBaza.diskBekor ? '<div class="qator" style="margin-top:8px"><button class="btn ghost" data-act="diskBekor">Bekor qiliş</button></div>' : '') +
@@ -332,7 +332,7 @@
   function diskIsh(f) { if (DISK_BAND) return; DISK_BAND = true; chiz(); diskToken().then(f).catch(function (e) { xabar(e.message); }).then(function () { DISK_BAND = false; chiz(); }); }
   function diskTiklaIsh(tok) {
     return diskTop(tok).then(function (f) {
-      if (!f) throw new Error('Google Diskingizda THIjara zaxirasi topilmadi — avval «Google Diskka saqlaş»ni bosing');
+      if (!f) throw new Error('Google Diskingizda THE HISOBCHI Ijara zaxirasi topilmadi — avval «Google Diskka saqlaş»ni bosing');
       return diskSorov('GET', 'https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(f.id) + '?alt=media', { authorization: 'Bearer ' + tok }).then(function (r) {
         if (r.kod === 401) throw diskEskirdi(); if (r.kod !== 200) throw new Error('Zaxirani Diskdan öqib bölmadi (' + r.kod + ')');
         var nb = Store.import(r.matn), vaqt = f.vaqt ? vaqtYoz(f.vaqt) : '';
@@ -355,14 +355,14 @@
     var A = { authorization: 'Bearer ' + tok }, q = encodeURIComponent("name = '" + PAPKA_NOM + "' and mimeType = 'application/vnd.google-apps.folder' and trashed = false");
     return diskSorov('GET', 'https://www.googleapis.com/drive/v3/files?q=' + q + '&orderBy=createdTime&pageSize=1&fields=files(id)', A).then(function (r) {
       if (r.kod === 401) throw diskEskirdi(); var f = (diskJson(r).files || [])[0]; if (f) return f.id;
-      return diskSorov('POST', 'https://www.googleapis.com/drive/v3/files?fields=id', Object.assign({ 'content-type': 'application/json' }, A), JSON.stringify({ name: PAPKA_NOM, mimeType: 'application/vnd.google-apps.folder', description: 'THE HISOBCHI dasturlari ma\'lumotlari (THIjara, THTax, kabinet)' })).then(function (r2) { if (r2.kod !== 200) throw new Error('Diskda papka yaratib bo\'lmadi (' + r2.kod + ')'); return diskJson(r2).id; });
+      return diskSorov('POST', 'https://www.googleapis.com/drive/v3/files?fields=id', Object.assign({ 'content-type': 'application/json' }, A), JSON.stringify({ name: PAPKA_NOM, mimeType: 'application/vnd.google-apps.folder', description: 'THE HISOBCHI dasturlari ma\'lumotlari (Ijara, Tax, kabinet)' })).then(function (r2) { if (r2.kod !== 200) throw new Error('Diskda papka yaratib bo\'lmadi (' + r2.kod + ')'); return diskJson(r2).id; });
     });
   }
   function diskYukla(tok, f, matn) {   // f — mavjud fayl (yoki null): yangi bo'lsa papkaga yaratiladi, eskisi papkaga ko'chiriladi
     var A = { authorization: 'Bearer ' + tok };
     return papkaTop(tok).then(function (pid) {
       if (f) return diskSorov('PATCH', 'https://www.googleapis.com/upload/drive/v3/files/' + encodeURIComponent(f.id) + '?uploadType=media&fields=id,modifiedTime,parents&addParents=' + encodeURIComponent(pid), Object.assign({ 'content-type': 'application/json; charset=UTF-8' }, A), matn);
-      var ch = 'th' + Math.random().toString(36).slice(2), meta = JSON.stringify({ name: diskNom(), parents: [pid], mimeType: 'application/json', description: 'THIjara ma\'lumotlari (THE HISOBCHI)' });
+      var ch = 'th' + Math.random().toString(36).slice(2), meta = JSON.stringify({ name: diskNom(), parents: [pid], mimeType: 'application/json', description: 'THE HISOBCHI Ijara ma\'lumotlari' });
       return diskSorov('POST', 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,modifiedTime', Object.assign({ 'content-type': 'multipart/related; boundary=' + ch }, A),
         '--' + ch + '\r\ncontent-type: application/json; charset=UTF-8\r\n\r\n' + meta + '\r\n--' + ch + '\r\ncontent-type: application/json; charset=UTF-8\r\n\r\n' + matn + '\r\n--' + ch + '--');
     }).then(function (r) { if (r.kod === 401) throw diskEskirdi(); if (r.kod !== 200) throw new Error('Google Diskka yozib bo\'lmadi (' + r.kod + ')'); return diskJson(r); });
@@ -411,9 +411,9 @@
   function sinxEslatma() {   // sinxron yoqilgan, lekin Google ruxsati eskirgan — bosh sahifada bitta tugma
     if (!diskMumkin()) return '';
     if (!sinxYoqmi() && !(B.obyektlar || []).length && !(B.shartnomalar || []).length)   // yangi kompyuter: boşqa joyda işlagan bölsa — bir bosişda keladi
-      return '<div class="panel sinx-pl"><div><b>Boşqa kompyuterda THIjara bilan işlaganmisiz?</b><div class="izoh">Google Diskingizdagi ma\'lumotlaringizni şu yerga oling — keyin özgarişlar avtomatik sinxronlanib turadi.</div></div><button class="btn" data-act="sinxBoshla"' + (DISK_BAND ? ' disabled' : '') + '>Google Diskdan oliş</button></div>';
+      return '<div class="panel sinx-pl"><div><b>Boşqa kompyuterda THE HISOBCHI Ijara bilan işlaganmisiz?</b><div class="izoh">Google Diskingizdagi ma\'lumotlaringizni şu yerga oling — keyin özgarişlar avtomatik sinxronlanib turadi.</div></div><button class="btn" data-act="sinxBoshla"' + (DISK_BAND ? ' disabled' : '') + '>Google Diskdan oliş</button></div>';
     if (!sinxYoqmi() || sinxTokenBor() || diskHisob().ulangan) return '';
-    if (diskHisob().tayyor) return '<div class="panel sinx-pl"><div><b>Google Diskni bir marta ulang</b><div class="izoh">Sinxronlaş yoqilgan. Kabinetda «Google Diskni ulaş»ni bir marta bossangiz — THIjara va boşqa dasturlar Google ruxsatini qayta söramaydi.</div></div><button class="btn" data-act="diskUlaKab">Ulaş</button></div>';
+    if (diskHisob().tayyor) return '<div class="panel sinx-pl"><div><b>Google Diskni bir marta ulang</b><div class="izoh">Sinxronlaş yoqilgan. Kabinetda «Google Diskni ulaş»ni bir marta bossangiz — THE HISOBCHI Ijara va boşqa dasturlar Google ruxsatini qayta söramaydi.</div></div><button class="btn" data-act="diskUlaKab">Ulaş</button></div>';
     return '<div class="panel sinx-pl"><div><b>Google Disk bilan sinxronlash</b><div class="izoh">Boshqa kompyuter va dasturlardagi o\'zgarishlarni olish uchun Google ruxsatini bir marta tasdiqlang.</div></div><button class="btn" data-act="sinxHozir"' + (DISK_BAND ? ' disabled' : '') + '>Sinxronlash</button></div>';
   }
 
@@ -638,7 +638,7 @@
     h0.qatorlar.forEach(function (r) { jS += r.summa; jT += r.tolandi;
       q.push([r.n, sana(r.sana), { v: so(r.summa), s: 'pul' }, { v: so(r.tolandi), s: 'pul' }, { v: so(r.summa - r.tolandi), s: 'pul' }, HN[r.holat] || r.holat, (r.tolovlar || []).map(function (t) { return sana(t.sana) + ' — ' + fmt(t.summa); }).join('; ')]); });
     q.push([{ v: T('Jami', 'Итого'), s: 'b' }, '', { v: so(jS), s: 'bpul' }, { v: so(jT), s: 'bpul' }, { v: so(jS - jT), s: 'bpul' }]);
-    q.push([]); q.push([{ v: T('Muddati o\'tgan qarz', 'Просроченный долг') + ': ' + fmt(h0.qarz) + '. ' + T('Tuzildi', 'Сформировано') + ': ' + sana(M.bugun()) + ', THIjara', s: 'izoh' }]);
+    q.push([]); q.push([{ v: T('Muddati o\'tgan qarz', 'Просроченный долг') + ': ' + fmt(h0.qarz) + '. ' + T('Tuzildi', 'Сформировано') + ': ' + sana(M.bugun()) + ', THE HISOBCHI Ijara', s: 'izoh' }]);
     var BL = ['A1:G1', 'A3:B3', 'C3:G3', 'A4:B4', 'C4:G4', 'A5:B5', 'C5:G5', 'A6:B6', 'C6:G6', 'A7:B7', 'C7:G7', 'A' + q.length + ':G' + q.length];   // rekvizit qatorlari: nomi 2 ustunda, qiymati qolganida
     return window.Hujjat.xlsxJadval({ nom: sh.raqam, kenglik: [6, 13, 15, 15, 15, 20, 44], qatorlar: q, birlash: BL });
   }
@@ -656,7 +656,7 @@
       q.push([{ t: String(r.n), jc: 'center' }, aslT(sana(r.sana)), n(r.summa), n(r.tolandi), n(r.summa - r.tolandi), HN[r.holat] || r.holat, aslT((r.tolovlar || []).map(function (t) { return sana(t.sana) + ' — ' + fmt(t.summa); }).join('\n'))]); });
     q.push([{ t: '', jc: 'left' }, { t: T('Jami', 'Итого'), b: true }, { t: aslT(fmt(jS)), jc: 'right', b: true }, { t: aslT(fmt(jT)), jc: 'right', b: true }, { t: aslT(fmt(jS - jT)), jc: 'right', b: true }, '', '']);
     x += h.jadval([450, 1150, 1400, 1400, 1400, 1450, 2388], q, true);
-    x += p(T('Muddati o\'tgan qarz', 'Просроченный долг') + ': ' + aslT(fmt(h0.qarz)) + '. ' + T('Tuzildi', 'Сформировано') + ': ' + aslT(sana(M.bugun())) + ', THIjara.', { jc: 'left', sz: 20, after: 0 });
+    x += p(T('Muddati o\'tgan qarz', 'Просроченный долг') + ': ' + aslT(fmt(h0.qarz)) + '. ' + T('Tuzildi', 'Сформировано') + ': ' + aslT(sana(M.bugun())) + ', THE HISOBCHI Ijara.', { jc: 'left', sz: 20, after: 0 });
     return h.hujjat(x);
   }
   function menShaxs() { var m = B.sozlama.men || {}; return { fio: m.fio || B.sozlama.ism || '', pinfl: m.pinfl, pasport: m.pasport, manzil: m.manzil, tel: m.tel }; }
@@ -675,7 +675,7 @@
     if (tugma && !tugma.dataset.nom) tugma.dataset.nom = tugma.dataset.matn || tugma.textContent;
     var asl = tugma && tugma.dataset.nom; if (tugma) { tugma.disabled = true; tugma.textContent = 'Yuborilmoqda…'; }
     var tugadi = function (ok, m) { if (tugma) { tugma.disabled = false; tugma.innerHTML = ok ? '✓ ' + asl.replace(/^✓ /, '') : asl; if (ok) tugma.classList.add('tg-ok'); } xabar(m); };
-    apiSor('/hisob/telegram-fayl', { nom: nom, fayl: btoa(s64), izoh: 'THIjara — ' + nom.replace(/\.(docx|xlsx|pdf|json)$/i, '') }, h.belgi).then(function (j) {
+    apiSor('/hisob/telegram-fayl', { nom: nom, fayl: btoa(s64), izoh: 'THE HISOBCHI Ijara — ' + nom.replace(/\.(docx|xlsx|pdf|json)$/i, '') }, h.belgi).then(function (j) {
       if (j.ok) { tugadi(true, 'Telegram\'ingizga yuborildi: ' + nom); if (okFn) okFn(); }
       else if (j.xato === 'telegram-yoq') tugadi(false, 'Hisobingizga Telegram ulanmagan: THE HISOBCHI kabinetida Telegram\'ni ulang');
       else if (j.xato === 'kirilmagan') tugadi(false, 'Hisobdan çiqib ketilgan — qayta kiring');
@@ -760,7 +760,7 @@
   function darvoza() {
     var J = $('ilova'); if (!J) return;
     document.body.classList.add('darvozada');   // kirilmaguncha «+ Yangi» va böş bölimlar körinmaydi
-    J.innerHTML = '<div class="panel darvoza"><img class="darvoza-b" src="belgi.svg" alt="" width="64" height="64"><h1>THIjara\'ga xuş kelibsiz</h1><p>Ma\'lumotlaringizni köriş uçun THE HISOBCHI hisobingizga kiring. Bitta kompyuterda bir neçta kişi işlasa, har kim faqat öz obyekt va şartnomalarini köradi.</p>' +
+    J.innerHTML = '<div class="panel darvoza"><img class="darvoza-b" src="belgi.svg" alt="" width="64" height="64"><h1>THE HISOBCHI Ijara\'ga xuş kelibsiz</h1><p>Ma\'lumotlaringizni köriş uçun THE HISOBCHI hisobingizga kiring. Bitta kompyuterda bir neçta kişi işlasa, har kim faqat öz obyekt va şartnomalarini köradi.</p>' +
       '<div class="tugmalar"><button class="btn" data-act="hisobKir"' + (KIRMOQDA ? ' disabled' : '') + '>' + (KIRMOQDA ? 'Kutilmoqda…' : 'THE HISOBCHI hisobi bilan kiriş') + '</button></div>' +
       '<p class="izoh">Ma\'lumotlar şu qurilmada saqlanadi, hisobga yuborilmaydi.</p>' +
       // kirişdan oldin ham til tanlanadi — bitta tugma, ro'yxatdan tanlaş (2026-12-21)
@@ -801,7 +801,7 @@
   function tarifTola() {
     var h = hisobOl(), t = h && h.tarif; if (!t || t.vip || !t.limit || obyektSoni() < t.limit) return false;
     och('<h1>Obyekt joylari band</h1><p>Hozir ' + obyektSoni() + ' ta obyekt bor — bepul tarif va obunadagi joylarning hammasi band. Mavjud obyektlar va barça ma\'lumotlar avvalgidek işlayveradi.</p>' +
-      '<p>Yana obyekt qöşiş uçun THE HISOBCHI kabinetida qöşimça joy oling: «Hamyon va obuna» → «THIjara — qöşimça obyektlar». Joyni oldindan, 1, 3, 6 yoki 12 oyga olsa böladi — uzoq muddatga arzonroq.</p>' +
+      '<p>Yana obyekt qöşiş uçun THE HISOBCHI kabinetida qöşimça joy oling: «Hamyon va obuna» → «THE HISOBCHI Ijara — qöşimça obyektlar». Joyni oldindan, 1, 3, 6 yoki 12 oyga olsa böladi — uzoq muddatga arzonroq.</p>' +
       '<div class="tugmalar"><button class="btn ghost" data-act="yop">Yopiş</button><a class="btn" href="https://thehisobchi.uz/kabinet.html#obuna" target="_blank" rel="noopener">Kabinetda joy oliş</a></div>');
     return true;
   }
@@ -818,7 +818,7 @@
     J.innerHTML = '<button class="hsb" data-act="hisobMenyu" aria-label="THE HISOBCHI hisobi" aria-expanded="' + HMENYU + '">' + avatar(h, 32) + '</button>';
     if (HMENYU && window.THHisobOyna) {   // hisob oynasi — barça TH dasturlarida bir xil (umumiy th-hisob-oyna.js)
       J.appendChild(window.THHisobOyna.panel({ p: p, til: 'uz', tun: false,
-        dastur: { nom: 'THIjara', rang: '#1F6F78', ikon: 'belgi.svg', tarif: h.tarif || {}, son: obyektSoni(), birlik: ['Obyektlar', 'Объекты'] },
+        dastur: { nom: 'THE HISOBCHI Ijara', rang: '#1F6F78', ikon: 'belgi.svg', tarif: h.tarif || {}, son: obyektSoni(), birlik: ['Obyektlar', 'Объекты'] },
         kabinet: function () { AMAL.hisobKabinet(); }, chiqish: function () { AMAL.hisobChiq(); },
         havola: SAYTDA ? null : tashqi }));
     }
@@ -830,7 +830,7 @@
   }
   function saytdanUla(jim) {   // brauzer ilovasi: saytda kirgan hisob bilan
     var b = saytBelgi(); if (!b) return false;
-    apiSor('/hisob/dastur/belgi', { dastur: 'thijara', nom: 'THIjara — ' + (/Android|iPhone|iPad/.test(navigator.userAgent) ? 'telefon' : 'brauzer') }, b).then(function (j) { if (j.belgi) hisobKirdi(j.belgi, j.hisob); else if (!jim) xabar('Serverga ulanib bölmadi. Internetni tekşiring'); }).catch(function () { if (!jim) xabar('Serverga ulanib bölmadi. Internetni tekşiring'); });
+    apiSor('/hisob/dastur/belgi', { dastur: 'thijara', nom: 'THE HISOBCHI Ijara — ' + (/Android|iPhone|iPad/.test(navigator.userAgent) ? 'telefon' : 'brauzer') }, b).then(function (j) { if (j.belgi) hisobKirdi(j.belgi, j.hisob); else if (!jim) xabar('Serverga ulanib bölmadi. Internetni tekşiring'); }).catch(function () { if (!jim) xabar('Serverga ulanib bölmadi. Internetni tekşiring'); });
     return true;
   }
   var BRAUZERDA = !window.thBaza && !(window.matchMedia && matchMedia('(display-mode: standalone)').matches) && !navigator.standalone, IMENYU = false;
@@ -1158,7 +1158,7 @@
     var x = M.xulosa(B), bugun = M.bugun();
     if (window.thBaza && window.thBaza.eslatma && B.eslatildi !== bugun && (x.kirimKech.length || x.chiqimQarz || x.muddatlar.some(function (m) { return m.otgan; }))) {
       var q = []; if (x.kirimKech.length) q.push(x.kirimKech.length + ' ta ijarachida qarz: ' + fmt(x.kirimQarz)); if (x.chiqimQarz) q.push('Siz tölaşingiz kerak: ' + fmt(x.chiqimQarz)); var mo = x.muddatlar.filter(function (m) { return m.otgan; }).length; if (mo) q.push(mo + ' ta sug\'urta yoki texnik körik muddati ötgan');
-      window.thBaza.eslatma('THIjara — bugungi eslatma', q.join('\n')); B.eslatildi = bugun; saqla();
+      window.thBaza.eslatma('THE HISOBCHI Ijara — bugungi eslatma', q.join('\n')); B.eslatildi = bugun; saqla();
     }
   }, function (e) { $('ilova').innerHTML = '<div class="bosh">Ma\'lumotlarni öqib bölmadi: ' + esc(e.message) + '</div>'; });
   if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) navigator.serviceWorker.register('sw.js').catch(function () {});

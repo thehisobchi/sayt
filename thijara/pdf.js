@@ -100,7 +100,7 @@
     var ru = o.til === 'ru', en = o.til === 'en', nom = (o.sarlavha || sarlavhaTop(tana) || '').slice(0, 90);
     return {
       pageSize: 'A4', pageMargins: [70.9, 56, 42.5, 50],
-      info: { title: nom, creator: 'THIjara — THE HISOBCHI', producer: 'THIjara' },
+      info: { title: nom, creator: 'THE HISOBCHI Ijara', producer: 'THE HISOBCHI Ijara' },
       defaultStyle: { font: 'LS', fontSize: 12, lineHeight: 1.08 },
       content: tana,
       header: function (joriy) { return joriy > 1 && nom ? { text: nom + (en ? ' — continued' : ru ? ' — продолжение' : ' — davomi'), fontSize: 9, color: '#666666', margin: [70.9, 26, 42.5, 0], headlineLevel: 9 } : null; },

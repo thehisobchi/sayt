@@ -108,3 +108,6 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .tilt-m button[aria-checked="true"]::after { border: 5px solid #5B4A8A; }
 .tilt-m button:hover, .tilt-m button:focus-visible, .tilt-m button[aria-checked="true"] { background: #F4F1FA; outline: none; }
 @media (max-width: 640px) { .tilt-d .tu { display: none; } .tilt-d .tq { display: inline; } .onl { display: none; } }
+
+/* nom ikki qatorda: tepada kichik brend, pastda dastur (31.12.2026); matn CSS orqali — kirill o'girgichi tegmaydi */
+.th2{display:inline-flex;flex-direction:column;line-height:1.05;white-space:nowrap}.th2 i{font-style:normal}.th2 i::before{content:attr(data-a)}.th2 i:first-child{font-size:10.5px;font-weight:600;letter-spacing:.6px;opacity:.85}

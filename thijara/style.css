@@ -151,3 +151,8 @@ body.darvozada .hskir{display:none}
 .tiltepa{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 4px 0 11px;border:1px solid rgba(255,255,255,.75);border-radius:999px;color:#fff;cursor:pointer;box-sizing:border-box}.tiltepa:hover{background:rgba(255,255,255,.14)}.tiltepa:focus-within{outline:2px solid #fff;outline-offset:2px}.tiltepa svg{flex:0 0 16px}.tiltepa select{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:#fff;font:inherit;font-size:14px;font-weight:600;padding:0 20px 0 2px;height:32px;cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 9px) 52%,calc(100% - 5px) 52%;background-size:4px 4px;background-repeat:no-repeat}.tiltepa select option{color:#23241A;background:#fff}
 body.darvozada #tilJoy{display:none}
 @media (max-width:700px){header .yangi{margin-left:auto}.tiltepa{padding:0 2px 0 8px;height:34px}.tiltepa select{font-size:13px;padding-right:18px}}
+
+/* nom ikki qatorda: tepada kichik brend, pastda dastur (31.12.2026); matn CSS orqali — kirill o'girgichi tegmaydi */
+.th2{display:inline-flex;flex-direction:column;line-height:1.05;white-space:nowrap}.th2 i{font-style:normal}.th2 i::before{content:attr(data-a)}.th2 i:first-child{font-size:10.5px;font-weight:600;letter-spacing:.6px;opacity:.85}
+@media (max-width:700px){header.top{gap:8px;padding-left:12px;padding-right:12px}.tiltepa svg{display:none}.darvozada header .yangi{display:none}.darvozada #tilJoy{margin-left:auto}}
+.hsj[hidden]{display:none}

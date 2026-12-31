@@ -46,7 +46,7 @@
     yangi: BOSH,
     // Zaxira nusxa: foydalanuvchi o'zi faylga oladi va qaytadan tiklaydi
     eksport: function (b) { return JSON.stringify(b, null, 1); },
-    import: function (matn) { var b = JSON.parse(matn); if (!b || !b.shartnomalar || !b.obyektlar) throw new Error('Bu THIjara zaxira fayli emas'); return b; }
+    import: function (matn) { var b = JSON.parse(matn); if (!b || !b.shartnomalar || !b.obyektlar) throw new Error('Bu THE HISOBCHI Ijara zaxira fayli emas'); return b; }
   };
   root.Store = Store;
 })(this);
