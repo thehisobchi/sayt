@@ -153,6 +153,7 @@
     window.thEnQosh = function (o) { Q.push(o); if (L) { qosh(o); yangila(); } };
   })();
   window.thNikEn = {
+    "Никнейм, совпадающий или схожий с названием, брендом другой организации или именем другого человека, может быть отозван.": "A username that matches or resembles another organization's name or brand or another person's name may be withdrawn.",
     "Отозвать никнейм": "Withdraw username",
     "Если пользователь занял имя другой организации или человека: никнейм отзывается и сразу бронируется, пользователь получает новый никнейм автоматически и уведомление с причиной в Telegram. Действие записывается в журнал.": "If a user has taken the name of another organization or person: the username is withdrawn and reserved at once, the user automatically gets a new username and a Telegram notice with the reason. The action is logged.",
     "Причина (увидит и пользователь)": "Reason (the user will see it too)",
@@ -254,6 +255,7 @@
     lab.appendChild(qb); f.appendChild(lab);
     var hol = nel('div', 'hs-nik-h'); hol.setAttribute('aria-live', 'polite'); f.appendChild(hol);
     var tk = nel('div', 'hs-nik-t'); f.appendChild(tk);
+    var qd = nel('div', 'hs-iz hs-nik-qd', 'Boşqa taşkilotning nomi, brendi yoki boşqa odamning ismiga mos yoki öxşaş niknom qaytarib olinişi mumkin.', 'Никнейм, совпадающий или схожий с названием, брендом другой организации или именем другого человека, может быть отозван.'); qd.style.marginTop = '6px'; qd.style.fontSize = '13px'; f.appendChild(qd);   // qoida (02.01.2027)
     var tg = nel('div', 'hs-nik-b'); var sq = nel('button', 'hs-nik-sq', 'Saqlaş', 'Сохранить'); sq.type = 'submit'; var bk = nel('button', 'hs-nik-bk', 'Bekor qiliş', 'Отмена'); bk.type = 'button';
     tg.appendChild(sq); tg.appendChild(bk); f.appendChild(tg);
     bk.addEventListener('click', function () { NIK.och = false; NIK.hol = null; boshChiz(); });
