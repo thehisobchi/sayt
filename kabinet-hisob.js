@@ -126,6 +126,116 @@
     (xiz || []).forEach(function (x) { var r = el('div', 'hs-tr'); r.appendChild(ikon(x)); var m = el('div', 'hs-xm'); m.appendChild(el('b', '', x.nom, x.nom_ru)); m.appendChild(tarifEl(x)); r.appendChild(m); g.appendChild(r); });
     q.appendChild(g); TRF.appendChild(q);
   }
+  // ---- Niknom (WEFB hisobi, 01.01.2027): har bir hisobda majburiy, takrorlanmaydi. Kabinetda köriladi va özgartiriladi.
+  // Yozayotganda server bilan tekşiriladi (böş / band / qoidaga mos emas), band bölsa muqobil nomlar taklif qilinadi.
+  var NIK = { och: false, qiymat: '', hol: null, ish: false, xabar: null, t: 0, so: 0 };
+  var NIK_X = {
+    bosh: ['Niknomni yozing', 'Введите никнейм'],
+    'harf-bilan': ['Niknom lotin harfi bilan boşlanişi kerak', 'Никнейм должен начинаться с латинской буквы'],
+    belgi: ['Faqat kiçik lotin harflari, raqamlar, nuqta va pastki çiziq (oxirida emas, ketma-ket emas)', 'Только строчные латинские буквы, цифры, точка и подчёркивание (не в конце и не подряд)'],
+    uzun: ['Niknom 30 belgidan oşmasin', 'Не более 30 символов'],
+    qisqa: ['Niknom kamida 5 belgi bölsin', 'Не менее 5 символов'],
+    haqorat: ['Bu niknomni tanlab bölmaydi', 'Этот никнейм недоступен'],
+    rasmiy: ['Bu niknom rasmiy nomlar uçun saqlangan', 'Этот никнейм зарезервирован для официальных имён'],
+    zaxira: ['Bu niknom band', 'Этот никнейм занят'],
+    band: ['Bu niknom band', 'Этот никнейм занят'],
+    kop: ['Juda köp urinildi. Birozdan keyin qayta urinib köring.', 'Слишком много попыток. Попробуйте чуть позже.'],
+    tarmoq: ['Serverga ulanib bölmadi. Qayta urinib köring.', 'Не удалось подключиться к серверу. Попробуйте ещё раз.']
+  };
+  try { if (window.TH_EN_LUG) Object.assign(window.TH_EN_LUG, {
+    'Введите никнейм': 'Enter a username', 'Никнейм должен начинаться с латинской буквы': 'The username must start with a Latin letter',
+    'Только строчные латинские буквы, цифры, точка и подчёркивание (не в конце и не подряд)': 'Only lowercase Latin letters, digits, dots and underscores (not at the end, not twice in a row)',
+    'Не более 30 символов': 'No more than 30 characters', 'Не менее 5 символов': 'At least 5 characters', 'Этот никнейм недоступен': 'This username is not allowed',
+    'Этот никнейм зарезервирован для официальных имён': 'This username is reserved for official names', 'Этот никнейм занят': 'This username is taken',
+    'Слишком много попыток. Попробуйте чуть позже.': 'Too many attempts. Please try again a little later.',
+    'Никнейм': 'Username', 'Изменить': 'Change', 'Сохранить': 'Save', 'Отмена': 'Cancel', 'Свободен': 'Available', 'Это ваш текущий никнейм': 'This is your current username',
+    'Проверяем…': 'Checking…', 'Свободные варианты:': 'Available options:', 'Никнейм сохранён': 'Username saved',
+    'Ваше имя на сайте и во всех программах. По нему вам можно перевести деньги и добавить вас в команду.': 'Your name on the site and in every program. People can send you money and add you to a team with it.',
+    'Старый никнейм 30 дней остаётся за вами — только вы можете вернуть его.': 'Your old username stays reserved for you for 30 days — only you can take it back.'
+  }); } catch (e) {}
+  function nikTozala(s) { return String(s || '').trim().replace(/^@+/, '').toLowerCase(); }
+  function nikTekshir() {
+    var v = nikTozala(NIK.qiymat), so = ++NIK.so;
+    if (!v) { NIK.hol = null; nikYangila(); return; }
+    NIK.hol = { kut: 1 }; nikYangila();
+    clearTimeout(NIK.t);
+    NIK.t = setTimeout(function () {
+      sor('/hisob/niknom?n=' + encodeURIComponent(v)).then(function (j) { if (so !== NIK.so) return; NIK.hol = j._kod === 200 ? j : { sabab: j._kod === 429 ? 'kop' : 'tarmoq' }; nikYangila(); })
+        .catch(function () { if (so === NIK.so) { NIK.hol = { sabab: 'tarmoq' }; nikYangila(); } });
+    }, 350);
+  }
+  var NIKEL = null;
+  function nikYangila() { if (NIKEL && NIKEL.yangila) NIKEL.yangila(); }
+  function nikSaqla() {
+    var v = nikTozala(NIK.qiymat); if (!v || NIK.ish) return;
+    NIK.ish = true; nikYangila();
+    sor('/hisob/niknom', { niknom: v }).then(function (j) {
+      NIK.ish = false;
+      if (j.ok) { prof = Object.assign(prof || {}, j.profil || { niknom: j.niknom }); prof.niknom = j.niknom; try { localStorage.setItem('thMen', JSON.stringify(prof)); } catch (e) {} NIK.och = false; NIK.xabar = { ok: 1, eski: j.eski }; boshChiz(); try { document.dispatchEvent(new CustomEvent('th-profil', { detail: prof })); } catch (e) {} return; }
+      NIK.hol = { sabab: j._kod === 429 ? 'kop' : (j.xato || 'tarmoq'), taklif: j.taklif || [] }; nikYangila();
+    }).catch(function () { NIK.ish = false; NIK.hol = { sabab: 'tarmoq' }; nikYangila(); });
+  }
+  function nikQator(p) {
+    var w = el('div', 'hs-nik');
+    if (!NIK.och) {
+      var q = el('div', 'hs-em hs-nik-q');
+      var b = document.createElement('b'); b.textContent = p.niknom ? '@' + p.niknom : '@…'; b.setAttribute('data-asl', '1'); q.appendChild(b);
+      var o = el('button', 'hs-nik-oz', 'Özgartiriş', 'Изменить'); o.type = 'button';
+      o.addEventListener('click', function () { NIK.och = true; NIK.qiymat = p.niknom || ''; NIK.hol = p.niknom ? { bosh: true, sizniki: true } : null; NIK.xabar = null; boshChiz(); var i = BOSH.querySelector('.hs-nik input'); if (i) { i.focus(); i.select(); } });
+      q.appendChild(o); w.appendChild(q);
+      q.title = ru() ? 'Ваше имя на сайте и во всех программах. По нему вам можно перевести деньги и добавить вас в команду.' : 'Saytdagi va barça dasturlardagi nomingiz. Şu nom orqali sizga pul ötkazişadi va jamoaga qöşişadi.';
+      if (NIK.xabar && NIK.xabar.ok) { w.appendChild(el('div', 'hs-nik-ok', 'Niknom saqlandi' + (NIK.xabar.eski ? '. Eski niknom 30 kun siz uçun band turadi — faqat özingiz qaytarib olasiz.' : ''), 'Никнейм сохранён' + (NIK.xabar.eski ? '. Старый никнейм 30 дней остаётся за вами — только вы можете вернуть его.' : ''))); NIK.xabar = null; }
+      return w;
+    }
+    var f = document.createElement('form'); f.className = 'hs-nik-f'; f.noValidate = true;
+    var lab = el('label'); lab.appendChild(el('span', '', 'Niknom', 'Никнейм')); var qb = el('div', 'hs-nik-i'); var at = el('span'); at.textContent = '@'; qb.appendChild(at);
+    var inp = document.createElement('input'); inp.type = 'text'; inp.value = NIK.qiymat; inp.maxLength = 31; inp.autocomplete = 'off'; inp.spellcheck = false; inp.setAttribute('autocapitalize', 'none'); inp.setAttribute('data-asl', '1');
+    inp.setAttribute('aria-label', ru() ? 'Никнейм' : 'Niknom'); qb.appendChild(inp);
+    lab.appendChild(qb); f.appendChild(lab);
+    var hol = el('div', 'hs-nik-h'); hol.setAttribute('aria-live', 'polite'); f.appendChild(hol);
+    var tk = el('div', 'hs-nik-t'); f.appendChild(tk);
+    var tg = el('div', 'hs-nik-b'); var sq = el('button', 'hs-nik-sq', 'Saqlaş', 'Сохранить'); sq.type = 'submit'; var bk = el('button', 'hs-nik-bk', 'Bekor qiliş', 'Отмена'); bk.type = 'button';
+    tg.appendChild(sq); tg.appendChild(bk); f.appendChild(tg);
+    bk.addEventListener('click', function () { NIK.och = false; NIK.hol = null; boshChiz(); });
+    inp.addEventListener('input', function () { var c = inp.selectionStart, v = inp.value.toLowerCase().replace(/^@+/, ''); if (v !== inp.value) { inp.value = v; try { inp.setSelectionRange(c, c); } catch (e) {} } NIK.qiymat = v; nikTekshir(); });
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Escape') bk.click(); });
+    f.addEventListener('submit', function (e) { e.preventDefault(); if (NIK.hol && NIK.hol.bosh && !NIK.hol.sizniki) nikSaqla(); });
+    w.appendChild(f);
+    NIKEL = { yangila: function () {
+      var h = NIK.hol; hol.textContent = ''; tk.textContent = ''; hol.className = 'hs-nik-h';
+      var bosh = !!(h && h.bosh && !h.sizniki);
+      sq.disabled = !bosh || NIK.ish; sq.setAttribute('aria-busy', NIK.ish ? 'true' : 'false');
+      if (!h) return;
+      if (h.kut) { hol.appendChild(el('span', '', 'Tekşirilmoqda…', 'Проверяем…')); return; }
+      if (h.sizniki) { hol.appendChild(el('span', '', 'Bu hozirgi niknomingiz', 'Это ваш текущий никнейм')); return; }
+      if (h.bosh) { hol.className = 'hs-nik-h hs-nik-yaxshi'; hol.appendChild(el('span', '', 'Böş', 'Свободен')); return; }
+      var x = NIK_X[h.sabab] || NIK_X.tarmoq; hol.className = 'hs-nik-h hs-nik-yomon'; hol.appendChild(el('span', '', x[0], x[1]));
+      if (h.taklif && h.taklif.length) {
+        tk.appendChild(el('span', '', 'Böş variantlar:', 'Свободные варианты:'));
+        h.taklif.forEach(function (n) { var c = el('button', 'hs-nik-c'); c.type = 'button'; c.textContent = '@' + n; c.setAttribute('data-asl', '1'); c.addEventListener('click', function () { inp.value = n; NIK.qiymat = n; nikTekshir(); inp.focus(); }); tk.appendChild(c); });
+      }
+    } };
+    NIKEL.yangila();
+    return w;
+  }
+  (function () {   // niknom uslublari (faqat kabinetda)
+    var st = document.createElement('style');
+    st.textContent = '.hs-nik{margin-top:4px}.hs-nik-q{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.hs-nik-q b{font-weight:600;color:inherit}'
+      + '.hs-nik-oz{font:inherit;font-size:13px;background:none;border:0;padding:0;color:#8A6D2E;text-decoration:underline;text-underline-offset:3px;cursor:pointer}'
+      + '.hs-nik-f{margin-top:8px;max-width:420px}.hs-nik-f label{display:block;font-size:13px;color:#55563E}'
+      + '.hs-nik-i{display:flex;align-items:center;margin-top:4px;border:1px solid #CFCBB6;border-radius:8px;background:#fff;padding:0 10px}.hs-nik-i:focus-within{border-color:#8A6D2E;box-shadow:0 0 0 3px rgba(138,109,46,.15)}'
+      + '.hs-nik-i span{color:#8A8770;font-size:16px}.hs-nik-i input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:16px;padding:9px 2px}'
+      + '.hs-nik-h{min-height:20px;margin-top:6px;font-size:13px;color:#55563E}.hs-nik-yaxshi{color:#2E7D4F}.hs-nik-yomon{color:#B4432F}'
+      + '.hs-nik-t{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px;font-size:13px;color:#55563E}.hs-nik-t:empty{display:none}'
+      + '.hs-nik-c{font:inherit;font-size:13px;border:1px solid #CFCBB6;border-radius:999px;background:#fff;padding:3px 10px;cursor:pointer}.hs-nik-c:hover{border-color:#8A6D2E}'
+      + '.hs-nik-b{display:flex;gap:8px;margin-top:10px}.hs-nik-sq,.hs-nik-bk{font:inherit;font-size:14px;border-radius:8px;padding:8px 16px;cursor:pointer;border:1px solid #8A6D2E}'
+      + '.hs-nik-sq{background:#8A6D2E;color:#fff}.hs-nik-sq:disabled{opacity:.45;cursor:default}.hs-nik-bk{background:transparent;color:#8A6D2E}'
+      + '.hs-nik-ok{margin-top:4px;font-size:13px;color:#2E7D4F}'
+      + 'html[data-tema="tun"] .hs-nik-i,html[data-tema="tun"] .hs-nik-c{background:#23241B;border-color:#4A4A38}html[data-tema="tun"] .hs-nik-f label,html[data-tema="tun"] .hs-nik-h,html[data-tema="tun"] .hs-nik-t{color:#B3B09A}'
+      + 'html[data-tema="tun"] .hs-nik-oz,html[data-tema="tun"] .hs-nik-bk{color:#D9B565}html[data-tema="tun"] .hs-nik-sq{background:#D9B565;border-color:#D9B565;color:#1B1C14}html[data-tema="tun"] .hs-nik-bk{border-color:#D9B565}'
+      + 'html[data-tema="tun"] .hs-nik-yaxshi,html[data-tema="tun"] .hs-nik-ok{color:#7FC79A}html[data-tema="tun"] .hs-nik-yomon{color:#E58B78}';
+    document.head.appendChild(st);
+  })();
   function boshChiz() {
     BOSH.textContent = ''; var p = prof || {};
     var av = rasm(p, 72); if (p.google && !p.rasm) av.title = ru() ? 'Фото из Google появится после следующего входа через Google' : 'Google’dagi rasmingiz keyingi kirişda özi qöyiladi'; BOSH.appendChild(av);
@@ -135,6 +245,7 @@
     if (p.vip) h.appendChild(vipBelgi());
     t.appendChild(h);
     if (p.email) { var e = el('div', 'hs-em'); e.textContent = p.email; t.appendChild(e); }
+    if (p.id) t.appendChild(nikQator(p));
     if (p.id) { var rq = p.raqam || ('TH-' + String(p.id).padStart(4, '0')), rr = el('div', 'hs-em hs-raq'); rr.appendChild(el('span', '', 'TH-raqamingiz: ', 'Ваш TH-номер: ')); var rb = el('b'); rb.textContent = rq; rr.appendChild(rb); rr.title = ru() ? 'Этот номер нужен, чтобы вас добавили в команду' : 'Sizni jamoaga qöşişlari uçun şu raqam kerak böladi'; t.appendChild(rr); }
     var hb = el('a', 'hs-bal'); hb.href = '#obuna'; hb.hidden = true; t.appendChild(hb); balChiz(hb);
     BOSH.appendChild(t);
