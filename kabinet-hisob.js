@@ -41,13 +41,13 @@
   var H = el('div', 'hs'); H.hidden = true; K.parentNode.insertBefore(H, K);
   var BOSH = el('div', 'hs-bosh'); H.appendChild(BOSH);
   var NAV = el('nav', 'hs-nav'); NAV.setAttribute('aria-label', 'Kabinet'); H.appendChild(NAV);
-  var BOL = {}, TAB = [['asosiy', 'Asosiy', 'Главная'], ['shaxs', 'Şaxsiy ma’lumotlar', 'Личные данные'], ['xizmatlar', 'Xizmatlarim', 'Мои сервисы'], ['qurilmalar', 'Qurilmalar va xavfsizlik', 'Устройства и безопасность'], ['foydalanuvchilar', 'Foydalanuvçilar', 'Пользователи'], ['jamoa', 'Jamoa', 'Команда'], ['raqamlar', 'WEFB ID raqamlari', 'Номера WEFB ID'], ['boshqaruv', 'Boşqaruv', 'Управление'], ['obuna', 'Hamyon va obuna', 'Кошелёк и подписки']];   // hamyon — oxirida: unga avatar ostidagi balansdan bir bosişda kiriladi (2026-12-18)
+  var BOL = {}, TAB = [['asosiy', 'Asosiy', 'Главная'], ['shaxs', 'Şaxsiy ma’lumotlar', 'Личные данные'], ['xizmatlar', 'Xizmatlarim', 'Мои сервисы'], ['qurilmalar', 'Qurilmalar va xavfsizlik', 'Устройства и безопасность'], ['foydalanuvchilar', 'Foydalanuvçilar', 'Пользователи'], ['jamoa', 'Jamoa', 'Команда'], ['raqamlar', 'WEFB ID raqamlari', 'Номера WEFB ID'], ['niknomlar', 'Niknomlar', 'Никнеймы'], ['boshqaruv', 'Boşqaruv', 'Управление'], ['obuna', 'Hamyon va obuna', 'Кошелёк и подписки']];   // hamyon — oxirida: unga avatar ostidagi balansdan bir bosişda kiriladi (2026-12-18)
   var NB = {};
   TAB.forEach(function (t) {
     var b = el('a', 'hs-t', t[1], t[2]); b.href = '#' + t[0]; NB[t[0]] = b; NAV.appendChild(b);
     var s = el('section', 'hs-b'); s.setAttribute('data-b', t[0]); BOL[t[0]] = s; H.appendChild(s);
   });
-  NB.jamoa.hidden = true; NB.raqamlar.hidden = true; NB.foydalanuvchilar.hidden = true;
+  NB.jamoa.hidden = true; NB.raqamlar.hidden = true; NB.foydalanuvchilar.hidden = true; NB.niknomlar.hidden = true;
   // sayt egasi (kabinet-ega.js töldiradi): boş sahifada qisqa körsatkiçlar, alohida bölimda töliq statistika — oddiy foydalanuvçida ikkalasi ham yöq
   var EGQ = el('div'); EGQ.id = 'kab-ega-qisqa'; EGQ.hidden = true; BOL.asosiy.appendChild(EGQ); var EGT = el('div'); EGT.id = 'kab-ega-toliq'; BOL.foydalanuvchilar.appendChild(EGT);
   // Asosiy
@@ -66,7 +66,9 @@
   BOL.obuna.appendChild(el('h2', 'hs-h', 'Hamyon va obuna', 'Кошелёк и подписки'));
   var TRF = el('div'); BOL.obuna.appendChild(TRF);
   // Jamoa (faqat sayt egasi)
+  var ERM = el('div'); BOL.jamoa.appendChild(ERM);   // to'liq ruxsat (02.01.2027)
   var JM = el('div'); BOL.jamoa.appendChild(JM);
+  var NKM = el('div'); BOL.niknomlar.appendChild(NKM);   // niknomlar boşqaruvi (02.01.2027)
   var RM = el('div'); BOL.raqamlar.appendChild(RM);
   // Qurilmalar
   BOL.qurilmalar.appendChild(el('h2', 'hs-h', 'Qurilmalar va xavfsizlik', 'Устройства и безопасность'));
@@ -87,7 +89,7 @@
   var GAL = '<svg class="th-gal-k" viewBox="0 0 24 24" aria-hidden="true"><path fill="#1D9BF0" d="M12 1.5l2.6 2 3.2-.4 1.2 3 3 1.2-.4 3.2 2 2.6-2 2.6.4 3.2-3 1.2-1.2 3-3.2-.4-2.6 2-2.6-2-3.2.4-1.2-3-3-1.2.4-3.2-2-2.6 2-2.6-.4-3.2 3-1.2 1.2-3 3.2.4z"/><path d="M7.5 12.3l3 3 6-6.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var BELGILI = { katalog: 1, kalendar: 1, vositalar: 1, thijara: 1, thoffice: 1, thtax: 1 };
   function ikon(x) { var ik = el('span', 'hsa-i hsa-i-' + x.k); if (!BELGILI[x.k]) ik.textContent = x.nom.replace(/^TH/, '').slice(0, 1); ik.setAttribute('aria-hidden', 'true'); return ik; }
-  function vipBelgi() { var v = el('span', 'hs-vip'); v.textContent = 'VIP'; v.title = ru() ? 'Владелец THE HISOBCHI: все возможности включены, без ограничений' : 'THE HISOBCHI egasi: barça imkoniyatlar yoqilgan, çeklovsiz'; return v; }
+  function vipBelgi() { var v = el('span', 'hs-vip'); v.textContent = 'VIP'; v.title = ru() ? 'Владелец сайта: все возможности включены, без ограничений' : 'Sayt egasi: barça imkoniyatlar yoqilgan, çeklovsiz'; return v; }
   // bepul tarif: chegara oldindan oçiq, işlatilgani körinadi; 80% da ogohlantiradi, toʻlsa ham heç narsa öçmaydi
   function tarifEl(x) {
     var t = x.tarif || {}, w = el('div', 'hs-tf');
@@ -109,7 +111,7 @@
   function tarifChiz() {
     TRF.textContent = ''; var p = prof || {};
     if (p.vip || (men && men.vip)) {
-      var v = el('div', 'hs-vipk'), h3 = el('h3'); h3.appendChild(vipBelgi()); h3.appendChild(el('span', '', 'THE HISOBCHI egasi', 'Владелец THE HISOBCHI')); v.appendChild(h3);
+      var v = el('div', 'hs-vipk'), h3 = el('h3'); h3.appendChild(vipBelgi()); h3.appendChild(men && men.bosh ? nel('span', '', 'Bosh kabinet', 'Главный кабинет') : el('span', '', 'Sayt egasi', 'Владелец сайта')); v.appendChild(h3);
       v.appendChild(el('p', 'hy-izoh', 'Hisobingizda barça imkoniyatlar oçiq, obuna talab qilinmaydi. Tasdiq belgisi saytda, kabinetda va barça THE HISOBCHI dasturlarida doim körinadi.', 'В вашем аккаунте открыты все возможности, подписка не требуется. Знак подтверждения всегда видна на сайте, в кабинете и во всех программах THE HISOBCHI.'));
       var ul = el('ul'); [['Barça xizmat va dasturlar — çeklanmagan', 'Все сервисы и программы — без ограничений'], ['Tasdiq belgisi — doimiy', 'Знак подтверждения — постоянно'], ['Jamoa: xodim qöşiş va ruxsat beriş', 'Команда: добавление сотрудников и права'], ['Boşqaruv: mutaxassislar, murojaatlar, hamyonlar, jurnal', 'Управление: специалисты, обращения, кошельки, журнал']].forEach(function (a) { ul.appendChild(el('li', '', a[0], a[1])); });
       v.appendChild(ul); TRF.appendChild(v);
@@ -142,13 +144,53 @@
     kop: ['Juda köp urinildi. Birozdan keyin qayta urinib köring.', 'Слишком много попыток. Попробуйте чуть позже.'],
     tarmoq: ['Serverga ulanib bölmadi. Qayta urinib köring.', 'Не удалось подключиться к серверу. Попробуйте ещё раз.']
   };
-  if (!window.thEnQosh) window.thEnQosh = function (o) {   // inglizça lug'atga qöşiş: en.js keyinroq (faqat inglizçada) yuklanadi — kelganda qöşiladi va sahifa qayta ögiriladi
-    var q = window.thEnNavbat = window.thEnNavbat || []; q.push(o); if (window.thEnSoat) return; var n = 0;
-    window.thEnSoat = setInterval(function () { if (++n > 200) { clearInterval(window.thEnSoat); window.thEnSoat = 0; return; } if (!window.TH_EN_LUG || !window.thEnHammasi) return;
-      clearInterval(window.thEnSoat); window.thEnSoat = 0; (window.thEnNavbat || []).forEach(function (x) { Object.keys(x).forEach(function (k) { window.TH_EN_LUG[k] = x[k]; if (k.trim() !== k) window.TH_EN_LUG[k.trim()] = x[k].trim(); }); }); window.thEnNavbat = [];
-      try { if (document.documentElement.getAttribute('data-til') === 'en' || window.TH_EN_FAOL === true) window.thEnHammasi(); } catch (e) {} }, 300);
-  };
+  if (!window.thEnQosh) (function () {   // en.js keyin yuklansa — lug'at u işga tuşişidan OLDIN qöşiladi (to'liq iboralar ham ögiriladi, yarim tarjima bölmaydi)
+    var Q = [], L = null;
+    function qosh(o) { Object.keys(o).forEach(function (k) { L[k] = o[k]; if (k.trim() !== k) L[k.trim()] = String(o[k]).trim(); }); }
+    function yangila() { try { if (window.thEnHammasi && (document.documentElement.getAttribute('data-til') === 'en' || window.TH_EN_FAOL === true)) window.thEnHammasi(); } catch (e) {} }
+    if (window.TH_EN_LUG) L = window.TH_EN_LUG;
+    else try { Object.defineProperty(window, 'TH_EN_LUG', { configurable: true, enumerable: true, get: function () { return L; }, set: function (v) { L = v || {}; Q.forEach(qosh); } }); } catch (e) {}
+    window.thEnQosh = function (o) { Q.push(o); if (L) { qosh(o); yangila(); } };
+  })();
   window.thNikEn = {
+    "{n} забронирован.": "{n} reserved.",
+    "Бронь с {n} снята.": "{n} is no longer reserved.",
+    "Введите никнейм.": "Enter a username.",
+    "Выдать кому-то": "Give to someone",
+    "Выдать никнейм": "Give username",
+    "Выдать полный доступ": "Grant full access",
+    "Главному кабинету и себе полный доступ не выдаётся.": "Full access cannot be granted to the main account or to yourself.",
+    "Готово: {n} выдан.": "Done: {n} given.",
+    "Доверенный человек сможет делать в управлении всё, что можете вы: выдавать номера и никнеймы, бронировать, управлять командой и кошельком. Он не может трогать главный кабинет и выдавать полный доступ другим. Каждое действие записывается в журнал.": "A trusted person can do everything in management that you can: give numbers and usernames, reserve them, manage the team and wallet. They cannot touch the main account or grant full access to others. Every action is logged.",
+    "Забронированные никнеймы": "Reserved usernames",
+    "Забронированных никнеймов пока нет.": "No reserved usernames yet.",
+    "Забронировать": "Reserve",
+    "Загрузка…": "Loading…",
+    "Заметка (для кого, цена)": "Note (for whom, price)",
+    "Кому (номер WEFB ID, почта или @никнейм)": "To whom (WEFB ID number, email or @username)",
+    "Не более 30 символов.": "No more than 30 characters.",
+    "Не удалось сохранить. Попробуйте ещё раз.": "Could not save. Please try again.",
+    "Никнейм": "Username",
+    "Никнейм главного кабинета меняет только он сам.": "Only the main account can change its own username.",
+    "Никнейм только из цифр должен совпадать с номером WEFB ID этого человека.": "A digits-only username must match that person's own WEFB ID number.",
+    "Никнеймы": "Usernames",
+    "Новый никнейм": "New username",
+    "Обычный пользователь выбирает никнейм от 5 символов, официальные имена ему недоступны. Отсюда вы выдаёте любому человеку любой никнейм: даже из одной буквы, «wefb», «id». Никнейм только из цифр должен совпадать с номером WEFB ID этого человека.": "Regular users choose a username of at least 5 characters, and official names are not available to them. From here you can give anyone any username — even a single letter, “wefb” or “id”. A digits-only username must match that person's own WEFB ID number.",
+    "Полный доступ": "Full access",
+    "Полный доступ выдан.": "Full access granted.",
+    "Полный доступ выдаёт и снимает только главный кабинет.": "Only the main account grants and removes full access.",
+    "Полный доступ выдаёт только главный кабинет.": "Only the main account grants full access.",
+    "Полный доступ пока никому не выдан.": "Full access has not been granted to anyone yet.",
+    "Полный доступ снят.": "Full access removed.",
+    "Пользователь не найден. Проверьте номер WEFB ID, почту или @никнейм.": "User not found. Check the WEFB ID number, email or @username.",
+    "Проверьте подключение к интернету.": "Check your internet connection.",
+    "Снять бронь": "Remove reservation",
+    "Снять доступ": "Remove access",
+    "Сохраните красивые никнеймы заранее (например, для продажи в будущем): их никто не займёт сам, выдаются только из управления.": "Save attractive usernames in advance (for example, to sell later): nobody can take them on their own, they are given only from management.",
+    "Только строчные латинские буквы, цифры, точка и подчёркивание.": "Only lowercase Latin letters, digits, dot and underscore.",
+    "Укажите, кому и какой никнейм выдать.": "Specify who gets which username.",
+    "Этот никнейм занят.": "This username is taken.",
+    "Главный кабинет": "Main account",
     'Введите никнейм': 'Enter a username', 'Никнейм должен начинаться с латинской буквы': 'The username must start with a Latin letter',
     'Только строчные латинские буквы, цифры, точка и подчёркивание (не в конце и не подряд)': 'Only lowercase Latin letters, digits, dots and underscores (not at the end, not twice in a row)',
     'Не более 30 символов': 'No more than 30 characters', 'Не менее 5 символов': 'At least 5 characters', 'Этот никнейм недоступен': 'This username is not allowed',
@@ -408,7 +450,7 @@
   function jamoaChiz() {
     JM.textContent = '';
     JM.appendChild(el('h2', 'hs-h', 'Jamoa', 'Команда'));
-    JM.appendChild(el('p', 'hs-iz', 'Xodim saytga öz Google yoki Telegram hisobi bilan kiradi. Siz uni WEFB ID raqami bilan qöşib, lavozim berasiz — u öz kabinetida faqat şu lavozimga tegişli bölimlarni köradi. Xodimning har bir amali jurnalga yoziladi.', 'Сотрудник входит на сайт через свой Google или Telegram. Вы добавляете его по номеру WEFB ID и назначаете должность — в своём кабинете он видит только разделы этой должности. Каждое действие сотрудника записывается в журнал.'));
+    JM.appendChild(nel('p', 'hs-iz', 'Xodim saytga öz Google yoki Telegram hisobi bilan kiradi. Siz uni WEFB ID raqami bilan qöşib, lavozim berasiz — u öz kabinetida faqat şu lavozimga tegişli bölimlarni köradi. Xodimning har bir amali jurnalga yoziladi.', 'Сотрудник входит на сайт через свой Google или Telegram. Вы добавляете его по номеру WEFB ID и назначаете должность — в своём кабинете он видит только разделы этой должности. Каждое действие сотрудника записывается в журнал.'));
     if (jxabar) JM.appendChild(el('div', 'hs-jx ' + (jxabar.ok ? 'ok' : 'x'), jxabar.uz, jxabar.ru));
     var q = el('div', 'qut'); q.appendChild(el('h2', '', 'Xodimlar', 'Сотрудники'));
     var l = (JD && JD.xodimlar) || [], g = el('div', 'hs-jm');
@@ -478,9 +520,103 @@
       raqamOl(); raqamChiz();
     }).catch(function () { rband = false; rx = { uz: 'Serverga ulanib bölmadi. Qayta urinib köring.', ru: 'Не удалось подключиться к серверу. Попробуйте ещё раз.' }; raqamChiz(); });
   }
+  // ---- To'liq ruxsat (02.01.2027, Bratan): bosh kabinet ishonçli odamga barça boşqaruv imkoniyatlarini beradi.
+  // Beriş va qaytarib oliş — faqat bosh kabinetda; ruxsatli odam bosh kabinetga tegolmaydi, har bir amali jurnalga yoziladi.
+  var ERD = null, erx = null, erband = false, erKim = '';
+  function erOl() { sor('/admin/egaruxsat').then(function (j) { if (j._kod === 200) { ERD = j; erChiz(); } }).catch(function () {}); }
+  function erYubor(tana, okM) {
+    if (erband) return; erband = true; erChiz();
+    sor('/admin/egaruxsat', tana).then(function (j) {
+      erband = false;
+      erx = j.ok ? { ok: 1, uz: okM[0], ru: okM[1] } : j.xato === 'topilmadi' ? { uz: 'Bunday foydalanuvçi topilmadi. WEFB ID raqami, poçta yoki @niknomni tekşiring.', ru: 'Пользователь не найден. Проверьте номер WEFB ID, почту или @никнейм.' }
+        : j.xato === 'bosh-ega' ? { uz: 'Bosh kabinetga va özingizga to\'liq ruxsat berilmaydi.', ru: 'Главному кабинету и себе полный доступ не выдаётся.' }
+        : j.xato === 'faqat-bosh' ? { uz: 'To\'liq ruxsatni faqat bosh kabinet beradi.', ru: 'Полный доступ выдаёт только главный кабинет.' }
+        : { uz: 'Saqlab bölmadi. Qayta urinib köring.', ru: 'Не удалось сохранить. Попробуйте ещё раз.' };
+      if (j.ok) erKim = ''; erOl(); erChiz();
+    }).catch(function () { erband = false; erx = { uz: 'Internet aloqasini tekşiring.', ru: 'Проверьте подключение к интернету.' }; erChiz(); });
+  }
+  function erChiz() {
+    ERM.textContent = ''; if (!ERD) return;
+    var q = el('div', 'qut hs-er');
+    q.appendChild(nel('h2', '', 'To\'liq ruxsat', 'Полный доступ'));
+    q.appendChild(nel('p', 'hy-izoh', ERD.bosh ? 'Ishonçli odamga bersangiz, u boşqaruvda siz qila oladigan hamma işni qiladi: raqam va niknom beriş, zaxira, jamoa, hamyon. Faqat bosh kabinetga tegolmaydi va boşqaga to\'liq ruxsat berolmaydi. Har bir amali jurnalga yoziladi.' : 'To\'liq ruxsatni faqat bosh kabinet beradi va qaytarib oladi.', ERD.bosh ? 'Доверенный человек сможет делать в управлении всё, что можете вы: выдавать номера и никнеймы, бронировать, управлять командой и кошельком. Он не может трогать главный кабинет и выдавать полный доступ другим. Каждое действие записывается в журнал.' : 'Полный доступ выдаёт и снимает только главный кабинет.'));
+    if (erx) q.appendChild(el('div', 'hs-jx ' + (erx.ok ? 'ok' : 'x'), erx.uz, erx.ru));
+    var l = el('div', 'hs-jm');
+    if (!ERD.odamlar.length) l.appendChild(nel('p', 'hs-bos', 'Hozirça heç kimga to\'liq ruxsat berilmagan.', 'Полный доступ пока никому не выдан.'));
+    ERD.odamlar.forEach(function (x) {
+      var r = el('div', 'hs-jr'), m = el('div', 'hs-xm'), b = document.createElement('b'); b.setAttribute('data-asl', ''); b.textContent = (x.nom || '—') + (x.niknom ? ' · @' + x.niknom : ''); m.appendChild(b);
+      var iz = el('span', 'hs-ri'); iz.setAttribute('data-asl', ''); iz.textContent = 'WEFB ID ' + x.raqam + (x.email ? ' · ' + x.email : ''); m.appendChild(iz); r.appendChild(m);
+      if (ERD.bosh) { var ob = nel('button', 'kich', 'Ruxsatni oliş', 'Снять доступ'); ob.type = 'button'; ob.disabled = erband;
+        ob.addEventListener('click', function () { if (!confirm(ru() ? 'Снять полный доступ у ' + (x.nom || x.raqam) + '?' : (x.nom || x.raqam) + ' to\'liq ruxsatdan mahrum qilinsinmi?')) return; erYubor({ kim: x.raqam, amal: 'ol' }, ['To\'liq ruxsat olindi.', 'Полный доступ снят.']); });
+        r.appendChild(ob); }
+      l.appendChild(r);
+    });
+    q.appendChild(l);
+    if (ERD.bosh) {
+      var f = el('div', 'hs-rg'); f.appendChild(maydon('Kimga (WEFB ID raqami, poçta yoki @niknom)', 'Кому (номер WEFB ID, почта или @никнейм)', '2, ism@gmail.com, @niknom', erKim, function (v) { erKim = v; })); q.appendChild(f);
+      var t = el('div', 'hs-tug'), sb = nel('button', 'tugma asosiy', 'To\'liq ruxsat beriş', 'Выдать полный доступ'); sb.type = 'button'; sb.disabled = erband;
+      sb.addEventListener('click', function () { var k = erKim.trim(); if (!k) return; if (!confirm(ru() ? 'Выдать полный доступ к управлению: ' + k + '?' : k + ' — boşqaruvga to\'liq ruxsat berilsinmi?')) return; erYubor({ kim: k, amal: 'ber' }, ['To\'liq ruxsat berildi.', 'Полный доступ выдан.']); });
+      t.appendChild(sb); q.appendChild(t);
+    }
+    ERM.appendChild(q);
+  }
+  // ---- Niknomlar (02.01.2027, Bratan): boşqaruvdan istalgan odamga istalgan niknom (1 ta harf, «wefb», «id» ham), çiroyli niknomlarni zaxiraga oliş
+  var NKD = null, nkx = null, nkband = false, nf = { kim: '', nik: '' }, nz = { nik: '', izoh: '' };
+  function nkOl() { sor('/hisob/niknom/admin').then(function (j) { if (j._kod === 200) { NKD = j; nkChiz(); } }).catch(function () {}); }
+  function nkXato(j) {
+    var X = { topilmadi: ['Bunday foydalanuvçi topilmadi. WEFB ID raqami, poçta yoki @niknomni tekşiring.', 'Пользователь не найден. Проверьте номер WEFB ID, почту или @никнейм.'], 'bosh-ega': ['Bosh kabinetning niknomini faqat uning özi özgartiradi.', 'Никнейм главного кабинета меняет только он сам.'],
+      band: ['Bu niknom band.', 'Этот никнейм занят.'], belgi: ['Faqat kiçik lotin harflari, raqamlar, nuqta va pastki çiziq.', 'Только строчные латинские буквы, цифры, точка и подчёркивание.'], uzun: ['Niknom 30 belgidan oşmasin.', 'Не более 30 символов.'],
+      'raqam-nik': ['Faqat raqamdan iborat niknom öşa odamning öz WEFB ID raqamiga teng bölishi kerak.', 'Никнейм только из цифр должен совпадать с номером WEFB ID этого человека.'], bosh: ['Niknomni yozing.', 'Введите никнейм.'] };
+    var x = X[j.xato] || ['Saqlab bölmadi. Qayta urinib köring.', 'Не удалось сохранить. Попробуйте ещё раз.']; return { uz: x[0], ru: x[1] };
+  }
+  function nkYubor(tana, okM) {
+    if (nkband) return; nkband = true; nkChiz();
+    sor('/hisob/niknom/admin', tana).then(function (j) {
+      nkband = false; var nn = '@' + (j.niknom || tana.niknom); nkx = j.ok ? { ok: 1, uz: okM[0].replace('{n}', nn), ru: okM[1].replace('{n}', nn), en: String((window.thNikEn || {})[okM[1]] || okM[1]).replace('{n}', nn) } : nkXato(j);
+      if (j.ok) { if (tana.amal === 'ber') nf = { kim: '', nik: '' }; if (tana.amal === 'zaxira') nz = { nik: '', izoh: '' }; }
+      nkOl(); nkChiz();
+    }).catch(function () { nkband = false; nkx = { uz: 'Internet aloqasini tekşiring.', ru: 'Проверьте подключение к интернету.' }; nkChiz(); });
+  }
+  function nkChiz() {
+    NKM.textContent = '';
+    NKM.appendChild(nel('h2', 'hs-h', 'Niknomlar', 'Никнеймы'));
+    NKM.appendChild(nel('p', 'hs-iz', 'Oddiy foydalanuvçi kamida 5 belgili niknom oladi, rasmiy nomlar unga berilmaydi. Bu yerdan esa istalgan odamga istalgan niknom berasiz: 1 ta harf, «wefb», «id» ham. Faqat raqamdan iborat niknom öşa odamning öz WEFB ID raqamiga teng bölishi kerak.', 'Обычный пользователь выбирает никнейм от 5 символов, официальные имена ему недоступны. Отсюда вы выдаёте любому человеку любой никнейм: даже из одной буквы, «wefb», «id». Никнейм только из цифр должен совпадать с номером WEFB ID этого человека.'));
+    if (nkx) { var nxe = el('div', 'hs-jx ' + (nkx.ok ? 'ok' : 'x'), nkx.uz, nkx.ru); if (nkx.en) { nxe.setAttribute('data-en', nkx.en); if (document.documentElement.getAttribute('data-til') === 'en') nxe.textContent = nkx.en; } NKM.appendChild(nxe); }
+    if (!NKD) { NKM.appendChild(nel('p', 'hs-bos', 'Yuklanmoqda…', 'Загрузка…')); return; }
+    // beriş
+    var f = el('div', 'hs-jf hs-rf'); f.appendChild(nel('h3', '', 'Niknom beriş', 'Выдать никнейм'));
+    var g = el('div', 'hs-rg');
+    g.appendChild(maydon('Kimga (WEFB ID raqami, poçta yoki @niknom)', 'Кому (номер WEFB ID, почта или @никнейм)', '2, ism@gmail.com, @niknom', nf.kim, function (v) { nf.kim = v; }));
+    g.appendChild(maydon('Yangi niknom', 'Новый никнейм', 'gi', nf.nik, function (v) { nf.nik = v; }));
+    f.appendChild(g);
+    var t = el('div', 'hs-tug'), sb = nel('button', 'tugma asosiy', 'Niknomni beriş', 'Выдать никнейм'); sb.type = 'button'; sb.disabled = nkband;
+    sb.addEventListener('click', function () { var k = nf.kim.trim(), n = nf.nik.trim().replace(/^@+/, ''); if (!k || !n) { nkx = { uz: 'Kimga berilişini va niknomni yozing.', ru: 'Укажите, кому и какой никнейм выдать.' }; nkChiz(); return; } nkYubor({ amal: 'ber', kim: k, niknom: n }, ['Tayyor: {n} berildi.', 'Готово: {n} выдан.']); });
+    t.appendChild(sb); f.appendChild(t); NKM.appendChild(f);
+    // zaxira
+    var z = el('div', 'qut'); z.appendChild(nel('h2', '', 'Zaxiradagi niknomlar', 'Забронированные никнеймы'));
+    z.appendChild(nel('p', 'hy-izoh', 'Çiroyli niknomlarni oldindan saqlab qöying (masalan, keyinçalik sotiş uçun): ularni heç kim özi ololmaydi, faqat boşqaruvdan beriladi.', 'Сохраните красивые никнеймы заранее (например, для продажи в будущем): их никто не займёт сам, выдаются только из управления.'));
+    var g2 = el('div', 'hs-rg');
+    g2.appendChild(maydon('Niknom', 'Никнейм', 'bank', nz.nik, function (v) { nz.nik = v; }));
+    g2.appendChild(maydon('Izoh (kim uçun, narxi)', 'Заметка (для кого, цена)', '', nz.izoh, function (v) { nz.izoh = v; }));
+    z.appendChild(g2);
+    var t2 = el('div', 'hs-tug'), zb = nel('button', 'tugma', 'Zaxiraga oliş', 'Забронировать'); zb.type = 'button'; zb.disabled = nkband;
+    zb.addEventListener('click', function () { var n = nz.nik.trim().replace(/^@+/, ''); if (!n) return; nkYubor({ amal: 'zaxira', niknom: n, izoh: nz.izoh.trim() }, ['{n} zaxiraga olindi.', '{n} забронирован.']); });
+    t2.appendChild(zb); z.appendChild(t2);
+    var zl = el('div', 'hs-jm');
+    if (!NKD.zaxira.length) zl.appendChild(nel('p', 'hs-bos', 'Hozirça zaxirada niknom yöq.', 'Забронированных никнеймов пока нет.'));
+    NKD.zaxira.forEach(function (x) {
+      var r = el('div', 'hs-jr'), m = el('div', 'hs-xm'), b = document.createElement('b'); b.setAttribute('data-asl', ''); b.textContent = '@' + x.niknom; m.appendChild(b);
+      if (x.izoh) { var iz = el('span', 'hs-ri'); iz.setAttribute('data-asl', ''); iz.textContent = x.izoh; m.appendChild(iz); } r.appendChild(m);
+      var be = nel('button', 'kich', 'Kimgadir beriş', 'Выдать кому-то'); be.type = 'button'; be.addEventListener('click', function () { nf.nik = x.niknom; nkChiz(); var i = NKM.querySelector('.hs-rf input'); if (i) i.focus(); }); r.appendChild(be);
+      var oc = nel('button', 'kich', 'Zaxiradan çiqariş', 'Снять бронь'); oc.type = 'button'; oc.disabled = nkband;
+      oc.addEventListener('click', function () { if (!confirm(ru() ? 'Снять бронь с @' + x.niknom + '?' : '@' + x.niknom + ' zaxiradan çiqarilsinmi?')) return; nkYubor({ amal: 'ol', niknom: x.niknom }, ['{n} zaxiradan çiqarildi.', 'Бронь с {n} снята.']); });
+      r.appendChild(oc); zl.appendChild(r);
+    });
+    z.appendChild(zl); NKM.appendChild(z);
+  }
   function maydon(nom, nomR, ph, qiy, oz) {
     var lb = el('label', 'hs-jl'), i = document.createElement('input'); i.type = 'text'; i.placeholder = ph; i.value = qiy; i.autocomplete = 'off';
-    i.addEventListener('input', function () { oz(i.value); }); lb.appendChild(el('span', '', nom, nomR)); lb.appendChild(i); return lb;
+    i.addEventListener('input', function () { oz(i.value); }); lb.appendChild(nel('span', '', nom, nomR)); lb.appendChild(i); return lb;
   }
   // Raqamlar (30.12.2026, Bratan): navbatdagi va çiroyli raqamlar röyxatdan tanlanadi — bir tugma bilan bron qilinadi yoki kabinetga beriladi.
   var rt = {}, rtIz = '';   // tanlangan raqamlar
@@ -1019,7 +1155,7 @@
     H.hidden = false; D.hidden = true; K.hidden = false;
     document.title = (ru() ? 'Мой кабинет' : (document.documentElement.lang === 'uz-Cyrl' && window.thKir ? window.thKir('Kabinetim') : 'Kabinetim')) + ' — THE HISOBCHI';
     NB.boshqaruv.hidden = !(men.egasi || men.operator || (men.xodim && men.xodim.length));
-    NB.jamoa.hidden = !men.egasi; NB.raqamlar.hidden = !men.egasi; NB.foydalanuvchilar.hidden = !men.egasi; if (men.egasi) { jamoaOl(); raqamOl(); }
+    NB.jamoa.hidden = !men.egasi; NB.raqamlar.hidden = !men.egasi; NB.foydalanuvchilar.hidden = !men.egasi; NB.niknomlar.hidden = !men.egasi; if (men.egasi) { jamoaOl(); raqamOl(); erOl(); nkOl(); }
     if (!prof || prof.id !== men.id) prof = { id: men.id, ism: men.ism || men.nom || (men.tg_user ? '@' + men.tg_user : men.email), email: men.email, rasm: men.rasm, harf: ((men.ism || men.nom || men.email || men.tg_user || 'T')[0] || 'T').toUpperCase() };
     xiz = sarala(xiz || prof.xizmatlar || null);
     boshChiz(); tezChiz(); xizChiz(); tarifChiz(); qurChiz(); shaxsChiz(); holChiz(); bolimTanla();
@@ -1051,7 +1187,7 @@
   }
   document.addEventListener('th-men', function (e) { var m = e.detail || null; setTimeout(hbChiz, 0); var id = m ? m.id : null;
     if (!m && belgi() && oxirgiId === undefined) return;   // sahifa endi oçildi, hisob tekşirilmoqda — kiriş formasi miltillamasin
-    if (m && id === oxirgiId) { men = m; NB.boshqaruv.hidden = !(men.egasi || men.operator || (men.xodim && men.xodim.length)); NB.jamoa.hidden = !men.egasi; NB.raqamlar.hidden = !men.egasi; NB.foydalanuvchilar.hidden = !men.egasi; bolimTanla(); xizChiz(); return; } oxirgiId = id; holatQoy(m); });
+    if (m && id === oxirgiId) { men = m; NB.boshqaruv.hidden = !(men.egasi || men.operator || (men.xodim && men.xodim.length)); NB.jamoa.hidden = !men.egasi; NB.raqamlar.hidden = !men.egasi; NB.foydalanuvchilar.hidden = !men.egasi; NB.niknomlar.hidden = !men.egasi; bolimTanla(); xizChiz(); return; } oxirgiId = id; holatQoy(m); });
   if (ILOVA && !belgi()) dasturChiz('kir');
   if (belgi()) { K.hidden = true; if (ILOVA) dasturChiz('jarayon'); else if (prof && prof.ism) { H.hidden = false; boshChiz(); bolimTanla(); } }   // kirgan foydalanuvçi uçun darhol (miltillamasin)
 })();

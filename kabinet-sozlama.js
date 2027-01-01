@@ -20,12 +20,14 @@ window.thSor = function (yol, o) {
 };
 
 /* Inglizça lug'atga qöşimça (2027-01-02, «WEFB ID raqami»): en.js keyinroq yuklanadi — kelganda qöşiladi va sahifa qayta ögiriladi */
-if (!window.thEnQosh) window.thEnQosh = function (o) {
-  var q = window.thEnNavbat = window.thEnNavbat || []; q.push(o); if (window.thEnSoat) return; var n = 0;
-  window.thEnSoat = setInterval(function () { if (++n > 200) { clearInterval(window.thEnSoat); window.thEnSoat = 0; return; } if (!window.TH_EN_LUG || !window.thEnHammasi) return;
-    clearInterval(window.thEnSoat); window.thEnSoat = 0; (window.thEnNavbat || []).forEach(function (x) { Object.keys(x).forEach(function (k) { window.TH_EN_LUG[k] = x[k]; if (k.trim() !== k) window.TH_EN_LUG[k.trim()] = x[k].trim(); }); }); window.thEnNavbat = [];
-    try { if (document.documentElement.getAttribute('data-til') === 'en' || window.TH_EN_FAOL === true) window.thEnHammasi(); } catch (e) {} }, 300);
-};
+if (!window.thEnQosh) (function () {   // en.js keyin yuklansa — lug'at u işga tuşişidan OLDIN qöşiladi (to'liq iboralar ham ögiriladi, yarim tarjima bölmaydi)
+  var Q = [], L = null;
+  function qosh(o) { Object.keys(o).forEach(function (k) { L[k] = o[k]; if (k.trim() !== k) L[k.trim()] = String(o[k]).trim(); }); }
+  function yangila() { try { if (window.thEnHammasi && (document.documentElement.getAttribute('data-til') === 'en' || window.TH_EN_FAOL === true)) window.thEnHammasi(); } catch (e) {} }
+  if (window.TH_EN_LUG) L = window.TH_EN_LUG;
+  else try { Object.defineProperty(window, 'TH_EN_LUG', { configurable: true, enumerable: true, get: function () { return L; }, set: function (v) { L = v || {}; Q.forEach(qosh); } }); } catch (e) {}
+  window.thEnQosh = function (o) { Q.push(o); if (L) { qosh(o); yangila(); } };
+})();
 window.thEnQosh({
  "Имя, почта или номер WEFB ID": "Name, email or WEFB ID number",
  "Имя, почта, Telegram или номер WEFB ID": "Name, email, Telegram or WEFB ID number",

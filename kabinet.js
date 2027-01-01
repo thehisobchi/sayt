@@ -2,12 +2,14 @@
    Telegram mini-ilovasi (web.telegram.org) istisno. */
 (function () {
   // WEFB ID (02.01.2027): yangi ruscha matnlarning inglizchasi (en.js umumiy lug'atiga qöşiladi)
-  if (!window.thEnQosh) window.thEnQosh = function (o) {   // inglizça lug'atga qöşiş: en.js keyinroq (faqat inglizçada) yuklanadi — kelganda qöşiladi va sahifa qayta ögiriladi
-    var q = window.thEnNavbat = window.thEnNavbat || []; q.push(o); if (window.thEnSoat) return; var n = 0;
-    window.thEnSoat = setInterval(function () { if (++n > 200) { clearInterval(window.thEnSoat); window.thEnSoat = 0; return; } if (!window.TH_EN_LUG || !window.thEnHammasi) return;
-      clearInterval(window.thEnSoat); window.thEnSoat = 0; (window.thEnNavbat || []).forEach(function (x) { Object.keys(x).forEach(function (k) { window.TH_EN_LUG[k] = x[k]; if (k.trim() !== k) window.TH_EN_LUG[k.trim()] = x[k].trim(); }); }); window.thEnNavbat = [];
-      try { if (document.documentElement.getAttribute('data-til') === 'en' || window.TH_EN_FAOL === true) window.thEnHammasi(); } catch (e) {} }, 300);
-  };
+  if (!window.thEnQosh) (function () {   // en.js keyin yuklansa — lug'at u işga tuşişidan OLDIN qöşiladi (to'liq iboralar ham ögiriladi, yarim tarjima bölmaydi)
+    var Q = [], L = null;
+    function qosh(o) { Object.keys(o).forEach(function (k) { L[k] = o[k]; if (k.trim() !== k) L[k.trim()] = String(o[k]).trim(); }); }
+    function yangila() { try { if (window.thEnHammasi && (document.documentElement.getAttribute('data-til') === 'en' || window.TH_EN_FAOL === true)) window.thEnHammasi(); } catch (e) {} }
+    if (window.TH_EN_LUG) L = window.TH_EN_LUG;
+    else try { Object.defineProperty(window, 'TH_EN_LUG', { configurable: true, enumerable: true, get: function () { return L; }, set: function (v) { L = v || {}; Q.forEach(qosh); } }); } catch (e) {}
+    window.thEnQosh = function (o) { Q.push(o); if (L) { qosh(o); yangila(); } };
+  })();
   window.thEnQosh({ 'Вход через WEFB ID': 'Sign in with WEFB ID', 'Один WEFB ID — для всех сервисов и программ WEFB и THE HISOBCHI.': 'One WEFB ID for all WEFB and THE HISOBCHI services and programs.',
     'Пароль не нужен. При первом входе WEFB ID создаётся сам.': 'No password needed. Your WEFB ID is created automatically the first time you sign in.', 'Войдите через WEFB ID ниже — программа продолжит сама.': 'Sign in with WEFB ID below — the program will continue by itself.',
     ' хочет подключиться к вашему WEFB ID': ' wants to connect to your WEFB ID' }); try { if (window.top === window.self) return; var tg = /tgWebApp/.test(location.hash + location.search) || /(^|\.)telegram\.org$/.test((location.ancestorOrigins && location.ancestorOrigins[0] || document.referrer || '').replace(/^https?:\/\/([^\/:]+).*$/, '$1'));
