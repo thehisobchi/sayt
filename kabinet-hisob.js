@@ -153,6 +153,9 @@
     window.thEnQosh = function (o) { Q.push(o); if (L) { qosh(o); yangila(); } };
   })();
   window.thNikEn = {
+    "Данные программ, подключённых к WEFB ID, и «Мои документы» хранятся в вашем Google Диске — в папке «THE HISOBCHI». Программы видят в Диске только созданные ими файлы и не трогают остальные.": "Data of programs connected to WEFB ID and “My documents” are stored in your Google Drive, in the “THE HISOBCHI” folder. Programs see only the files they created in Drive and do not touch your other files.",
+    "Подключаете один раз — потом все программы и сервисы, подключённые к WEFB ID, не спрашивают разрешение Google снова.": "You connect once — after that no program or service connected to WEFB ID asks for Google permission again.",
+    "Одна настройка: включите здесь — включится во всех программах, подключённых к WEFB ID, и в кабинете на всех компьютерах. Каждое изменение само записывается в Диск; войдёте на другом компьютере — всё придёт само, обновятся только изменённые места.": "One setting: turn it on here and it turns on in all programs connected to WEFB ID and in your account, on every computer. Every change is written to Drive automatically; sign in on another computer and everything arrives by itself — only the changed parts are updated.",
     "{n} забронирован.": "{n} reserved.",
     "Бронь с {n} снята.": "{n} is no longer reserved.",
     "Введите никнейм.": "Enter a username.",
@@ -958,7 +961,7 @@
     SXB = el('p', 'hs-sx-x' + (SX_XABAR && SX_XABAR[1] ? ' xato' : '')); SXB.setAttribute('role', 'status'); SXB.textContent = SX_XABAR ? SX_XABAR[0] : ''; SXB.hidden = !SX_XABAR; SX.insertBefore(SXB, SX.children[2] || null);
   }
   // ---- Google Disk (2026-12-20, Bratan: «bitta poçta, bitta kiriş»): kabinetning öz Google hisobi Diski, «THE HISOBCHI» papkasi.
-  // Bir marta «Google Diskni ulaş» — keyin THIjara, THTax va kabinet Google ruxsatini qayta söramaydi.
+  // Bir marta «Google Diskni ulaş» — keyin WEFB ID’ga ulangan barça dastur va xizmatlar Google ruxsatini qayta söramaydi.
   // «Avtomatik sinxronlaş» — hisobdagi BITTA sozlama: şu yerda yoki istalgan dasturda yoqilsa, hamma dastur va kompyuterda yoqiladi.
   var DK = null, DK_ISH = false, DK_X = null;
   function sinxOn() { return !!(DISK && DISK.sinx); }
@@ -1031,7 +1034,7 @@
     var eski = document.getElementById('hs-dk'), q = el('div', 'qut hs-sx'); q.id = 'hs-dk';
     var D0 = DISK || { tayyor: false, ulangan: false, sinx: false };
     q.appendChild(el('h3', '', 'Google Disk', 'Google Диск'));
-    q.appendChild(el('p', 'hs-iz', 'THE HISOBCHI Ijara, Tax va «Hujjatlarim» Google Diskingizda — «THE HISOBCHI» papkasida saqlanadi. Dasturlar Diskda faqat özlari yaratgan fayllarni köradi, boşqa fayllaringizga tegmaydi.', 'THE HISOBCHI Ijara, Tax и «Мои документы» хранятся в вашем Google Диске — в папке «THE HISOBCHI». Программы видят в Диске только созданные ими файлы и не трогают остальные.'));
+    q.appendChild(el('p', 'hs-iz', 'WEFB ID’ga ulangan dasturlar va «Hujjatlarim» ma’lumotlari Google Diskingizda — «THE HISOBCHI» papkasida saqlanadi. Dasturlar Diskda faqat özlari yaratgan fayllarni köradi, boşqa fayllaringizga tegmaydi.', 'Данные программ, подключённых к WEFB ID, и «Мои документы» хранятся в вашем Google Диске — в папке «THE HISOBCHI». Программы видят в Диске только созданные ими файлы и не трогают остальные.'));
     if (D0.tayyor) {
       var hr = el('div', 'hs-dk-u');
       if (D0.ulangan) {
@@ -1041,14 +1044,14 @@
         hr.appendChild(el('span', 'hs-iz', 'Bir marta ulaysiz — brauzerda oçilgan kabinetda. Keyin dasturlar Google ruxsatini qayta söramaydi.', 'Подключаете один раз — в кабинете, открывшемся в браузере. Потом программы не спрашивают разрешение Google снова.'));
         var a = el('a', 'tugma asosiy', 'Google Diskni ulaş', 'Подключить Google Диск'); a.href = 'https://thehisobchi.uz/kabinet.html#shaxs'; a.target = '_blank'; a.rel = 'noopener'; hr.appendChild(a);
       } else {
-        hr.appendChild(el('span', 'hs-iz', 'Bir marta ulaysiz — keyin THE HISOBCHI Ijara, Tax va kabinet Google ruxsatini qayta söramaydi.', 'Подключаете один раз — потом THE HISOBCHI Ijara, Tax и кабинет не спрашивают разрешение Google снова.'));
+        hr.appendChild(el('span', 'hs-iz', 'Bir marta ulaysiz — keyin WEFB ID’ga ulangan barça dastur va xizmatlar Google ruxsatini qayta söramaydi.', 'Подключаете один раз — потом все программы и сервисы, подключённые к WEFB ID, не спрашивают разрешение Google снова.'));
         var ub = el('button', 'tugma asosiy', DK_ISH ? 'Kuting…' : 'Google Diskni ulaş', DK_ISH ? 'Подождите…' : 'Подключить Google Диск'); ub.type = 'button'; ub.disabled = DK_ISH; ub.addEventListener('click', diskUla); hr.appendChild(ub);
       }
       q.appendChild(hr);
     }
     var sl = el('label', 'hs-dk-sx'), cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!D0.sinx; cb.addEventListener('change', function () { sinxAlmash(cb.checked); });
     sl.appendChild(cb); var st = el('span'); st.appendChild(el('b', '', 'Avtomatik sinxronlaş — barça dasturlarda', 'Автосинхронизация — во всех программах'));
-    st.appendChild(el('span', 'hs-iz', 'Bitta sozlama: şu yerda yoqsangiz, THE HISOBCHI Ijara, Tax va kabinetda, hamma kompyuterda yoqiladi. Har bir özgariş Diskka özi yoziladi; boşqa kompyuterda WEFB ID bilan kirsangiz — hammasi özi keladi, faqat özgargan joylari yangilanadi.', 'Одна настройка: включите здесь — включится в THE HISOBCHI Ijara, Tax и кабинете на всех компьютерах. Каждое изменение само записывается в Диск; войдёте на другом компьютере — всё придёт само, обновятся только изменённые места.'));
+    st.appendChild(el('span', 'hs-iz', 'Bitta sozlama: şu yerda yoqsangiz, WEFB ID’ga ulangan barça dasturlarda va kabinetda, hamma kompyuterda yoqiladi. Har bir özgariş Diskka özi yoziladi; boşqa kompyuterda WEFB ID bilan kirsangiz — hammasi özi keladi, faqat özgargan joylari yangilanadi.', 'Одна настройка: включите здесь — включится во всех программах, подключённых к WEFB ID, и в кабинете на всех компьютерах. Каждое изменение само записывается в Диск; войдёте на другом компьютере — всё придёт само, обновятся только изменённые места.'));
     sl.appendChild(st); q.appendChild(sl);
     // Telegram'ga oylik zaxira — ikkinçi, mustaqil nusxa (THTax korxonalari ma'lumoti, siqilgan arxiv)
     var tz = el('label', 'hs-dk-sx'), tc = document.createElement('input'); tc.type = 'checkbox'; tc.checked = !!D0.tgZaxira; tc.disabled = !D0.telegram;
