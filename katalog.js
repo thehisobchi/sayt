@@ -13,13 +13,7 @@
   function el(tag, cls, uz, ru) { var e = document.createElement(tag); if (cls) e.className = cls; if (uz != null) { e.textContent = uz; if (ru != null) { e.setAttribute('data-uz', uz); e.setAttribute('data-ru', ru); } } return e; }
   function havola(cls, url, uz, ru) { var a = el('a', cls); a.href = /^https:\/\/t\.me\//.test(url || '') ? url : TG; a.target = '_blank'; a.rel = 'noopener'; a.appendChild(el('span', '', uz, ru)); return a; }
   var m = /[?&]y=([a-z0-9-]+)/.exec(location.search), kalit = m ? m[1] : '', B = Y[kalit];
-  if (!B) {   // yo'nalish berilmagan: mavjud yo'nalishlar ro'yxati
-    K.appendChild(el('h1', '', 'Mutaxassislar', 'Специалисты'));
-    K.appendChild(el('p', 'izoh', 'Yönalişni tanlang.', 'Выберите направление.'));
-    var pl = el('div', 'plitkalar');
-    Object.keys(Y).forEach(function (k) { var a = el('a', 'plitka'); a.href = 'hamkorlar.html?y=' + k; var s = el('span', 'mt'); s.appendChild(el('b', '', Y[k].nom, Y[k].nom_ru)); a.appendChild(s); pl.appendChild(a); });
-    K.appendChild(pl); return;
-  }
+  if (!B) { location.replace('xizmatlar.html'); return; }   // yönaliş berilmagan yoki notanish: belgili töliq röyxat — «Xizmatlar» bölimida (01.01.2027)
   // yo'nalish sahifasida orqaga havola — «Xizmatlar» bo'limiga
   (function () { var o = document.querySelector('a.orqa'); if (!o) return; o.href = 'xizmatlar.html'; o.textContent = ''; o.appendChild(document.createTextNode('← ')); o.appendChild(el('span', '', 'Xizmatlar', 'Услуги')); })();
   // har kuni almashadigan, hammaga teng tartib: kun raqami bo'yicha aylantirish

@@ -161,7 +161,10 @@
   else if (SAHIFA_TIL === 'yn' && PAPKA[pref] && !/bot|crawl|spider/i.test(navigator.userAgent)) { location.replace('/' + PAPKA[pref] + location.pathname.replace(/^\/(lotin|oz|ru|en)\//, '/') + location.search + location.hash); return; }
   qoy();
   var ta = document.querySelectorAll('.til a');
-  for (var i = 0; i < ta.length; i++) ta[i].addEventListener('click', function (e) {
+  // til almaştirilganda odam turgan joyida qoladi: manzildagi sörov (?y=…, ?m=…, ?stir=…) va langar yangi tildagi havolaga ham ötadi (Bratan, 01.01.2027)
+  function tilHavola() { if (YAKKA) return; for (var n = 0; n < ta.length; n++) ta[n].setAttribute('href', ta[n].getAttribute('href').split(/[?#]/)[0] + location.search + location.hash); }
+  for (var i = 0; i < ta.length; i++) ['pointerdown', 'focus', 'click'].forEach(function (h) { ta[i].addEventListener(h, tilHavola); });
+  for (i = 0; i < ta.length; i++) ta[i].addEventListener('click', function (e) {
     var x = this.getAttribute('data-til'); yoz(x);
     if (YAKKA) { e.preventDefault(); var eski = EN; EN = x === 'en'; if (eski && !EN) { location.reload(); return; } til = (x === 'ru' || EN) ? 'ru' : 'uz'; yozuv = (x === 'ru' || EN) ? 'yn' : x; var d = document.querySelector('details.til'); if (d) d.removeAttribute('open'); qoy(); }
   });

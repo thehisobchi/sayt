@@ -470,6 +470,8 @@ try:
     # hokimlik ma'lumotlari: telefon va sayt shakli to'g'ri, kamida yarmi to'ldirilgan (robot nusxani yo'qotib qo'ymasin)
     if sum(1 for _b in _hb if _b.get('tel') or _b.get('sayt')) and sum(1 for _b in _hb if _b.get('tel') or _b.get('sayt')) < len(_hb) * 0.5: x('hududlar.json: hokimlik ma\'lumotlari keskin kamaygan')
 except Exception as _e: x('hududlar nazorati: %s' % str(_e)[:100])
+# til almaştirilganda odam turgan sahifasida qoladi (Bratan, 01.01.2027): sörov va langar til havolasiga ötişi şart
+if "+ location.search + location.hash); }" not in open(os.path.join(ild, 'sayt.js'), encoding='utf-8').read(): x('sayt.js: til almaştirilganda manzildagi sörov (?y=…) saqlanmayapti')
 # WEFB logotipi (Bratan, 01.01.2027): pastki qismda va «Biz haqimizda»da wefb.uz ga, sahifa tilida, yangi oynada olib boradi
 for _d, _m in (('', ''), ('oz', ''), ('ru', 'ru/'), ('en', 'en/')):
     for _f in _g.glob(os.path.join(ild, _d, '*.html')):
