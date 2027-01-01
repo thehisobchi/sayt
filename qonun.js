@@ -72,7 +72,7 @@
   iz.appendChild(inp); iz.appendChild(son); iz.appendChild(bOld); iz.appendChild(bKey);
   bar.appendChild(bMund); bar.appendChild(iz); bar.appendChild(bKich); bar.appendChild(bKat);
   var ym = document.querySelector('details.qn-ym'); (ym || matn).parentNode.insertBefore(bar, ym || matn);
-  function tepa() { var n = document.querySelector('nav.yol'), h = 0; if (n && getComputedStyle(n).position === 'sticky') h = n.getBoundingClientRect().height; document.documentElement.style.setProperty('--oq-top', Math.round(h) + 'px'); return h + bar.getBoundingClientRect().height + 10; }
+  function tepa() { var h = 0; ['header.bosh.kichik', 'nav.yol'].forEach(function (s) { var n = document.querySelector(s); if (n && getComputedStyle(n).position === 'sticky') h += n.getBoundingClientRect().height; }); document.documentElement.style.setProperty('--oq-top', Math.round(h) + 'px'); return h + bar.getBoundingClientRect().height + 10; }
   tepa(); window.addEventListener('resize', tepa);
 
   // ---- avvalgi joyga qaytish va yuqoriga
@@ -210,7 +210,7 @@
     var dk = (til ? '/' + til : '') + '/' + hm[1], h1 = document.querySelector('h1'), nom = h1 ? h1.textContent.replace(/\s+/g, ' ').trim().slice(0, 200) : '';
     var avval = oq().o.filter(function (x) { return x && x.k === dk; })[0];
     var arts = matn ? matn.querySelectorAll('article.qm[id]') : [];
-    function joriy() { var j = null; for (var i = 0; i < arts.length; i++) { if (arts[i].getBoundingClientRect().top <= 150) j = arts[i]; else break; } return j; }
+    function joriy() { var j = null; for (var i = 0; i < arts.length; i++) { if (arts[i].getBoundingClientRect().top <= 225) j = arts[i]; else break; } return j; }
     function yorliq(a) { var n = a && a.querySelector('.qm-h .qm-n'); return n ? n.textContent.replace(/\.\s*$/, '').replace(/\s+/g, ' ').trim().slice(0, 40) : ''; }
     function manzil(a) { return yol + (a ? '#' + a.id : ''); }
 

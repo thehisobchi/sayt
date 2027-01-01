@@ -601,7 +601,7 @@
   // telefonda natijalar ekranning qolgan qismini to'liq egallaydi: qidiruv tepaga suriladi, ro'yxat balandligi ekranga moslanadi
   function hJoy() {
     if (window.innerWidth > 700) { hr.style.maxHeight = ''; return; }
-    var t = F.getBoundingClientRect().top;
+    var sb = document.querySelector('header.bosh.kichik'), sh = sb && getComputedStyle(sb).position === 'sticky' ? sb.offsetHeight : 0, t = F.getBoundingClientRect().top - sh;   // şapka tepada turadi — qidiruv uning tagida qoladi
     if (t > 12) window.scrollBy({ top: t - 8, behavior: 'smooth' });
     setTimeout(function () { var p = hk.getBoundingClientRect(); hr.style.maxHeight = Math.max(260, (window.visualViewport ? window.visualViewport.height : window.innerHeight) - p.bottom - 16) + 'px'; }, 320);
   }

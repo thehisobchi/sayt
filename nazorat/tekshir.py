@@ -470,6 +470,8 @@ try:
     # hokimlik ma'lumotlari: telefon va sayt shakli to'g'ri, kamida yarmi to'ldirilgan (robot nusxani yo'qotib qo'ymasin)
     if sum(1 for _b in _hb if _b.get('tel') or _b.get('sayt')) and sum(1 for _b in _hb if _b.get('tel') or _b.get('sayt')) < len(_hb) * 0.5: x('hududlar.json: hokimlik ma\'lumotlari keskin kamaygan')
 except Exception as _e: x('hududlar nazorati: %s' % str(_e)[:100])
+# şapka va bölimlar qatori doim tepada turadi (Bratan, 01.01.2027)
+if 'header.bosh.kichik { position: sticky; top: 0;' not in _css or 'nav.yol { position: sticky; top: var(--sq);' not in _css: x('sayt.css: şapka yoki bölimlar qatori tepada turmayapti (position: sticky)')
 # til almaştirilganda odam turgan sahifasida qoladi (Bratan, 01.01.2027): sörov va langar til havolasiga ötişi şart
 if "+ location.search + location.hash); }" not in open(os.path.join(ild, 'sayt.js'), encoding='utf-8').read(): x('sayt.js: til almaştirilganda manzildagi sörov (?y=…) saqlanmayapti')
 # WEFB logotipi (Bratan, 01.01.2027): pastki qismda va «Biz haqimizda»da wefb.uz ga, sahifa tilida, yangi oynada olib boradi
