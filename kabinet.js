@@ -1,6 +1,16 @@
 /* Xavfsizlik (2026-12-18): kabinet, boshqaruv va operator sahifalari begona sayt ichida (iframe) oçilmaydi — yaşirin bosiş (clickjacking) hujumidan himoya.
    Telegram mini-ilovasi (web.telegram.org) istisno. */
-(function () { try { if (window.top === window.self) return; var tg = /tgWebApp/.test(location.hash + location.search) || /(^|\.)telegram\.org$/.test((location.ancestorOrigins && location.ancestorOrigins[0] || document.referrer || '').replace(/^https?:\/\/([^\/:]+).*$/, '$1'));
+(function () {
+  // WEFB ID (02.01.2027): yangi ruscha matnlarning inglizchasi (en.js umumiy lug'atiga qöşiladi)
+  if (!window.thEnQosh) window.thEnQosh = function (o) {   // inglizça lug'atga qöşiş: en.js keyinroq (faqat inglizçada) yuklanadi — kelganda qöşiladi va sahifa qayta ögiriladi
+    var q = window.thEnNavbat = window.thEnNavbat || []; q.push(o); if (window.thEnSoat) return; var n = 0;
+    window.thEnSoat = setInterval(function () { if (++n > 200) { clearInterval(window.thEnSoat); window.thEnSoat = 0; return; } if (!window.TH_EN_LUG || !window.thEnHammasi) return;
+      clearInterval(window.thEnSoat); window.thEnSoat = 0; (window.thEnNavbat || []).forEach(function (x) { Object.assign(window.TH_EN_LUG, x); }); window.thEnNavbat = [];
+      try { if (document.documentElement.getAttribute('data-til') === 'en' || window.TH_EN_FAOL === true) window.thEnHammasi(); } catch (e) {} }, 300);
+  };
+  window.thEnQosh({ 'Вход через WEFB ID': 'Sign in with WEFB ID', 'Один WEFB ID — для всех сервисов и программ WEFB и THE HISOBCHI.': 'One WEFB ID for all WEFB and THE HISOBCHI services and programs.',
+    'Пароль не нужен. При первом входе WEFB ID создаётся сам.': 'No password needed. Your WEFB ID is created automatically the first time you sign in.', 'Войдите через WEFB ID ниже — программа продолжит сама.': 'Sign in with WEFB ID below — the program will continue by itself.',
+    ' хочет подключиться к вашему WEFB ID': ' wants to connect to your WEFB ID' }); try { if (window.top === window.self) return; var tg = /tgWebApp/.test(location.hash + location.search) || /(^|\.)telegram\.org$/.test((location.ancestorOrigins && location.ancestorOrigins[0] || document.referrer || '').replace(/^https?:\/\/([^\/:]+).*$/, '$1'));
   if (tg) return; document.documentElement.style.display = 'none'; try { window.top.location = window.location.href; } catch (e) {} } catch (e) {} })();
 /* THE HISOBCHI sayti: mutaxassis kabineti (kabinet.html). sayt.js dan OLDIN ulanadi. Parol yo'q — kirish asosan Google orqali (Telegram — qo'shimcha usul). */
 (function () {
@@ -212,13 +222,13 @@
   function chiz0() {
     var HK = /[?&]h=1/.test(location.search);   // hamkor sifatida kelgan (bosh sahifa «Men mutaxassisman»)
     K.textContent = ''; if (A) A.textContent = ''; if (B) B.textContent = '';
-    if (!men || !QOBIQ) K.appendChild(el('h1', '', men ? 'Kabinetim' : (HK ? 'Xizmatlaringizni taklif qiling' : 'Kiriş'), men ? 'Мой кабинет' : (HK ? 'Предложите свои услуги' : 'Вход')));
+    if (!men || !QOBIQ) K.appendChild(el('h1', '', men ? 'Kabinetim' : (HK ? 'Xizmatlaringizni taklif qiling' : 'WEFB ID bilan kiriş'), men ? 'Мой кабинет' : (HK ? 'Предложите свои услуги' : 'Вход через WEFB ID'))); if (!men && !HK) K.lastChild.setAttribute('data-en', 'Sign in with WEFB ID');
     if (!API) { K.appendChild(el('p', 'izoh', 'Kiriş tez orada işga tuşadi. Hozirça savollaringizni Telegram orqali yozing.', 'Вход скоро заработает. Пока пишите свои вопросы в Telegram.'));
       var a = el('a', 'tugma asosiy'); a.href = 'https://t.me/TheHisobchiAloqaBot?start=sayt'; a.target = '_blank'; a.rel = 'noopener'; a.appendChild(el('span', '', 'Telegram orqali yoziş', 'Написать в Telegram')); K.appendChild(a); return; }
     if (xabar) K.appendChild(el('div', 'hol xt', xabar[0], xabar[1]));
     if (!men) {   // ---- kirish sahifasi
       if (HK) { var qd = el('ol', 'hqadam'); [['Google orqali kiring','Войдите через Google'],['Xizmatingiz haqida qisqa yozing','Коротко опишите свою услугу'],['Mijozlar sizni özi topadi','Клиенты найдут вас сами']].forEach(function (x) { qd.appendChild(el('li', '', x[0], x[1])); }); K.appendChild(qd); }
-      else K.appendChild(el('p', 'izoh', 'Bitta hisob — THE HISOBCHI’ning barça xizmatlari va dasturlari uçun.', 'Один аккаунт — для всех сервисов и программ THE HISOBCHI.'));
+      else { K.appendChild(el('p', 'izoh', 'Bitta WEFB ID — WEFB va THE HISOBCHI’ning barça xizmatlari va dasturlari uçun.', 'Один WEFB ID — для всех сервисов и программ WEFB и THE HISOBCHI.')); K.lastChild.setAttribute('data-en', 'One WEFB ID for all WEFB and THE HISOBCHI services and programs.'); }
       var k = el('div', 'kir'), g = el('div', 'kjoy kgoogle'); k.appendChild(g); K.appendChild(k); googleTugma(g, 'kir');
       if (!S.google) telegramTugma(g, 'kir');
       else {   // Telegram — qo'shimcha usul (asosiysi Google, Bratan qarori 2026-12-10)
@@ -227,7 +237,7 @@
         else { var tb = el('button', 'kich', 'Boşqa usul: Telegram orqali kiriş', 'Другой способ: войти через Telegram'); tb.type = 'button'; tb.addEventListener('click', function () { ochiq = 'tgkir'; chiz(); }); bq.appendChild(tb); }
         K.appendChild(bq);
       }
-      K.appendChild(el('p', 'eslat', 'Parol kerak emas. Birinçi marta kirsangiz, hisobingiz özi oçiladi.', 'Пароль не нужен. При первом входе аккаунт создаётся сам.'));
+      K.appendChild(el('p', 'eslat', 'Parol kerak emas. Birinçi marta kirsangiz, WEFB ID özi yaratiladi.', 'Пароль не нужен. При первом входе WEFB ID создаётся сам.')); K.lastChild.setAttribute('data-en', 'No password needed. Your WEFB ID is created automatically the first time you sign in.');
       var mx = el('a', 'eslat', 'Maxfiylik siyosati', 'Политика конфиденциальности'); mx.href = 'maxfiylik.html'; K.appendChild(mx); var hof = el('a', 'eslat', 'Mutaxassislar uçun ommaviy oferta', 'Публичная оферта для специалистов'); hof.href = 'hamkor-oferta.html'; K.appendChild(el('br')); K.appendChild(hof); return;
     }
     var mutBor = QOBIQ ? window.thKatalogYoq === true : (men.egasi || men.holat !== 'qoralama' || (men.xizmatlar && men.xizmatlar.length) || mutOch);

@@ -8,7 +8,7 @@ window.THCHAT_MATN = {"hv_n":["Notaniş havola","Нотаниш ҳавола","�
 "murojaatlar":["Murojaatlar","Мурожаатлар","Обращения","Requests"],
 "qidir":["Ism böyiça qidiriş","Исм бўйича қидириш","Поиск по имени","Search by name"],
 "sozlama":["Sozlamalar","Созламалар","Настройки","Settings"],
-"kir_t":["Yozişuvlarni köriş uçun THE HISOBCHI hisobingizga kiring. Kirgaç, şu sahifaga özi qaytadi.","Ёзишувларни кўриш учун THE HISOBCHI ҳисобингизга киринг. Киргач, шу саҳифага ўзи қайтади.","Войдите в аккаунт THE HISOBCHI, чтобы открыть переписку. После входа вы вернётесь сюда автоматически.","Sign in to your THE HISOBCHI account to open your messages. You will be returned here automatically."],
+"kir_t":["Yozişuvlarni köriş uçun WEFB ID bilan kiring. Kirgaç, şu sahifaga özi qaytadi.","Ёзишувларни кўриш учун WEFB ID билан киринг. Киргач, шу саҳифага ўзи қайтади.","Войдите через WEFB ID, чтобы открыть переписку. После входа вы вернётесь сюда автоматически.","Sign in with WEFB ID to open your messages. You will be returned here automatically."],
 "kir":["Kiriş","Кириш","Войти","Sign in"],
 "qayta":["Qayta uriniş","Қайта уриниш","Повторить","Try again"],
 "boshqa":["Boşqa hisob bilan kiriş","Бошқа ҳисоб билан кириш","Войти в другой аккаунт","Use another account"],

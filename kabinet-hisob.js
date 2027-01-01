@@ -142,7 +142,13 @@
     kop: ['Juda köp urinildi. Birozdan keyin qayta urinib köring.', 'Слишком много попыток. Попробуйте чуть позже.'],
     tarmoq: ['Serverga ulanib bölmadi. Qayta urinib köring.', 'Не удалось подключиться к серверу. Попробуйте ещё раз.']
   };
-  try { if (window.TH_EN_LUG) Object.assign(window.TH_EN_LUG, {
+  if (!window.thEnQosh) window.thEnQosh = function (o) {   // inglizça lug'atga qöşiş: en.js keyinroq (faqat inglizçada) yuklanadi — kelganda qöşiladi va sahifa qayta ögiriladi
+    var q = window.thEnNavbat = window.thEnNavbat || []; q.push(o); if (window.thEnSoat) return; var n = 0;
+    window.thEnSoat = setInterval(function () { if (++n > 200) { clearInterval(window.thEnSoat); window.thEnSoat = 0; return; } if (!window.TH_EN_LUG || !window.thEnHammasi) return;
+      clearInterval(window.thEnSoat); window.thEnSoat = 0; (window.thEnNavbat || []).forEach(function (x) { Object.assign(window.TH_EN_LUG, x); }); window.thEnNavbat = [];
+      try { if (document.documentElement.getAttribute('data-til') === 'en' || window.TH_EN_FAOL === true) window.thEnHammasi(); } catch (e) {} }, 300);
+  };
+  window.thNikEn = {
     'Введите никнейм': 'Enter a username', 'Никнейм должен начинаться с латинской буквы': 'The username must start with a Latin letter',
     'Только строчные латинские буквы, цифры, точка и подчёркивание (не в конце и не подряд)': 'Only lowercase Latin letters, digits, dots and underscores (not at the end, not twice in a row)',
     'Не более 30 символов': 'No more than 30 characters', 'Не менее 5 символов': 'At least 5 characters', 'Этот никнейм недоступен': 'This username is not allowed',
@@ -151,8 +157,11 @@
     'Никнейм': 'Username', 'Изменить': 'Change', 'Сохранить': 'Save', 'Отмена': 'Cancel', 'Свободен': 'Available', 'Это ваш текущий никнейм': 'This is your current username',
     'Проверяем…': 'Checking…', 'Свободные варианты:': 'Available options:', 'Никнейм сохранён': 'Username saved',
     'Ваше имя на сайте и во всех программах. По нему вам можно перевести деньги и добавить вас в команду.': 'Your name on the site and in every program. People can send you money and add you to a team with it.',
-    'Старый никнейм 30 дней остаётся за вами — только вы можете вернуть его.': 'Your old username stays reserved for you for 30 days — only you can take it back.'
-  }); } catch (e) {}
+    'Старый никнейм 30 дней остаётся за вами — только вы можете вернуть его.': 'Your old username stays reserved for you for 30 days — only you can take it back.',
+    'Никнейм сохранён. Старый никнейм 30 дней остаётся за вами — только вы можете вернуть его.': 'Username saved. Your old username stays reserved for you for 30 days — only you can take it back.'
+  };
+  window.thEnQosh(window.thNikEn);
+  function nel(tag, cls, uz, r) { var e = el(tag, cls, uz, r); var en = r != null && window.thNikEn && window.thNikEn[r]; if (en) e.setAttribute('data-en', en); if (en && document.documentElement.getAttribute('data-til') === 'en') e.textContent = en; return e; }
   function nikTozala(s) { return String(s || '').trim().replace(/^@+/, '').toLowerCase(); }
   function nikTekshir() {
     var v = nikTozala(NIK.qiymat), so = ++NIK.so;
@@ -176,25 +185,25 @@
     }).catch(function () { NIK.ish = false; NIK.hol = { sabab: 'tarmoq' }; nikYangila(); });
   }
   function nikQator(p) {
-    var w = el('div', 'hs-nik');
+    var w = nel('div', 'hs-nik');
     if (!NIK.och) {
-      var q = el('div', 'hs-em hs-nik-q');
+      var q = nel('div', 'hs-em hs-nik-q');
       var b = document.createElement('b'); b.textContent = p.niknom ? '@' + p.niknom : '@…'; b.setAttribute('data-asl', '1'); q.appendChild(b);
-      var o = el('button', 'hs-nik-oz', 'Özgartiriş', 'Изменить'); o.type = 'button';
+      var o = nel('button', 'hs-nik-oz', 'Özgartiriş', 'Изменить'); o.type = 'button';
       o.addEventListener('click', function () { NIK.och = true; NIK.qiymat = p.niknom || ''; NIK.hol = p.niknom ? { bosh: true, sizniki: true } : null; NIK.xabar = null; boshChiz(); var i = BOSH.querySelector('.hs-nik input'); if (i) { i.focus(); i.select(); } });
       q.appendChild(o); w.appendChild(q);
       q.title = ru() ? 'Ваше имя на сайте и во всех программах. По нему вам можно перевести деньги и добавить вас в команду.' : 'Saytdagi va barça dasturlardagi nomingiz. Şu nom orqali sizga pul ötkazişadi va jamoaga qöşişadi.';
-      if (NIK.xabar && NIK.xabar.ok) { w.appendChild(el('div', 'hs-nik-ok', 'Niknom saqlandi' + (NIK.xabar.eski ? '. Eski niknom 30 kun siz uçun band turadi — faqat özingiz qaytarib olasiz.' : ''), 'Никнейм сохранён' + (NIK.xabar.eski ? '. Старый никнейм 30 дней остаётся за вами — только вы можете вернуть его.' : ''))); NIK.xabar = null; }
+      if (NIK.xabar && NIK.xabar.ok) { w.appendChild(nel('div', 'hs-nik-ok', 'Niknom saqlandi' + (NIK.xabar.eski ? '. Eski niknom 30 kun siz uçun band turadi — faqat özingiz qaytarib olasiz.' : ''), 'Никнейм сохранён' + (NIK.xabar.eski ? '. Старый никнейм 30 дней остаётся за вами — только вы можете вернуть его.' : ''))); NIK.xabar = null; }
       return w;
     }
     var f = document.createElement('form'); f.className = 'hs-nik-f'; f.noValidate = true;
-    var lab = el('label'); lab.appendChild(el('span', '', 'Niknom', 'Никнейм')); var qb = el('div', 'hs-nik-i'); var at = el('span'); at.textContent = '@'; qb.appendChild(at);
+    var lab = nel('label'); lab.appendChild(nel('span', '', 'Niknom', 'Никнейм')); var qb = nel('div', 'hs-nik-i'); var at = nel('span'); at.textContent = '@'; qb.appendChild(at);
     var inp = document.createElement('input'); inp.type = 'text'; inp.value = NIK.qiymat; inp.maxLength = 31; inp.autocomplete = 'off'; inp.spellcheck = false; inp.setAttribute('autocapitalize', 'none'); inp.setAttribute('data-asl', '1');
     inp.setAttribute('aria-label', ru() ? 'Никнейм' : 'Niknom'); qb.appendChild(inp);
     lab.appendChild(qb); f.appendChild(lab);
-    var hol = el('div', 'hs-nik-h'); hol.setAttribute('aria-live', 'polite'); f.appendChild(hol);
-    var tk = el('div', 'hs-nik-t'); f.appendChild(tk);
-    var tg = el('div', 'hs-nik-b'); var sq = el('button', 'hs-nik-sq', 'Saqlaş', 'Сохранить'); sq.type = 'submit'; var bk = el('button', 'hs-nik-bk', 'Bekor qiliş', 'Отмена'); bk.type = 'button';
+    var hol = nel('div', 'hs-nik-h'); hol.setAttribute('aria-live', 'polite'); f.appendChild(hol);
+    var tk = nel('div', 'hs-nik-t'); f.appendChild(tk);
+    var tg = nel('div', 'hs-nik-b'); var sq = nel('button', 'hs-nik-sq', 'Saqlaş', 'Сохранить'); sq.type = 'submit'; var bk = nel('button', 'hs-nik-bk', 'Bekor qiliş', 'Отмена'); bk.type = 'button';
     tg.appendChild(sq); tg.appendChild(bk); f.appendChild(tg);
     bk.addEventListener('click', function () { NIK.och = false; NIK.hol = null; boshChiz(); });
     inp.addEventListener('input', function () { var c = inp.selectionStart, v = inp.value.toLowerCase().replace(/^@+/, ''); if (v !== inp.value) { inp.value = v; try { inp.setSelectionRange(c, c); } catch (e) {} } NIK.qiymat = v; nikTekshir(); });
@@ -206,13 +215,13 @@
       var bosh = !!(h && h.bosh && !h.sizniki);
       sq.disabled = !bosh || NIK.ish; sq.setAttribute('aria-busy', NIK.ish ? 'true' : 'false');
       if (!h) return;
-      if (h.kut) { hol.appendChild(el('span', '', 'Tekşirilmoqda…', 'Проверяем…')); return; }
-      if (h.sizniki) { hol.appendChild(el('span', '', 'Bu hozirgi niknomingiz', 'Это ваш текущий никнейм')); return; }
-      if (h.bosh) { hol.className = 'hs-nik-h hs-nik-yaxshi'; hol.appendChild(el('span', '', 'Böş', 'Свободен')); return; }
-      var x = NIK_X[h.sabab] || NIK_X.tarmoq; hol.className = 'hs-nik-h hs-nik-yomon'; hol.appendChild(el('span', '', x[0], x[1]));
+      if (h.kut) { hol.appendChild(nel('span', '', 'Tekşirilmoqda…', 'Проверяем…')); return; }
+      if (h.sizniki) { hol.appendChild(nel('span', '', 'Bu hozirgi niknomingiz', 'Это ваш текущий никнейм')); return; }
+      if (h.bosh) { hol.className = 'hs-nik-h hs-nik-yaxshi'; hol.appendChild(nel('span', '', 'Böş', 'Свободен')); return; }
+      var x = NIK_X[h.sabab] || NIK_X.tarmoq; hol.className = 'hs-nik-h hs-nik-yomon'; hol.appendChild(nel('span', '', x[0], x[1]));
       if (h.taklif && h.taklif.length) {
-        tk.appendChild(el('span', '', 'Böş variantlar:', 'Свободные варианты:'));
-        h.taklif.forEach(function (n) { var c = el('button', 'hs-nik-c'); c.type = 'button'; c.textContent = '@' + n; c.setAttribute('data-asl', '1'); c.addEventListener('click', function () { inp.value = n; NIK.qiymat = n; nikTekshir(); inp.focus(); }); tk.appendChild(c); });
+        tk.appendChild(nel('span', '', 'Böş variantlar:', 'Свободные варианты:'));
+        h.taklif.forEach(function (n) { var c = nel('button', 'hs-nik-c'); c.type = 'button'; c.textContent = '@' + n; c.setAttribute('data-asl', '1'); c.addEventListener('click', function () { inp.value = n; NIK.qiymat = n; nikTekshir(); inp.focus(); }); tk.appendChild(c); });
       }
     } };
     NIKEL.yangila();
@@ -903,7 +912,7 @@
     }
     var sl = el('label', 'hs-dk-sx'), cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!D0.sinx; cb.addEventListener('change', function () { sinxAlmash(cb.checked); });
     sl.appendChild(cb); var st = el('span'); st.appendChild(el('b', '', 'Avtomatik sinxronlaş — barça dasturlarda', 'Автосинхронизация — во всех программах'));
-    st.appendChild(el('span', 'hs-iz', 'Bitta sozlama: şu yerda yoqsangiz, THE HISOBCHI Ijara, Tax va kabinetda, hamma kompyuterda yoqiladi. Har bir özgariş Diskka özi yoziladi; boşqa kompyuterda hisobingizga kirsangiz — hammasi özi keladi, faqat özgargan joylari yangilanadi.', 'Одна настройка: включите здесь — включится в THE HISOBCHI Ijara, Tax и кабинете на всех компьютерах. Каждое изменение само записывается в Диск; войдёте на другом компьютере — всё придёт само, обновятся только изменённые места.'));
+    st.appendChild(el('span', 'hs-iz', 'Bitta sozlama: şu yerda yoqsangiz, THE HISOBCHI Ijara, Tax va kabinetda, hamma kompyuterda yoqiladi. Har bir özgariş Diskka özi yoziladi; boşqa kompyuterda WEFB ID bilan kirsangiz — hammasi özi keladi, faqat özgargan joylari yangilanadi.', 'Одна настройка: включите здесь — включится в THE HISOBCHI Ijara, Tax и кабинете на всех компьютерах. Каждое изменение само записывается в Диск; войдёте на другом компьютере — всё придёт само, обновятся только изменённые места.'));
     sl.appendChild(st); q.appendChild(sl);
     // Telegram'ga oylik zaxira — ikkinçi, mustaqil nusxa (THTax korxonalari ma'lumoti, siqilgan arxiv)
     var tz = el('label', 'hs-dk-sx'), tc = document.createElement('input'); tc.type = 'checkbox'; tc.checked = !!D0.tgZaxira; tc.disabled = !D0.telegram;
@@ -946,7 +955,7 @@
   function dasturChiz(holat) {
     D.textContent = ''; if (!ILOVA) return; D.hidden = false;
     var nom = DNOM[DASTUR] || ULNOM || 'Dastur', q = el('div', 'qut hs-dk');
-    if (holat === 'kir') { q.appendChild(el('h2', '', nom + '’ga kiriş', 'Вход в ' + nom)); q.appendChild(el('p', 'hy-izoh', 'Pastda hisobingizga kiring — dastur özi davom etadi.', 'Войдите в аккаунт ниже — программа продолжит сама.')); }
+    if (holat === 'kir') { q.appendChild(el('h2', '', nom + '’ga kiriş', 'Вход в ' + nom)); q.appendChild(el('p', 'hy-izoh', 'Pastda WEFB ID bilan kiring — dastur özi davom etadi.', 'Войдите через WEFB ID ниже — программа продолжит сама.')); }
     else if (holat === 'jarayon') q.appendChild(el('h2', '', nom + '’ga kirilmoqda…', 'Выполняется вход в ' + nom + '…'));
     else if (holat === 'tayyor') { q.appendChild(el('h2', '', '✓ ' + nom + '’ga kirdingiz', '✓ Вы вошли в ' + nom)); q.appendChild(el('p', 'hy-izoh', 'Dasturga qayting. Bu sahifani yopişingiz mumkin.', 'Вернитесь в программу. Эту страницу можно закрыть.')); }
     else if (holat === 'bekor') { q.appendChild(el('h2', '', 'Ulaniş bekor qilindi', 'Подключение отменено')); q.appendChild(el('p', 'hy-izoh', 'Bu sahifani yopişingiz mumkin.', 'Эту страницу можно закрыть.')); }
@@ -964,7 +973,7 @@
     // Google kabi ruxsat: hisob kompyuterdagi dasturga faqat egasi «Ruxsat beriş»ni bossa ulanadi (begona havola orqali jim ulab bölmaydi)
     D.textContent = ''; D.hidden = false;
     var rq = el('div', 'qut hs-dk'), dn = DNOM[DASTUR];
-    rq.appendChild(el('h2', '', dn + ' hisobingizga ulanmoqçi', dn + ' хочет подключиться к вашему аккаунту'));
+    rq.appendChild(el('h2', '', dn + ' WEFB ID’ingizga ulanmoqçi', dn + ' хочет подключиться к вашему WEFB ID'));
     var ki = document.createElement('p'); ki.className = 'hy-izoh'; var kim = (men && (men.email || men.ism)) || (prof && (prof.email || prof.ism)) || ''; ki.textContent = kim + (kim && nom ? ' · ' : '') + (nom || ''); rq.appendChild(ki);
     rq.appendChild(el('p', 'hy-izoh', 'Ruxsat bersangiz, ' + dn + ' şu kompyuterda ismingiz va rasmingizni körsatadi. Dastur ma’lumotlari hisobga yuborilmaydi. Istalgan payt «Qurilmalar va xavfsizlik» bölimida uzişingiz mumkin.', 'Если разрешите, ' + dn + ' покажет на этом компьютере ваше имя и фото. Данные программы в аккаунт не отправляются. Отключить можно в любой момент в разделе «Устройства и безопасность».'));
     var tq = el('div', 'hs-tug'), ha = el('button', 'tugma asosiy', 'Ruxsat beriş', 'Разрешить'), yo = el('button', 'tugma', 'Bekor qiliş', 'Отмена');
@@ -977,7 +986,7 @@
       if (j._kod !== 200 || !j.dastur_nom) { D.textContent = ''; var q = el('div', 'qut hs-dk'); q.appendChild(el('h2', '', 'Kod eskirgan yoki notöğri', 'Код устарел или неверен')); q.appendChild(el('p', 'hy-izoh', 'Dasturda «Kiriş»ni qayta bosing.', 'Нажмите «Войти» в программе ещё раз.')); D.appendChild(q); return; }
       ULNOM = j.dastur_nom; D.textContent = ''; D.hidden = false;
       var rq = el('div', 'qut hs-dk'), dn = j.dastur_nom;
-      rq.appendChild(el('h2', '', dn + ' hisobingizga ulanmoqçi', dn + ' хочет подключиться к вашему аккаунту'));
+      rq.appendChild(el('h2', '', dn + ' WEFB ID’ingizga ulanmoqçi', dn + ' хочет подключиться к вашему WEFB ID'));
       var ki = document.createElement('p'); ki.className = 'hy-izoh'; var kim = (men && (men.email || men.ism)) || ''; ki.textContent = kim + (kim ? ' · ' : '') + (j.nom || dn); rq.appendChild(ki);
       var kd = el('p', 'hs-kod'); kd.textContent = ULASH; rq.appendChild(el('p', 'hy-izoh', 'Dasturdagi kod şu bilan bir xil ekanini tekşiring:', 'Убедитесь, что код в программе совпадает:')); rq.appendChild(kd);
       var tq = el('div', 'hs-tug'), ha = el('button', 'tugma asosiy', 'Ruxsat beriş', 'Разрешить'), yo = el('button', 'tugma', 'Bekor qiliş', 'Отмена');
