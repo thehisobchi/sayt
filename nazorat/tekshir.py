@@ -470,6 +470,11 @@ try:
     # hokimlik ma'lumotlari: telefon va sayt shakli to'g'ri, kamida yarmi to'ldirilgan (robot nusxani yo'qotib qo'ymasin)
     if sum(1 for _b in _hb if _b.get('tel') or _b.get('sayt')) and sum(1 for _b in _hb if _b.get('tel') or _b.get('sayt')) < len(_hb) * 0.5: x('hududlar.json: hokimlik ma\'lumotlari keskin kamaygan')
 except Exception as _e: x('hududlar nazorati: %s' % str(_e)[:100])
+# WEFB logotipi (Bratan, 01.01.2027): pastki qismda va «Biz haqimizda»da wefb.uz ga, sahifa tilida, yangi oynada olib boradi
+for _d, _m in (('', ''), ('oz', ''), ('ru', 'ru/'), ('en', 'en/')):
+    for _f in _g.glob(os.path.join(ild, _d, '*.html')):
+        for _a in re.findall(r'<a class="(?:fk3-w|bs-wl)"[^>]*>', open(_f, encoding='utf-8').read()):
+            if f'href="https://wefb.uz/{_m}" target="_blank" rel="noopener"' not in _a: x(os.path.relpath(_f, ild) + ': WEFB logotipi havolasi notoğri — ' + _a)
 # yordamçi nomi (Bratan, 31.12.2026): «THE HISOBCHI AI»; eski «THAI» nomi odamlar köradigan joyga qaytmasin
 for _f in glob.glob(os.path.join(ild, '*.html')) + glob.glob(os.path.join(ild, '??', '*.html')) + [os.path.join(ild, _n) for _n in ('sayt.js', 'en.js', 'boshqaruv-thai.js')]:
     if re.search(r'(?<![A-Za-z_])THAI(?![A-Za-z_])', open(_f, encoding='utf-8').read()): x(os.path.relpath(_f, ild) + ': eski «THAI» nomi bor — «THE HISOBCHI AI» deb yozilsin')

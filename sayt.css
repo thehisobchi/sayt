@@ -597,13 +597,14 @@ main .bs-b + .bs-b:not(.bs-oq) { border-top: 0; }
 .bs-s[open] summary::after { transform: translateY(-30%) rotate(-135deg); }
 .bs-s p { margin: 0 0 18px; opacity: .78; max-width: 720px; }
 .bs-biz .bs-lid { font-size: 19px; max-width: 760px; margin: 0 0 14px; } .bs-biz > p { max-width: 760px; }
-/* Egalik imzosi (2026-12-30): WEFB logotipi va bitta aniq gap — bosiladigan narsaga öxşamaydi */
+/* Egalik imzosi (2026-12-30); WEFB logotipi wefb.uz ga olib boradi (2027-01-01) */
 .bs-ega { max-width: 760px; margin: 40px 0 0; display: flex; justify-content: center; }
 .bs-ega-q { box-sizing: border-box; max-width: 100%; padding: 10px 44px; border-radius: 20px; background: #14150C; display: flex; align-items: center; justify-content: center; }
 .bs-ega .bs-th { width: 160px; height: 68px; flex: none; display: block; } .bs-ch { width: 1px; height: 68px; flex: none; margin: 0 32px; background: rgba(229,176,73,.45); } .bs-w { display: flex; flex-direction: column; align-items: center; flex: none; } .bs-from { font-size: 15px; line-height: 1; letter-spacing: .02em; color: #C9C5AE; } .bs-ega img { width: 160px; height: 41px; margin-top: 12px; display: block; }
 html[data-tema="tun"] .bs-ega-q { background: #1F2016; box-shadow: 0 0 0 1px #34362A; }
 @media (max-width: 600px) { .bs-ega-q { width: 100%; padding: 10px 12px; } .bs-ega .bs-th { width: 108px; height: 46px; } .bs-ch { height: 50px; margin: 0 clamp(12px, 5vw, 22px); } .bs-ega img { width: 108px; height: 27px; margin-top: 9px; } .bs-from { font-size: 13.5px; } }
 @media (max-width: 350px) { .bs-ega .bs-th { width: 94px; height: 40px; } .bs-ega img { width: 94px; height: 24px; } .bs-ch { height: 44px; } }
+.bs-wl { display: flex; flex-direction: column; align-items: center; text-decoration: none; } .bs-url { display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; font-size: 13px; line-height: 1; letter-spacing: .02em; color: #C9C5AE; transition: color .15s; } .bs-wl:hover .bs-url, .bs-wl:focus-visible .bs-url { color: #E5B049; }
 .bs-ishlar.bs-rahbar { max-width: 760px; margin-top: 32px; }
 /* Aloqa vaqti: kompyuterda bitta qator, telefonda ikki qisqa qator (2026-12-30) */
 .kl-izoh.bs-vaqt { font-size: 14px; line-height: 1.6; text-align: left; hyphens: none; -webkit-hyphens: none; } .bs-vaqt span { white-space: nowrap; } .bs-vaqt span + span::before { content: "·"; margin: 0 8px 0 4px; }
