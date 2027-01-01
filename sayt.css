@@ -604,7 +604,14 @@ main .bs-b + .bs-b:not(.bs-oq) { border-top: 0; }
 html[data-tema="tun"] .bs-ega-q { background: #1F2016; box-shadow: 0 0 0 1px #34362A; }
 @media (max-width: 600px) { .bs-ega-q { width: 100%; padding: 10px 12px; } .bs-ega .bs-th { width: 108px; height: 46px; } .bs-ch { height: 50px; margin: 0 clamp(12px, 5vw, 22px); } .bs-ega img { width: 108px; height: 27px; margin-top: 9px; } .bs-from { font-size: 13.5px; } }
 @media (max-width: 350px) { .bs-ega .bs-th { width: 94px; height: 40px; } .bs-ega img { width: 94px; height: 24px; } .bs-ch { height: 44px; } }
-.bs-wl { display: flex; flex-direction: column; align-items: center; text-decoration: none; } .bs-url { display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; font-size: 13px; line-height: 1; letter-spacing: .02em; color: #C9C5AE; transition: color .15s; } .bs-wl:hover .bs-url, .bs-wl:focus-visible .bs-url { color: #E5B049; }
+/* WEFB logotipi bosilişini bildiradi (Bratan, 01.01.2027): sekin nafas oladi va ustidan tilla nur ötadi; «kamroq harakat» sozlamasida töxtaydi */
+.bs-wl { position: relative; display: block; margin-top: 12px; text-decoration: none; transition: filter .2s; animation: bsNafas 5s ease-in-out infinite; } .bs-ega .bs-wl img { margin-top: 0; }
+.bs-wl::before { content: ""; position: absolute; inset: -10px -14px; }
+.bs-wl::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, rgba(255,250,228,0) 42%, rgba(255,250,228,.95) 50%, rgba(255,250,228,0) 58%) no-repeat 92% 0 / 300% 100%; -webkit-mask: url(/wefb.svg) center / 100% 100% no-repeat; mask: url(/wefb.svg) center / 100% 100% no-repeat; animation: bsNur 5s ease-in-out infinite; }
+.bs-wl:hover, .bs-wl:focus-visible { filter: brightness(1.15); } .bs-wl:active { filter: brightness(.85); }
+@keyframes bsNafas { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+@keyframes bsNur { 0%, 30% { background-position: 92% 0; } 66%, 100% { background-position: 8% 0; } }
+@media (prefers-reduced-motion: reduce) { .bs-wl, .bs-wl::after { animation: none; } }
 .bs-ishlar.bs-rahbar { max-width: 760px; margin-top: 32px; }
 /* Aloqa vaqti: kompyuterda bitta qator, telefonda ikki qisqa qator (2026-12-30) */
 .kl-izoh.bs-vaqt { font-size: 14px; line-height: 1.6; text-align: left; hyphens: none; -webkit-hyphens: none; } .bs-vaqt span { white-space: nowrap; } .bs-vaqt span + span::before { content: "·"; margin: 0 8px 0 4px; }
