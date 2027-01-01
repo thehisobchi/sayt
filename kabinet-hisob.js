@@ -583,14 +583,14 @@
   function nkChiz() {
     NKM.textContent = '';
     NKM.appendChild(nel('h2', 'hs-h', 'Niknomlar', 'Никнеймы'));
-    NKM.appendChild(nel('p', 'hs-iz', 'Oddiy foydalanuvçi kamida 5 belgili niknom oladi, rasmiy nomlar unga berilmaydi. Bu yerdan esa istalgan odamga istalgan niknom berasiz: 1 ta harf, «wefb», «id» ham. Faqat raqamdan iborat niknom öşa odamning öz WEFB ID raqamiga teng bölishi kerak.', 'Обычный пользователь выбирает никнейм от 5 символов, официальные имена ему недоступны. Отсюда вы выдаёте любому человеку любой никнейм: даже из одной буквы, «wefb», «id». Никнейм только из цифр должен совпадать с номером WEFB ID этого человека.'));
+    NKM.appendChild(nel('p', 'hs-iz', 'Oddiy foydalanuvçi kamida 5 belgili niknom oladi, rasmiy nomlar unga berilmaydi. Bu yerdan esa istalgan odamga istalgan niknom berasiz: 1 ta harf, «\u2068wefb\u2069», «\u2068id\u2069» ham. Faqat raqamdan iborat niknom öşa odamning öz WEFB ID raqamiga teng bölishi kerak.', 'Обычный пользователь выбирает никнейм от 5 символов, официальные имена ему недоступны. Отсюда вы выдаёте любому человеку любой никнейм: даже из одной буквы, «wefb», «id». Никнейм только из цифр должен совпадать с номером WEFB ID этого человека.'));
     if (nkx) { var nxe = el('div', 'hs-jx ' + (nkx.ok ? 'ok' : 'x'), nkx.uz, nkx.ru); if (nkx.en) { nxe.setAttribute('data-en', nkx.en); if (document.documentElement.getAttribute('data-til') === 'en') nxe.textContent = nkx.en; } NKM.appendChild(nxe); }
     if (!NKD) { NKM.appendChild(nel('p', 'hs-bos', 'Yuklanmoqda…', 'Загрузка…')); return; }
     // beriş
     var f = el('div', 'hs-jf hs-rf'); f.appendChild(nel('h3', '', 'Niknom beriş', 'Выдать никнейм'));
     var g = el('div', 'hs-rg');
     g.appendChild(maydon('Kimga (WEFB ID raqami, poçta yoki @niknom)', 'Кому (номер WEFB ID, почта или @никнейм)', '2, ism@gmail.com, @niknom', nf.kim, function (v) { nf.kim = v; }));
-    g.appendChild(maydon('Yangi niknom', 'Новый никнейм', 'gi', nf.nik, function (v) { nf.nik = v; }));
+    g.appendChild(maydon('Yangi niknom', 'Новый никнейм', 'wefb', nf.nik, function (v) { nf.nik = v; }));
     f.appendChild(g);
     var t = el('div', 'hs-tug'), sb = nel('button', 'tugma asosiy', 'Niknomni beriş', 'Выдать никнейм'); sb.type = 'button'; sb.disabled = nkband;
     sb.addEventListener('click', function () { var k = nf.kim.trim(), n = nf.nik.trim().replace(/^@+/, ''); if (!k || !n) { nkx = { uz: 'Kimga berilişini va niknomni yozing.', ru: 'Укажите, кому и какой никнейм выдать.' }; nkChiz(); return; } nkYubor({ amal: 'ber', kim: k, niknom: n }, ['Tayyor: {n} berildi.', 'Готово: {n} выдан.']); });
