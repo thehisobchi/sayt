@@ -266,7 +266,7 @@
     if (diskVeb()) gsiYukla().catch(function () {});   // tugma bosilganda Google oynasi darhol oçilişi uçun oldindan yuklanadi
     var h = diskHol(), sx = sinxHol(), yoq = sinxYoqmi(), d = diskHisob(), kir = !!(hisobOl() && hisobOl().belgi);
     return '<div data-sinx style="border-top:1px solid var(--chiziq, #e3e3d6);margin-top:14px;padding-top:12px"><h3 style="margin:0 0 6px;font-size:15px">Google Disk</h3>' +
-      '<label class="sinx-ch"><input type="checkbox" data-act="sinxYoq"' + (yoq ? ' checked' : '') + (kir ? '' : ' disabled') + '><span><b>Avtomatik sinxronlaş — barça dasturlarda</b><br>' + (kir ? 'Bitta sozlama: THE HISOBCHI hisobingizda saqlanadi va THE HISOBCHI Ijara, Tax, kabinetda — hamma kompyuterda amal qiladi. Özgarişlar Google Diskingizdagi «THE HISOBCHI» papkasiga özi yoziladi; boşqa kompyuterda hisobingizga kirsangiz, hammasi özi keladi. Özgargan yozuvlar ustidan yoziladi — heç narsa bilmasdan öçmaydi.' : 'Yoqiş uçun yuqori öng burçakdan THE HISOBCHI hisobingizga kiring.') + '</span></label>' +
+      '<label class="sinx-ch"><input type="checkbox" data-act="sinxYoq"' + (yoq ? ' checked' : '') + (kir ? '' : ' disabled') + '><span><b>Avtomatik sinxronlaş — barça dasturlarda</b><br>' + (kir ? 'Bitta sozlama: WEFB ID’ingizda saqlanadi va THE HISOBCHI Ijara, Tax, kabinetda — hamma kompyuterda amal qiladi. Özgarişlar Google Diskingizdagi «THE HISOBCHI» papkasiga özi yoziladi; boşqa kompyuterda WEFB ID bilan kirsangiz, hammasi özi keladi. Özgargan yozuvlar ustidan yoziladi — heç narsa bilmasdan öçmaydi.' : 'Yoqiş uçun yuqori öng burçakdan WEFB ID bilan kiring.') + '</span></label>' +
       (yoq && d.tayyor && !d.ulangan ? '<div class="sinx-pl" style="margin:8px 0"><div><b>Google Diskni bir marta ulang</b><div class="izoh">Kabinetda «Google Diskni ulaş»ni bir marta bossangiz, dasturlar Google ruxsatini qayta söramaydi.</div></div><button class="btn" data-act="diskUlaKab">Ulaş</button></div>' : '') +
       (yoq ? '<div class="izoh" style="margin:6px 0 10px">' + (sx.vaqt ? 'Oxirgi sinxron: <b>' + vaqtYoz(sx.vaqt) + '</b>' + (sx.olindi ? ' · Diskdan ' + sx.olindi + ' ta özgariş olindi' : '') : 'Hali sinxronlanmagan') + (sx.xato ? ' · <span style="color:var(--late)">' + esc(sx.xato) + '</span>' : '') + (!sinxTokenBor() && sx.vaqt && !d.ulangan ? ' · keyingi sinxronda Google ruxsati söraladi' : '') + '</div>' +
         '<div class="qator"><button class="btn" data-act="sinxHozir"' + (DISK_BAND || SINX_ISH ? ' disabled' : '') + '>' + (SINX_ISH ? 'Sinxronlanmoqda…' : 'Hozir sinxronlaş') + '</button><button class="btn ghost" data-act="diskTikla"' + (DISK_BAND ? ' disabled' : '') + '>Diskdagi nusxa bilan to\'liq almaştiriş</button></div>'
@@ -398,7 +398,7 @@
   var SINX_VAQT = 0;
   setInterval(function () { if (!B || !sinxYoqmi()) return; if (sinxTokenBor()) sinxron(DISK.token, true); else serverToken().then(function (t) { if (t) sinxron(t, true); }); }, 5 * 60 * 1000);
   function sinxUmumiy(yoq) {   // umumiy sozlama: hisobga yoziladi — barça dastur va kompyuterlarda bir xil
-    var h = hisobOl(); if (!h || !h.belgi) { xabar('Avval THE HISOBCHI hisobiga kiring (yuqori öng burçak)'); diskPanelYangila(); return; }
+    var h = hisobOl(); if (!h || !h.belgi) { xabar('Avval WEFB ID bilan kiring (yuqori öng burçak)'); diskPanelYangila(); return; }
     apiSor('/hisob/sinx', { yoq: yoq }, h.belgi).then(function (j) {
       if (j._kod !== 200 || !j.disk) throw new Error('Saqlab bölmadi — internetni tekşiring');
       var hh = hisobOl() || h; hh.disk = j.disk; hisobQoy(hh); diskPanelYangila(); chiz();
@@ -566,7 +566,7 @@
     var h = hisobOl(), m = B.sozlama.men || {};
     if (!(h && h.belgi)) return '<div class="izoh" style="margin:10px 0 4px">Mening rekvizitlarim — şartnoma va dalolatnomalarda «Ijaraga beruvçi» yoki «Ijaraçi» sifatida yoziladi:</div><div class="ustun2">' + menMaydonlar() + '</div>';
     var q = [['fio', 'F.I.Ş. yoki korxona nomi'], ['pinfl', 'JŞŞIR yoki STIR', 1], ['pasport', 'Pasport seriya va raqami', 1], ['manzil', 'Manzil'], ['tel', 'Telefon'], ['shahar', 'Şartnoma tuziladigan şahar']];
-    return '<div class="rek-b"><div class="rek-s"><b>Mening rekvizitlarim</b><span class="izoh">Şartnoma va dalolatnomalarda yoziladi. Ular THE HISOBCHI kabinetidan olinadi — kabinet hamma dasturda bitta.</span></div><button class="btn ghost" data-act="menForma">Kabinetda özgartiriş</button></div>' +
+    return '<div class="rek-b"><div class="rek-s"><b>Mening rekvizitlarim</b><span class="izoh">Şartnoma va dalolatnomalarda yoziladi. Ular şaxsiy kabinetdan olinadi — kabinet hamma dasturda bitta.</span></div><button class="btn ghost" data-act="menForma">Kabinetda özgartiriş</button></div>' +
       '<div class="malumot rek-m">' + q.map(function (x) { var v = m[x[0]] || (x[0] === 'shahar' ? 'Toshkent' : ''); if (v && x[2]) v = String(v).slice(0, 2) + '•••' + String(v).slice(-2); return '<div><span>' + x[1] + '</span>' + (v ? ue(v) : '<i class="izoh">kiritilmagan</i>') + '</div>'; }).join('') + '</div>';
   }
   function menMaydonlar() { var m = B.sozlama.men || {}, h = hisobOl(), p = (h && h.hisob) || {};
@@ -619,7 +619,7 @@
   });
   if (window.thBaza && window.thBaza.onKabYopildi) window.thBaza.onKabYopildi(function () { if (typeof hisobYangila === 'function') hisobYangila(); });
   function menForma() {
-    och('<h1>Şaxsiy ma\'lumotlarim</h1><div class="izoh" style="margin-bottom:10px">Şartnoma, dalolatnoma va kvitansiyalarda «Ijaraga beruvçi» yoki «Ijaraçi» sifatida şu ma\'lumotlar yoziladi.' + (hisobOl() && hisobOl().belgi ? ' F.I.Ş., telefon, şahar va manzil THE HISOBCHI kabinetingiz bilan bir xil: birida özgartirsangiz, ikkinçisiga ham ötadi.' : '') + ' Pasport va JŞŞIR serverga yuborilmaydi — faqat şu qurilmada va xohlasangiz öz Google Diskingizda.</div><div class="ustun2">' + menMaydonlar() + '</div>' +
+    och('<h1>Şaxsiy ma\'lumotlarim</h1><div class="izoh" style="margin-bottom:10px">Şartnoma, dalolatnoma va kvitansiyalarda «Ijaraga beruvçi» yoki «Ijaraçi» sifatida şu ma\'lumotlar yoziladi.' + (hisobOl() && hisobOl().belgi ? ' F.I.Ş., telefon, şahar va manzil şaxsiy kabinetingiz bilan bir xil: birida özgartirsangiz, ikkinçisiga ham ötadi.' : '') + ' Pasport va JŞŞIR serverga yuborilmaydi — faqat şu qurilmada va xohlasangiz öz Google Diskingizda.</div><div class="ustun2">' + menMaydonlar() + '</div>' +
       (diskMumkin() ? '<div class="qator" style="margin-top:6px"><button class="btn ghost" data-act="nzOl">Pasport va JŞŞIR — Google Diskdan oliş</button><button class="btn ghost" data-act="nzSaqla">Google Diskka saqlaş</button></div>' : '') +
       '<div class="tugmalar"><button class="btn" data-act="yop">Tayyor</button></div>');
   }
@@ -665,8 +665,8 @@
   // ---------- hujjatni Telegram'ga yuboriş (2026-12-19): THE HISOBCHI boti orqali hisobga ulangan Telegram'ga; serverda saqlanmaydi ----------
   var TG_HUJ = null;
   function tgTayyor() {
-    var h = hisobOl(); if (!h || !h.belgi) { xabar('Avval THE HISOBCHI hisobiga kiring (yuqori öng burçak)'); return null; }
-    if (h.hisob && !h.hisob.telegram) { xabar('Hisobingizga Telegram ulanmagan: THE HISOBCHI kabinetida Telegram\'ni ulang, keyin qayta bosing'); return null; }
+    var h = hisobOl(); if (!h || !h.belgi) { xabar('Avval WEFB ID bilan kiring (yuqori öng burçak)'); return null; }
+    if (h.hisob && !h.hisob.telegram) { xabar('Hisobingizga Telegram ulanmagan: şaxsiy kabinetda Telegram\'ni ulang, keyin qayta bosing'); return null; }
     return h;
   }
   function tgFayl(nom, b, tugma, okFn) {
@@ -677,7 +677,7 @@
     var tugadi = function (ok, m) { if (tugma) { tugma.disabled = false; tugma.innerHTML = ok ? '✓ ' + asl.replace(/^✓ /, '') : asl; if (ok) tugma.classList.add('tg-ok'); } xabar(m); };
     apiSor('/hisob/telegram-fayl', { nom: nom, fayl: btoa(s64), izoh: 'THE HISOBCHI Ijara — ' + nom.replace(/\.(docx|xlsx|pdf|json)$/i, '') }, h.belgi).then(function (j) {
       if (j.ok) { tugadi(true, 'Telegram\'ingizga yuborildi: ' + nom); if (okFn) okFn(); }
-      else if (j.xato === 'telegram-yoq') tugadi(false, 'Hisobingizga Telegram ulanmagan: THE HISOBCHI kabinetida Telegram\'ni ulang');
+      else if (j.xato === 'telegram-yoq') tugadi(false, 'Hisobingizga Telegram ulanmagan: şaxsiy kabinetda Telegram\'ni ulang');
       else if (j.xato === 'kirilmagan') tugadi(false, 'Hisobdan çiqib ketilgan — qayta kiring');
       else if (j.xato === 'kop') tugadi(false, 'Bir soatda juda köp yuborildi — birozdan keyin urinib köring');
       else if (j.xato === 'hajm') tugadi(false, 'Fayl juda katta (5 MB dan oşmasin)');
@@ -760,8 +760,8 @@
   function darvoza() {
     var J = $('ilova'); if (!J) return;
     document.body.classList.add('darvozada');   // kirilmaguncha «+ Yangi» va böş bölimlar körinmaydi
-    J.innerHTML = '<div class="panel darvoza"><img class="darvoza-b" src="belgi.svg" alt="" width="64" height="64"><h1>THE HISOBCHI Ijara\'ga xuş kelibsiz</h1><p>Ma\'lumotlaringizni köriş uçun THE HISOBCHI hisobingizga kiring. Bitta kompyuterda bir neçta kişi işlasa, har kim faqat öz obyekt va şartnomalarini köradi.</p>' +
-      '<div class="tugmalar"><button class="btn" data-act="hisobKir"' + (KIRMOQDA ? ' disabled' : '') + '>' + (KIRMOQDA ? 'Kutilmoqda…' : 'THE HISOBCHI hisobi bilan kiriş') + '</button></div>' +
+    J.innerHTML = '<div class="panel darvoza"><img class="darvoza-b" src="belgi.svg" alt="" width="64" height="64"><h1>THE HISOBCHI Ijara\'ga xuş kelibsiz</h1><p>Ma\'lumotlaringizni köriş uçun WEFB ID bilan kiring. Bitta kompyuterda bir neçta kişi işlasa, har kim faqat öz obyekt va şartnomalarini köradi.</p>' +
+      '<div class="tugmalar"><button class="btn" data-act="hisobKir"' + (KIRMOQDA ? ' disabled' : '') + '>' + (KIRMOQDA ? 'Kutilmoqda…' : 'WEFB ID bilan kiriş') + '</button></div>' +
       '<p class="izoh">Ma\'lumotlar şu qurilmada saqlanadi, hisobga yuborilmaydi.</p>' +
       // kirişdan oldin ham til tanlanadi — bitta tugma, ro'yxatdan tanlaş (2026-12-21)
       '<label class="darvoza-til"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9s1.3-6.4 3.8-9z"/></svg><select data-til aria-label="Til · Тил · Язык · Language">' + [['uz', 'Özbekça'], ['kiril', 'Ўзбекча'], ['ru', 'Русский'], ['en', 'English']].map(function (t) { return '<option value="' + t[0] + '"' + ((window.THtil || 'uz') === t[0] ? ' selected' : '') + ' data-asl>' + t[1] + '</option>'; }).join('') + '</select></label></div>';
@@ -801,7 +801,7 @@
   function tarifTola() {
     var h = hisobOl(), t = h && h.tarif; if (!t || t.vip || !t.limit || obyektSoni() < t.limit) return false;
     och('<h1>Obyekt joylari band</h1><p>Hozir ' + obyektSoni() + ' ta obyekt bor — bepul tarif va obunadagi joylarning hammasi band. Mavjud obyektlar va barça ma\'lumotlar avvalgidek işlayveradi.</p>' +
-      '<p>Yana obyekt qöşiş uçun THE HISOBCHI kabinetida qöşimça joy oling: «Hamyon va obuna» → «THE HISOBCHI Ijara — qöşimça obyektlar». Joyni oldindan, 1, 3, 6 yoki 12 oyga olsa böladi — uzoq muddatga arzonroq.</p>' +
+      '<p>Yana obyekt qöşiş uçun şaxsiy kabinetda qöşimça joy oling: «Hamyon va obuna» → «THE HISOBCHI Ijara — qöşimça obyektlar». Joyni oldindan, 1, 3, 6 yoki 12 oyga olsa böladi — uzoq muddatga arzonroq.</p>' +
       '<div class="tugmalar"><button class="btn ghost" data-act="yop">Yopiş</button><a class="btn" href="https://thehisobchi.uz/kabinet.html#obuna" target="_blank" rel="noopener">Kabinetda joy oliş</a></div>');
     return true;
   }
@@ -815,7 +815,7 @@
     var J = $('hisobJoy'); if (!J) return; var h = hisobOl();
     if (!h || !h.belgi) { J.innerHTML = '<button class="hskir" data-act="hisobKir"' + (KIRMOQDA ? ' disabled' : '') + '>' + (KIRMOQDA ? 'Kutilmoqda…' : 'Kiriş') + '</button>' + (KIRMOQDA ? '<div class="hsm hsm-kut"><p>Brauzerda THE HISOBCHI oçildi. Hisobingizga kiring — dastur özi davom etadi.</p><p class="hsm-iz">Brauzer oçilmagan yoki sahifa yopilib ketgan bölsa, «Qayta oçiş»ni bosing.</p><div class="qator"><button class="btn" data-act="hisobQayta">Qayta oçiş</button><button class="btn ghost" data-act="hisobBekor">Bekor qiliş</button></div></div>' : ''); return; }
     var p = h.hisob || {};
-    J.innerHTML = '<button class="hsb" data-act="hisobMenyu" aria-label="THE HISOBCHI hisobi" aria-expanded="' + HMENYU + '">' + avatar(h, 32) + '</button>';
+    J.innerHTML = '<button class="hsb" data-act="hisobMenyu" aria-label="WEFB ID" aria-expanded="' + HMENYU + '">' + avatar(h, 32) + '</button>';
     if (HMENYU && window.THHisobOyna) {   // hisob oynasi — barça TH dasturlarida bir xil (umumiy th-hisob-oyna.js)
       J.appendChild(window.THHisobOyna.panel({ p: p, til: 'uz', tun: false,
         dastur: { nom: 'THE HISOBCHI Ijara', rang: '#1F6F78', ikon: 'belgi.svg', tarif: h.tarif || {}, son: obyektSoni(), birlik: ['Obyektlar', 'Объекты'] },
