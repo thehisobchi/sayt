@@ -153,6 +153,12 @@
     window.thEnQosh = function (o) { Q.push(o); if (L) { qosh(o); yangila(); } };
   })();
   window.thNikEn = {
+    "Отозвать никнейм": "Withdraw username",
+    "Если пользователь занял имя другой организации или человека: никнейм отзывается и сразу бронируется, пользователь получает новый никнейм автоматически и уведомление с причиной в Telegram. Действие записывается в журнал.": "If a user has taken the name of another organization or person: the username is withdrawn and reserved at once, the user automatically gets a new username and a Telegram notice with the reason. The action is logged.",
+    "Причина (увидит и пользователь)": "Reason (the user will see it too)",
+    "Отозвать": "Withdraw",
+    "{n} отозван и забронирован. Пользователь получил новый никнейм.": "{n} was withdrawn and reserved. The user got a new username.",
+    "Этот никнейм никому не принадлежит — его можно забронировать ниже.": "Nobody has this username — you can reserve it below.",
     "Данные программ, подключённых к WEFB ID, и «Мои документы» хранятся в вашем Google Диске — в папке «THE HISOBCHI». Программы видят в Диске только созданные ими файлы и не трогают остальные.": "Data of programs connected to WEFB ID and “My documents” are stored in your Google Drive, in the “THE HISOBCHI” folder. Programs see only the files they created in Drive and do not touch your other files.",
     "Подключаете один раз — потом все программы и сервисы, подключённые к WEFB ID, не спрашивают разрешение Google снова.": "You connect once — after that no program or service connected to WEFB ID asks for Google permission again.",
     "Одна настройка: включите здесь — включится во всех программах, подключённых к WEFB ID, и в кабинете на всех компьютерах. Каждое изменение само записывается в Диск; войдёте на другом компьютере — всё придёт само, обновятся только изменённые места.": "One setting: turn it on here and it turns on in all programs connected to WEFB ID and in your account, on every computer. Every change is written to Drive automatically; sign in on another computer and everything arrives by itself — only the changed parts are updated.",
@@ -564,19 +570,19 @@
     ERM.appendChild(q);
   }
   // ---- Niknomlar (02.01.2027, Bratan): boşqaruvdan istalgan odamga istalgan niknom (1 ta harf, «wefb», «id» ham), çiroyli niknomlarni zaxiraga oliş
-  var NKD = null, nkx = null, nkband = false, nf = { kim: '', nik: '' }, nz = { nik: '', izoh: '' };
+  var NKD = null, nkx = null, nkband = false, nf = { kim: '', nik: '' }, nz = { nik: '', izoh: '' }, nt = { nik: '', izoh: '' };
   function nkOl() { sor('/hisob/niknom/admin').then(function (j) { if (j._kod === 200) { NKD = j; nkChiz(); } }).catch(function () {}); }
   function nkXato(j) {
     var X = { topilmadi: ['Bunday foydalanuvçi topilmadi. WEFB ID raqami, poçta yoki @niknomni tekşiring.', 'Пользователь не найден. Проверьте номер WEFB ID, почту или @никнейм.'], 'bosh-ega': ['Bosh kabinetning niknomini faqat uning özi özgartiradi.', 'Никнейм главного кабинета меняет только он сам.'],
       band: ['Bu niknom band.', 'Этот никнейм занят.'], belgi: ['Faqat kiçik lotin harflari, raqamlar, nuqta va pastki çiziq.', 'Только строчные латинские буквы, цифры, точка и подчёркивание.'], uzun: ['Niknom 30 belgidan oşmasin.', 'Не более 30 символов.'],
-      'raqam-nik': ['Faqat raqamdan iborat niknom öşa odamning öz WEFB ID raqamiga teng bölishi kerak.', 'Никнейм только из цифр должен совпадать с номером WEFB ID этого человека.'], bosh: ['Niknomni yozing.', 'Введите никнейм.'] };
+      'raqam-nik': ['Faqat raqamdan iborat niknom öşa odamning öz WEFB ID raqamiga teng bölishi kerak.', 'Никнейм только из цифр должен совпадать с номером WEFB ID этого человека.'], bosh: ['Niknomni yozing.', 'Введите никнейм.'], 'egasi-yoq': ['Bu niknom heç kimda yöq — uni pastda zaxiraga olişingiz mumkin.', 'Этот никнейм никому не принадлежит — его можно забронировать ниже.'] };
     var x = X[j.xato] || ['Saqlab bölmadi. Qayta urinib köring.', 'Не удалось сохранить. Попробуйте ещё раз.']; return { uz: x[0], ru: x[1] };
   }
   function nkYubor(tana, okM) {
     if (nkband) return; nkband = true; nkChiz();
     sor('/hisob/niknom/admin', tana).then(function (j) {
       nkband = false; var nn = '@' + (j.niknom || tana.niknom); nkx = j.ok ? { ok: 1, uz: okM[0].replace('{n}', nn), ru: okM[1].replace('{n}', nn), en: String((window.thNikEn || {})[okM[1]] || okM[1]).replace('{n}', nn) } : nkXato(j);
-      if (j.ok) { if (tana.amal === 'ber') nf = { kim: '', nik: '' }; if (tana.amal === 'zaxira') nz = { nik: '', izoh: '' }; }
+      if (j.ok) { if (tana.amal === 'ber') nf = { kim: '', nik: '' }; if (tana.amal === 'zaxira') nz = { nik: '', izoh: '' }; if (tana.amal === 'tortib') nt = { nik: '', izoh: '' }; }
       nkOl(); nkChiz();
     }).catch(function () { nkband = false; nkx = { uz: 'Internet aloqasini tekşiring.', ru: 'Проверьте подключение к интернету.' }; nkChiz(); });
   }
@@ -595,6 +601,16 @@
     var t = el('div', 'hs-tug'), sb = nel('button', 'tugma asosiy', 'Niknomni beriş', 'Выдать никнейм'); sb.type = 'button'; sb.disabled = nkband;
     sb.addEventListener('click', function () { var k = nf.kim.trim(), n = nf.nik.trim().replace(/^@+/, ''); if (!k || !n) { nkx = { uz: 'Kimga berilişini va niknomni yozing.', ru: 'Укажите, кому и какой никнейм выдать.' }; nkChiz(); return; } nkYubor({ amal: 'ber', kim: k, niknom: n }, ['Tayyor: {n} berildi.', 'Готово: {n} выдан.']); });
     t.appendChild(sb); f.appendChild(t); NKM.appendChild(f);
+    // qaytarib oliş (02.01.2027): nom boşqa tashkilot yoki odamning brendi/ismi bölsa — foydalanuvçidan olinib, zaxiraga tuşadi
+    var tq = el('div', 'qut'); tq.appendChild(nel('h2', '', 'Niknomni qaytarib oliş', 'Отозвать никнейм'));
+    tq.appendChild(nel('p', 'hy-izoh', 'Foydalanuvçi boşqa tashkilot yoki odamning nomini olib qöygan bölsa: nom undan olinadi va darhol zaxiraga tuşadi, unga avtomatik yangi niknom beriladi va Telegram orqali sababi bilan xabar boradi. Amal jurnalga yoziladi.', 'Если пользователь занял имя другой организации или человека: никнейм отзывается и сразу бронируется, пользователь получает новый никнейм автоматически и уведомление с причиной в Telegram. Действие записывается в журнал.'));
+    var gt = el('div', 'hs-rg');
+    gt.appendChild(maydon('Niknom', 'Никнейм', '@itechnology', nt.nik, function (v) { nt.nik = v; }));
+    gt.appendChild(maydon('Sabab (foydalanuvçiga ham boradi)', 'Причина (увидит и пользователь)', 'ITECHNOLOGY OK brendi', nt.izoh, function (v) { nt.izoh = v; }));
+    tq.appendChild(gt);
+    var tt = el('div', 'hs-tug'), tb = nel('button', 'tugma', 'Qaytarib oliş', 'Отозвать'); tb.type = 'button'; tb.disabled = nkband;
+    tb.addEventListener('click', function () { var n = nt.nik.trim().replace(/^@+/, ''); if (!n) return; if (!confirm(ru() ? 'Отозвать @' + n + ' у пользователя и забронировать?' : '@' + n + ' foydalanuvçidan qaytarib olinib, zaxiraga olinsinmi?')) return; nkYubor({ amal: 'tortib', niknom: n, izoh: nt.izoh.trim() }, ['{n} qaytarib olindi va zaxiraga tuşdi. Foydalanuvçiga yangi niknom berildi.', '{n} отозван и забронирован. Пользователь получил новый никнейм.']); });
+    tt.appendChild(tb); tq.appendChild(tt); NKM.appendChild(tq);
     // zaxira
     var z = el('div', 'qut'); z.appendChild(nel('h2', '', 'Zaxiradagi niknomlar', 'Забронированные никнеймы'));
     z.appendChild(nel('p', 'hy-izoh', 'Çiroyli niknomlarni oldindan saqlab qöying (masalan, keyinçalik sotiş uçun): ularni heç kim özi ololmaydi, faqat boşqaruvdan beriladi.', 'Сохраните красивые никнеймы заранее (например, для продажи в будущем): их никто не займёт сам, выдаются только из управления.'));
