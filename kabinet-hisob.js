@@ -41,16 +41,17 @@
   var H = el('div', 'hs'); H.hidden = true; K.parentNode.insertBefore(H, K);
   var BOSH = el('div', 'hs-bosh'); H.appendChild(BOSH);
   var NAV = el('nav', 'hs-nav'); NAV.setAttribute('aria-label', 'Kabinet'); H.appendChild(NAV);
-  var BOL = {}, TAB = [['asosiy', 'Asosiy', 'Главная'], ['shaxs', 'Şaxsiy ma’lumotlar', 'Личные данные'], ['xizmatlar', 'Xizmatlarim', 'Мои сервисы'], ['qurilmalar', 'Qurilmalar va xavfsizlik', 'Устройства и безопасность'], ['foydalanuvchilar', 'Foydalanuvçilar', 'Пользователи'], ['jamoa', 'Jamoa', 'Команда'], ['raqamlar', 'WEFB ID raqamlari', 'Номера WEFB ID'], ['niknomlar', 'Niknomlar', 'Никнеймы'], ['boshqaruv', 'Boşqaruv', 'Управление'], ['obuna', 'Hamyon va obuna', 'Кошелёк и подписки']];   // hamyon — oxirida: unga avatar ostidagi balansdan bir bosişda kiriladi (2026-12-18)
+  var BOL = {}, TAB = [['asosiy', 'Asosiy', 'Главная'], ['shaxs', 'Şaxsiy ma’lumotlar', 'Личные данные'], ['xizmatlar', 'Xizmatlarim', 'Мои сервисы'], ['qurilmalar', 'Qurilmalar va xavfsizlik', 'Устройства и безопасность'], ['foydalanuvchilar', 'Foydalanuvçilar', 'Пользователи'], ['jamoa', 'Jamoa', 'Команда'], ['raqamlar', 'WEFB ID raqamlari', 'Номера WEFB ID'], ['niknomlar', 'Niknomlar', 'Никнеймы'], ['vip', 'VIP va belgi', 'VIP и знак'], ['boshqaruv', 'Boşqaruv', 'Управление'], ['obuna', 'Hamyon va obuna', 'Кошелёк и подписки']];   // hamyon — oxirida: unga avatar ostidagi balansdan bir bosişda kiriladi (2026-12-18)
   var NB = {};
   TAB.forEach(function (t) {
     var b = el('a', 'hs-t', t[1], t[2]); b.href = '#' + t[0]; NB[t[0]] = b; NAV.appendChild(b);
     var s = el('section', 'hs-b'); s.setAttribute('data-b', t[0]); BOL[t[0]] = s; H.appendChild(s);
   });
-  NB.jamoa.hidden = true; NB.raqamlar.hidden = true; NB.foydalanuvchilar.hidden = true; NB.niknomlar.hidden = true;
+  NB.jamoa.hidden = true; NB.raqamlar.hidden = true; NB.foydalanuvchilar.hidden = true; NB.niknomlar.hidden = true; NB.vip.hidden = true;
   // sayt egasi (kabinet-ega.js töldiradi): boş sahifada qisqa körsatkiçlar, alohida bölimda töliq statistika — oddiy foydalanuvçida ikkalasi ham yöq
   var EGQ = el('div'); EGQ.id = 'kab-ega-qisqa'; EGQ.hidden = true; BOL.asosiy.appendChild(EGQ); var EGT = el('div'); EGT.id = 'kab-ega-toliq'; BOL.foydalanuvchilar.appendChild(EGT);
   // Asosiy
+  var TKF = el('div', 'hs-tkf'); TKF.hidden = true; BOL.asosiy.appendChild(TKF);   // bosh kabinetdan kelgan takliflar (VIP, tasdiq belgisi) — foydalanuvçi özi qabul qiladi
   var HBQ = el('div', 'hs-hb'); HBQ.id = 'kab-bot'; BOL.asosiy.appendChild(HBQ);   // mijozlar yozadigan bot — xizmat taklif qiladiganlarda eng tepada (2026-12-30)
   var HOL = el('div', 'hs-hol'); BOL.asosiy.appendChild(HOL);   // umumiy holat: kirgan zahoti hammasi bir qarashda (2026-12-19)
   var TEZ = el('div', 'hs-q'); BOL.asosiy.appendChild(TEZ);
@@ -69,6 +70,7 @@
   var ERM = el('div'); BOL.jamoa.appendChild(ERM);   // to'liq ruxsat (02.01.2027)
   var JM = el('div'); BOL.jamoa.appendChild(JM);
   var NKM = el('div'); BOL.niknomlar.appendChild(NKM);   // niknomlar boşqaruvi (02.01.2027)
+  var VPM = el('div'); BOL.vip.appendChild(VPM);   // VIP va tasdiq belgisi beriş (02.01.2027)
   var RM = el('div'); BOL.raqamlar.appendChild(RM);
   // Qurilmalar
   BOL.qurilmalar.appendChild(el('h2', 'hs-h', 'Qurilmalar va xavfsizlik', 'Устройства и безопасность'));
@@ -89,7 +91,8 @@
   var GAL = '<svg class="th-gal-k" viewBox="0 0 24 24" aria-hidden="true"><path fill="#1D9BF0" d="M12 1.5l2.6 2 3.2-.4 1.2 3 3 1.2-.4 3.2 2 2.6-2 2.6.4 3.2-3 1.2-1.2 3-3.2-.4-2.6 2-2.6-2-3.2.4-1.2-3-3-1.2.4-3.2-2-2.6 2-2.6-.4-3.2 3-1.2 1.2-3 3.2.4z"/><path d="M7.5 12.3l3 3 6-6.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var BELGILI = { katalog: 1, kalendar: 1, vositalar: 1, thijara: 1, thoffice: 1, thtax: 1 };
   function ikon(x) { var ik = el('span', 'hsa-i hsa-i-' + x.k); if (!BELGILI[x.k]) ik.textContent = x.nom.replace(/^TH/, '').slice(0, 1); ik.setAttribute('aria-hidden', 'true'); return ik; }
-  function vipBelgi() { var v = el('span', 'hs-vip'); v.textContent = 'VIP'; v.title = ru() ? 'Владелец сайта: все возможности включены, без ограничений' : 'Sayt egasi: barça imkoniyatlar yoqilgan, çeklovsiz'; return v; }
+  function egaVip() { return men ? !!(men.vip && !men.vip_gacha) : !!(prof && prof.vip); }   // sayt egasi (bosh kabinet bergan VIP emas)
+  function vipBelgi() { var v = el('span', 'hs-vip'); v.textContent = 'VIP'; v.title = egaVip() ? (ru() ? 'Владелец сайта: все возможности включены, без ограничений' : 'Sayt egasi: barça imkoniyatlar yoqilgan, çeklovsiz') : (ru() ? 'VIP: все сервисы без ограничений' : 'VIP: barça xizmatlar çeklovsiz'); return v; }
   // bepul tarif: chegara oldindan oçiq, işlatilgani körinadi; 80% da ogohlantiradi, toʻlsa ham heç narsa öçmaydi
   function tarifEl(x) {
     var t = x.tarif || {}, w = el('div', 'hs-tf');
@@ -110,6 +113,13 @@
   }
   function tarifChiz() {
     TRF.textContent = ''; var p = prof || {};
+    if (men && men.vip && men.vip_gacha) {   // bosh kabinet bergan VIP: çeklovsiz foydalaniş, boşqaruv emas
+      var gv = el('div', 'hs-vipk'), gh = el('h3'); gh.appendChild(vipBelgi()); gh.appendChild(nel('span', '', 'VIP maqomi', 'VIP-статус')); gv.appendChild(gh);
+      var mz = men.vip_gacha >= 4102444800000;
+      gv.appendChild(nel('p', 'hy-izoh', mz ? 'Sizga VIP maqomi muddatsiz berilgan: barça xizmat va dasturlar çeklovsiz, tasdiq belgisi yoqilgan, obuna talab qilinmaydi.' : 'Sizga VIP maqomi ' + sana(men.vip_gacha / 1000) + ' gaça berilgan: barça xizmat va dasturlar çeklovsiz, tasdiq belgisi yoqilgan, obuna talab qilinmaydi.',
+        mz ? 'Вам бессрочно предоставлен VIP-статус: все сервисы и программы без ограничений, знак подтверждения включён, подписка не нужна.' : 'Вам предоставлен VIP-статус до ' + sana(men.vip_gacha / 1000) + ': все сервисы и программы без ограничений, знак подтверждения включён, подписка не нужна.'));
+      TRF.appendChild(gv); return;
+    }
     if (p.vip || (men && men.vip)) {
       var v = el('div', 'hs-vipk'), h3 = el('h3'); h3.appendChild(vipBelgi()); h3.appendChild(men && men.bosh ? nel('span', '', 'Bosh kabinet', 'Главный кабинет') : el('span', '', 'Sayt egasi', 'Владелец сайта')); v.appendChild(h3);
       v.appendChild(el('p', 'hy-izoh', 'Hisobingizda barça imkoniyatlar oçiq, obuna talab qilinmaydi. Tasdiq belgisi saytda, kabinetda va barça THE HISOBCHI dasturlarida doim körinadi.', 'В вашем аккаунте открыты все возможности, подписка не требуется. Знак подтверждения всегда видна на сайте, в кабинете и во всех программах THE HISOBCHI.'));
@@ -212,6 +222,61 @@
     'Старый никнейм 30 дней остаётся за вами — только вы можете вернуть его.': 'Your old username stays reserved for you for 30 days — only you can take it back.',
     'Никнейм сохранён. Старый никнейм 30 дней остаётся за вами — только вы можете вернуть его.': 'Username saved. Your old username stays reserved for you for 30 days — only you can take it back.'
   };
+  // VIP va tasdiq belgisi (02.01.2027)
+  Object.assign(window.thNikEn, {
+    "VIP и знак": "VIP and badge",
+    "VIP-статус": "VIP status",
+    "Вам бессрочно предоставлен VIP-статус: все сервисы и программы без ограничений, знак подтверждения включён, подписка не нужна.": "You have been given VIP status with no end date: all services and programs without limits, the confirmation badge is on, no subscription needed.",
+    "VIP — без ограничений и знак": "VIP — unlimited use and the badge",
+    "Только знак подтверждения": "Confirmation badge only",
+    "1 мес.": "1 month",
+    "3 мес.": "3 months",
+    "6 мес.": "6 months",
+    "12 мес.": "12 months",
+    "Бессрочно": "No end date",
+    "Пользователь не найден. Проверьте номер WEFB ID, почту или @никнейм.": "User not found. Check the WEFB ID number, email or @username.",
+    "Главный кабинет и так везде VIP.": "The main account is already VIP everywhere.",
+    "VIP и знак подтверждения выдаёт только главный кабинет.": "Only the main account gives VIP and the confirmation badge.",
+    "Выберите срок.": "Choose a period.",
+    "Проверьте сумму.": "Check the amount.",
+    "Не удалось сохранить. Попробуйте ещё раз.": "Could not save. Please try again.",
+    "Проверьте подключение к интернету.": "Check your internet connection.",
+    "Снять": "Remove",
+    "VIP-статус снят.": "VIP status removed.",
+    "Знак подтверждения снят.": "Confirmation badge removed.",
+    "VIP и знак подтверждения": "VIP and confirmation badge",
+    "Человек с VIP пользуется всеми сервисами и программами без ограничений, знак подтверждения тоже включается; доступа к управлению у него нет. Можно выдать бесплатно или предложить за деньги: если платно, ничего не списывается, пока человек сам не нажмёт «Принимаю» в кабинете. Каждое действие записывается в журнал.": "A person with VIP uses all services and programs without limits, and the confirmation badge turns on too; they get no access to management. You can give it free or offer it for money: if paid, nothing is charged until the person presses Accept in their account. Every action is logged.",
+    "Загрузка…": "Loading…",
+    "Выдать": "Give",
+    "Кому (номер WEFB ID, почта или @никнейм)": "To whom (WEFB ID number, email or @username)",
+    "Что выдать": "What to give",
+    "Срок": "Period",
+    "Оплата": "Payment",
+    "Бесплатно": "Free",
+    "За деньги": "For money",
+    "Сумма, сум (за весь срок)": "Amount, UZS (for the whole period)",
+    "Комментарий (необязательно)": "Comment (optional)",
+    "Отправить предложение": "Send offer",
+    "Укажите, кому выдать.": "Enter who to give it to.",
+    "Укажите сумму.": "Enter the amount.",
+    "Предложение отправлено. Включится, когда человек примет его в кабинете.": "Offer sent. It turns on once the person accepts it in their account.",
+    "Готово: выдано.": "Done: given.",
+    "VIP и знак подтверждения выдаёт и снимает только главный кабинет. Вы видите список.": "Only the main account gives and removes VIP and the confirmation badge. You can see the list.",
+    "С VIP-статусом": "With VIP status",
+    "VIP пока никому не выдан.": "No one has VIP yet.",
+    "Со знаком подтверждения": "With the confirmation badge",
+    "Знака подтверждения пока нет ни у кого.": "No one has the confirmation badge yet.",
+    "Предложения без ответа": "Offers awaiting an answer",
+    "Отменить": "Cancel",
+    "Предложение отменено.": "Offer cancelled.",
+    "Вам предложен VIP-статус": "You have been offered VIP status",
+    "Вам предложен знак подтверждения": "You have been offered the confirmation badge",
+    "Принимаю": "Accept",
+    "Отказываюсь": "Decline",
+    "Готово: включено.": "Done: turned on.",
+    "Предложение отклонено.": "Offer declined.",
+    "Это предложение больше не действует.": "This offer is no longer valid."
+  });
   window.thEnQosh(window.thNikEn);
   function nel(tag, cls, uz, r) { var e = el(tag, cls, uz, r); var en = r != null && window.thNikEn && window.thNikEn[r]; if (en) e.setAttribute('data-en', en); if (en && document.documentElement.getAttribute('data-til') === 'en') e.textContent = en; return e; }
   function nikTozala(s) { return String(s || '').trim().replace(/^@+/, '').toLowerCase(); }
@@ -317,7 +382,7 @@
   function somF(n) { return String(Math.round(Math.abs(n || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
   function balChiz(hb) {
     hb = hb || BOSH.querySelector('.hs-bal'); if (!hb) return; hb.textContent = '';
-    if (!BAL || (prof && prof.vip)) { hb.hidden = true; return; }
+    if (!BAL || egaVip()) { hb.hidden = true; return; }
     hb.hidden = false; hb.title = ru() ? 'Открыть кошелёк' : 'Hamyonni oçiş';
     var hbi = el('span', 'hs-bal-i'); hbi.innerHTML = HK_IK.hamyon; hb.appendChild(hbi); hb.appendChild(el('b', '', somF(BAL.asosiy) + ' söm', somF(BAL.asosiy) + ' сум'));
     if (BAL.bonus) { hb.appendChild(el('span', 'hs-bal-b', '+ ' + somF(BAL.bonus) + ' bonus', '+ ' + somF(BAL.bonus) + ' бонус')); }
@@ -335,7 +400,7 @@
       var w = el('span', 'hs-tkm'); w.appendChild(el('b', '', x.nom, x.nom_ru)); w.appendChild(el('span', '', x.izoh, x.izoh_ru)); a.appendChild(w); g.appendChild(a);
     });
     // hamyon — doim köz oldida (2026-12-18, Bratan hamyonni topa olmadi): oddiy hisobda öz hamyoni, sayt egasida — mutaxassislar hamyonlari
-    var vipH = (prof && prof.vip) || (men && men.vip), hy = el('a', 'hs-tk'); hy.href = vipH ? '/boshqaruv.html#hamyonlar' : '#obuna';
+    var vipH = egaVip(), hy = el('a', 'hs-tk'); hy.href = vipH ? '/boshqaruv.html#hamyonlar' : '#obuna';
     var hyi = el('span', 'hsa-i hsa-i-q'); hyi.innerHTML = HK_IK.hamyon; hy.appendChild(hyi); var wh = el('span', 'hs-tkm');
     wh.appendChild(el('b', '', vipH ? 'Hamyonlar' : 'Hamyon', vipH ? 'Кошельки' : 'Кошелёк'));
     wh.appendChild(el('span', '', vipH ? 'Mutaxassislar hamyoni: pul kiritiş va bonus' : 'Balans, töldiriş va tasdiq belgisi', vipH ? 'Кошельки специалистов: пополнение и бонусы' : 'Баланс, пополнение и знак подтверждения'));
@@ -639,6 +704,110 @@
     var lb = el('label', 'hs-jl'), i = document.createElement('input'); i.type = 'text'; i.placeholder = ph; i.value = qiy; i.autocomplete = 'off';
     i.addEventListener('input', function () { oz(i.value); }); lb.appendChild(nel('span', '', nom, nomR)); lb.appendChild(i); return lb;
   }
+  // ---- VIP va tasdiq belgisi (02.01.2027, Bratan): bosh kabinet istalgan odamga bepul yoki pul evaziga beradi.
+  // Pul evaziga — foydalanuvçiga taklif boradi, u özi «Qabul qilaman» bosmaguniça heç narsa yechilmaydi.
+  var VPD = null, vpx = null, vpband = false, vf = { kim: '', tur: 'vip', oy: 0, pul: 0, narx: '', izoh: '' };
+  var VP_OY = [[1, '1 oy', '1 мес.'], [3, '3 oy', '3 мес.'], [6, '6 oy', '6 мес.'], [12, '12 oy', '12 мес.'], [0, 'Muddatsiz', 'Бессрочно']];
+  var VP_TUR = { vip: ['VIP — çeklovsiz va tasdiq belgisi', 'VIP — без ограничений и знак'], galochka: ['Faqat tasdiq belgisi', 'Только знак подтверждения'] };
+  function vpOl() { sor('/admin/vip').then(function (j) { if (j._kod === 200) { VPD = j; vpChiz(); } }).catch(function () {}); }
+  function vpYubor(tana, okM) {
+    if (vpband) return; vpband = true; vpChiz();
+    sor('/admin/vip', tana).then(function (j) {
+      vpband = false;
+      var X = { topilmadi: ['Bunday foydalanuvçi topilmadi. WEFB ID raqami, poçta yoki @niknomni tekşiring.', 'Пользователь не найден. Проверьте номер WEFB ID, почту или @никнейм.'], 'bosh-ega': ['Bosh kabinet özi hamma joyda VIP.', 'Главный кабинет и так везде VIP.'],
+        'faqat-bosh': ['VIP va tasdiq belgisini faqat bosh kabinet beradi.', 'VIP и знак подтверждения выдаёт только главный кабинет.'], muddat: ['Muddatni tanlang.', 'Выберите срок.'], narx: ['Summani tekşiring.', 'Проверьте сумму.'] };
+      var x = X[j.xato] || ['Saqlab bölmadi. Qayta urinib köring.', 'Не удалось сохранить. Попробуйте ещё раз.'];
+      vpx = j.ok ? { ok: 1, uz: okM[0], ru: okM[1] } : { uz: x[0], ru: x[1] };
+      if (j.ok && tana.amal === 'ber') vf = { kim: '', tur: vf.tur, oy: vf.oy, pul: 0, narx: '', izoh: '' };
+      vpOl(); vpChiz();
+    }).catch(function () { vpband = false; vpx = { uz: 'Internet aloqasini tekşiring.', ru: 'Проверьте подключение к интернету.' }; vpChiz(); });
+  }
+  function vpL(uz, r) { var p = nel('p', '', uz, r); p.style.cssText = 'margin:14px 0 6px;font-size:13px;font-weight:600'; return p; }
+  function vpTanlov(joy, royxat, qiy, oz) {   // bir nechta variantdan bittasi (tugmalar)
+    var w = el('div', 'hy-ob-oy'); w.setAttribute('role', 'radiogroup');
+    royxat.forEach(function (o) { var b = nel('button', 'hy-ob-ch' + (qiy === o[0] ? ' tanl' : ''), o[1], o[2]); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(qiy === o[0])); b.addEventListener('click', function () { oz(o[0]); vpChiz(); }); w.appendChild(b); });
+    joy.appendChild(w);
+  }
+  function vpMuddat(x) { return x.muddatsiz ? (ru() ? 'бессрочно' : 'muddatsiz') : (ru() ? 'до ' : '') + sana(x.gacha / 1000) + (ru() ? '' : ' gaça'); }
+  function vpQator(l, x, tur) {
+    var r = el('div', 'hs-jr'), m = el('div', 'hs-xm'), b = document.createElement('b'); b.setAttribute('data-asl', ''); b.textContent = (x.nom || '—') + (x.niknom ? ' · @' + x.niknom : ''); m.appendChild(b);
+    var iz = el('span', 'hs-ri'); iz.setAttribute('data-asl', ''); iz.textContent = 'WEFB ID ' + x.raqam + (x.email ? ' · ' + x.email : '') + ' · ' + vpMuddat(x) + (x.izoh ? ' · ' + x.izoh : ''); m.appendChild(iz); r.appendChild(m);
+    if (VPD.bosh) { var ob = nel('button', 'kich', 'Olib tashlaş', 'Снять'); ob.type = 'button'; ob.disabled = vpband;
+      ob.addEventListener('click', function () { var sb = prompt(ru() ? 'Причина (увидит пользователь), можно пусто:' : 'Sabab (foydalanuvçiga boradi), bo‘sh qoldirsa ham bo‘ladi:', ''); if (sb === null) return; vpYubor({ amal: 'ol', tur: tur, kim: x.raqam, izoh: sb }, tur === 'vip' ? ['VIP maqomi olib tashlandi.', 'VIP-статус снят.'] : ['Tasdiq belgisi olib tashlandi.', 'Знак подтверждения снят.']); });
+      r.appendChild(ob); }
+    l.appendChild(r);
+  }
+  function vpChiz() {
+    VPM.textContent = '';
+    VPM.appendChild(nel('h2', 'hs-h', 'VIP va tasdiq belgisi', 'VIP и знак подтверждения'));
+    VPM.appendChild(nel('p', 'hs-iz', 'VIP berilgan odam barça xizmat va dasturlardan çeklovsiz foydalanadi, tasdiq belgisi ham yonadi; boşqaruvga esa kirmaydi. Bepul berişingiz yoki pul evaziga taklif qilişingiz mumkin: pullik bölsa, odam kabinetida «Qabul qilaman» bosmaguniça heç narsa yechilmaydi. Har bir amal jurnalga yoziladi.', 'Человек с VIP пользуется всеми сервисами и программами без ограничений, знак подтверждения тоже включается; доступа к управлению у него нет. Можно выдать бесплатно или предложить за деньги: если платно, ничего не списывается, пока человек сам не нажмёт «Принимаю» в кабинете. Каждое действие записывается в журнал.'));
+    if (vpx) VPM.appendChild(el('div', 'hs-jx ' + (vpx.ok ? 'ok' : 'x'), vpx.uz, vpx.ru));
+    if (!VPD) { VPM.appendChild(nel('p', 'hs-bos', 'Yuklanmoqda…', 'Загрузка…')); return; }
+    if (VPD.bosh) {
+      var f = el('div', 'hs-jf hs-rf'); f.appendChild(nel('h3', '', 'Beriş', 'Выдать'));
+      var g = el('div', 'hs-rg'); g.appendChild(maydon('Kimga (WEFB ID raqami, poçta yoki @niknom)', 'Кому (номер WEFB ID, почта или @никнейм)', '2, ism@gmail.com, @niknom', vf.kim, function (v) { vf.kim = v; })); f.appendChild(g);
+      f.appendChild(vpL('Nima beriladi', 'Что выдать')); vpTanlov(f, [['vip', VP_TUR.vip[0], VP_TUR.vip[1]], ['galochka', VP_TUR.galochka[0], VP_TUR.galochka[1]]], vf.tur, function (v) { vf.tur = v; });
+      f.appendChild(vpL('Muddat', 'Срок')); vpTanlov(f, VP_OY, vf.oy, function (v) { vf.oy = v; });
+      f.appendChild(vpL('Tölov', 'Оплата')); vpTanlov(f, [[0, 'Bepul', 'Бесплатно'], [1, 'Pul evaziga', 'За деньги']], vf.pul, function (v) { vf.pul = v; });
+      var g2 = el('div', 'hs-rg');
+      if (vf.pul) g2.appendChild(maydon('Summa, söm (hamma muddat uçun)', 'Сумма, сум (за весь срок)', '100000', vf.narx, function (v) { vf.narx = v.replace(/[^\d]/g, ''); }));
+      g2.appendChild(maydon('Izoh (ixtiyoriy)', 'Комментарий (необязательно)', 'Hamkorlik uçun', vf.izoh, function (v) { vf.izoh = v; })); f.appendChild(g2);
+      var t = el('div', 'hs-tug'), sb = nel('button', 'tugma asosiy', vf.pul ? 'Taklif yuboriş' : 'Beriş', vf.pul ? 'Отправить предложение' : 'Выдать'); sb.type = 'button'; sb.disabled = vpband;
+      sb.addEventListener('click', function () {
+        var k = vf.kim.trim(), n = Number(String(vf.narx).replace(/\s/g, '')) || 0;
+        if (!k) { vpx = { uz: 'Kimga berilişini yozing.', ru: 'Укажите, кому выдать.' }; vpChiz(); return; }
+        if (vf.pul && !n) { vpx = { uz: 'Summani yozing.', ru: 'Укажите сумму.' }; vpChiz(); return; }
+        var oyM = VP_OY.filter(function (o) { return o[0] === vf.oy; })[0], tm = VP_TUR[vf.tur];
+        var sv = ru() ? k + ': ' + tm[1] + ', ' + oyM[2] + (vf.pul ? ', ' + somF(n) + ' сум — отправить предложение?' : ', бесплатно — выдать?') : k + ': ' + tm[0] + ', ' + oyM[1] + (vf.pul ? ', ' + somF(n) + ' söm — taklif yuborilsinmi?' : ', bepul — berilsinmi?');
+        if (!confirm(sv)) return;
+        vpYubor({ amal: 'ber', kim: k, tur: vf.tur, oy: vf.oy, narx: vf.pul ? n : 0, izoh: vf.izoh.trim() }, vf.pul ? ['Taklif yuborildi. Odam kabinetida qabul qilganda yonadi.', 'Предложение отправлено. Включится, когда человек примет его в кабинете.'] : ['Tayyor: berildi.', 'Готово: выдано.']);
+      });
+      t.appendChild(sb); f.appendChild(t); VPM.appendChild(f);
+    } else VPM.appendChild(nel('p', 'hs-iz', 'VIP va tasdiq belgisini faqat bosh kabinet beradi va oladi. Siz röyxatni körasiz.', 'VIP и знак подтверждения выдаёт и снимает только главный кабинет. Вы видите список.'));
+    var q1 = el('div', 'qut'); q1.appendChild(nel('h2', '', 'VIP berilganlar', 'С VIP-статусом')); var l1 = el('div', 'hs-jm');
+    if (!VPD.vip.length) l1.appendChild(nel('p', 'hs-bos', 'Hozirça heç kimga VIP berilmagan.', 'VIP пока никому не выдан.')); VPD.vip.forEach(function (x) { vpQator(l1, x, 'vip'); }); q1.appendChild(l1); VPM.appendChild(q1);
+    var q2 = el('div', 'qut'); q2.appendChild(nel('h2', '', 'Tasdiq belgisi borlar', 'Со знаком подтверждения')); var l2 = el('div', 'hs-jm');
+    if (!VPD.galochka.length) l2.appendChild(nel('p', 'hs-bos', 'Hozirça heç kimda tasdiq belgisi yöq.', 'Знака подтверждения пока нет ни у кого.')); VPD.galochka.forEach(function (x) { vpQator(l2, x, 'galochka'); }); q2.appendChild(l2); VPM.appendChild(q2);
+    if (VPD.takliflar.length) {
+      var q3 = el('div', 'qut'); q3.appendChild(nel('h2', '', 'Javob kutilayotgan takliflar', 'Предложения без ответа')); var l3 = el('div', 'hs-jm');
+      VPD.takliflar.forEach(function (x) {
+        var r = el('div', 'hs-jr'), m = el('div', 'hs-xm'), b = document.createElement('b'); b.setAttribute('data-asl', ''); b.textContent = x.nom || x.email || '—'; m.appendChild(b);
+        var oyM = VP_OY.filter(function (o) { return o[0] === x.oy; })[0] || VP_OY[4];
+        m.appendChild(el('span', 'hs-ri', VP_TUR[x.tur][0] + ' · ' + oyM[1] + ' · ' + somF(x.narx) + ' söm', VP_TUR[x.tur][1] + ' · ' + oyM[2] + ' · ' + somF(x.narx) + ' сум')); r.appendChild(m);
+        if (VPD.bosh) { var bk = nel('button', 'kich', 'Bekor qiliş', 'Отменить'); bk.type = 'button'; bk.disabled = vpband; bk.addEventListener('click', function () { if (confirm(ru() ? 'Отменить предложение?' : 'Taklif bekor qilinsinmi?')) vpYubor({ amal: 'bekor', id: x.id }, ['Taklif bekor qilindi.', 'Предложение отменено.']); }); r.appendChild(bk); }
+        l3.appendChild(r);
+      });
+      q3.appendChild(l3); VPM.appendChild(q3);
+    }
+  }
+  // ---- foydalanuvçiga kelgan takliflar: özi qabul qiladi yoki rad etadi
+  var TKD = null, tkx = null, tkband = false;
+  function tkOl() { sor('/taklif').then(function (j) { if (j._kod === 200) { TKD = j; tkChiz(); } }).catch(function () {}); }
+  function tkChiz() {
+    TKF.textContent = ''; var l = (TKD && TKD.takliflar) || []; TKF.hidden = !l.length && !tkx; if (TKF.hidden) return;
+    if (tkx) TKF.appendChild(el('div', 'hs-jx ' + (tkx.ok ? 'ok' : 'x'), tkx.uz, tkx.ru));
+    l.forEach(function (x) {
+      var oyM = VP_OY.filter(function (o) { return o[0] === x.oy; })[0] || VP_OY[4], k = el('div', 'qut hs-tk1');
+      k.appendChild(nel('h3', '', x.tur === 'vip' ? 'Sizga VIP maqomi taklif qilindi' : 'Sizga tasdiq belgisi taklif qilindi', x.tur === 'vip' ? 'Вам предложен VIP-статус' : 'Вам предложен знак подтверждения'));
+      k.appendChild(el('p', 'hy-izoh', (x.tur === 'vip' ? 'Barça xizmat va dasturlar çeklovsiz, tasdiq belgisi bilan. ' : 'Nomingiz yonida tasdiq belgisi yonadi. ') + 'Muddat: ' + oyM[1].toLowerCase() + '. Narx: ' + somF(x.narx) + ' söm — qabul qilsangiz, hamyoningizdan yechiladi (avval bonus). Qabul qilmaguningizça heç narsa yechilmaydi.',
+        (x.tur === 'vip' ? 'Все сервисы и программы без ограничений, со знаком подтверждения. ' : 'Рядом с вашим именем появится знак подтверждения. ') + 'Срок: ' + oyM[2].toLowerCase() + '. Цена: ' + somF(x.narx) + ' сум — при согласии спишется с кошелька (сначала бонус). Пока вы не примете, ничего не списывается.'));
+      if (x.izoh) { var iz = el('p', 'hs-ri'); iz.setAttribute('data-asl', ''); iz.textContent = x.izoh; k.appendChild(iz); }
+      var t = el('div', 'hs-tug'), qb = nel('button', 'tugma asosiy', 'Qabul qilaman', 'Принимаю'), rd = nel('button', 'tugma', 'Rad etaman', 'Отказываюсь'); qb.type = rd.type = 'button'; qb.disabled = rd.disabled = tkband;
+      function jav(qabul) {
+        if (tkband) return; if (qabul && !confirm(ru() ? 'Списать ' + somF(x.narx) + ' сум с кошелька и включить?' : somF(x.narx) + ' söm hamyondan yechilib, yoqilsinmi?')) return;
+        tkband = true; tkChiz();
+        sor('/taklif/javob', { id: x.id, qabul: qabul }).then(function (j) {
+          tkband = false;
+          tkx = j.ok ? (qabul ? { ok: 1, uz: 'Tayyor: yoqildi.', ru: 'Готово: включено.' } : { ok: 1, uz: 'Taklif rad etildi.', ru: 'Предложение отклонено.' })
+            : j.xato === 'mablag' ? { uz: 'Hamyoningizda mablağ yetmaydi: yana ' + somF(j.kerak) + ' söm kerak. Hamyonni «Hamyon va obuna» bölimida töldiring.', ru: 'Недостаточно средств: нужно ещё ' + somF(j.kerak) + ' сум. Пополните кошелёк в разделе «Кошелёк и подписки».' }
+            : { uz: 'Bu taklif endi amal qilmaydi.', ru: 'Это предложение больше не действует.' };
+          tkOl(); if (j.ok && qabul) setTimeout(function () { location.reload(); }, 1500);   // VIP/belgi hamma joyda yangilansin
+        }).catch(function () { tkband = false; tkx = { uz: 'Internet aloqasini tekşiring.', ru: 'Проверьте подключение к интернету.' }; tkChiz(); });
+      }
+      qb.addEventListener('click', function () { jav(true); }); rd.addEventListener('click', function () { jav(false); });
+      t.appendChild(qb); t.appendChild(rd); k.appendChild(t); TKF.appendChild(k);
+    });
+  }
   // Raqamlar (30.12.2026, Bratan): navbatdagi va çiroyli raqamlar röyxatdan tanlanadi — bir tugma bilan bron qilinadi yoki kabinetga beriladi.
   var rt = {}, rtIz = '';   // tanlangan raqamlar
   function rtSon() { return Object.keys(rt).map(Number); }
@@ -782,7 +951,7 @@
       prof.telegram ? [prof.telegram === 'ulangan' ? 'Hujjat va eslatmalar şu yerga keladi' : prof.telegram, prof.telegram === 'ulangan' ? 'Документы и напоминания приходят сюда' : prof.telegram] : ['Ulasangiz, hujjatlar va eslatmalar Telegram’ga keladi', 'Подключите — документы и напоминания будут приходить в Telegram'], '#asosiy-usul', !prof.telegram));
     var ql = (qur && qur.qurilmalar) || [];
     g.appendChild(holKarta('qurilma', ['Qurilmalar', 'Устройства'], [ql.length + ' ta ulangan', 'Подключено: ' + ql.length], ['Kompyuter va telefondagi THE HISOBCHI dasturlari', 'Программы THE HISOBCHI на компьютере и телефоне'], '#qurilmalar', false));
-    if (!prof.vip && BAL) g.appendChild(holKarta('hamyon', ['Hamyon', 'Кошелёк'], [somF(BAL.asosiy) + ' söm', somF(BAL.asosiy) + ' сум'], BAL.bonus ? ['+ ' + somF(BAL.bonus) + ' bonus', '+ ' + somF(BAL.bonus) + ' бонус'] : ['Töldiriş va obunalar', 'Пополнение и подписки'], '#obuna', false));
+    if (!egaVip() && BAL) g.appendChild(holKarta('hamyon', ['Hamyon', 'Кошелёк'], [somF(BAL.asosiy) + ' söm', somF(BAL.asosiy) + ' сум'], BAL.bonus ? ['+ ' + somF(BAL.bonus) + ' bonus', '+ ' + somF(BAL.bonus) + ' бонус'] : ['Töldiriş va obunalar', 'Пополнение и подписки'], '#obuna', false));
     HOL.appendChild(g);
   }
   // Telegram kartasi kiriş usullariga olib boradi (ular Asosiy bölimida)
@@ -1176,7 +1345,7 @@
     H.hidden = false; D.hidden = true; K.hidden = false;
     document.title = (ru() ? 'Мой кабинет' : (document.documentElement.lang === 'uz-Cyrl' && window.thKir ? window.thKir('Kabinetim') : 'Kabinetim')) + ' — THE HISOBCHI';
     NB.boshqaruv.hidden = !(men.egasi || men.operator || (men.xodim && men.xodim.length));
-    NB.jamoa.hidden = !men.egasi; NB.raqamlar.hidden = !men.egasi; NB.foydalanuvchilar.hidden = !men.egasi; NB.niknomlar.hidden = !men.egasi; if (men.egasi) { jamoaOl(); raqamOl(); erOl(); nkOl(); }
+    NB.jamoa.hidden = !men.egasi; NB.raqamlar.hidden = !men.egasi; NB.foydalanuvchilar.hidden = !men.egasi; NB.niknomlar.hidden = !men.egasi; NB.vip.hidden = !men.egasi; if (men.egasi) { jamoaOl(); raqamOl(); erOl(); nkOl(); vpOl(); } tkOl();
     if (!prof || prof.id !== men.id) prof = { id: men.id, ism: men.ism || men.nom || (men.tg_user ? '@' + men.tg_user : men.email), email: men.email, rasm: men.rasm, harf: ((men.ism || men.nom || men.email || men.tg_user || 'T')[0] || 'T').toUpperCase() };
     xiz = sarala(xiz || prof.xizmatlar || null);
     boshChiz(); tezChiz(); xizChiz(); tarifChiz(); qurChiz(); shaxsChiz(); holChiz(); bolimTanla();
@@ -1208,7 +1377,7 @@
   }
   document.addEventListener('th-men', function (e) { var m = e.detail || null; setTimeout(hbChiz, 0); var id = m ? m.id : null;
     if (!m && belgi() && oxirgiId === undefined) return;   // sahifa endi oçildi, hisob tekşirilmoqda — kiriş formasi miltillamasin
-    if (m && id === oxirgiId) { men = m; NB.boshqaruv.hidden = !(men.egasi || men.operator || (men.xodim && men.xodim.length)); NB.jamoa.hidden = !men.egasi; NB.raqamlar.hidden = !men.egasi; NB.foydalanuvchilar.hidden = !men.egasi; NB.niknomlar.hidden = !men.egasi; bolimTanla(); xizChiz(); return; } oxirgiId = id; holatQoy(m); });
+    if (m && id === oxirgiId) { men = m; NB.boshqaruv.hidden = !(men.egasi || men.operator || (men.xodim && men.xodim.length)); NB.jamoa.hidden = !men.egasi; NB.raqamlar.hidden = !men.egasi; NB.foydalanuvchilar.hidden = !men.egasi; NB.niknomlar.hidden = !men.egasi; NB.vip.hidden = !men.egasi; bolimTanla(); xizChiz(); return; } oxirgiId = id; holatQoy(m); });
   if (ILOVA && !belgi()) dasturChiz('kir');
   if (belgi()) { K.hidden = true; if (ILOVA) dasturChiz('jarayon'); else if (prof && prof.ism) { H.hidden = false; boshChiz(); bolimTanla(); } }   // kirgan foydalanuvçi uçun darhol (miltillamasin)
 })();
