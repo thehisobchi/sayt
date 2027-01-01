@@ -25,6 +25,9 @@
   // operator paneli «Kiriş»ga yuborgan bölsa (?qayt=operator) — kirgaç özi panelga qaytadi; ruxsati yöq hisob kabinetda qoladi va sababi yoziladi
   function panelga() {
     if (/[?&]qayt=thchat\b/.test(location.search) && men) { location.replace('/thchat.html'); return true; }   // THE HISOBCHI Chat'dan kirişga kelgan
+    if (/[?&]qayt=qonun\b/.test(location.search) && men) {   // qonun bölimidan kirişga kelgan — öqib turgan hujjatiga qaytadi (manzil doim şu sayt, faqat yöl olinadi)
+      var qj = new URLSearchParams(location.search).get('joy') || '/'; location.replace('https://qonun.thehisobchi.uz' + (/^\/(?![\/\\])[\w\/#-]*$/.test(qj) ? qj : '/')); return true;
+    }
     if (!/[?&]qayt=operator\b/.test(location.search) || !men) return false;
     if (men.operator) { location.replace('/operator.html'); return true; }
     xabar = ['Bu hisobda mijozlar murojaatlari paneliga ruxsat yöq. Ruxsatni sayt egasi «Jamoa» bölimida beradi.', 'У этого аккаунта нет доступа к панели обращений. Доступ даёт владелец сайта в разделе «Команда».'];

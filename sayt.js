@@ -323,7 +323,7 @@ window.thTanlov = (function () {
   var API = ['https://api.thehisobchi.uz', 'https://thehisobchi-api.netlify.app'];   // asosiy va zaxira (Netlify) — provayder asosiyni uzsa, zaxira ishlaydi
   function ol(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function qoy(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} }
-  function men() { try { return JSON.parse(ol('thMen') || 'null'); } catch (e) { return null; } }
+  function men() { if (QONUN) return KP; try { return JSON.parse(ol('thMen') || 'null'); } catch (e) { return null; } }
   function ru() { return /^(ru|en)$/.test(document.documentElement.lang); }
   function el(tag, cls, uz, r) { var e = document.createElement(tag); if (cls) e.className = cls; if (uz != null) { e.textContent = ru() && r != null ? r : uz; if (r != null) { e.setAttribute('data-uz', uz); e.setAttribute('data-ru', r); } } return e; }
   function sor(yol, tana) {
@@ -347,10 +347,17 @@ window.thTanlov = (function () {
     if (p.rasm) { var im = new Image(); im.alt = ''; im.referrerPolicy = 'no-referrer'; im.onload = function () { d.textContent = ''; d.style.background = 'transparent'; d.appendChild(im); }; im.src = p.rasm.replace(/=s\d+-c$/, '=s' + (o * 2) + '-c'); }
     return d;
   }
+  // qonun.thehisobchi.uz alohida manzil: hisob holati asosiy saytdagi yaşirin köprikdan (hisob-kopruk.html) keladi (Bratan, 01.01.2027).
+  // Kiriş kaliti u yerga berilmaydi — faqat ism, poçta, rasm va belgi. Foydalanuvçi uçun bitta hisob: bittasida kirsa yoki çiqsa, ikkinçisida ham şunday.
+  var QONUN = /^qonun\.thehisobchi\.uz$/.test(location.hostname), ASOS = QONUN ? 'https://thehisobchi.uz' : '', KH = 'kut', KP = null, KF = null;
+  function kirgan() { return QONUN ? KH === 'bor' : !!ol('thKab'); }
+  function koprukka(x) { if (KF && KF.contentWindow) KF.contentWindow.postMessage({ th: x }, ASOS); }
+  function kirishYol() { return ASOS + '/kabinet.html' + (QONUN && KH === 'yoq' ? '?qayt=qonun&joy=' + encodeURIComponent(location.pathname + location.hash) : ''); }
   var W = el('div', 'hsa'); U.appendChild(W);
   var B = null, M = null;
   function yop() { if (M) { M.remove(); M = null; } if (B) B.setAttribute('aria-expanded', 'false'); }
   function chiq() {
+    if (QONUN) { KH = 'yoq'; KP = null; yop(); chiz(); koprukka('chiqish'); return; }   // asosiy saytdan ham çiqadi
     var b = ol('thKab'); qoy('thKab', ''); qoy('thMen', ''); yop(); chiz();
     if (b) fetch(API[0] + '/hisob/chiqish', { method: 'POST', headers: { authorization: 'Bearer ' + b } }).catch(function () { return fetch(API[1] + '/hisob/chiqish', { method: 'POST', headers: { authorization: 'Bearer ' + b } }); }).catch(function () {});
     if (window.thKabChiq) window.thKabChiq();
@@ -367,20 +374,21 @@ window.thTanlov = (function () {
     oynaYukla(function () {
       if (M || !B) return;
       M = window.THHisobOyna.panel({ p: p, til: ru() ? 'ru' : 'uz', tun: document.documentElement.getAttribute('data-tema') === 'tun',
-        kabinet: function () { yop(); if (/kabinet\.html$/.test(location.pathname)) { location.hash = '#asosiy'; if (window.thKabBolim) window.thKabBolim('asosiy'); } else location.href = '/kabinet.html'; },
-        chiqish: chiq, havola: function (u) { location.href = u.replace('https://thehisobchi.uz', ''); } });
+        kabinet: function () { yop(); if (/kabinet\.html$/.test(location.pathname)) { location.hash = '#asosiy'; if (window.thKabBolim) window.thKabBolim('asosiy'); } else location.href = ASOS + '/kabinet.html'; },
+        chiqish: chiq, havola: function (u) { location.href = QONUN ? u : u.replace('https://thehisobchi.uz', ''); } });
       W.appendChild(M); B.setAttribute('aria-expanded', 'true');
     });
   }
   function chiz() {
-    W.textContent = ''; M = null; var p = ol('thKab') ? men() : null;
-    if (!ol('thKab')) { var a = el('a', 'hsa-kir', 'Kiriş', 'Войти'); a.href = '/kabinet.html'; if (/kabinet\.html$/.test(location.pathname)) a.hidden = true; W.appendChild(a); B = null; return; }
+    W.textContent = ''; M = null; var p = kirgan() ? men() : null;
+    if (QONUN && KH === 'kut') { var kb = el('span', 'hsa-r hsa-bo'); kb.style.width = kb.style.height = '32px'; W.appendChild(kb); B = null; return; }   // javob kelgunça — böş doira («Kiriş» milt etib çiqmasin)
+    if (!kirgan()) { var a = el('a', 'hsa-kir', 'Kiriş', 'Войти'); a.href = kirishYol(); if (QONUN) a.addEventListener('click', function () { a.href = kirishYol(); }); if (/kabinet\.html$/.test(location.pathname)) a.hidden = true; W.appendChild(a); B = null; return; }
     B = el('button', 'hsa-b'); B.type = 'button'; B.setAttribute('aria-haspopup', 'dialog'); B.setAttribute('aria-expanded', 'false');
     B.setAttribute('aria-label', (ru() ? 'Аккаунт THE HISOBCHI' : 'THE HISOBCHI hisobi') + (p ? ': ' + p.ism : ''));
     if (p) { B.appendChild(rasm(p, 32)); oynaYukla(); }   // oyna bosilganda darhol oçilişi uçun oldindan yuklanadi
     else { var bo = el('span', 'hsa-r hsa-bo'); bo.style.width = bo.style.height = '32px'; bo.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 19.5c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/></svg>'; B.appendChild(bo); }   // profil yuklanguncha — umumiy belgi
     W.appendChild(B);
-    B.addEventListener('click', function (e) { e.stopPropagation(); if (!men()) { location.href = '/kabinet.html'; return; } if (M) yop(); else menyu(); });   // profil hali yuklanmagan bölsa — to'g'ri kabinetga
+    B.addEventListener('click', function (e) { e.stopPropagation(); if (!men()) { location.href = ASOS + '/kabinet.html'; return; } if (M) yop(); else menyu(); });   // profil hali yuklanmagan bölsa — to'g'ri kabinetga
   }
   document.addEventListener('click', function (e) { if (M && !W.contains(e.target)) yop(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && M) { yop(); if (B) B.focus(); } });
@@ -395,7 +403,21 @@ window.thTanlov = (function () {
   }
   window.thHisobYangila = function () { yangila(true); };   // kabinet kirgandan, çiqqandan yoki xizmat özgargandan keyin çaqiradi
   window.addEventListener('storage', function (e) { if (e.key === 'thKab' || e.key === 'thMen') { chiz(); if (e.key === 'thKab') yangila(true); } });
-  chiz(); yangila(false);
+  chiz();
+  if (QONUN) {
+    window.addEventListener('message', function (e) {
+      var j = e.data; if (e.origin !== ASOS || !KF || e.source !== KF.contentWindow || !j || j.th !== 'hisob') return;
+      var yangi = j.kirgan ? 'bor' : 'yoq', q = j.p && typeof j.p === 'object' ? j.p : null; if (yangi === KH && JSON.stringify(q) === JSON.stringify(KP)) return;
+      KH = yangi; KP = q; var och = !!M; chiz(); if (och && KP) menyu();
+    });
+    KF = document.createElement('iframe'); KF.src = ASOS + '/hisob-kopruk.html'; KF.tabIndex = -1; KF.setAttribute('aria-hidden', 'true'); KF.title = 'THE HISOBCHI'; KF.style.cssText = 'position:absolute;width:0;height:0;border:0;visibility:hidden';
+    document.body.appendChild(KF);
+    setTimeout(function () { if (KH === 'kut') { KH = 'nomalum'; chiz(); } }, 6000);   // köprik oçilmasa — oddiy «Kiriş» (asosiy saytdagi kabinetga)
+    window.addEventListener('pageshow', function (e) { if (e.persisted) koprukka('sora'); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) koprukka('sora'); });
+    return;
+  }
+  yangila(false);
   setInterval(function () { if (!document.hidden) yangila(false); }, 60 * 1000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) yangila(false); });
 })();

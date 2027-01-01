@@ -470,6 +470,11 @@ try:
     # hokimlik ma'lumotlari: telefon va sayt shakli to'g'ri, kamida yarmi to'ldirilgan (robot nusxani yo'qotib qo'ymasin)
     if sum(1 for _b in _hb if _b.get('tel') or _b.get('sayt')) and sum(1 for _b in _hb if _b.get('tel') or _b.get('sayt')) < len(_hb) * 0.5: x('hududlar.json: hokimlik ma\'lumotlari keskin kamaygan')
 except Exception as _e: x('hududlar nazorati: %s' % str(_e)[:100])
+# hisob asosiy sayt va qonun bölimida bitta (Bratan, 01.01.2027); köprik kiriş kalitini (thKab) taşqariga bermasin
+_k = open(os.path.join(ild, 'hisob-kopruk.js'), encoding='utf-8').read() if os.path.exists(os.path.join(ild, 'hisob-kopruk.js')) else ''
+if "var KIM = 'https://qonun.thehisobchi.uz'" not in _k or 'e.origin !== KIM' not in _k or "postMessage({ th: 'hisob', kirgan: b, p: p }, KIM)" not in _k or _k.count('postMessage(') != 1: x('hisob-kopruk.js yöq yoki himoyasi özgargan: faqat qonun.thehisobchi.uz ga, kalitsiz javob berişi şart')
+for _d in ('', 'oz', 'ru', 'en'):
+    if 'gsi/ https://thehisobchi.uz; worker-src' not in open(os.path.join(ild, _d, 'qonun-qolip.html'), encoding='utf-8').read(): x(_d + '/qonun-qolip.html: CSP frame-src da asosiy sayt yöq — hisob qonun bölimiga ötmaydi')
 # til va kun/tun rejimi qonun bölimi bilan umumiy cookie'da (Bratan, 01.01.2027)
 if 'window.thTanlov' not in open(os.path.join(ild, 'sayt.js'), encoding='utf-8').read() or 'th-tema=(kun|tun)' not in h: x('til yoki kun/tun rejimi qonun bölimiga ötmaydi (thTanlov / th-tema cookie)')
 # şapka va bölimlar qatori doim tepada turadi (Bratan, 01.01.2027)
