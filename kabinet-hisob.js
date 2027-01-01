@@ -749,7 +749,7 @@
       f.appendChild(vpL('Nima beriladi', 'Что выдать')); vpTanlov(f, [['vip', VP_TUR.vip[0], VP_TUR.vip[1]], ['galochka', VP_TUR.galochka[0], VP_TUR.galochka[1]]], vf.tur, function (v) { vf.tur = v; });
       f.appendChild(vpL('Muddat', 'Срок')); vpTanlov(f, VP_OY, vf.oy, function (v) { vf.oy = v; });
       f.appendChild(vpL('Tölov', 'Оплата')); vpTanlov(f, [[0, 'Bepul', 'Бесплатно'], [1, 'Pul evaziga', 'За деньги']], vf.pul, function (v) { vf.pul = v; });
-      var g2 = el('div', 'hs-rg');
+      var g2 = el('div', 'hs-rg'); g2.style.marginTop = '14px';
       if (vf.pul) g2.appendChild(maydon('Summa, söm (hamma muddat uçun)', 'Сумма, сум (за весь срок)', '100000', vf.narx, function (v) { vf.narx = v.replace(/[^\d]/g, ''); }));
       g2.appendChild(maydon('Izoh (ixtiyoriy)', 'Комментарий (необязательно)', 'Hamkorlik uçun', vf.izoh, function (v) { vf.izoh = v; })); f.appendChild(g2);
       var t = el('div', 'hs-tug'), sb = nel('button', 'tugma asosiy', vf.pul ? 'Taklif yuboriş' : 'Beriş', vf.pul ? 'Отправить предложение' : 'Выдать'); sb.type = 'button'; sb.disabled = vpband;
