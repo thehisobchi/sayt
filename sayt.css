@@ -771,7 +771,7 @@ footer.ff.fk3 { padding: 56px 0 0; font-size: 15px; background: #2F3016; color: 
 .fk3 a:focus-visible { outline: 2px solid #F3EFD9; outline-offset: 3px; border-radius: 3px; }
 .fk3 li a.fk3-hammasi { opacity: 1; font-weight: 600; }
 .fk3-p { margin-top: 48px; padding: 20px 0 24px; border-top: 1px solid rgba(243,239,217,.12); display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13.5px; }
-.fk3-p > span { opacity: .74; }
+.fk3-p > span { opacity: .74; } .fk3-p .ornat { order: 1; margin: 0; } .fk3-p .fk3-w { order: 2; margin-left: auto; }   /* WEFB logotipi har doim öng çetda — «Ilovani örnatiş» çiqqanda ham (01.01.2027) */
 .fk3-p { flex-wrap: wrap; } .fk3-w { display: inline-flex; flex-direction: column; align-items: center; text-decoration: none; padding: 6px 0 6px 12px; opacity: .85; transition: opacity .15s; } .fk3-w:hover, .fk3-w:focus-visible { opacity: 1; } .fk3-w img { width: 87px; height: 22px; display: block; } .fk3-w::before { content: "from"; margin-bottom: 6px; font-size: 12px; line-height: 1; letter-spacing: .02em; color: #C9C5AE; } .bs-ega { scroll-margin-top: 16px; }
 footer.bosh-f.fk3 .hamkor-k { display: inline; }
 @media (max-width: 960px) { .fk3-g { grid-template-columns: 1fr 1fr; } .fk3-b { grid-column: 1 / -1; } }

@@ -1,11 +1,26 @@
 /* telefon yoki planşet — dastur sahifalarida «Telefonda oçiş» körsatiladi (2026-12-20) */
 (function () { try { if (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent))) document.documentElement.classList.add('tel'); } catch (e) {} })();
+/* Til va kun/tun rejimi hamma bölimda bir xil (Bratan, 01.01.2027): qonun.thehisobchi.uz — alohida manzil, localStorage u yerga ötmaydi.
+   Şuning uçun tanlov umumiy cookie'da (.thehisobchi.uz) turadi; localStorage — nusxasi. Cookie ustun. */
+window.thTanlov = (function () {
+  var UMUM = /(^|\.)thehisobchi\.uz$/.test(location.hostname), ASOSIY = !/^qonun\./.test(location.hostname);
+  function kuki(k) { var m = document.cookie.match(new RegExp('(?:^|; )' + k + '=([a-z]+)')); return m ? m[1] : null; }
+  function kukiYoz(k, v) { try { document.cookie = k + '=' + v + '; path=/; max-age=31536000; SameSite=Lax' + (UMUM ? '; domain=.thehisobchi.uz' : '') + (location.protocol === 'https:' ? '; Secure' : ''); } catch (e) {} }
+  function lok(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lokYoz(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  var R = { til: /^(yn|oz|ru|en)$/, 'th-tema': /^(kun|tun)$/ };
+  ['til', 'th-tema'].forEach(function (k) {
+    var c = kuki(k), l = lok(k); if (k === 'til' && l === 'uz') l = 'yn';
+    if (c && R[k].test(c)) { if (l !== c) lokYoz(k, c); } else if (ASOSIY && l && R[k].test(l)) kukiYoz(k, l);   // eski tanlov faqat asosiy saytdan köçiriladi
+  });
+  return { ol: function (k) { var c = kuki(k); return c && R[k].test(c) ? c : lok(k); }, yoz: function (k, v) { lokYoz(k, v); if (R[k].test(v)) kukiYoz(k, v); } };
+})();
 /* THE HISOBCHI sayti: til, bandlar holati va qidiruv */
 (function () {
   'use strict';
   var TG = 'https://t.me/TheHisobchiAloqaBot?start=sayt';
-  function ol() { try { var v = localStorage.getItem('til'); return v === 'uz' ? 'yn' : v; } catch (e) { return null; } }   // eski lotin tanlagan bölsa — lotin
-  function yoz(v) { try { localStorage.setItem('til', v); } catch (e) {} }
+  function ol() { try { var v = window.thTanlov.ol('til'); return v === 'uz' ? 'yn' : v; } catch (e) { return null; } }   // eski lotin tanlagan bölsa — lotin
+  function yoz(v) { window.thTanlov.yoz('til', v); }
   // Til sahifa manzilidan: / — lotin (asosiy), /oz/ — kirill, /ru/ — rus. Eski lotin (/lotin/) 2026-12-20 da olib taşlandi.
   var HT = document.documentElement, SAHIFA_TIL = HT.getAttribute('data-til') || 'yn', PAPKA = { yn: '', oz: 'oz', ru: 'ru', en: 'en' };
   if (SAHIFA_TIL === 'uz') SAHIFA_TIL = 'yn';
@@ -196,6 +211,7 @@
 (function () {
   if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
   var ichida = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  if (/^qonun\./.test(location.hostname)) return;   // ilova — asosiy sayt; qonun bölimidan alohida ilova örnatilmaydi
   if (ichida) return;   // ilova allaqachon o'rnatilgan va ichidan ochilgan — tugma kerak emas
   var ua = navigator.userAgent || '', ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var tugmalar = [].slice.call(document.querySelectorAll('.ornat')), taklif = null;
@@ -258,13 +274,16 @@
 /* Kunduzgi / tungi rejim (2026-12-11): tanlov shu brauzerda eslab qolinadi; tanlanmagan bo'lsa — qurilma sozlamasiga ergashadi */
 (function () {
   var H = document.documentElement;
-  function qoy(t, saqla) { H.setAttribute('data-tema', t); if (saqla) { try { localStorage.setItem('th-tema', t); } catch (e) {} } }
+  function qoy(t, saqla) { H.setAttribute('data-tema', t); if (saqla) window.thTanlov.yoz('th-tema', t); }
   [].forEach.call(document.querySelectorAll('.tema:not(.izla-b)'), function (b) {
     b.addEventListener('click', function () { qoy(H.getAttribute('data-tema') === 'tun' ? 'kun' : 'tun', true); });
   });
+  // boşqa bölimda yoki oynada almaştirilgan bölsa — bu sahifaga qaytganda ham öşa rejim
+  function moslash() { var s = window.thTanlov.ol('th-tema'); if ((s === 'kun' || s === 'tun') && s !== H.getAttribute('data-tema')) qoy(s, false); }
+  window.addEventListener('pageshow', moslash); document.addEventListener('visibilitychange', function () { if (!document.hidden) moslash(); });
   try {
     var mq = matchMedia('(prefers-color-scheme: dark)');
-    var ozgar = function (e) { var s = null; try { s = localStorage.getItem('th-tema'); } catch (x) {} if (s !== 'kun' && s !== 'tun') qoy(e.matches ? 'tun' : 'kun', false); };
+    var ozgar = function (e) { var s = window.thTanlov.ol('th-tema'); if (s !== 'kun' && s !== 'tun') qoy(e.matches ? 'tun' : 'kun', false); };
     if (mq.addEventListener) mq.addEventListener('change', ozgar); else if (mq.addListener) mq.addListener(ozgar);
   } catch (e) {}
 })();
