@@ -155,7 +155,7 @@
   window.thNikEn = {
     "Никнейм, совпадающий или схожий с названием, брендом другой организации или именем другого человека, может быть отозван.": "A username that matches or resembles another organization's name or brand or another person's name may be withdrawn.",
     "Отозвать никнейм": "Withdraw username",
-    "Если пользователь занял имя другой организации или человека: никнейм отзывается и сразу бронируется, пользователь получает новый никнейм автоматически и уведомление с причиной в Telegram. Действие записывается в журнал.": "If a user has taken the name of another organization or person: the username is withdrawn and reserved at once, the user automatically gets a new username and a Telegram notice with the reason. The action is logged.",
+    "Если пользователь занял имя другой организации или человека: никнейм отзывается и сразу бронируется, пользователь получает новый никнейм автоматически и уведомление с причиной в Telegram. Например, если кто-то занял никнейм @wefb — это бренд WEFB, вы его отзываете. Действие записывается в журнал.": "If a user has taken the name of another organization or person: the username is withdrawn and reserved at once, the user automatically gets a new username and a Telegram notice with the reason. For example, if someone has taken @wefb — that is the WEFB brand, so you withdraw it. The action is logged.",
     "Причина (увидит и пользователь)": "Reason (the user will see it too)",
     "Отозвать": "Withdraw",
     "{n} отозван и забронирован. Пользователь получил новый никнейм.": "{n} was withdrawn and reserved. The user got a new username.",
@@ -605,10 +605,10 @@
     t.appendChild(sb); f.appendChild(t); NKM.appendChild(f);
     // qaytarib oliş (02.01.2027): nom boşqa tashkilot yoki odamning brendi/ismi bölsa — foydalanuvçidan olinib, zaxiraga tuşadi
     var tq = el('div', 'qut'); tq.appendChild(nel('h2', '', 'Niknomni qaytarib oliş', 'Отозвать никнейм'));
-    tq.appendChild(nel('p', 'hy-izoh', 'Foydalanuvçi boşqa tashkilot yoki odamning nomini olib qöygan bölsa: nom undan olinadi va darhol zaxiraga tuşadi, unga avtomatik yangi niknom beriladi va Telegram orqali sababi bilan xabar boradi. Amal jurnalga yoziladi.', 'Если пользователь занял имя другой организации или человека: никнейм отзывается и сразу бронируется, пользователь получает новый никнейм автоматически и уведомление с причиной в Telegram. Действие записывается в журнал.'));
+    tq.appendChild(nel('p', 'hy-izoh', 'Foydalanuvçi boşqa tashkilot yoki odamning nomini olib qöygan bölsa: nom undan olinadi va darhol zaxiraga tuşadi, unga avtomatik yangi niknom beriladi va Telegram orqali sababi bilan xabar boradi. Masalan, kimdir \u2068@wefb\u2069 niknomini olgan bölsa — bu \u2068WEFB\u2069 brendi, uni qaytarib olasiz. Amal jurnalga yoziladi.', 'Если пользователь занял имя другой организации или человека: никнейм отзывается и сразу бронируется, пользователь получает новый никнейм автоматически и уведомление с причиной в Telegram. Например, если кто-то занял никнейм @wefb — это бренд WEFB, вы его отзываете. Действие записывается в журнал.'));
     var gt = el('div', 'hs-rg');
-    gt.appendChild(maydon('Niknom', 'Никнейм', '@itechnology', nt.nik, function (v) { nt.nik = v; }));
-    gt.appendChild(maydon('Sabab (foydalanuvçiga ham boradi)', 'Причина (увидит и пользователь)', 'ITECHNOLOGY OK brendi', nt.izoh, function (v) { nt.izoh = v; }));
+    gt.appendChild(maydon('Niknom', 'Никнейм', '@wefb', nt.nik, function (v) { nt.nik = v; }));
+    gt.appendChild(maydon('Sabab (foydalanuvçiga ham boradi)', 'Причина (увидит и пользователь)', 'WEFB brendi', nt.izoh, function (v) { nt.izoh = v; }));
     tq.appendChild(gt);
     var tt = el('div', 'hs-tug'), tb = nel('button', 'tugma', 'Qaytarib oliş', 'Отозвать'); tb.type = 'button'; tb.disabled = nkband;
     tb.addEventListener('click', function () { var n = nt.nik.trim().replace(/^@+/, ''); if (!n) return; if (!confirm(ru() ? 'Отозвать @' + n + ' у пользователя и забронировать?' : '@' + n + ' foydalanuvçidan qaytarib olinib, zaxiraga olinsinmi?')) return; nkYubor({ amal: 'tortib', niknom: n, izoh: nt.izoh.trim() }, ['{n} qaytarib olindi va zaxiraga tuşdi. Foydalanuvçiga yangi niknom berildi.', '{n} отозван и забронирован. Пользователь получил новый никнейм.']); });
