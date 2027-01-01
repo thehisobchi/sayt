@@ -11,7 +11,7 @@
   var CSS = '' +
     '.tho{position:absolute;right:-4px;top:calc(100% + 10px);z-index:1000;width:min(340px,calc(100vw - 24px));box-sizing:border-box;background:var(--tho-bg,#F7F6EE);color:var(--tho-m,#23241A);border-radius:26px;box-shadow:0 14px 40px rgba(31,32,12,.28),0 0 0 1px rgba(47,48,22,.06);padding:18px 16px 12px;display:flex;flex-direction:column;align-items:center;text-align:center;font:inherit;font-size:15px;line-height:1.4;cursor:default}' +
     '.tho *{box-sizing:border-box}' +
-    '.tho-e{font-size:14px;color:var(--tho-x,#5C5E48);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+    '.tho-e{font-size:14px;color:var(--tho-x,#5C5E48);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tho-n{margin-top:2px;font-size:13px;font-weight:600;color:var(--tho-a,#696A30);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
     '.tho-r{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;color:#fff;font-weight:600;overflow:hidden;flex:none;line-height:1}' +
     '.tho-r img{width:100%;height:100%;object-fit:cover;display:block}' +
     '.tho .tho-r.kat{margin-top:16px;box-shadow:0 0 0 3px var(--tho-bg,#F7F6EE),0 0 0 4px var(--tho-ch,#D6D9B3)}' +
@@ -38,7 +38,7 @@
     '.tho-f{margin-top:10px;font-size:12px;color:var(--tho-x,#5C5E48);display:flex;gap:6px;justify-content:center}' +
     '.tho-f a{color:inherit;text-decoration:none}.tho-f a:hover{text-decoration:underline}' +
     '.tho.tun{--tho-bg:#2A2C1F;--tho-m:#EDEEDF;--tho-x:#B9BBA3;--tho-k:#35372A;--tho-ch:#4A4C3A}' +
-    '.tho.tun .tho-c:hover{background:rgba(255,255,255,.06)}' +
+    '.tho.tun .tho-c:hover{background:rgba(255,255,255,.06)}.tho.tun .tho-n{color:#D3D59A}' +
     '.tho.tun .tho-dh.ogoh{color:#F0B44C}.tho.tun .tho-dh.tola{color:#FF8A80}';
   function uslub() { if (document.getElementById('tho-css')) return; var s = document.createElement('style'); s.id = 'tho-css'; s.textContent = CSS; (document.head || document.documentElement).appendChild(s); }
   // Inglizça (2026-12-21): til 'en' bölsa ruscha matn şu lug'at bilan inglizçaga
@@ -69,7 +69,8 @@
     var M = el('div', 'tho' + (o.tun != null ? (o.tun ? ' tun' : '') : (tunmi() ? ' tun' : ''))); M.setAttribute('role', 'dialog'); M.setAttribute('aria-label', til === 'en' ? 'WEFB ID' : til === 'ru' ? 'WEFB ID' : 'WEFB ID');
     if (o.dastur && o.dastur.rang) M.style.setProperty('--tho-a', o.dastur.rang);
     M.addEventListener('click', function (e) { e.stopPropagation(); });
-    if (p.email) { var e = el('div', 'tho-e'); e.textContent = p.email; e.setAttribute('data-asl', ''); e.setAttribute('translate', 'no'); M.appendChild(e); }   // poçta va ism yozuvga ögirilmaydi
+    if (p.email) { var e = el('div', 'tho-e'); e.textContent = p.email; e.setAttribute('data-asl', ''); e.setAttribute('translate', 'no'); M.appendChild(e); }
+    if (p.niknom) { var nk = el('div', 'tho-n'); nk.textContent = '@' + p.niknom; nk.setAttribute('data-asl', ''); nk.setAttribute('translate', 'no'); nk.title = p.raqam ? 'WEFB ID ' + p.raqam : ''; M.appendChild(nk); }   // niknom poçta ostida (2027-01-02)   // poçta va ism yozuvga ögirilmaydi
     var r = avatar(p, 72); r.classList.add('kat'); M.appendChild(r);
     var qs = p.qisqa || (p.ism || '').split(' ')[0];
     var sl = el('div', 'tho-s'); sl.appendChild(el('span', '', qs ? 'Salom, ' : 'Salom!', qs ? 'Здравствуйте, ' : 'Здравствуйте!', til)); if (qs) { var sn = document.createElement('span'); sn.textContent = qs + '!'; sn.setAttribute('data-asl', ''); sn.setAttribute('translate', 'no'); sl.appendChild(sn); } M.appendChild(sl);
