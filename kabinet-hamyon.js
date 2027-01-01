@@ -165,7 +165,7 @@
     w.appendChild(el('p', 'hy-izoh', 'Sizning raqamingiz: ' + D.raqam + '. Hamkasbingiz sizga pul ötkazmoqçi bölsa, şu raqamni ayting.', 'Ваш номер: ' + D.raqam + '. Если коллега хочет перевести вам деньги, сообщите этот номер.'));
     if (!D.telegram) { w.appendChild(el('p', 'xato', 'Ötkazma Telegram orqali tasdiqlanadi — avval kabinetingizga Telegram’ni ulang.', 'Перевод подтверждается в Telegram — сначала подключите Telegram к кабинету.')); q.appendChild(w); return; }
     var f = el('div', 'hy-otk-f');
-    var r = document.createElement('input'); r.type = 'text'; r.placeholder = 'TH-0000'; r.maxLength = 10; r.autocomplete = 'off'; r.value = otk.raqam; r.setAttribute('aria-label', til() === 'ru' ? 'Номер специалиста' : 'Hamkor raqami'); r.className = 'hy-otk-r';
+    var r = document.createElement('input'); r.type = 'text'; r.placeholder = '1234'; r.maxLength = 10; r.autocomplete = 'off'; r.value = otk.raqam; r.setAttribute('aria-label', til() === 'ru' ? 'Номер специалиста' : 'Hamkor raqami'); r.className = 'hy-otk-r';
     var n = el('span', 'hy-otk-nom'); if (otk.nom) n.textContent = '→ ' + otk.nom;
     var x = document.createElement('input'); x.type = 'text'; x.inputMode = 'numeric'; x.setAttribute('data-ph-uz', 'Summa, söm'); x.setAttribute('data-ph-ru', 'Сумма, сум'); x.placeholder = til() === 'ru' ? 'Сумма, сум' : 'Summa, söm'; x.setAttribute('aria-label', x.placeholder);
     var b = el('button', 'tg-a', 'Ötkaziş', 'Перевести'); b.type = 'button';

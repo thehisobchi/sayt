@@ -1,5 +1,5 @@
 /* THE HISOBCHI: sayt egasi paneli — xodimlar va ruxsatlar (faqat egasi), harakatlar jurnali (egasi yoki «jurnal» ruxsati), 2026-12-13.
-   Xodim — saytga o'z Telegram yoki Google hisobi bilan kirgan odam; egasi uni TH-raqami bo'yicha qo'shib, ruxsatlarini belgilaydi.
+   Xodim — saytga o'z Telegram yoki Google hisobi bilan kirgan odam; egasi uni WEFB ID raqami bo'yicha qo'shib, ruxsatlarini belgilaydi.
    Jurnal o'chirilmaydi. Matnlar ikki tilda (data-uz / data-ru), sayt.js yozuv va tilga o'giradi. sayt.js dan OLDIN ulanadi. */
 (function () {
   'use strict';
@@ -27,7 +27,7 @@
   function saqla(raqam, ruxsatlar, b, ok) {
     if (band) return; band = true; if (b) b.disabled = true;
     sor('/admin/xodim', { raqam: raqam, ruxsatlar: ruxsatlar }).then(function (j) { band = false;
-      xabar = j.ok ? ok(j) : ({ topilmadi: { x: 1, uz: 'Xato: bunday raqamli foydalanuvçi topilmadi. Avval u saytga kirib, kabinetidagi TH-raqamini sizga aytsin.', ru: 'Ошибка: пользователь с таким номером не найден. Пусть он сначала войдёт на сайт и сообщит вам TH-номер из кабинета.' }, 'ruxsat-tanlanmagan': { x: 1, uz: 'Xato: kamida bitta ruxsat belgilang.', ru: 'Ошибка: отметьте хотя бы одно право.' } }[j.xato] || { x: 1, uz: 'Xato: ' + (j.xato || j._kod), ru: 'Ошибка: ' + (j.xato || j._kod) });
+      xabar = j.ok ? ok(j) : ({ topilmadi: { x: 1, uz: 'Xato: bunday raqamli foydalanuvçi topilmadi. Avval u saytga kirib, kabinetidagi WEFB ID raqamini sizga aytsin.', ru: 'Ошибка: пользователь с таким номером не найден. Пусть он сначала войдёт на сайт и сообщит вам номер WEFB ID из кабинета.' }, 'ruxsat-tanlanmagan': { x: 1, uz: 'Xato: kamida bitta ruxsat belgilang.', ru: 'Ошибка: отметьте хотя бы одно право.' } }[j.xato] || { x: 1, uz: 'Xato: ' + (j.xato || j._kod), ru: 'Ошибка: ' + (j.xato || j._kod) });
       yukla(); }).catch(function () { band = false; xabar = { x: 1, uz: 'Tarmoq xatosi. Qayta urinib köring.', ru: 'Ошибка сети. Попробуйте ещё раз.' }; chiz(); });
   }
   function ruxsatKatak(w, tanlov) {
@@ -37,7 +37,7 @@
   }
   function xodimlar(q) {
     var w = el('div', 'qut bx'); w.id = 'xodimlar'; w.appendChild(el('h2', '', 'Xodimlar va ruxsatlar', 'Сотрудники и права'));
-    w.appendChild(el('p', 'kich-izoh', 'Xodim saytga öz Telegram yoki Google hisobi bilan kiradi va kabinetidagi TH-raqamini sizga aytadi. Pul kiritiş va bonus tarqatişni faqat işonçli odamga bering — xodim har safar pul bilan işlaganda sizga botda xabar keladi.', 'Сотрудник входит на сайт через свой Telegram или Google и сообщает вам TH-номер из кабинета. Право вносить деньги и начислять бонусы давайте только доверенным людям — о каждой денежной операции сотрудника вам придёт сообщение в боте.'));
+    w.appendChild(el('p', 'kich-izoh', 'Xodim saytga öz Telegram yoki Google hisobi bilan kiradi va kabinetidagi WEFB ID raqamini sizga aytadi. Pul kiritiş va bonus tarqatişni faqat işonçli odamga bering — xodim har safar pul bilan işlaganda sizga botda xabar keladi.', 'Сотрудник входит на сайт через свой Telegram или Google и сообщает вам номер WEFB ID из кабинета. Право вносить деньги и начислять бонусы давайте только доверенным людям — о каждой денежной операции сотрудника вам придёт сообщение в боте.'));
     if (xabar) w.appendChild(el('p', xabar.x ? 'xato' : 'bh-ok', xabar.uz, xabar.ru));
     (X.xodimlar || []).forEach(function (x) {
       var d = el('div', 'bx-q'), s = el('div', 'bx-s'); s.appendChild(el('b', '', x.nom)); s.appendChild(el('span', '', x.raqam + ' · ' + kunS(x.vaqt) + ' dan beri', x.raqam + ' · с ' + kunS(x.vaqt))); d.appendChild(s);
@@ -57,7 +57,7 @@
     });
     if (!(X.xodimlar || []).length) w.appendChild(el('p', 'kich-izoh', 'Hozirça xodim yöq.', 'Сотрудников пока нет.'));
     var y = el('div', 'bx-yangi'); y.appendChild(el('b', '', 'Yangi xodim qöşiş', 'Добавить сотрудника'));
-    var ri = document.createElement('input'); ri.type = 'text'; ri.maxLength = 10; ri.setAttribute('data-ph-uz', 'TH-raqami, masalan TH-0012'); ri.setAttribute('data-ph-ru', 'TH-номер, например TH-0012'); ri.placeholder = til() === 'ru' ? 'TH-номер, например TH-0012' : 'TH-raqami, masalan TH-0012'; ri.value = yangi.raqam; ri.addEventListener('input', function () { yangi.raqam = ri.value; });
+    var ri = document.createElement('input'); ri.type = 'text'; ri.maxLength = 10; ri.setAttribute('data-ph-uz', 'WEFB ID raqami, masalan 12'); ri.setAttribute('data-ph-ru', 'Номер WEFB ID, например 12'); ri.placeholder = til() === 'ru' ? 'Номер WEFB ID, например 12' : 'WEFB ID raqami, masalan 12'; ri.value = yangi.raqam; ri.addEventListener('input', function () { yangi.raqam = ri.value; });
     y.appendChild(ri); ruxsatKatak(y, yangi.r);
     var qb = el('button', 'tg-a', 'Xodim qöşiş', 'Добавить сотрудника'); qb.type = 'button';
     qb.addEventListener('click', function () { saqla(yangi.raqam, Object.keys(yangi.r), qb, function (j) { yangi = { raqam: '', r: {} }; return { uz: j.nom + ' xodim sifatida qöşildi.', ru: j.nom + ' добавлен как сотрудник.' }; }); });

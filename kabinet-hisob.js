@@ -41,7 +41,7 @@
   var H = el('div', 'hs'); H.hidden = true; K.parentNode.insertBefore(H, K);
   var BOSH = el('div', 'hs-bosh'); H.appendChild(BOSH);
   var NAV = el('nav', 'hs-nav'); NAV.setAttribute('aria-label', 'Kabinet'); H.appendChild(NAV);
-  var BOL = {}, TAB = [['asosiy', 'Asosiy', 'Главная'], ['shaxs', 'Şaxsiy ma’lumotlar', 'Личные данные'], ['xizmatlar', 'Xizmatlarim', 'Мои сервисы'], ['qurilmalar', 'Qurilmalar va xavfsizlik', 'Устройства и безопасность'], ['foydalanuvchilar', 'Foydalanuvçilar', 'Пользователи'], ['jamoa', 'Jamoa', 'Команда'], ['raqamlar', 'TH-raqamlar', 'TH-номера'], ['boshqaruv', 'Boşqaruv', 'Управление'], ['obuna', 'Hamyon va obuna', 'Кошелёк и подписки']];   // hamyon — oxirida: unga avatar ostidagi balansdan bir bosişda kiriladi (2026-12-18)
+  var BOL = {}, TAB = [['asosiy', 'Asosiy', 'Главная'], ['shaxs', 'Şaxsiy ma’lumotlar', 'Личные данные'], ['xizmatlar', 'Xizmatlarim', 'Мои сервисы'], ['qurilmalar', 'Qurilmalar va xavfsizlik', 'Устройства и безопасность'], ['foydalanuvchilar', 'Foydalanuvçilar', 'Пользователи'], ['jamoa', 'Jamoa', 'Команда'], ['raqamlar', 'WEFB ID raqamlari', 'Номера WEFB ID'], ['boshqaruv', 'Boşqaruv', 'Управление'], ['obuna', 'Hamyon va obuna', 'Кошелёк и подписки']];   // hamyon — oxirida: unga avatar ostidagi balansdan bir bosişda kiriladi (2026-12-18)
   var NB = {};
   TAB.forEach(function (t) {
     var b = el('a', 'hs-t', t[1], t[2]); b.href = '#' + t[0]; NB[t[0]] = b; NAV.appendChild(b);
@@ -145,7 +145,7 @@
   if (!window.thEnQosh) window.thEnQosh = function (o) {   // inglizça lug'atga qöşiş: en.js keyinroq (faqat inglizçada) yuklanadi — kelganda qöşiladi va sahifa qayta ögiriladi
     var q = window.thEnNavbat = window.thEnNavbat || []; q.push(o); if (window.thEnSoat) return; var n = 0;
     window.thEnSoat = setInterval(function () { if (++n > 200) { clearInterval(window.thEnSoat); window.thEnSoat = 0; return; } if (!window.TH_EN_LUG || !window.thEnHammasi) return;
-      clearInterval(window.thEnSoat); window.thEnSoat = 0; (window.thEnNavbat || []).forEach(function (x) { Object.assign(window.TH_EN_LUG, x); }); window.thEnNavbat = [];
+      clearInterval(window.thEnSoat); window.thEnSoat = 0; (window.thEnNavbat || []).forEach(function (x) { Object.keys(x).forEach(function (k) { window.TH_EN_LUG[k] = x[k]; if (k.trim() !== k) window.TH_EN_LUG[k.trim()] = x[k].trim(); }); }); window.thEnNavbat = [];
       try { if (document.documentElement.getAttribute('data-til') === 'en' || window.TH_EN_FAOL === true) window.thEnHammasi(); } catch (e) {} }, 300);
   };
   window.thNikEn = {
@@ -255,7 +255,7 @@
     t.appendChild(h);
     if (p.email) { var e = el('div', 'hs-em'); e.textContent = p.email; t.appendChild(e); }
     if (p.id) t.appendChild(nikQator(p));
-    if (p.id) { var rq = p.raqam || ('TH-' + String(p.id).padStart(4, '0')), rr = el('div', 'hs-em hs-raq'); rr.appendChild(el('span', '', 'TH-raqamingiz: ', 'Ваш TH-номер: ')); var rb = el('b'); rb.textContent = rq; rr.appendChild(rb); rr.title = ru() ? 'Этот номер нужен, чтобы вас добавили в команду' : 'Sizni jamoaga qöşişlari uçun şu raqam kerak böladi'; t.appendChild(rr); }
+    if (p.id) { var rq = p.raqam || String(p.id), rr = el('div', 'hs-em hs-raq'); rr.appendChild(el('span', '', 'WEFB ID raqamingiz: ', 'Номер вашего WEFB ID: ')); var rb = el('b'); rb.textContent = rq; rr.appendChild(rb); rr.title = ru() ? 'Этот номер нужен, чтобы вас добавили в команду' : 'Sizni jamoaga qöşişlari uçun şu raqam kerak böladi'; t.appendChild(rr); }
     var hb = el('a', 'hs-bal'); hb.href = '#obuna'; hb.hidden = true; t.appendChild(hb); balChiz(hb);
     BOSH.appendChild(t);
   }
@@ -398,7 +398,7 @@
     sor('/admin/xodim', { raqam: raqam, ruxsatlar: rl }).then(function (j) {
       jband = false;
       jxabar = j.ok ? { ok: 1, uz: ok[0].replace('{n}', ISM(j.nom || raqam)), ru: ok[1].replace('{n}', ISM(j.nom || raqam)) }
-        : j.xato === 'topilmadi' ? { uz: 'Bunday TH-raqamli foydalanuvçi topilmadi. Avval u saytga Google yoki Telegram orqali kirib, kabinetidagi TH-raqamini sizga aytsin.', ru: 'Пользователь с таким TH-номером не найден. Пусть сначала войдёт на сайт через Google или Telegram и сообщит вам свой TH-номер из кабинета.' }
+        : j.xato === 'topilmadi' ? { uz: 'Bunday WEFB ID raqamli foydalanuvçi topilmadi. Avval u saytga Google yoki Telegram orqali kirib, kabinetidagi WEFB ID raqamini sizga aytsin.', ru: 'Пользователь с таким номером WEFB ID не найден. Пусть сначала войдёт на сайт через Google или Telegram и сообщит вам номер своего WEFB ID из кабинета.' }
         : j.xato === 'ruxsat-tanlanmagan' ? { uz: 'Kamida bitta lavozim yoki ruxsat tanlang.', ru: 'Выберите хотя бы одну должность или право.' }
         : { uz: 'Saqlab bölmadi. Qayta urinib köring.', ru: 'Не удалось сохранить. Попробуйте ещё раз.' };
       if (j.ok) jyangi = { raqam: '', lav: {}, rx: {} };
@@ -408,7 +408,7 @@
   function jamoaChiz() {
     JM.textContent = '';
     JM.appendChild(el('h2', 'hs-h', 'Jamoa', 'Команда'));
-    JM.appendChild(el('p', 'hs-iz', 'Xodim saytga öz Google yoki Telegram hisobi bilan kiradi. Siz uni TH-raqami bilan qöşib, lavozim berasiz — u öz kabinetida faqat şu lavozimga tegişli bölimlarni köradi. Xodimning har bir amali jurnalga yoziladi.', 'Сотрудник входит на сайт через свой Google или Telegram. Вы добавляете его по TH-номеру и назначаете должность — в своём кабинете он видит только разделы этой должности. Каждое действие сотрудника записывается в журнал.'));
+    JM.appendChild(el('p', 'hs-iz', 'Xodim saytga öz Google yoki Telegram hisobi bilan kiradi. Siz uni WEFB ID raqami bilan qöşib, lavozim berasiz — u öz kabinetida faqat şu lavozimga tegişli bölimlarni köradi. Xodimning har bir amali jurnalga yoziladi.', 'Сотрудник входит на сайт через свой Google или Telegram. Вы добавляете его по номеру WEFB ID и назначаете должность — в своём кабинете он видит только разделы этой должности. Каждое действие сотрудника записывается в журнал.'));
     if (jxabar) JM.appendChild(el('div', 'hs-jx ' + (jxabar.ok ? 'ok' : 'x'), jxabar.uz, jxabar.ru));
     var q = el('div', 'qut'); q.appendChild(el('h2', '', 'Xodimlar', 'Сотрудники'));
     var l = (JD && JD.xodimlar) || [], g = el('div', 'hs-jm');
@@ -433,8 +433,8 @@
     q.appendChild(g); JM.appendChild(q);
     // qöşiş / özgartiriş
     var f = el('div', 'hs-jf'); f.appendChild(el('h3', '', jyangi.tahrir ? 'Xodim lavozimini özgartiriş' : 'Xodim qöşiş', jyangi.tahrir ? 'Изменить должность сотрудника' : 'Добавить сотрудника'));
-    var lb = el('label', 'hs-jl'), inp = document.createElement('input'); inp.type = 'text'; inp.placeholder = 'TH-0000'; inp.value = jyangi.raqam; inp.autocomplete = 'off'; inp.readOnly = !!jyangi.tahrir;
-    inp.addEventListener('input', function () { jyangi.raqam = inp.value; }); lb.appendChild(el('span', '', 'TH-raqami', 'TH-номер')); lb.appendChild(inp); f.appendChild(lb);
+    var lb = el('label', 'hs-jl'), inp = document.createElement('input'); inp.type = 'text'; inp.placeholder = '1234'; inp.value = jyangi.raqam; inp.autocomplete = 'off'; inp.readOnly = !!jyangi.tahrir;
+    inp.addEventListener('input', function () { jyangi.raqam = inp.value; }); lb.appendChild(el('span', '', 'WEFB ID raqami', 'номер WEFB ID')); lb.appendChild(inp); f.appendChild(lb);
     f.appendChild(el('b', '', 'Lavozim', 'Должность'));
     var rg = el('div', 'hs-rol');
     Object.keys(LAV).forEach(function (k) {
@@ -456,9 +456,9 @@
     f.appendChild(tq); JM.appendChild(f);
     var jl = el('p', 'hy-izoh'); var ja = el('a', '', 'Xodimlar harakatlari jurnali', 'Журнал действий сотрудников'); ja.href = '/boshqaruv.html#jurnal'; jl.appendChild(ja); JM.appendChild(jl);
   }
-  // ---- TH-raqamlar (faqat sayt egasi): band/böş raqamlar nazorati, istalgan kabinetga raqam beriş, zaxira
+  // ---- WEFB ID raqamlari (faqat sayt egasi): band/böş raqamlar nazorati, istalgan kabinetga raqam beriş, zaxira
   var RD = null, rx = null, rband = false, rf = { kim: '', yangi: '', eskiZ: true }, zf = { raqam: '', izoh: '' };
-  function rq(n) { return 'TH-' + String(n).padStart(4, '0'); }
+  function rq(n) { return String(n); }
   function raqamOl() { sor('/admin/raqamlar').then(function (j) { if (j._kod === 200) { RD = j; raqamChiz(); } }).catch(function () {}); }
   function rYubor(yol, tana, okM) {
     if (rband) return; rband = true; raqamChiz();
@@ -470,8 +470,8 @@
       }
       rx = j.ok ? (j.band && j.band.length ? { uz: 'Bron qilindi. Band bölgani uçun olinmadi: ' + j.band.join(', '), ru: 'Забронировано. Не взяты (уже заняты): ' + j.band.join(', ') } : { ok: 1, uz: okM[0].replace('{r}', j.raqam || '').replace('{e}', j.eski || ''), ru: okM[1].replace('{r}', j.raqam || '').replace('{e}', j.eski || '') })
         : j.xato === 'band' ? { uz: 'Bu raqam boşqa kabinetda turibdi. Avval önikini özgartiring yoki boşqa raqam tanlang.', ru: 'Этот номер уже у другого кабинета. Сначала смените его там или выберите другой.' }
-        : j.xato === 'topilmadi' ? { uz: 'Bunday kabinet topilmadi. TH-raqami yoki poçtasini tekşiring.', ru: 'Кабинет не найден. Проверьте TH-номер или почту.' }
-        : j.xato === 'raqam-notogri' ? { uz: 'Raqam notögri. Masalan: TH-0002, 2 yoki 100-110.', ru: 'Неверный номер. Например: TH-0002, 2 или 100-110.' }
+        : j.xato === 'topilmadi' ? { uz: 'Bunday kabinet topilmadi. WEFB ID raqami yoki poçtasini tekşiring.', ru: 'Кабинет не найден. Проверьте номер WEFB ID или почту.' }
+        : j.xato === 'raqam-notogri' ? { uz: 'Raqam notögri. Masalan: 2 yoki 100-110.', ru: 'Неверный номер. Например: 2 или 100-110.' }
         : { uz: 'Saqlab bölmadi. Qayta urinib köring.', ru: 'Не удалось сохранить. Попробуйте ещё раз.' };
       if (j.ok && yol === '/admin/raqam/ber') { rf = { kim: '', yangi: '', eskiZ: true }; if (window.thHisobYangila) window.thHisobYangila(); }
       if (j.ok && yol === '/admin/raqam/zaxira' && !tana.ochir) zf = { raqam: '', izoh: '' };
@@ -511,7 +511,7 @@
   var rHam = false;
   function raqamChiz() {
     RM.textContent = '';
-    RM.appendChild(el('h2', 'hs-h', 'TH-raqamlar', 'TH-номера'));
+    RM.appendChild(el('h2', 'hs-h', 'WEFB ID raqamlari', 'Номера WEFB ID'));
     RM.appendChild(el('p', 'hs-iz', 'Raqamni istalgan kabinetga berişingiz yoki oldindan bron qilişingiz mumkin. Raqam almaşsa, hisob, hamyon va tarix özgarmaydi.', 'Номер можно назначить любому кабинету или забронировать заранее. При смене номера аккаунт, кошелёк и история не меняются.'));
     if (rx) RM.appendChild(el('div', 'hs-jx ' + (rx.ok ? 'ok' : 'x'), rx.uz, rx.ru));
     if (!RD) { RM.appendChild(el('p', 'hs-bos', 'Yuklanmoqda…', 'Загрузка…')); return; }
@@ -522,11 +522,11 @@
     // raqam beriş
     var f = el('div', 'hs-jf hs-rf'); f.appendChild(el('h3', '', 'Kabinetga raqam beriş', 'Назначить номер кабинету'));
     var g2 = el('div', 'hs-rg');
-    var km = maydon('Kimga', 'Кому', 'TH-0006, ism@gmail.com', rf.kim, function (v) { rf.kim = v; }), ki = km.querySelector('input'), dl = document.createElement('datalist');
+    var km = maydon('Kimga', 'Кому', '6, ism@gmail.com', rf.kim, function (v) { rf.kim = v; }), ki = km.querySelector('input'), dl = document.createElement('datalist');
     ki.setAttribute('data-k', 'kim'); dl.id = 'th-kimlar'; ki.setAttribute('list', dl.id);
     RD.odamlar.forEach(function (x) { var o = document.createElement('option'); o.value = x.raqam + (x.nom ? ' · ' + x.nom : '') + (x.email ? ' · ' + x.email : ''); dl.appendChild(o); }); km.appendChild(dl);
     g2.appendChild(km);
-    var ym = maydon('Yangi raqam', 'Новый номер', 'TH-0777', rf.yangi, function (v) { rf.yangi = v; rf.zax = false; }); ym.querySelector('input').setAttribute('data-k', 'yangi'); g2.appendChild(ym);
+    var ym = maydon('Yangi raqam', 'Новый номер', '777', rf.yangi, function (v) { rf.yangi = v; rf.zax = false; }); ym.querySelector('input').setAttribute('data-k', 'yangi'); g2.appendChild(ym);
     f.appendChild(g2);
     var cl = el('label', 'hs-rck'), cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = rf.eskiZ; cb.addEventListener('change', function () { rf.eskiZ = cb.checked; });
     cl.appendChild(cb); cl.appendChild(el('span', '', 'Eski raqamini bronga oliş (tavsiya etiladi: adaşib boşqa odamga berilmaydi)', 'Забронировать старый номер (рекомендуется: его не выдадут другому по ошибке)')); f.appendChild(cl);
@@ -553,7 +553,7 @@
     // bron
     var z = el('div', 'qut'); z.appendChild(el('h2', '', 'Bron qilingan', 'Забронированные'));
     var g3 = el('div', 'hs-rg');
-    g3.appendChild(maydon('Boşqa raqam yoki oraliq', 'Другой номер или диапазон', 'TH-0345, 340-350', zf.raqam, function (v) { zf.raqam = v; }));
+    g3.appendChild(maydon('Boşqa raqam yoki oraliq', 'Другой номер или диапазон', '345, 340-350', zf.raqam, function (v) { zf.raqam = v; }));
     g3.appendChild(maydon('Izoh (kim uçun)', 'Заметка (для кого)', '', zf.izoh, function (v) { zf.izoh = v; }));
     z.appendChild(g3);
     var tz = el('div', 'hs-tug'), zb = el('button', 'tugma', 'Bron qiliş', 'Забронировать'); zb.type = 'button'; zb.disabled = rband;

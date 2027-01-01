@@ -147,7 +147,7 @@
     q.appendChild(el('p', 'kich-izoh', 'Belgisi faol: ' + faol + ' ta · Hamyonlardagi asosiy mablağ: ' + som(jami) + ' söm · Belgi narxi: ' + som(D.narx) + ' söm / 30 kun', 'Со знаком: ' + faol + ' · Основные средства на кошельках: ' + som(jami) + ' сум · Цена знака: ' + som(D.narx) + ' сум / 30 дней'));
     if (xabar) q.appendChild(el('p', xabar.x ? 'xato' : 'bh-ok', xabar.uz, xabar.ru));
     if (r('bonus')) bonusQator(q);
-    var iz = document.createElement('input'); iz.type = 'search'; iz.className = 'bh-izla'; iz.setAttribute('data-ph-uz', 'Qidiruv: nomi yoki TH-raqami'); iz.setAttribute('data-ph-ru', 'Поиск: название или TH-номер'); iz.placeholder = til() === 'ru' ? 'Поиск: название или TH-номер' : 'Qidiruv: nomi yoki TH-raqami'; iz.value = izla;
+    var iz = document.createElement('input'); iz.type = 'search'; iz.className = 'bh-izla'; iz.setAttribute('data-ph-uz', 'Qidiruv: nomi yoki WEFB ID raqami'); iz.setAttribute('data-ph-ru', 'Поиск: название или номер WEFB ID'); iz.placeholder = til() === 'ru' ? 'Поиск: название или номер WEFB ID' : 'Qidiruv: nomi yoki WEFB ID raqami'; iz.value = izla;
     iz.addEventListener('input', function () { izla = iz.value; var p = iz.selectionStart; chiz(); var y = J.querySelector('.bh-izla'); if (y) { y.focus(); y.setSelectionRange(p, p); } });
     var sb = el('div', 'bh-sar'); sb.appendChild(iz);
     var ko = D.hamkorlar.filter(function (h) { var s = izla.trim().toLowerCase(); return !s || h.nom.toLowerCase().indexOf(s) >= 0 || h.raqam.toLowerCase().indexOf(s.replace(/\s/g, '')) >= 0; });

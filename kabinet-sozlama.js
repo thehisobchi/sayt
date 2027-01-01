@@ -18,3 +18,24 @@ window.thSor = function (yol, o) {
   }
   return urin(0);
 };
+
+/* Inglizça lug'atga qöşimça (2027-01-02, «WEFB ID raqami»): en.js keyinroq yuklanadi — kelganda qöşiladi va sahifa qayta ögiriladi */
+if (!window.thEnQosh) window.thEnQosh = function (o) {
+  var q = window.thEnNavbat = window.thEnNavbat || []; q.push(o); if (window.thEnSoat) return; var n = 0;
+  window.thEnSoat = setInterval(function () { if (++n > 200) { clearInterval(window.thEnSoat); window.thEnSoat = 0; return; } if (!window.TH_EN_LUG || !window.thEnHammasi) return;
+    clearInterval(window.thEnSoat); window.thEnSoat = 0; (window.thEnNavbat || []).forEach(function (x) { Object.keys(x).forEach(function (k) { window.TH_EN_LUG[k] = x[k]; if (k.trim() !== k) window.TH_EN_LUG[k.trim()] = x[k].trim(); }); }); window.thEnNavbat = [];
+    try { if (document.documentElement.getAttribute('data-til') === 'en' || window.TH_EN_FAOL === true) window.thEnHammasi(); } catch (e) {} }, 300);
+};
+window.thEnQosh({
+ "Имя, почта или номер WEFB ID": "Name, email or WEFB ID number",
+ "Имя, почта, Telegram или номер WEFB ID": "Name, email, Telegram or WEFB ID number",
+ "номер WEFB ID": "WEFB ID number",
+ "Номер WEFB ID — видимый номер кабинета. Его можно назначить любому кабинету, а номера — зарезервировать. При смене номера аккаунт, кошелёк и история не меняются — меняется только номер. Старый номер автоматически уходит в резерв, чтобы его по ошибке не выдали другому.": "The WEFB ID number is the account's visible number. It can be assigned to any account, and numbers can be reserved. Changing the number does not change the account, wallet or history — only the number. The old number is reserved automatically so it is not given to someone else by mistake.",
+ "Номера WEFB ID": "WEFB ID numbers",
+ "Номер вашего WEFB ID: ": "Your WEFB ID number: ",
+ "Кабинет (текущий номер WEFB ID или почта)": "Account (current WEFB ID number or email)",
+ "Кабинет не найден. Проверьте номер WEFB ID или почту.": "Account not found. Check the WEFB ID number or email.",
+ "Неверный номер. Например: 2 или 100-110.": "Invalid number. For example: 2 or 100-110.",
+ "Пользователь с таким номером WEFB ID не найден. Пусть сначала войдёт на сайт через Google или Telegram и сообщит вам номер своего WEFB ID из кабинета.": "No user with this WEFB ID number was found. Ask them to sign in to the site with Google or Telegram first and tell you the WEFB ID number from their account.",
+ "Сотрудник входит на сайт через свой Google или Telegram. Вы добавляете его по номеру WEFB ID и назначаете должность — в своём кабинете он видит только разделы этой должности. Каждое действие сотрудника записывается в журнал.": "A staff member signs in to the site with their own Google or Telegram. You add them by WEFB ID number and assign a position — in their account they see only that position's sections. Every action of the staff member is logged."
+});

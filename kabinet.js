@@ -5,7 +5,7 @@
   if (!window.thEnQosh) window.thEnQosh = function (o) {   // inglizça lug'atga qöşiş: en.js keyinroq (faqat inglizçada) yuklanadi — kelganda qöşiladi va sahifa qayta ögiriladi
     var q = window.thEnNavbat = window.thEnNavbat || []; q.push(o); if (window.thEnSoat) return; var n = 0;
     window.thEnSoat = setInterval(function () { if (++n > 200) { clearInterval(window.thEnSoat); window.thEnSoat = 0; return; } if (!window.TH_EN_LUG || !window.thEnHammasi) return;
-      clearInterval(window.thEnSoat); window.thEnSoat = 0; (window.thEnNavbat || []).forEach(function (x) { Object.assign(window.TH_EN_LUG, x); }); window.thEnNavbat = [];
+      clearInterval(window.thEnSoat); window.thEnSoat = 0; (window.thEnNavbat || []).forEach(function (x) { Object.keys(x).forEach(function (k) { window.TH_EN_LUG[k] = x[k]; if (k.trim() !== k) window.TH_EN_LUG[k.trim()] = x[k].trim(); }); }); window.thEnNavbat = [];
       try { if (document.documentElement.getAttribute('data-til') === 'en' || window.TH_EN_FAOL === true) window.thEnHammasi(); } catch (e) {} }, 300);
   };
   window.thEnQosh({ 'Вход через WEFB ID': 'Sign in with WEFB ID', 'Один WEFB ID — для всех сервисов и программ WEFB и THE HISOBCHI.': 'One WEFB ID for all WEFB and THE HISOBCHI services and programs.',
