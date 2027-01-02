@@ -167,3 +167,10 @@
   setInterval(function () { if (!D && belgi()) yukla(); }, 3000);
   yukla();
 })();
+// Havola böyiça bölimga tuşiş (02.01.2027): kabinetdagi «Hamyonlar» / «Jurnal» bosilganda — bölim ma'lumot kelganidan keyin çiziladi,
+// şuning uçun brauzer özi aylantirolmaydi; bölim paydo bölişi bilan unga olib boriladi (boşqaruvning barça bölimlari uçun).
+(function () {
+  var h = decodeURIComponent(location.hash.slice(1)); if (!/^[a-z0-9-]+$/.test(h)) return;
+  var n = 0, t = setInterval(function () { var e = document.getElementById(h); if (e && e.offsetHeight > 0) { clearInterval(t); e.scrollIntoView({ block: 'start' }); } else if (++n > 60) clearInterval(t); }, 150);
+  ['wheel', 'touchstart', 'keydown'].forEach(function (ev) { addEventListener(ev, function () { clearInterval(t); }, { once: true, passive: true }); });   // odam özi aylantirsa — xalaqit bermaydi
+})();
