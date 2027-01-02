@@ -544,6 +544,14 @@ _ts = _iu.spec_from_file_location('tor_ekran', os.path.join(os.path.dirname(os.p
 _tr, _tn = _te.tekshir()
 if _tr is None: OGOH.append('tor ekran nazorati: brauzer topilmadi yoki javob bermadi, tekshirilmadi')
 for _u, _w, _s in (_tr or [])[:20]: x('%s: %s px li telefonda sahifa yonga siljiydi (eni %s px)' % (_u, _w, _s))
+# WEFB ID (02.01.2027, Bratan): kirgan odam hamma joyda dumaloq avatarni köradi, sichqonça olib borilsa — qisqa yozuv (WEFB ID, ism, poçta);
+# kabinet sarlavhasida WEFB logosi; «wefb.uz ga qaytiş» kirgan odamni wefb.uz ga ham tanitadi. Bittasi tuşib qolsa — yangilaniş töxtaydi.
+try:
+    _sj = o('sayt.js'); _kj = o('kabinet.js'); _kh = o('kabinet.html')
+    if 'B.title = ' not in _sj or "'WEFB ID'" not in _sj: x('sayt.js: avatar ustida sichqonça yozuvi (WEFB ID, ism, poçta) yöq')
+    if '/hisob/sayt/kod' not in _kj: x('kabinet.js: «wefb.uz ga qaytiş» kirgan odamni wefb.uz ga tanitmaydi')
+    if '<s role="img" aria-label="WEFB"></s>ID' not in _kh: x('kabinet.html: sarlavhada WEFB logosi yöq')
+except Exception as _e: x('WEFB ID nazorati işlamadi: ' + str(_e))
 for s in XATO: print('XATO:', s)
 print('Kartalar: %d, ochiq: %d, tarjima juftlari: %d' % (len(nom), len(hol), len(uz)))
 sys.exit(1 if XATO else 0)
