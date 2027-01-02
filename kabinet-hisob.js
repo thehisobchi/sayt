@@ -290,6 +290,13 @@
     "Это предложение больше не действует.": "This offer is no longer valid."
   });
   window.thEnQosh(window.thNikEn);
+  window.thEnQosh({   // faol seanslar (02.01.2027)
+    'Активные сеансы': 'Active sessions', 'Все браузеры, программы и сайты, в которых выполнен вход в ваш WEFB ID. Незнакомое устройство сразу завершите — с него больше не войти. О каждом новом входе приходит сообщение в Telegram.': 'All browsers, programs and sites signed in to your WEFB ID. End any device you don’t recognize right away — it won’t be able to sign in again. Every new sign-in is reported to you in Telegram.',
+    'Это устройство': 'This device', 'Другие сеансы': 'Other sessions', 'Активен сейчас': 'Active now', 'Прежний вход': 'Earlier sign-in', 'Завершить': 'End', 'Завершить все другие сеансы': 'End all other sessions',
+    'На других устройствах входа нет.': 'No sign-ins on other devices.', 'Автоматическое завершение сеансов': 'End sessions automatically',
+    'Если устройство, программа или сайт не используются столько времени, сеанс завершится сам:': 'If a device, program or site isn’t used for this long, its session ends automatically:',
+    '1 неделя': '1 week', '1 месяц': '1 month', '3 месяца': '3 months', '6 месяцев': '6 months'
+  });
   function nel(tag, cls, uz, r) { var e = el(tag, cls, uz, r); var en = r != null && window.thNikEn && window.thNikEn[r]; if (en) e.setAttribute('data-en', en); if (en && document.documentElement.getAttribute('data-til') === 'en') e.textContent = en; return e; }
   function nikTozala(s) { return String(s || '').trim().replace(/^@+/, '').toLowerCase(); }
   function nikTekshir() {
@@ -486,21 +493,63 @@
       xizChiz(); tezChiz(); tarifChiz(); if (k === 'katalog' && window.thKabChiz) window.thKabChiz();
     }).catch(function () { band = false; xizChiz(); });
   }
+  // ---- Faol seanslar (02.01.2027, Bratan: Google va Telegram'dagidek): «Shu qurilma», boşqa barça brauzer, dastur va saytlar — bittalab yopiladi,
+  // «Boşqa barça seanslarni yopiş», işlatilmagan seanslarni avtomatik yopiş muddati. Vaqt — kk.oo.yyyy ss:dd.
+  function snVaqt(t) { if (!t) return ''; var d = new Date(t * 1000); return sana(t) + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+  function davlatN(k) { if (!k) return ''; try { return new Intl.DisplayNames([ru() ? (document.documentElement.getAttribute('data-til') === 'en' ? 'en' : 'ru') : 'uz'], { type: 'region' }).of(k) || k; } catch (e) { return k; } }
+  var SV = { kom: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',
+    tel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/></svg>',
+    dastur: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>',
+    sayt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.8 3.9 5.8 3.9 9s-1.3 6.2-3.9 9M12 3C9.4 5.8 8.1 8.8 8.1 12s1.3 6.2 3.9 9"/></svg>' };
+  function seansQator(o) {   // o: { ik, nom, izoh:[uz, ru], teg:[uz, ru], joriy, yop }
+    var r = el('div', 'hs-jr hs-sn' + (o.joriy ? ' hs-sn-j' : '')), ik = el('span', 'hs-sn-i'); ik.innerHTML = SV[o.ik] || SV.kom; r.appendChild(ik);
+    var m = el('div', 'hs-xm'), b = document.createElement('b'); b.setAttribute('data-asl', ''); b.textContent = o.nom; m.appendChild(b);
+    if (o.teg) m.appendChild(el('span', 'hs-sn-t', o.teg[0], o.teg[1]));
+    var iz = el('span', 'hs-ri', o.izoh[0], o.izoh[1]), en = o.izoh[1].replace(/(^| · )вход /, '$1signed in ').replace(' · активность ', ' · last active '); iz.setAttribute('data-asl', ''); iz.setAttribute('data-en', en); if (document.documentElement.getAttribute('data-til') === 'en') iz.textContent = en; m.appendChild(iz); r.appendChild(m);
+    if (o.yop) { var u = el('button', 'kich', 'Çiqariş', 'Завершить'); u.type = 'button'; u.disabled = band; u.addEventListener('click', o.yop); r.appendChild(u); }
+    return r;
+  }
+  function seansYop(yol, tana) { band = true; qurChiz(); sor(yol, tana).then(function () { band = false; qurOl(); }).catch(function () { band = false; qurChiz(); }); }
   function qurChiz() {
     QR.textContent = '';
-    var q1 = el('div', 'qut'); q1.appendChild(el('h2', '', 'Ulangan dasturlar', 'Подключённые программы'));
-    q1.appendChild(el('p', 'hy-izoh', 'Kompyuter va telefondagi dasturlar, hisobingizga kirganlari, şu yerda körinadi. Dasturga faqat ismingiz, poçtangiz, rasmingiz va «Şaxsiy ma’lumotlar» bölimidagi rekvizitlaringiz beriladi — mijozlaringiz va hujjatlaringiz qurilmaning özida qoladi.', 'Программы на компьютере и телефоне, вошедшие в ваш аккаунт. Программе передаются только имя, почта и фото — ваши клиенты и документы остаются на устройстве.'));
-    var l = (qur && qur.qurilmalar) || [];
-    if (!l.length) q1.appendChild(el('p', 'hs-bos', 'Hozirça heç qaysi dastur kirmagan.', 'Пока ни одна программа не вошла.'));
-    l.forEach(function (q) {
-      var r = el('div', 'hs-q1'); var n = el('div', 'hs-q1n'), b = document.createElement('b'); b.textContent = qurNom(q.nom || q.dastur_nom); n.appendChild(b);
-      n.appendChild(el('span', '', q.dastur_nom + ' · kirgan ' + sana(q.ulandi) + (q.oxirgi ? ' · oxirgi faollik ' + sana(q.oxirgi) : ''), q.dastur_nom + ' · вход ' + sana(q.ulandi) + (q.oxirgi ? ' · активность ' + sana(q.oxirgi) : '')));
-      r.appendChild(n);
-      var u = el('button', 'kich', 'Çiqariş', 'Выйти'); u.type = 'button'; u.disabled = band;
-      u.addEventListener('click', function () { band = true; qurChiz(); sor('/hisob/qurilma/ochir', { id: q.id }).then(function () { band = false; qurOl(); }).catch(function () { band = false; qurChiz(); }); });
-      r.appendChild(u); q1.appendChild(r);
-    });
+    var ss = (qur && qur.seanslar) || [], ql = (qur && qur.qurilmalar) || [], jr = ss.filter(function (x) { return x.joriy; })[0];
+    var q1 = el('div', 'qut'); q1.appendChild(el('h2', '', 'Faol seanslar', 'Активные сеансы'));
+    q1.appendChild(el('p', 'hy-izoh', 'WEFB ID hisobingizga kirgan barça brauzer, dastur va saytlar. Tanimagan qurilmani darhol yoping — u yerdan hisobingizga qayta kirib bölmaydi. Yangi kiriş bölsa, Telegram’ga xabar keladi.', 'Все браузеры, программы и сайты, в которых выполнен вход в ваш WEFB ID. Незнакомое устройство сразу завершите — с него больше не войти. О каждом новом входе приходит сообщение в Telegram.'));
+    function joyM(x) { var j = [x.manzil, [x.shahar, davlatN(x.davlat)].filter(Boolean).join(', ')].filter(Boolean).join(' · '); return j; }
+    function webIk(x) { return /Android|iPhone|iPad/.test(x.nom || '') ? 'tel' : 'kom'; }
+    if (jr) {
+      q1.appendChild(el('h3', 'hs-sn-h', 'Shu qurilma', 'Это устройство'));
+      var jm = joyM(jr); q1.appendChild(seansQator({ ik: webIk(jr), nom: jr.nom || 'Brauzer', joriy: true, teg: ['Hozir faol', 'Активен сейчас'], izoh: [(jm ? jm + ' · ' : '') + 'kirgan ' + snVaqt(jr.yaratildi), (jm ? jm + ' · ' : '') + 'вход ' + snVaqt(jr.yaratildi)] }));
+    }
+    var bosh = [];
+    ss.forEach(function (x) { if (x.joriy) return; var jm = joyM(x);
+      bosh.push({ t: x.oxirgi || x.yaratildi, q: seansQator({ ik: webIk(x), nom: x.nom || 'Brauzer', teg: x.eski ? ['Avvalgi kiriş', 'Прежний вход'] : null,
+        izoh: [(jm ? jm + ' · ' : '') + 'kirgan ' + snVaqt(x.yaratildi) + (x.oxirgi ? ' · oxirgi faollik ' + snVaqt(x.oxirgi) : ''), (jm ? jm + ' · ' : '') + 'вход ' + snVaqt(x.yaratildi) + (x.oxirgi ? ' · активность ' + snVaqt(x.oxirgi) : '')],
+        yop: function () { if (confirm(ru() ? 'Завершить сеанс «' + (x.nom || '') + '»?' : '«' + (x.nom || '') + '» seansi yopilsinmi?')) seansYop('/hisob/seans/yop', { id: x.id }); } }) }); });
+    ql.forEach(function (q) { var sayt = /^sayt:/.test(q.dastur || '');
+      bosh.push({ t: q.oxirgi || q.ulandi, q: seansQator({ ik: sayt ? 'sayt' : 'dastur', nom: sayt ? q.dastur_nom : qurNom(q.nom || q.dastur_nom), teg: sayt ? null : [q.dastur_nom, q.dastur_nom],
+        izoh: [(sayt ? (q.nom || '') + ' · ' : '') + 'kirgan ' + snVaqt(q.ulandi) + (q.oxirgi ? ' · oxirgi faollik ' + snVaqt(q.oxirgi) : ''), (sayt ? (q.nom || '') + ' · ' : '') + 'вход ' + snVaqt(q.ulandi) + (q.oxirgi ? ' · активность ' + snVaqt(q.oxirgi) : '')],
+        yop: function () { seansYop('/hisob/qurilma/ochir', { id: q.id }); } }) }); });
+    bosh.sort(function (a, b) { return (b.t || 0) - (a.t || 0); });
+    q1.appendChild(el('h3', 'hs-sn-h', 'Boşqa seanslar', 'Другие сеансы'));
+    if (!bosh.length) q1.appendChild(el('p', 'hs-bos', 'Boşqa qurilmalarda kiriş yöq.', 'На других устройствах входа нет.'));
+    else {
+      var bt = el('div', 'hs-tug'), bb = el('button', 'kich xavf', 'Boşqa barça seanslarni yopiş', 'Завершить все другие сеансы'); bb.type = 'button'; bb.disabled = band;
+      bb.addEventListener('click', function () { if (confirm(ru() ? 'Завершить все сеансы, кроме этого устройства? Программы и сайты тоже выйдут из аккаунта.' : 'Shu qurilmadan boşqa barça seanslar yopilsinmi? Dasturlar va saytlar ham hisobdan çiqadi.')) seansYop('/hisob/seans/boshqalar', {}); });
+      bt.appendChild(bb); q1.appendChild(bt);
+      var l = el('div', 'hs-jm'); bosh.forEach(function (x) { l.appendChild(x.q); }); q1.appendChild(ixcham(l, 'sn'));
+    }
     QR.appendChild(q1);
+    // avtomatik yopiş muddati
+    var qm = el('div', 'qut'); qm.appendChild(el('h2', '', 'Seanslarni avtomatik yopiş', 'Автоматическое завершение сеансов'));
+    qm.appendChild(el('p', 'hy-izoh', 'Qurilma, dastur yoki sayt şuncha vaqt işlatilmasa, seans özi yopiladi:', 'Если устройство, программа или сайт не используются столько времени, сеанс завершится сам:'));
+    var mt = el('div', 'hy-ob-oy'), MD = { 7: ['1 hafta', '1 неделя'], 30: ['1 oy', '1 месяц'], 90: ['3 oy', '3 месяца'], 180: ['6 oy', '6 месяцев'] };
+    ((qur && qur.muddatlar) || [7, 30, 90, 180]).forEach(function (k) {
+      var c = el('button', 'hy-ob-ch' + ((qur && qur.muddat) === k ? ' tanl' : ''), MD[k][0], MD[k][1]); c.type = 'button'; c.setAttribute('aria-pressed', String((qur && qur.muddat) === k)); c.disabled = band;
+      c.addEventListener('click', function () { if (qur && qur.muddat === k) return; band = true; sor('/hisob/seans/muddat', { kun: k }).then(function (j) { band = false; if (j && j.ok) qur.muddat = j.muddat; qurChiz(); }).catch(function () { band = false; qurChiz(); }); });
+      mt.appendChild(c);
+    });
+    qm.appendChild(mt); QR.appendChild(qm);
     var q2 = el('div', 'qut'); q2.appendChild(el('h2', '', 'Çiqiş', 'Выход'));
     var t = el('div', 'hs-ch');
     var c1 = el('button', 'kich', 'Şu brauzerdan çiqiş', 'Выйти в этом браузере'); c1.type = 'button'; c1.addEventListener('click', chiqish); t.appendChild(c1);
