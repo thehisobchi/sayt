@@ -122,7 +122,7 @@
     }
     if (p.vip || (men && men.vip)) {
       var v = el('div', 'hs-vipk'), h3 = el('h3'); h3.appendChild(vipBelgi()); h3.appendChild(men && men.bosh ? nel('span', '', 'Bosh kabinet', 'Главный кабинет') : el('span', '', 'Sayt egasi', 'Владелец сайта')); v.appendChild(h3);
-      v.appendChild(el('p', 'hy-izoh', 'Hisobingizda barça imkoniyatlar oçiq, obuna talab qilinmaydi. Tasdiq belgisi saytda, kabinetda va barça THE HISOBCHI dasturlarida doim körinadi.', 'В вашем аккаунте открыты все возможности, подписка не требуется. Знак подтверждения всегда видна на сайте, в кабинете и во всех программах THE HISOBCHI.'));
+      v.appendChild(el('p', 'hy-izoh', 'Hisobingizda barça imkoniyatlar oçiq, obuna talab qilinmaydi. Tasdiq belgisi barça sayt, kabinet va dasturlarda doim körinadi.', 'В вашем аккаунте открыты все возможности, подписка не требуется. Знак подтверждения всегда виден на всех сайтах, в кабинете и программах.'));
       var ul = el('ul'); [['Barça xizmat va dasturlar — çeklanmagan', 'Все сервисы и программы — без ограничений'], ['Tasdiq belgisi — doimiy', 'Знак подтверждения — постоянно'], ['Jamoa: xodim qöşiş va ruxsat beriş', 'Команда: добавление сотрудников и права'], ['Boşqaruv: mutaxassislar, murojaatlar, hamyonlar, jurnal', 'Управление: специалисты, обращения, кошельки, журнал']].forEach(function (a) { ul.appendChild(el('li', '', a[0], a[1])); });
       v.appendChild(ul); TRF.appendChild(v);
       var hq = el('div', 'qut'); hq.appendChild(el('h2', '', 'Hamyonlar', 'Кошельки'));
@@ -222,6 +222,18 @@
     'Старый никнейм 30 дней остаётся за вами — только вы можете вернуть его.': 'Your old username stays reserved for you for 30 days — only you can take it back.',
     'Никнейм сохранён. Старый никнейм 30 дней остаётся за вами — только вы можете вернуть его.': 'Username saved. Your old username stays reserved for you for 30 days — only you can take it back.'
   };
+  // WEFB ID umumiy matnlar (02.01.2027)
+  Object.assign(window.thNikEn, {
+    "В вашем аккаунте открыты все возможности, подписка не требуется. Знак подтверждения всегда виден на всех сайтах, в кабинете и программах.": "All features are open in your account, no subscription needed. The confirmation badge always shows on every site, in the account and in every program.",
+    "Введите один раз — все программы, подключённые к WEFB ID (договоры, акты и другое), возьмут их сами. Измените в одном месте — обновится везде.": "Enter once — every program connected to WEFB ID (contracts, acts and more) takes it automatically. Change it in one place and it updates everywhere.",
+    "Эти данные вы вводите сами. Они не отправляются на сервер — хранятся на этом устройстве и в вашем Google Диске, на другие устройства приходят сами.": "You enter this data yourself. It is not sent to the server — it is kept on this device and in your Google Drive, and reaches your other devices automatically.",
+    "Ваш интернет-провайдер временно обрывает соединение с сервером WEFB ID. Не закрывайте страницу — она сама повторит попытку через несколько секунд.": "Your internet provider is temporarily cutting the connection to the WEFB ID server. Keep the page open — it will retry by itself in a few seconds.",
+    "Программы на компьютере и телефоне, вошедшие в ваш аккаунт. Программе передаются только имя, почта и фото — ваши клиенты и документы остаются на устройстве.": "Programs on your computer and phone that are signed in to your account. A program receives only your name, email and photo — your clients and documents stay on the device.",
+    "Программы на компьютере и телефоне": "Programs on your computer and phone",
+    "Сохранено. Программы получат при следующем открытии.": "Saved. Programs will pick it up next time they open.",
+    "Подтверждено WEFB ID": "Confirmed by WEFB ID",
+    "Эти данные вы вводите сами. Они не отправляются на сервер — хранятся только на этом устройстве и, по желанию, в вашем Google Диске. На другом устройстве нажмите «Загрузить с Диска».": "You enter this data yourself. It is not sent to the server — it is kept only on this device and, if you like, in your Google Drive. On another device press «Get from Drive»."
+  });
   // VIP va tasdiq belgisi (02.01.2027)
   Object.assign(window.thNikEn, {
     "VIP и знак": "VIP and badge",
@@ -368,7 +380,7 @@
     var av = rasm(p, 72); if (p.google && !p.rasm) av.title = ru() ? 'Фото из Google появится после следующего входа через Google' : 'Google’dagi rasmingiz keyingi kirişda özi qöyiladi'; BOSH.appendChild(av);
     var t = el('div', 'hs-bt');
     var h = el('h1'), n = document.createElement('span'); h.appendChild(el('span', '', 'Xush kelibsiz, ', 'Добро пожаловать, ')); n.textContent = (p.qisqa || (p.ism || '').split(' ')[0] || '') + '!'; h.appendChild(n);   // ism yozuvga ögirilmaydi
-    if (p.galochka) { var gs = document.createElement('span'); gs.innerHTML = GAL; gs.title = ru() ? 'Подтверждено THE HISOBCHI' : 'THE HISOBCHI tomonidan tasdiqlangan'; h.appendChild(gs.firstChild); }
+    if (p.galochka) { var gs = document.createElement('span'); gs.innerHTML = GAL; gs.title = ru() ? 'Подтверждено WEFB ID' : 'WEFB ID tomonidan tasdiqlangan'; h.appendChild(gs.firstChild); }
     if (p.vip) h.appendChild(vipBelgi());
     t.appendChild(h);
     if (p.email) { var e = el('div', 'hs-em'); e.textContent = p.email; t.appendChild(e); }
@@ -477,7 +489,7 @@
   function qurChiz() {
     QR.textContent = '';
     var q1 = el('div', 'qut'); q1.appendChild(el('h2', '', 'Ulangan dasturlar', 'Подключённые программы'));
-    q1.appendChild(el('p', 'hy-izoh', 'Kompyuter va telefondagi THE HISOBCHI dasturlari hisobingizga şu yerda körinadi. Dasturga faqat ismingiz, poçtangiz, rasmingiz va «Şaxsiy ma’lumotlar» bölimidagi rekvizitlaringiz beriladi — mijozlaringiz va hujjatlaringiz qurilmaning özida qoladi.', 'Программы THE HISOBCHI на компьютере и телефоне, вошедшие в ваш аккаунт. Программе передаются только имя, почта и фото — ваши клиенты и документы остаются на устройстве.'));
+    q1.appendChild(el('p', 'hy-izoh', 'Kompyuter va telefondagi dasturlar, hisobingizga kirganlari, şu yerda körinadi. Dasturga faqat ismingiz, poçtangiz, rasmingiz va «Şaxsiy ma’lumotlar» bölimidagi rekvizitlaringiz beriladi — mijozlaringiz va hujjatlaringiz qurilmaning özida qoladi.', 'Программы на компьютере и телефоне, вошедшие в ваш аккаунт. Программе передаются только имя, почта и фото — ваши клиенты и документы остаются на устройстве.'));
     var l = (qur && qur.qurilmalar) || [];
     if (!l.length) q1.appendChild(el('p', 'hs-bos', 'Hozirça heç qaysi dastur kirmagan.', 'Пока ни одна программа не вошла.'));
     l.forEach(function (q) {
@@ -950,7 +962,7 @@
     g.appendChild(holKarta('telegram', ['Telegram', 'Telegram'], prof.telegram ? ['Ulangan', 'Подключён'] : ['Ulanmagan', 'Не подключён'],
       prof.telegram ? [prof.telegram === 'ulangan' ? 'Hujjat va eslatmalar şu yerga keladi' : prof.telegram, prof.telegram === 'ulangan' ? 'Документы и напоминания приходят сюда' : prof.telegram] : ['Ulasangiz, hujjatlar va eslatmalar Telegram’ga keladi', 'Подключите — документы и напоминания будут приходить в Telegram'], '#asosiy-usul', !prof.telegram));
     var ql = (qur && qur.qurilmalar) || [];
-    g.appendChild(holKarta('qurilma', ['Qurilmalar', 'Устройства'], [ql.length + ' ta ulangan', 'Подключено: ' + ql.length], ['Kompyuter va telefondagi THE HISOBCHI dasturlari', 'Программы THE HISOBCHI на компьютере и телефоне'], '#qurilmalar', false));
+    g.appendChild(holKarta('qurilma', ['Qurilmalar', 'Устройства'], [ql.length + ' ta ulangan', 'Подключено: ' + ql.length], ['Kompyuter va telefondagi dasturlar', 'Программы на компьютере и телефоне'], '#qurilmalar', false));
     if (!egaVip() && BAL) g.appendChild(holKarta('hamyon', ['Hamyon', 'Кошелёк'], [somF(BAL.asosiy) + ' söm', somF(BAL.asosiy) + ' сум'], BAL.bonus ? ['+ ' + somF(BAL.bonus) + ' bonus', '+ ' + somF(BAL.bonus) + ' бонус'] : ['Töldiriş va obunalar', 'Пополнение и подписки'], '#obuna', false));
     HOL.appendChild(g);
   }
@@ -1047,7 +1059,7 @@
   function shaxsChiz() {
     SX.textContent = ''; if (!prof) return;
     SX.appendChild(el('h2', 'hs-h', 'Şaxsiy ma’lumotlar', 'Личные данные'));
-    SX.appendChild(el('p', 'hs-iz', 'Bir marta kiriting — THE HISOBCHI Ijara şartnomalari, dalolatnomalar va boşqa THE HISOBCHI dasturlari özi oladi. Birini özgartirsangiz, hamma joyda yangilanadi.', 'Введите один раз — договоры THE HISOBCHI Ijara, акты и другие программы THE HISOBCHI возьмут их сами. Измените в одном месте — обновится везде.'));
+    SX.appendChild(el('p', 'hs-iz', 'Bir marta kiriting — WEFB ID’ga ulangan barça dasturlar (şartnoma, dalolatnoma va boşqalar) özi oladi. Birini özgartirsangiz, hamma joyda yangilanadi.', 'Введите один раз — все программы, подключённые к WEFB ID (договоры, акты и другое), возьмут их сами. Измените в одном месте — обновится везде.'));
     // Google hisobi
     var q0 = el('div', 'qut hs-sx-p'); q0.appendChild(rasm(prof, 48)); var m0 = el('div');
     var nm = el('b'); nm.textContent = prof.ism || ''; m0.appendChild(nm);
@@ -1069,7 +1081,7 @@
       e.preventDefault(); if (SX_ISH) return; SX_ISH = true; sb.disabled = true; var tik = function () { SX_ISH = false; sb.disabled = false; };
       var t = {}; Object.keys(inp).forEach(function (k) { t[k] = inp[k].value.trim(); });
       if (t.telefon && t.telefon.replace(/\D/g, '').length < 9) { tik(); sxXabar(ru() ? 'Телефон указан не полностью' : 'Telefon raqami töliq emas', true); inp.telefon.focus(); return; }
-      sor('/hisob/shaxs', t).then(function (j) { SX_ISH = false; if (j._kod === 200 && j.shaxs) { shx = j.shaxs; sxXabar(ru() ? 'Сохранено. Программы THE HISOBCHI получат при следующем открытии.' : 'Saqlandi. THE HISOBCHI dasturlari keyingi oçilişda oladi.', false, true); holChiz(); } else { tik(); sxXabar(ru() ? 'Не удалось сохранить — попробуйте снова' : 'Saqlab bölmadi — qayta urinib köring', true); } })
+      sor('/hisob/shaxs', t).then(function (j) { SX_ISH = false; if (j._kod === 200 && j.shaxs) { shx = j.shaxs; sxXabar(ru() ? 'Сохранено. Программы получат при следующем открытии.' : 'Saqlandi. Dasturlar keyingi oçilişda oladi.', false, true); holChiz(); } else { tik(); sxXabar(ru() ? 'Не удалось сохранить — попробуйте снова' : 'Saqlab bölmadi — qayta urinib köring', true); } })
         .catch(function () { tik(); sxXabar(ru() ? 'Нет связи с сервером — попробуйте снова' : 'Server bilan aloqa yöq — qayta urinib köring', true); });
     });
     SX.appendChild(f);
@@ -1077,7 +1089,7 @@
     // Bular THE HISOBCHI serveriga yuborilmaydi: faqat şu qurilmada va xohlasa öz Google Diskida.
     var z = nzOl(), q2 = el('div', 'qut hs-sx');
     q2.appendChild(el('h3', '', 'Hujjatlarim', 'Мои документы'));
-    q2.appendChild(el('p', 'hs-iz hs-sx-xav', sinxOn() ? 'Bu ma’lumotlarni özingiz kiritasiz. Ular THE HISOBCHI serveriga yuborilmaydi — şu qurilmada va Google Diskingizda saqlanadi, boşqa qurilmalarga özi keladi.' : 'Bu ma’lumotlarni özingiz kiritasiz. Ular THE HISOBCHI serveriga yuborilmaydi — faqat şu qurilmada va xohlasangiz öz Google Diskingizda saqlanadi. Boşqa qurilmada «Diskdan oliş»ni bosing.', sinxOn() ? 'Эти данные вы вводите сами. Они не отправляются на сервер THE HISOBCHI — хранятся на этом устройстве и в вашем Google Диске, на другие устройства приходят сами.' : 'Эти данные вы вводите сами. Они не отправляются на сервер THE HISOBCHI — хранятся только на этом устройстве и, по желанию, в вашем Google Диске. На другом устройстве нажмите «Загрузить с Диска».'));
+    q2.appendChild(el('p', 'hs-iz hs-sx-xav', sinxOn() ? 'Bu ma’lumotlarni özingiz kiritasiz. Ular serverga yuborilmaydi — şu qurilmada va Google Diskingizda saqlanadi, boşqa qurilmalarga özi keladi.' : 'Bu ma’lumotlarni özingiz kiritasiz. Ular serverga yuborilmaydi — faqat şu qurilmada va xohlasangiz öz Google Diskingizda saqlanadi. Boşqa qurilmada «Diskdan oliş»ni bosing.', sinxOn() ? 'Эти данные вы вводите сами. Они не отправляются на сервер — хранятся на этом устройстве и в вашем Google Диске, на другие устройства приходят сами.' : 'Эти данные вы вводите сами. Они не отправляются на сервер — хранятся только на этом устройстве и, по желанию, в вашем Google Диске. На другом устройстве нажмите «Загрузить с Диска».'));
     var ip = {};
     var KOZ = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
       KOZY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7c2 0 3.8.7 5.2 1.6M22 12s-3.6 7-10 7c-2 0-3.8-.7-5.2-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M3 3l18 18"/></svg>';
@@ -1358,7 +1370,7 @@
   document.addEventListener('th-men-xato', function () {
     if (men) return; H.hidden = true; D.hidden = false; D.textContent = '';
     var q = el('div', 'qut hs-dk'); q.appendChild(el('h2', '', 'Serverga ulanib bölmadi', 'Не удалось подключиться к серверу'));
-    q.appendChild(el('p', 'hy-izoh', 'Internet provayderingiz THE HISOBCHI serveriga ulanişni vaqtinça uzib turibdi. Sahifani yopmang — u bir neça soniyada özi qayta urinadi.', 'Ваш интернет-провайдер временно обрывает соединение с сервером THE HISOBCHI. Не закрывайте страницу — она сама повторит попытку через несколько секунд.'));
+    q.appendChild(el('p', 'hy-izoh', 'Internet provayderingiz WEFB ID serveriga ulanişni vaqtinça uzib turibdi. Sahifani yopmang — u bir neça soniyada özi qayta urinadi.', 'Ваш интернет-провайдер временно обрывает соединение с сервером WEFB ID. Не закрывайте страницу — она сама повторит попытку через несколько секунд.'));
     var b = el('button', 'tugma asosiy', 'Qayta urinish', 'Повторить'); b.type = 'button'; b.addEventListener('click', function () { location.reload(); }); q.appendChild(b);
     D.appendChild(q);
   });
