@@ -408,3 +408,21 @@
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('details.til a[data-til]')) setTimeout(tilSaqla, 300); });
   if (API && belgi()) menYukla();
 })();
+// WEFB ID (02.01.2027, Bratan): kabinet qaysi saytdan oçilgan bölsa — sarlavhadagi «... ga qaytiş» tugmasi öşa saytga olib boradi va uning rangini körsatadi.
+// Kabinetning özi rangsiz (hamma yönaliş uçun bir xil); yönaliş rangi faqat şu kiçik belgida. Yangi yönaliş qöşilsa — şu röyxatga bir qator.
+(function () {
+  var a = document.querySelector('.wid-q'); if (!a) return;
+  var Y = { 'thehisobchi.uz': { r: '#696A30', u: './' }, 'wefb.uz': { r: '#1F4E43', u: 'https://wefb.uz/' } };
+  var q = '';
+  try { q = (new URLSearchParams(location.search).get('qayt') || '').toLowerCase(); } catch (e) {}
+  try { if (Y[q]) sessionStorage.setItem('widQayt', q); else q = sessionStorage.getItem('widQayt') || ''; } catch (e) {}
+  if (!Y[q]) { try { var rf = new URL(document.referrer).hostname.replace(/^www\./, ''); if (Y[rf]) q = rf; } catch (e) {} }
+  if (!Y[q] || q === 'thehisobchi.uz') return;
+  var y = Y[q], em = a.querySelector('em');
+  a.href = y.u; a.style.setProperty('--wid-r', y.r); a.setAttribute('aria-label', q);
+  if (!em) return;
+  var uz = '\u2068' + q + '\u2069 ga qaytiş', ru = 'Вернуться на ' + q, en = 'Back to ' + q;
+  em.setAttribute('data-uz', uz); em.setAttribute('data-ru', ru); em.setAttribute('data-en', en);
+  var t = document.documentElement.getAttribute('data-til');
+  em.textContent = t === 'ru' ? ru : t === 'en' ? en : (document.documentElement.lang === 'uz-Cyrl' && window.thKir ? window.thKir(uz) : uz);
+})();
