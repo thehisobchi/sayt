@@ -17,6 +17,7 @@ html.wefbid .wid-q { display: inline-flex; align-items: center; gap: 8px; min-he
 html.wefbid .wid-q:hover { background: var(--f); }
 html.wefbid .wid-q s { width: 18px; height: 18px; border-radius: 5px; background: var(--wid-r, #696A30); flex: none; }
 html.wefbid .wid-q em { font-style: normal; }
+html.wefbid .wid-q.wid-k { padding-left: 14px; }
 html.wefbid .wid-b b, html.wefbid .wid-b span { white-space: nowrap; }
 @media (max-width: 1100px) { html.wefbid .wid-b i, html.wefbid .wid-b span { display: none; } }
 html.wefbid .hs-nik-oz { color: var(--m) !important; }
@@ -27,6 +28,17 @@ html.wefbid header.bosh :is(.tema, .til, .til summary, .til-uz summary, details,
 html.wefbid footer { background: var(--varaq) !important; color: #63676D !important; border-top: 1px solid var(--ch) !important; --s: #63676D; }
 html.wefbid[data-tema="tun"] footer { color: #9096A0 !important; --s: #9096A0; }
 @media (max-width: 640px) { html.wefbid .wid-b i, html.wefbid .wid-b span, html.wefbid .wid-q em { display: none; } }
+/* uzun röyxatlar — ixcham quti (Bratan, 02.01.2027): ustida qidiruv, içi sichqonça bilan aylantiriladi */
+html.wefbid .hs-ixt { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+html.wefbid .hs-ixq { flex: 1 1 240px; min-width: 0; height: 40px; box-sizing: border-box; padding: 0 14px; border: 1px solid var(--ch); border-radius: 10px; background: var(--varaq); color: var(--m); font: inherit; font-size: 14px; }
+html.wefbid .hs-ixq:focus { outline: 2px solid var(--m); outline-offset: 1px; }
+html.wefbid .hs-ixs { font-size: 13px; color: #63676D; white-space: nowrap; }
+html.wefbid[data-tema="tun"] .hs-ixs { color: #9096A0; }
+html.wefbid .hs-ix { max-height: 420px; overflow-y: auto; overscroll-behavior: contain; gap: 6px; margin-top: 10px; padding: 2px 6px 2px 0; scrollbar-width: thin; }
+html.wefbid .hs-ix .hs-jr { padding: 8px 12px; border-radius: 10px; gap: 6px 10px; }
+html.wefbid .hs-ix .hs-jr[hidden] { display: none; }
+html.wefbid .hs-ix .hs-xm { display: flex; align-items: baseline; gap: 4px 10px; flex-wrap: wrap; }
+html.wefbid .hs-rch-ix { max-height: 232px; overflow-y: auto; overscroll-behavior: contain; padding: 2px 6px 2px 0; scrollbar-width: thin; }
 html.wefbid { --z:#4D4D4F; --zt:#404042; --s:#E6E6E8; --m:#232325; --f:#F3F3F5; --ch:#D8D8DA }
 html.wefbid .til { border:1px solid rgba(230,230,230,.35) }
 html.wefbid .qidir input { box-shadow:0 8px 28px rgba(22,22,22,.22) }

@@ -560,7 +560,7 @@
       });
       r.appendChild(tz); r.appendChild(oc); g.appendChild(r);
     });
-    q.appendChild(g); JM.appendChild(q);
+    q.appendChild(ixcham(g, 'jm')); JM.appendChild(q);
     // qöşiş / özgartiriş
     var f = el('div', 'hs-jf'); f.appendChild(el('h3', '', jyangi.tahrir ? 'Xodim lavozimini özgartiriş' : 'Xodim qöşiş', jyangi.tahrir ? 'Изменить должность сотрудника' : 'Добавить сотрудника'));
     var lb = el('label', 'hs-jl'), inp = document.createElement('input'); inp.type = 'text'; inp.placeholder = '1234'; inp.value = jyangi.raqam; inp.autocomplete = 'off'; inp.readOnly = !!jyangi.tahrir;
@@ -639,7 +639,7 @@
         r.appendChild(ob); }
       l.appendChild(r);
     });
-    q.appendChild(l);
+    q.appendChild(ixcham(l, 'er'));
     if (ERD.bosh) {
       var f = el('div', 'hs-rg'); f.appendChild(maydon('Kimga (WEFB ID raqami, poçta yoki @niknom)', 'Кому (номер WEFB ID, почта или @никнейм)', '2, ism@gmail.com, @niknom', erKim, function (v) { erKim = v; })); q.appendChild(f);
       var t = el('div', 'hs-tug'), sb = nel('button', 'tugma asosiy', 'To\'liq ruxsat beriş', 'Выдать полный доступ'); sb.type = 'button'; sb.disabled = erband;
@@ -702,7 +702,7 @@
     t2.appendChild(zb); z.appendChild(t2);
     var zl = el('div', 'hs-jm');
     if (!NKD.zaxira.length) zl.appendChild(nel('p', 'hs-bos', 'Hozirça zaxirada niknom yöq.', 'Забронированных никнеймов пока нет.'));
-    NKD.zaxira.forEach(function (x) {
+    NKD.zaxira.slice().sort(function (a, b) { return String(a.niknom).localeCompare(String(b.niknom)); }).forEach(function (x) {
       var r = el('div', 'hs-jr'), m = el('div', 'hs-xm'), b = document.createElement('b'); b.setAttribute('data-asl', ''); b.textContent = '@' + x.niknom; m.appendChild(b);
       if (x.izoh) { var iz = el('span', 'hs-ri'); iz.setAttribute('data-asl', ''); iz.textContent = x.izoh; m.appendChild(iz); } r.appendChild(m);
       var be = nel('button', 'kich', 'Kimgadir beriş', 'Выдать кому-то'); be.type = 'button'; be.addEventListener('click', function () { nf.nik = x.niknom; nkChiz(); var i = NKM.querySelector('.hs-rf input'); if (i) i.focus(); }); r.appendChild(be);
@@ -710,7 +710,18 @@
       oc.addEventListener('click', function () { if (!confirm(ru() ? 'Снять бронь с @' + x.niknom + '?' : '@' + x.niknom + ' zaxiradan çiqarilsinmi?')) return; nkYubor({ amal: 'ol', niknom: x.niknom }, ['{n} zaxiradan çiqarildi.', 'Бронь с {n} снята.']); });
       r.appendChild(oc); zl.appendChild(r);
     });
-    z.appendChild(zl); NKM.appendChild(z);
+    z.appendChild(ixcham(zl, 'nz')); NKM.appendChild(z);
+  }
+  // Uzun röyxat ixcham (Bratan, 02.01.2027): 8 tadan köp bölsa — balandligi çeklangan quti, içida sichqonça bilan aylantiriladi, ustida qidiruv.
+  // Qidiruv matni röyxat qayta çizilganda ham saqlanadi (kalit böyiça). Hamma uzun röyxatlar şu bitta funksiya orqali.
+  var IXQ = {};
+  function tilM(uz, r, en) { var t = document.documentElement.getAttribute('data-til'); if (t === 'en') return en; if (ru()) return r; return document.documentElement.lang === 'uz-Cyrl' && window.thKir ? window.thKir(uz) : uz; }
+  function ixcham(l, kalit, esik) {
+    var qat = [].filter.call(l.children, function (c) { return c.classList.contains('hs-jr'); }), n = qat.length; if (n <= (esik || 8)) return l;
+    var w = el('div', 'hs-ixw'), t = el('div', 'hs-ixt'), i = document.createElement('input'), sn = el('span', 'hs-ixs');
+    i.type = 'search'; i.className = 'hs-ixq'; i.autocomplete = 'off'; i.placeholder = tilM('Röyxatdan qidiriş', 'Поиск по списку', 'Search the list'); i.setAttribute('aria-label', i.placeholder); i.value = IXQ[kalit] || '';
+    function suz() { var q = i.value.trim().toLowerCase(), k = 0; IXQ[kalit] = i.value; qat.forEach(function (r) { var ok = !q || r.textContent.toLowerCase().indexOf(q) >= 0; r.hidden = !ok; if (ok) k++; }); sn.textContent = k === n ? tilM('Jami: ', 'Всего: ', 'Total: ') + n : tilM('Topildi: ', 'Найдено: ', 'Found: ') + k + ' / ' + n; }
+    i.addEventListener('input', suz); t.appendChild(i); t.appendChild(sn); w.appendChild(t); l.classList.add('hs-ix'); w.appendChild(l); suz(); return w;
   }
   function maydon(nom, nomR, ph, qiy, oz) {
     var lb = el('label', 'hs-jl'), i = document.createElement('input'); i.type = 'text'; i.placeholder = ph; i.value = qiy; i.autocomplete = 'off';
@@ -777,9 +788,9 @@
       t.appendChild(sb); f.appendChild(t); VPM.appendChild(f);
     } else VPM.appendChild(nel('p', 'hs-iz', 'VIP va tasdiq belgisini faqat bosh kabinet beradi va oladi. Siz röyxatni körasiz.', 'VIP и знак подтверждения выдаёт и снимает только главный кабинет. Вы видите список.'));
     var q1 = el('div', 'qut'); q1.appendChild(nel('h2', '', 'VIP berilganlar', 'С VIP-статусом')); var l1 = el('div', 'hs-jm');
-    if (!VPD.vip.length) l1.appendChild(nel('p', 'hs-bos', 'Hozirça heç kimga VIP berilmagan.', 'VIP пока никому не выдан.')); VPD.vip.forEach(function (x) { vpQator(l1, x, 'vip'); }); q1.appendChild(l1); VPM.appendChild(q1);
+    if (!VPD.vip.length) l1.appendChild(nel('p', 'hs-bos', 'Hozirça heç kimga VIP berilmagan.', 'VIP пока никому не выдан.')); VPD.vip.forEach(function (x) { vpQator(l1, x, 'vip'); }); q1.appendChild(ixcham(l1, 'vv')); VPM.appendChild(q1);
     var q2 = el('div', 'qut'); q2.appendChild(nel('h2', '', 'Tasdiq belgisi borlar', 'Со знаком подтверждения')); var l2 = el('div', 'hs-jm');
-    if (!VPD.galochka.length) l2.appendChild(nel('p', 'hs-bos', 'Hozirça heç kimda tasdiq belgisi yöq.', 'Знака подтверждения пока нет ни у кого.')); VPD.galochka.forEach(function (x) { vpQator(l2, x, 'galochka'); }); q2.appendChild(l2); VPM.appendChild(q2);
+    if (!VPD.galochka.length) l2.appendChild(nel('p', 'hs-bos', 'Hozirça heç kimda tasdiq belgisi yöq.', 'Знака подтверждения пока нет ни у кого.')); VPD.galochka.forEach(function (x) { vpQator(l2, x, 'galochka'); }); q2.appendChild(ixcham(l2, 'vg')); VPM.appendChild(q2);
     if (VPD.takliflar.length) {
       var q3 = el('div', 'qut'); q3.appendChild(nel('h2', '', 'Javob kutilayotgan takliflar', 'Предложения без ответа')); var l3 = el('div', 'hs-jm');
       VPD.takliflar.forEach(function (x) {
@@ -789,7 +800,7 @@
         if (VPD.bosh) { var bk = nel('button', 'kich', 'Bekor qiliş', 'Отменить'); bk.type = 'button'; bk.disabled = vpband; bk.addEventListener('click', function () { if (confirm(ru() ? 'Отменить предложение?' : 'Taklif bekor qilinsinmi?')) vpYubor({ amal: 'bekor', id: x.id }, ['Taklif bekor qilindi.', 'Предложение отменено.']); }); r.appendChild(bk); }
         l3.appendChild(r);
       });
-      q3.appendChild(l3); VPM.appendChild(q3);
+      q3.appendChild(ixcham(l3, 'vt')); VPM.appendChild(q3);
     }
   }
   // ---- foydalanuvçiga kelgan takliflar: özi qabul qiladi yoki rad etadi
@@ -844,9 +855,9 @@
       c.addEventListener('click', function () { if (rt[n]) delete rt[n]; else { rtSon().forEach(function (m) { if (!bor[m]) delete rt[m]; }); rt[n] = 1; } RM.querySelectorAll('.hs-rc[data-n]').forEach(function (b) { b.setAttribute('aria-pressed', String(!!rt[b.getAttribute('data-n')])); }); RM.querySelectorAll('.hs-ram').forEach(function (a) { if (a.yangila) a.yangila(); }); });
       c.setAttribute('data-n', n); bs.appendChild(c);
     });
+    if (sonlar.length > 48) bs.classList.add('hs-rch-ix');   // köp raqam — ixcham quti, sichqonça bilan aylantiriladi («Hammasini körsatiş» tugmasisiz)
     am.yangila = amal; amal(); joy.appendChild(bs); joy.appendChild(am);
   }
-  var rHam = false;
   function raqamChiz() {
     RM.textContent = '';
     RM.appendChild(el('h2', 'hs-h', 'WEFB ID raqamlari', 'Номера WEFB ID'));
@@ -884,8 +895,7 @@
     // çiroyli raqamlar
     var cq = el('div', 'qut'); cq.appendChild(el('h2', '', 'Çiroyli raqamlar', 'Красивые номера'));
     cq.appendChild(el('p', 'hy-izoh', 'Yangi foydalanuvçilarga heç qaçon özi berilmaydi — faqat siz berasiz. 5 va 6 xonali çiroyli raqamlar ham himoyalangan.', 'Новым пользователям автоматически не выдаются — назначаете только вы. Красивые 5- и 6-значные номера тоже защищены.'));
-    raqamPlita(cq, rHam ? chir : chir.slice(0, 48));
-    if (chir.length > 48) { var hb = el('button', 'kich', rHam ? 'Kamroq körsatiş' : 'Hammasini körsatiş: ' + chir.length + ' ta', rHam ? 'Показать меньше' : 'Показать все: ' + chir.length); hb.type = 'button'; hb.addEventListener('click', function () { rHam = !rHam; raqamChiz(); }); var hw = el('div', 'hs-tug'); hw.appendChild(hb); cq.appendChild(hw); }
+    raqamPlita(cq, chir);
     RM.appendChild(cq);
     if (bosh.length) { var bq = el('div', 'qut'); bq.appendChild(el('h2', '', 'Oraliqda böş qolgan raqamlar', 'Свободные номера в середине')); bq.appendChild(el('p', 'hy-izoh', 'Bular ham özi heç kimga berilmaydi.', 'Они тоже никому не выдаются автоматически.')); raqamPlita(bq, bosh); RM.appendChild(bq); }
     // bron
@@ -899,14 +909,14 @@
     tz.appendChild(zb); z.appendChild(tz);
     var zl = el('div', 'hs-jm');
     if (!RD.zaxira.length) zl.appendChild(el('p', 'hs-bos', 'Hozirça bron qilingan raqam yöq.', 'Забронированных номеров пока нет.'));
-    RD.zaxira.forEach(function (x) {
+    RD.zaxira.slice().sort(function (a, b) { return (a.son || 0) - (b.son || 0); }).forEach(function (x) {
       var r = el('div', 'hs-jr'), m = el('div', 'hs-xm'), b = document.createElement('b'); b.textContent = x.raqam; m.appendChild(b); if (x.izoh) { var iz = el('span', 'hs-ri'); iz.textContent = x.izoh; m.appendChild(iz); } r.appendChild(m);
       var be = el('button', 'kich', 'Kabinetga beriş', 'Назначить кабинету'); be.type = 'button'; be.addEventListener('click', function () { berForma(x.son, true); }); r.appendChild(be);
       var oc = el('button', 'kich', 'Bronni oliş', 'Снять бронь'); oc.type = 'button'; oc.disabled = rband;
       oc.addEventListener('click', function () { if (!confirm(ru() ? 'Снять бронь с ' + x.raqam + '?' : x.raqam + ' bronidan çiqarilsinmi?')) return; rYubor('/admin/raqam/zaxira', { ochir: x.son }, [x.raqam + ' bronidan çiqarildi.', 'Бронь снята: ' + x.raqam + '.']); });
       r.appendChild(oc); zl.appendChild(r);
     });
-    z.appendChild(zl); RM.appendChild(z);
+    z.appendChild(ixcham(zl, 'rz')); RM.appendChild(z);
     // barça kabinetlar
     var k = el('div', 'qut'); k.appendChild(el('h2', '', 'Barça kabinetlar', 'Все кабинеты'));
     var kl = el('div', 'hs-jm');
@@ -919,7 +929,7 @@
       tz2.addEventListener('click', function () { rf.kim = x.raqam + (x.nom ? ' · ' + x.nom : ''); rx = null; raqamChiz(); var i = RM.querySelector('.hs-rf input[data-k=yangi]'); if (i) { i.focus(); i.scrollIntoView({ behavior: 'smooth', block: 'center' }); } });
       r.appendChild(tz2); kl.appendChild(r);
     });
-    k.appendChild(kl); RM.appendChild(k);
+    k.appendChild(ixcham(kl, 'rk')); RM.appendChild(k);
   }
   function chiqish() {
     try { localStorage.removeItem('thKab'); localStorage.removeItem('thMen'); } catch (e) {}
