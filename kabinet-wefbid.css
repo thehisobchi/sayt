@@ -6,7 +6,7 @@ html.wefbid header.bosh { background: var(--varaq) !important; color: var(--m) !
 html.wefbid header.bosh a, html.wefbid header.bosh button { color: var(--m); }
 html.wefbid nav.yol, html.wefbid .kb > .orqa { display: none !important; }
 html.wefbid .wid-b { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--m); min-height: 44px; }
-html.wefbid .wid-b b { display: inline-flex; align-items: center; gap: 8px; color: #E7B148; font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif; font-size: 29px; font-weight: 400; letter-spacing: 1px; line-height: 1; }   /* WEFB logosi va ID — bitta tilla rang, bitta balandlik (kunduzi ham, tunda ham) */
+html.wefbid .wid-b b { display: inline-flex; align-items: center; gap: 9px; color: var(--m); font-size: 27px; font-weight: 600; letter-spacing: .5px; line-height: 1; }   /* WEFB logosi — doim tilla rangda; ID — kunduzi qora, tunda oq, logo balandligida (Bratan, 02.01.2027) */
 html.wefbid .wid-b b s { display: block; width: 78px; height: 20px; background: #E7B148; -webkit-mask: var(--wefb-l) center / contain no-repeat; mask: var(--wefb-l) center / contain no-repeat; }
 html.wefbid .wid-b b i { font-style: normal; }
 html.wefbid header.bosh .hsa-b .hsa-r { box-shadow: 0 0 0 1px var(--ch); }
