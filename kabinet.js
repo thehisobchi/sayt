@@ -230,7 +230,7 @@
     if (xabar) K.appendChild(el('div', 'hol xt', xabar[0], xabar[1]));
     if (!men) {   // ---- kirish sahifasi
       if (HK) { var qd = el('ol', 'hqadam'); [['Google orqali kiring','Войдите через Google'],['Xizmatingiz haqida qisqa yozing','Коротко опишите свою услугу'],['Mijozlar sizni özi topadi','Клиенты найдут вас сами']].forEach(function (x) { qd.appendChild(el('li', '', x[0], x[1])); }); K.appendChild(qd); }
-      else { K.appendChild(el('p', 'izoh', 'Bitta WEFB ID — WEFB va THE HISOBCHI’ning barça xizmatlari va dasturlari uçun.', 'Один WEFB ID — для всех сервисов и программ WEFB и THE HISOBCHI.')); K.lastChild.setAttribute('data-en', 'One WEFB ID for all WEFB and THE HISOBCHI services and programs.'); }
+      else { K.appendChild(el('p', 'izoh', 'Bitta WEFB ID — «WEFB»ning barça sayt, dastur va yönalişlari uçun.', 'Один WEFB ID — для всех сайтов, программ и направлений WEFB.')); K.lastChild.setAttribute('data-en', 'One WEFB ID for every WEFB site, program and direction.'); }
       var k = el('div', 'kir'), g = el('div', 'kjoy kgoogle'); k.appendChild(g); K.appendChild(k); googleTugma(g, 'kir');
       if (!S.google) telegramTugma(g, 'kir');
       else {   // Telegram — qo'shimcha usul (asosiysi Google, Bratan qarori 2026-12-10)

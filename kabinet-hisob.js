@@ -1343,7 +1343,7 @@
     if (!men) { H.hidden = true; if (K.parentNode !== H.parentNode) H.parentNode.insertBefore(K, H.nextSibling); K.hidden = false; dasturChiz('kir'); if (!ILOVA) D.hidden = true; return; }
     if (ILOVA) { H.hidden = true; K.hidden = true; var hmy = document.getElementById('kab-hamyon'); if (hmy) hmy.hidden = true; dasturDavom(); return; }
     H.hidden = false; D.hidden = true; K.hidden = false;
-    document.title = (ru() ? 'Мой кабинет' : (document.documentElement.lang === 'uz-Cyrl' && window.thKir ? window.thKir('Kabinetim') : 'Kabinetim')) + ' — THE HISOBCHI';
+    document.title = (ru() ? 'Личный кабинет' : document.documentElement.getAttribute('data-til') === 'en' ? 'Personal account' : (document.documentElement.lang === 'uz-Cyrl' && window.thKir ? window.thKir('Şaxsiy kabinet') : 'Şaxsiy kabinet')) + ' — WEFB ID';
     NB.boshqaruv.hidden = !(men.egasi || men.operator || (men.xodim && men.xodim.length));
     NB.jamoa.hidden = !men.egasi; NB.raqamlar.hidden = !men.egasi; NB.foydalanuvchilar.hidden = !men.egasi; NB.niknomlar.hidden = !men.egasi; NB.vip.hidden = !men.egasi; if (men.egasi) { jamoaOl(); raqamOl(); erOl(); nkOl(); vpOl(); } tkOl();
     if (!prof || prof.id !== men.id) prof = { id: men.id, ism: men.ism || men.nom || (men.tg_user ? '@' + men.tg_user : men.email), email: men.email, rasm: men.rasm, harf: ((men.ism || men.nom || men.email || men.tg_user || 'T')[0] || 'T').toUpperCase() };
