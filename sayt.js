@@ -384,7 +384,8 @@ window.thTanlov = (function () {
     if (QONUN && KH === 'kut') { var kb = el('span', 'hsa-r hsa-bo'); kb.style.width = kb.style.height = '32px'; W.appendChild(kb); B = null; return; }   // javob kelgunça — böş doira («Kiriş» milt etib çiqmasin)
     if (!kirgan()) { var a = el('a', 'hsa-kir', 'Kiriş', 'Войти'); a.href = kirishYol(); if (QONUN) a.addEventListener('click', function () { a.href = kirishYol(); }); if (/kabinet\.html$/.test(location.pathname)) a.hidden = true; W.appendChild(a); B = null; return; }
     B = el('button', 'hsa-b'); B.type = 'button'; B.setAttribute('aria-haspopup', 'dialog'); B.setAttribute('aria-expanded', 'false');
-    B.setAttribute('aria-label', (ru() ? 'Аккаунт THE HISOBCHI' : 'THE HISOBCHI hisobi') + (p ? ': ' + p.ism : ''));
+    B.setAttribute('aria-label', 'WEFB ID' + (p ? ': ' + p.ism : ''));
+    if (p) B.title = ['WEFB ID', p.ism, p.email].filter(Boolean).filter(function (x, i, l) { return l.indexOf(x) === i; }).join('\n');   // sichqonça olib borilganda (Google kabi): WEFB ID, ism, poçta
     if (p) { B.appendChild(rasm(p, 32)); oynaYukla(); }   // oyna bosilganda darhol oçilişi uçun oldindan yuklanadi
     else { var bo = el('span', 'hsa-r hsa-bo'); bo.style.width = bo.style.height = '32px'; bo.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 19.5c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/></svg>'; B.appendChild(bo); }   // profil yuklanguncha — umumiy belgi
     W.appendChild(B);

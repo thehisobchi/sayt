@@ -413,7 +413,7 @@
 (function () {
   var a = document.querySelector('.wid-q'); if (!a) return;
   var uy = location.hostname === 'thehisobchi.uz';   // accounts.wefb.uz da ham şu kabinet oçiladi
-  var Y = { 'thehisobchi.uz': { r: '#696A30', u: uy ? './' : 'https://thehisobchi.uz/' }, 'wefb.uz': { r: '#1F4E43', u: 'https://wefb.uz/' } };
+  var Y = { 'thehisobchi.uz': { r: '#696A30', u: uy ? './' : 'https://thehisobchi.uz/' }, 'wefb.uz': { r: '#1F4E43', u: 'https://wefb.uz/', ula: 'wefb.uz' } };
   var q = '';
   try { q = (new URLSearchParams(location.search).get('qayt') || '').toLowerCase(); } catch (e) {}
   try { if (Y[q]) sessionStorage.setItem('widQayt', q); else q = sessionStorage.getItem('widQayt') || ''; } catch (e) {}
@@ -421,6 +421,15 @@
   if (!Y[q]) q = uy ? 'thehisobchi.uz' : 'wefb.uz';
   if (q === 'thehisobchi.uz' && uy) return;
   var y = Y[q], em = a.querySelector('em');
+  // Kirgan odam WEFB saytiga qaytsa — u yerda ham dumaloq avatar bilan körinadi: bosilganda 2 daqiqalik bir martalik kod olinadi (parol yoki kiriş kaliti berilmaydi)
+  if (y.ula) a.addEventListener('click', function (e) {
+    var b = ''; try { b = localStorage.getItem('thKab') || ''; } catch (x) {} if (!b || e.ctrlKey || e.metaKey || e.shiftKey || a.dataset.kut) return;
+    e.preventDefault(); a.dataset.kut = '1';
+    var ket = function (k) { location.href = y.u + (k ? '#wid=' + encodeURIComponent(k) : ''); };
+    var t = setTimeout(function () { ket(''); }, 4000);
+    fetch('https://api.thehisobchi.uz/hisob/sayt/kod', { method: 'POST', headers: { authorization: 'Bearer ' + b, 'content-type': 'application/json' }, body: JSON.stringify({ sayt: y.ula }) })
+      .then(function (r) { return r.json(); }).then(function (j) { clearTimeout(t); ket(j && j.kod); }, function () { clearTimeout(t); ket(''); });
+  });
   a.href = y.u; a.style.setProperty('--wid-r', y.r); a.setAttribute('aria-label', q);
   if (!em) return;
   var uz = '\u2068' + q + '\u2069 ga qaytiş', ru = 'Вернуться на ' + q, en = 'Back to ' + q;
